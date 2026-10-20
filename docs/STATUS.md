@@ -54,5 +54,11 @@ Append material decisions as `date | ID | decision | evidence/reason`.
 2026-10-20 | PLATFORM | Custom CLI; PICO primary; Quest build support; engine unspecified |
 Explicit user direction. Earlier Unity/Meta-only defaults are superseded, not migrated code.
 
+2026-10-20 | D02 | Unity 6000.3.25f1, PICO XR SDK (PICO-native loader), URP 17.3.0, XRI 3.4.0, XR Hands 1.7.3, Android IL2CPP ARM64, min SDK 29, app ID `com.drmoleslab.pico`; targets `pico swan`, `pico 4 ultra` |
+Source: `.pico-cli/config.json`, `Packages/manifest.json`, `ProjectSettings`. SDK packages track `#main` (unpinned). Quest build path not yet started.
+
+2026-10-20 | S0 | IN_PROGRESS: `Assets/Scenes/LabMain.unity` has XR Origin with VST, controllers, hands, grab broker |
+Set up via pico_xr_* MCP tools. Not built or run on a device; PICO T0 unverified. `LabMain` is not yet in Build Settings.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

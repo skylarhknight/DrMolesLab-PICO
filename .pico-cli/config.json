@@ -1,0 +1,12 @@
+{
+  "project_name": "DrMolesLab-PICO",
+  "mode": "picoxr",
+  "unity_version": "6000.3.25f1",
+  "platform": "android",
+  "devices": [
+    "pico swan",
+    "pico 4 ultra"
+  ],
+  "business_type": "toC",
+  "pico_unity_init_completed": true
+}

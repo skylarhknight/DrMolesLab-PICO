@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sources revised="2026-10-20">
+  <summary>Primary-source registry. Access dates are not SDK pins or device verification. New platform references were checked for this revision; inherited chemistry sources retain their original check date. Read only entries relevant to the task and verify installed APIs before implementation.</summary>
+  <source id="X01" checked="2026-10-20" url="https://registry.khronos.org/OpenXR/specs/1.1/man/html/xrEnumerateInstanceExtensionProperties.html">
+    <title>Khronos: instance extension enumeration</title>
+    <use>Discover runtime extensions; not an assumption of cross-device feature parity.</use>
+  </source>
+  <source id="X02" checked="2026-10-20" url="https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html">
+    <title>Khronos: OpenXR specification</title>
+    <use>System properties, extension enablement, sessions and coordinate/reference-space conventions. Versioned bindings must be checked separately.</use>
+  </source>
+  <source id="X03" checked="2026-10-20" url="https://registry.khronos.org/OpenXR/specs/1.1/man/html/XR_EXT_hand_tracking.html">
+    <title>Khronos: XR_EXT_hand_tracking</title>
+    <use>Hand-tracker lifecycle and joint-data API family; not a grab/poke interaction toolkit.</use>
+  </source>
+  <source id="X04" checked="2026-10-20" url="https://registry.khronos.org/OpenXR/specs/1.1/man/html/xrLocateHandJointsEXT.html">
+    <title>Khronos: locate hand joints</title>
+    <use>Joint locations relative to a base space and time; enabled extension is required.</use>
+  </source>
+  <source id="P01" checked="2026-10-20" access="indexed-excerpt; full table not extracted" url="https://developer.picoxr.com/document/native/about-extensions/">
+    <title>PICO: supported native OpenXR extensions</title>
+    <use>Lookup entry point only. The browser returned the navigation shell; re-read the full selected-version table and confirm on device before asserting support.</use>
+  </source>
+  <source id="P02" checked="2026-10-20" access="indexed-excerpt" url="https://developer.picoxr.com/blog/unreal-openxr-plugin15/">
+    <title>PICO: OpenXR extension interoperability</title>
+    <use>Vendor-named extensions can be implemented by other runtimes; article is not a project engine choice or hardware support guarantee.</use>
+  </source>
+  <source id="Q01" checked="2026-10-20" url="https://developers.meta.com/vr/documentation/native/android/mobile-openxr/">
+    <title>Meta: OpenXR support for Quest</title>
+    <use>Quest native/runtime integration reference; no Unity requirement.</use>
+  </source>
+  <source id="Q02" checked="2026-10-20" url="https://developers.meta.com/vr/documentation/native/android/mobile-hand-tracking/">
+    <title>Meta: enable hand tracking</title>
+    <use>Quest-specific feature/permission and user-setting requirements; isolate manifest integration.</use>
+  </source>
+  <source id="Q03" checked="2026-10-20" url="https://developers.meta.com/vr/documentation/native/android/mobile-passthrough/">
+    <title>Meta: compositor passthrough</title>
+    <use>Passthrough extension path and distinction from raw-camera access.</use>
+  </source>
+  <source id="A01" checked="2026-10-20" url="https://developer.android.com/training/data-storage/app-specific">
+    <title>Android: app-specific storage</title>
+    <use>Private local persistence via the actual runtime binding.</use>
+  </source>
+  <source id="A02" checked="2026-10-20" url="https://developer.android.com/studio/publish/app-signing">
+    <title>Android: app signing</title>
+    <use>Development/release signing and update-identity considerations; not a mandate to use Android Studio.</use>
+  </source>
+  <source id="S13" checked="2026-10-20" url="https://developer.android.com/tools/adb">
+    <title>Android: adb</title>
+    <use>Explicit device selection, installation and diagnostics; supplements the custom CLI.</use>
+  </source>
+  <source id="S10" checked="2026-10-12" status="inherited-reference" url="https://www.acs.org/middleschoolchemistry/lessonplans/chapter2/lesson2.html">
+    <title>ACS: changing state, evaporation</title>
+    <use>Intact water molecules and explanatory models; chemistry unchanged in platform revision.</use>
+  </source>
+  <source id="S11" checked="2026-10-12" status="inherited-reference" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&amp;Mask=4">
+    <title>NIST: ethanol</title>
+    <use>Formula and reference phase-change data.</use>
+  </source>
+  <source id="S12" checked="2026-10-12" status="inherited-reference" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C115106&amp;Mask=4">
+    <title>NIST: dimethyl ether</title>
+    <use>Formula and reference phase-change data.</use>
+  </source>
+  <source id="C01" checked="2026-10-20" url="https://start-developer-competition-26.devpost.com/rules">
+    <title>Meta competition: official rules</title>
+    <use>Conditional submission eligibility, timing and delivery route; not PICO requirements.</use>
+  </source>
+  <source id="C02" checked="2026-10-20" url="https://start-developer-competition-26.devpost.com/details/faqs">
+    <title>Meta competition: FAQs</title>
+    <use>Quest 3/3S judging, hands-first use, accepted build paths and submission access.</use>
+  </source>
+  <source id="C03" checked="2026-10-20" url="https://start-developer-competition-26.devpost.com/details/judging">
+    <title>Meta competition: judging</title>
+    <use>Competition-specific performance floor and experience expectations.</use>
+  </source>
+</sources>

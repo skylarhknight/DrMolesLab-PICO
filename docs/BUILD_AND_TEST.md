@@ -1,0 +1,137 @@
+# CLI builds, validation, and release
+
+<summary>
+Use the team's custom CLI. Build/test PICO first and preserve a separate Quest profile.
+Exact CLI syntax is not supplied: discover it, do not invent it. Shared unit tests plus
+per-target package/device evidence are required; documentation alone does not build an APK.
+</summary>
+
+<cli_contract>
+S0: inspect repository instructions, CLI source/help, CI and config before running changes.
+Record actual commands and their working directory here or link their canonical repo docs.
+Use existing operations rather than installing a second build system or replacing the CLI
+with editor instructions. A missing operation is a gap to implement only within assigned scope.
+
+| Logical operation (not a command name) | Required result | Actual invocation |
+| --- | --- | --- |
+| Inspect/validate environment | Resolve toolchain, locks and target prerequisites | UNRESOLVED |
+| Test | Run relevant shared and adapter tests; preserve exit status/report | UNRESOLVED |
+| Build PICO / Quest | Explicit target and dev/release mode; known output path | UNRESOLVED |
+| Deploy/launch | Explicit headset serial and matching package | UNRESOLVED |
+| Logs/profile | Target/device-tagged diagnostics and timing evidence | UNRESOLVED |
+| Package/release | Signed artifact and metadata; upload only when authorized | UNRESOLVED |
+
+Do not present example target names as real CLI flags. Underlying Gradle/CMake/engine/other
+tools remain whatever the repository uses. Do not fabricate batch methods, build tasks, or
+CLI executables. Record environment/bootstrap gaps without silently changing dependencies.
+</cli_contract>
+
+<build_profiles>
+Logical identifiers `pico` and `quest` map to the existing CLI/config. They are separate build
+outputs from shared product code, not necessarily separate source trees or package names.
+
+Each profile resolves: SDK/loader, manifest/features, ABI, graphics/API levels, assets,
+application identity, signing reference and distribution settings from tested config.
+Exact values belong to the INTEGRATIONS compatibility record and source locks. Do not
+assume identical app IDs, permissions, signing policy, or one APK that works everywhere.
+
+Modes: `dev` enables local debugging/profiling; `release` disables development tooling and
+uses maintainer-controlled signing. Maintain version codes and an intentional update/signing
+strategy per distributed application [A02](SOURCES.xml). Keep private keys out of repo/logs.
+
+Default artifact convention, adapted to the existing CLI without renaming its interface:
+
+```text
+artifacts/pico/dev/dr-mole.apk
+artifacts/pico/release/dr-mole.apk
+artifacts/quest/dev/dr-mole.apk
+artifacts/quest/release/dr-mole.apk
+artifacts/{target}/verification.md
+```
+
+APK is the native Android deliverable baseline; do not silently switch to AAB or wrap a web
+app just to match this example. Confirm the actual runtime/release path in D02/D01. No
+third-party APK is required. Git-ignore generated artifacts/caches and credentials while
+preserving source config, asset IDs and locks. Build both profiles from a clean checkout;
+verify switching targets cannot reuse stale manifests, libraries or other target-only outputs.
+</build_profiles>
+
+<device_iteration>
+Deploy/launch through the CLI when it supports these operations. Authorize developer access
+on each actual headset using that platform's current process. Record explicit serials.
+The commands below are optional Android diagnostics, not invented custom CLI syntax [S13]:
+
+```sh
+adb devices
+# Set DEVICE_SERIAL and APK_PATH to the selected headset and CLI-produced artifact first.
+: "${DEVICE_SERIAL:?Set the target headset serial}"
+: "${APK_PATH:?Set the CLI-produced APK path}"
+adb -s "$DEVICE_SERIAL" install -r "$APK_PATH"
+adb -s "$DEVICE_SERIAL" logcat -d > device-log.txt
+```
+
+Move diagnostic logs into the target artifact directory; minimize/redact user data.
+Verify installation, actual XR launch, cold start and resume. Do not clear data/uninstall
+to conceal update/save failures. A signing mismatch needs an explicit migration or approved
+destructive reinstall, not an automatic reset. Emulator success is not device verification.
+</device_iteration>
+
+<test_gates>
+All tests initially NOT_RUN in this documentation revision; reconcile with real evidence.
+
+| ID | Level | Required evidence |
+| --- | --- | --- |
+| T0 | Target build/device | Actual CLI recorded; clean package; cold-start XR session; grab/poke; no required controller. |
+| T1 | Shared unit | CHEM01/02; self/duplicate-bond rejection; detach preserves atoms; undo/revision rules; graph-isomorphic recognition. |
+| T2 | Target interaction | Dispense once; intentional join/detach; no incidental bonds; lost tracking never commits/throws; one-hand dock path. |
+| T3 | Unit/device | CHEM03/05; approved profiles/ranges; temperature preserves identity; lens matches sample; copies cannot change inventory. |
+| T4 | Unit/device | CHEM04; equal formulas remain distinct compounds; edits do not alter existing samples. |
+| T5 | Storage/device | Shared save fixtures; save/relaunch/restore; corrupt/newer schema; write failure; compatible signed update preserves discoveries. |
+| T6 | Target capability/comfort | Full hands loop; seated/handedness; no surface/denial/manual placement; missing passthrough recovery; focus/recenter; captions/non-color cues. |
+| T7 | Target performance | Ten-minute warm session; dense supported sample + lens + both hands; CPU/GPU/memory/allocation/frame-time data; no crash/interaction loss. |
+| T8 | Novice usability | Five first-time testers on primary target; task times, first-attempt actions, assistance, comfort and chemistry question; Quest-specific usability smoke test before claiming parity. |
+| T9 | Cross-target isolation | Both profiles compile/package; inspect manifests/libs; clean target switching; shared core has no vendor types; capability-denial paths tested; no cross-vendor startup dependency. |
+
+Run shared tests once per relevant code/config change. Repeat device gates for each declared
+supported model/OS. Keep PICO and Quest results separate; missing hardware is NOT_RUN, not a
+pass. Run Quest build checks early and after integration changes; do not defer portability
+until the end. S4 cannot claim a Quest-supported release with only PICO device evidence.
+</test_gates>
+
+<performance_and_evidence>
+Select a refresh rate actually supported by each target/runtime. Frame budget in ms is
+1000 / refreshHz: 72 Hz ≈ 13.9 ms; 90 Hz ≈ 11.1 ms. These are examples, not hardware claims.
+Measure native rendering, missed frames, CPU/GPU, memory and allocations; add GC metrics
+only for a managed runtime. Avoid recurring allocation in steady-state interaction.
+
+Proposed T8 target: four of five novices complete the water loop without coaching and build
+water within 90 seconds. Record outcomes, not claims of proven educational efficacy.
+
+Evidence: commit, actual CLI command, target/profile, config/lock hashes, tool versions,
+headset model/OS/runtime, capabilities, refresh rate, artifact hash, gate/procedure/result,
+logs/capture references and gaps. Keep non-sensitive release records; do not commit raw
+room or hand-tracking captures by default.
+</performance_and_evidence>
+
+<distribution>
+PICO release: choose and verify the intended private/store/enterprise route; do not assume
+Meta dashboard access, channel names or entitlement settings apply. Distribution is an open
+decision, not a runtime dependency. Quest release: validate the Quest profile and its own
+platform requirements. Neither build should require the other platform's account services.
+</distribution>
+
+<meta_competition_only>
+Apply only if entering the previously discussed Meta VR Start Developer Competition.
+Checked 2026-10-20; recheck C01-C03 before submission. PICO-only delivery is not sufficient:
+judges use Quest 3/3S, and the entire experience must work with hands [C02].
+
+For a native submission, upload the Quest APK to a new `Competition` release channel and
+submit a tested access link; a loose APK is not the submission. A web route has separate
+rules—do not assume APK instructions cover it [C01, C02].
+
+Deadline: 2026-11-18 12:00 PST / 15:00 America/New_York / 20:00 UTC [C01]. Prepare the public
+under-three-minute demonstration, description, track/division and eligibility checks.
+Freeze the judged build after the deadline and keep access available as required [C01, C02].
+The judging page's 60 fps floor is competition-specific, not a shared rendering target [C03].
+These requirements do not make Meta SDKs or Quest the primary product target.
+</meta_competition_only>

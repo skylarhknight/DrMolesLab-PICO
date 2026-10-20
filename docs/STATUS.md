@@ -1,0 +1,58 @@
+# Status and decisions
+
+<summary>
+Revised 2026-10-20. Confirmed: custom CLI, PICO primary, Meta Quest build compatibility.
+No application source, CLI definition, or device evidence was supplied for this revision.
+Implementation is UNASSESSED, not presumed unstarted; preserve existing repository progress.
+</summary>
+
+<confirmed>
+Dr. Mole's Miraculous Laboratory is a playful, educational XR chemistry sandbox emphasizing
+intuitive hands, element inspection, and molecular construction/separation. Use the team's
+custom CLI workflow. Deliver on PICO first while maintaining a separate Quest build path.
+The team previously preferred avoiding Gaming; no category has been selected.
+</confirmed>
+
+<baseline>
+Provisional product: tabletop MR, offline single-user, curated chemistry, water-first
+vertical slice, then structural comparison. Engine, language, renderer, exact PICO/Quest
+models, and SDK pins are not specified. Keep an existing implementation; use language-neutral
+contracts. OpenXR is a candidate shared XR boundary, subject to S0 and actual stack support.
+Build profiles and capability requirements are owned by INTEGRATIONS and BUILD_AND_TEST.
+</baseline>
+
+<delivery_order>
+
+| Slice | Scope | Gate from BUILD_AND_TEST | Evidence state |
+| --- | --- | --- | --- |
+| S0 | Discover CLI/stack; record target profiles; one hands interactable | PICO T0; T9 configuration/build isolation; record Quest T0 gaps | UNASSESSED |
+| S1 | F01-F03: placement and water construction | Shared T1; PICO T2/T6; repeat T9 after platform changes | UNASSESSED |
+| S2 | F04-F06: sample, thermal behavior, lens | T3; PICO T6/T7; Quest build regression | UNASSESSED |
+| S3 | F07-F09: comparison, notebook, guidance | T4/T5; PICO T6; Quest build regression | UNASSESSED |
+| S4 | Content freeze, portability, usability, release | T0-T9 for each advertised target; conditional submission checks | UNASSESSED |
+
+</delivery_order>
+
+<open_decisions>
+
+| ID | Decision | Resolution needed |
+| --- | --- | --- |
+| D01 | Competition participation, category, division | Confirm current submission intent/history; apply only the relevant release checklist. |
+| D02 | Existing CLI, stack, target identities and pins | Discover command/config paths; fill BUILD_AND_TEST command mapping and INTEGRATIONS compatibility record. |
+| D03 | Chemistry content approval | Review data, geometry, and teaching text before experiments are release-ready. |
+| D04 | Interaction tuning | Test join/detach thresholds and tracking recovery on each target; do not assume shared thresholds. |
+| D05 | Supported hardware and capability floors | Name exact headsets/OS, verify hands/passthrough, choose supported render rates, record surface fallback. |
+
+</open_decisions>
+
+<updates>
+States: UNASSESSED, NOT_STARTED, IN_PROGRESS, BLOCKED, VERIFIED. Reconcile with code before
+assigning implementation state. Record verification by target/device; one headset cannot
+verify the other. Inapplicable optional capabilities are N/A with a reason, not passes.
+Append material decisions as `date | ID | decision | evidence/reason`.
+
+2026-10-20 | PLATFORM | Custom CLI; PICO primary; Quest build support; engine unspecified |
+Explicit user direction. Earlier Unity/Meta-only defaults are superseded, not migrated code.
+
+Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
+</updates>

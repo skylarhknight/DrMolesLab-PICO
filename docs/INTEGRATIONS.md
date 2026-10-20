@@ -65,7 +65,7 @@ branch as a dependency lock. Keep values in source config/locks; evidence links 
 | SDK/binding versions and dependency lock/config hash | Shared + target overlays | `Packages/manifest.json` + `packages-lock.json`. PICO XR/SpatialAdapter, MCP extensions, gltf, USD track `#main`/`#master`/`#dev` (unpinned; locked only by `packages-lock.json`). XRI 3.4.0, XR Hands 1.7.3, Input System 1.20.0, XR Management 4.6.1, OpenXR 1.18.0, Meta XR Core SDK 207.0.1 (Quest, unused by PICO build). |
 | XR provider/loader and enabled extension/features | Per target | PICO: `PXR_Loader` only (Android); OpenXR loader off. Blocks: VST, controller, hand, grab, locomotion, spatial mesh, plane (PICO-native runtime). Quest: UNRESOLVED (Meta XR/OpenXR loader and features not configured). |
 | Android build tools, SDK/NDK/JDK where applicable, API levels, ABI, graphics API | Per target | PICO: Android SDK platform 35 present; min SDK 32, target SDK Auto, ARM64, IL2CPP, Vulkan + OpenGLES3 (manual list). Quest target API 34 rule not applied. |
-| Exact headset model, OS/runtime, permissions and capability probe | Per tested device | UNVERIFIED |
+| Exact headset model, OS/runtime, permissions and capability probe | Per tested device | Supported targets PICO 4 Ultra, PICO Swan; OS/runtime versions not named; no physical device yet (emulator only); UNVERIFIED |
 | Supported/selected refresh rate and render configuration | Per tested device | UNVERIFIED |
 | Package ID, platform app ID if needed, signing reference, release route | Per target/profile | PICO package ID `com.drmoleslab.pico`; signing reference and release route UNRESOLVED (keystore not set up); no secret values |
 

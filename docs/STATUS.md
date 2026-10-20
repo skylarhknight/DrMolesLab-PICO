@@ -64,7 +64,13 @@ Set up via pico_xr_* MCP tools. Not built or run on a device; PICO T0 unverified
 `LabMain` is the only Build Settings scene. Hand tracking on the PICO-native loader (no XR Hands subsystem in Editor) is unverified until a device run. PICO validator open items: keystore/key unset (deferred by user).
 
 2026-10-20 | D02 | CLI mapping and compatibility record filled in BUILD_AND_TEST and INTEGRATIONS |
-Build/test-runner and Quest profile commands remain UNRESOLVED; D05 (exact headsets/OS/refresh) still needs user input.
+Build/test-runner and Quest profile commands remain UNRESOLVED.
+
+2026-10-20 | D05 | PARTIAL: supported PICO targets PICO 4 Ultra and PICO Swan; no physical headset available, emulator only |
+User answer. OS/runtime versions and refresh rate not yet named. Emulator results are not device verification, so T0/T2/T6/T7 stay NOT_RUN.
+
+2026-10-20 | QUEST | Intent: separate Quest build profile, kept apart from PICO. Not created |
+Unity exposes no public API to create build profiles, and `unity build --create-profile` needs the project closed in the Editor. XR loaders are per build target, not per profile, so a Quest build also needs a pre-build step that switches loader, features and app ID. Meta XR Core SDK and OpenXR packages are installed but unconfigured.
 
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

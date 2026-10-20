@@ -58,7 +58,13 @@ Explicit user direction. Earlier Unity/Meta-only defaults are superseded, not mi
 Source: `.pico-cli/config.json`, `Packages/manifest.json`, `ProjectSettings`. SDK packages track `#main` (unpinned). Quest build path not yet started.
 
 2026-10-20 | S0 | IN_PROGRESS: `Assets/Scenes/LabMain.unity` has XR Origin with VST, controllers, hands, grab broker |
-Set up via pico_xr_* MCP tools. Not built or run on a device; PICO T0 unverified. `LabMain` is not yet in Build Settings.
+Set up via pico_xr_* MCP tools. Not built or run on a device; PICO T0 unverified.
+
+2026-10-20 | S0 | Editor play-mode smoke test passed (0 errors); `Atom_Placeholder` is grabbable; hand interactors rebuilt (0 missing scripts) |
+`LabMain` is the only Build Settings scene. Hand tracking on the PICO-native loader (no XR Hands subsystem in Editor) is unverified until a device run. PICO validator open items: keystore/key unset (deferred by user).
+
+2026-10-20 | D02 | CLI mapping and compatibility record filled in BUILD_AND_TEST and INTEGRATIONS |
+Build/test-runner and Quest profile commands remain UNRESOLVED; D05 (exact headsets/OS/refresh) still needs user input.
 
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

@@ -14,12 +14,12 @@ with editor instructions. A missing operation is a gap to implement only within 
 
 | Logical operation (not a command name) | Required result | Actual invocation |
 | --- | --- | --- |
-| Inspect/validate environment | Resolve toolchain, locks and target prerequisites | UNRESOLVED |
-| Test | Run relevant shared and adapter tests; preserve exit status/report | UNRESOLVED |
-| Build PICO / Quest | Explicit target and dev/release mode; known output path | UNRESOLVED |
-| Deploy/launch | Explicit headset serial and matching package | UNRESOLVED |
-| Logs/profile | Target/device-tagged diagnostics and timing evidence | UNRESOLVED |
-| Package/release | Signed artifact and metadata; upload only when authorized | UNRESOLVED |
+| Inspect/validate environment | Resolve toolchain, locks and target prerequisites | `pico-cli doctor` (repo root; note it also updates the plugin cache under `~/.pico-cli`). In-Editor: Project Settings > XR Plug-in Management > Project Validation. Verified 2026-10-20. |
+| Test | Run relevant shared and adapter tests; preserve exit status/report | UNRESOLVED; no test assemblies exist yet and no runner is verified |
+| Build PICO / Quest | Explicit target and dev/release mode; known output path | PICO: `unity build --target Android -o <path>` (from `unity build --help`; NOT yet run, blocked on keystore). Quest: `unity build --profile <name>` once a Quest build profile exists (none yet; `--list-profiles` is empty). |
+| Deploy/launch | Explicit headset serial and matching package | `pico-cli device list`, `pico-cli app install <apk>`, `pico-cli app launch com.drmoleslab.pico` (not yet run; use `-d <serial>`/`PICO_CLI_DEVICE` to pick the device) |
+| Logs/profile | Target/device-tagged diagnostics and timing evidence | `pico-cli log -d <serial>`, `pico-cli app logcat`, `pico-cli app watch-crash <package>`, `pico-cli perf` (not yet run) |
+| Package/release | Signed artifact and metadata; upload only when authorized | UNRESOLVED; Android keystore not configured (PICO validator: Project Keystore/Key unset) |
 
 Do not present example target names as real CLI flags. Underlying Gradle/CMake/engine/other
 tools remain whatever the repository uses. Do not fabricate batch methods, build tasks, or

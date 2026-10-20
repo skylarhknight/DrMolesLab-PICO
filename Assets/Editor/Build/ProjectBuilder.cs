@@ -1,0 +1,121 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.XR.Management;
+using UnityEditor.XR.Management.Metadata;
+using UnityEngine;
+
+// CLI entry points for per-target builds. Run with the project closed in the Editor:
+//   unity build --target Android --execute-method ProjectBuilder.BuildPico  -o artifacts/pico/dev/dr-mole.apk
+//   unity build --target Android --execute-method ProjectBuilder.BuildQuest -o artifacts/quest/dev/dr-mole.apk
+// Add `--args "-release"` for a release build. Signing comes from environment variables, never the repo:
+//   PICO_KEYSTORE_PATH, PICO_KEYSTORE_PASS, PICO_KEY_ALIAS, PICO_KEY_PASS
+public static class ProjectBuilder
+{
+    const string PicoLoader = "ByteDance.PICO.XR.PXR_Loader";
+    const string OpenXRLoader = "UnityEngine.XR.OpenXR.OpenXRLoader";
+    const string PicoAppId = "com.drmoleslab.pico";
+    const string QuestAppId = "com.drmoleslab.quest";
+
+    readonly struct TargetConfig
+    {
+        public readonly string Name, AppId, Loader, OtherLoader;
+        public TargetConfig(string name, string appId, string loader, string otherLoader)
+        {
+            Name = name; AppId = appId; Loader = loader; OtherLoader = otherLoader;
+        }
+    }
+
+    static readonly TargetConfig Pico = new TargetConfig("pico", PicoAppId, PicoLoader, OpenXRLoader);
+    static readonly TargetConfig Quest = new TargetConfig("quest", QuestAppId, OpenXRLoader, PicoLoader);
+
+    public static void BuildPico() => Build(Pico);
+    public static void BuildQuest() => Build(Quest);
+
+    static void Build(TargetConfig target)
+    {
+        var args = Environment.GetCommandLineArgs();
+        bool release = Array.IndexOf(args, "-release") >= 0;
+        string output = GetArg(args, "-buildOutput")
+            ?? $"artifacts/{target.Name}/{(release ? "release" : "dev")}/dr-mole.apk";
+
+        var namedTarget = NamedBuildTarget.Android;
+        var group = BuildTargetGroup.Android;
+        var settings = XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(group).AssignedSettings;
+
+        // Snapshot so the project returns to its PICO-first state whatever happens.
+        string prevAppId = PlayerSettings.GetApplicationIdentifier(namedTarget);
+        bool prevPicoLoader = HasLoader(settings, PicoLoader);
+        bool prevOpenXRLoader = HasLoader(settings, OpenXRLoader);
+
+        try
+        {
+            XRPackageMetadataStore.RemoveLoader(settings, target.OtherLoader, group);
+            if (!XRPackageMetadataStore.AssignLoader(settings, target.Loader, group))
+                throw new BuildFailedException($"Could not enable XR loader {target.Loader} for {target.Name}.");
+            PlayerSettings.SetApplicationIdentifier(namedTarget, target.AppId);
+            ApplySigning();
+
+            if (target.Name == "quest")
+                Debug.LogWarning("Quest build: Meta/OpenXR features and manifest are not yet verified (docs/BUILD_AND_TEST.md T9).");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(output) ?? ".");
+            var options = new BuildPlayerOptions
+            {
+                scenes = EnabledScenes(),
+                locationPathName = output,
+                target = BuildTarget.Android,
+                options = release ? BuildOptions.None : BuildOptions.Development,
+            };
+            EditorUserBuildSettings.buildAppBundle = false;
+
+            var report = BuildPipeline.BuildPlayer(options);
+            Debug.Log($"[{target.Name}] build {report.summary.result}: {report.summary.outputPath} ({report.summary.totalSize} bytes)");
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new BuildFailedException($"{target.Name} build {report.summary.result}.");
+        }
+        finally
+        {
+            XRPackageMetadataStore.RemoveLoader(settings, PicoLoader, group);
+            XRPackageMetadataStore.RemoveLoader(settings, OpenXRLoader, group);
+            if (prevPicoLoader) XRPackageMetadataStore.AssignLoader(settings, PicoLoader, group);
+            if (prevOpenXRLoader) XRPackageMetadataStore.AssignLoader(settings, OpenXRLoader, group);
+            PlayerSettings.SetApplicationIdentifier(namedTarget, prevAppId);
+            EditorUtility.SetDirty(XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(group));
+            AssetDatabase.SaveAssets();
+        }
+    }
+
+    static void ApplySigning()
+    {
+        string path = Environment.GetEnvironmentVariable("PICO_KEYSTORE_PATH");
+        if (string.IsNullOrEmpty(path)) return; // unsigned/debug-signed dev builds
+        PlayerSettings.Android.useCustomKeystore = true;
+        PlayerSettings.Android.keystoreName = path;
+        PlayerSettings.Android.keystorePass = Environment.GetEnvironmentVariable("PICO_KEYSTORE_PASS");
+        PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("PICO_KEY_ALIAS");
+        PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("PICO_KEY_PASS");
+    }
+
+    static bool HasLoader(UnityEngine.XR.Management.XRManagerSettings settings, string typeName)
+    {
+        foreach (var loader in settings.activeLoaders)
+            if (loader.GetType().FullName == typeName) return true;
+        return false;
+    }
+
+    static string[] EnabledScenes()
+    {
+        var list = new System.Collections.Generic.List<string>();
+        foreach (var s in EditorBuildSettings.scenes)
+            if (s.enabled) list.Add(s.path);
+        return list.ToArray();
+    }
+
+    static string GetArg(string[] args, string name)
+    {
+        int i = Array.IndexOf(args, name);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+}

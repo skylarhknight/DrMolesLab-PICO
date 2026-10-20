@@ -13,7 +13,6 @@
       "id": "pico-unity-agentic-tools",
       "version": "1.0.0",
       "skills": [
-        "develop-pico-unity-apps",
         "pico-unity-buildingblocks",
         "pico-unity-init",
         "pico-unity-package-manager",

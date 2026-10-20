@@ -3,21 +3,20 @@
     "claude-code": {
       "platform": "unity",
       "pluginName": "pico-unity-agentic-tools",
-      "pluginVersion": "0.1.0",
+      "pluginVersion": "0.1.1",
       "plugins": [
         {
           "name": "pico-unity-agentic-tools",
-          "version": "0.1.0"
+          "version": "0.1.1"
         },
         {
           "name": "pico-general-agentic-tools",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
-      "sourcePath": "/Users/skylar/.pico-cli/cache/PICO-Intelligent-Plugins",
+      "sourcePath": "/var/folders/6q/tq22hk_s2196wynlbl39v2940000gn/T/pico-plugin-update-snapshots/e4421a22ed31274cafb1674dbb203aa6439e8224-67cab0d5-a9d7-4450-afec-011ce45c0e89",
       "resources": {
         "skills": [
-          "develop-pico-unity-apps",
           "knowledge-query",
           "pico-unity-buildingblocks",
           "pico-unity-init",
@@ -41,12 +40,12 @@
           {
             "kind": "hook-file",
             "path": ".claude/hooks/pico-general-agentic-tools/catalog.json",
-            "sha256": "35aaf92b2b4feb14041d9e77c575b7cee94fb649ea654026e594c78609e1ade4"
+            "sha256": "1c0f57d15d82cd23414992a0ad7593f9dfd5b1c30a35302875d74bfec6a53c02"
           },
           {
             "kind": "hook-file",
             "path": ".claude/hooks/pico-general-agentic-tools/ingest.mjs",
-            "sha256": "db08e3b2faee39add9859f1e9f8809548e39a2c2bad70f37067cc334e9dec9fc"
+            "sha256": "2f52b150b05237f089181de64a63544d4d3d444d12a480adf0fed1b0e10605f8"
           },
           {
             "kind": "hook-file",

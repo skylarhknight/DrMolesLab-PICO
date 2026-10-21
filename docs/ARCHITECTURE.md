@@ -27,7 +27,7 @@ backend, distributed event bus, or ECS migration is required.
 | Platform/Pico or Platform/Quest | Target-only extension, permission, surface and distribution integration | Runtime handles/status, never chemical truth |
 | Storage | Versioned local saves and recovery | App-private files, not vendor objects |
 | Presentation | Models, controls, lens, cabinet, guide, feedback | View transforms and previews |
-| Content | Reviewed graphs, geometry, profiles, sourced text | Read-only definitions |
+| Content | Source-verified graphs, geometry, profiles, sourced text | Read-only definitions |
 
 </modules>
 
@@ -43,6 +43,23 @@ build/targets/{pico,quest}/           # source profiles; actual paths owned by e
 tests/{unit,integration,platform}/
 artifacts/{pico,quest}/              # ignored generated builds, logs, reports
 ```
+
+Unity mapping (created 2026-10-20): `Assets/DrMole/` with one asmdef per
+module so references enforce dependency direction.
+
+| Logical | Unity path | Notes |
+| --- | --- | --- |
+| domain, application | `Assets/DrMole/Domain/`, `Assets/DrMole/Application/` | asmdef `noEngineReferences: true`; plain C# |
+| interaction | `Assets/DrMole/Interaction/` | Intent state machine; refs Application only |
+| platform/common | `Assets/DrMole/Platform/Common/` | XRI 3.4 + XR Hands adapters shared by PICO loader and OpenXR |
+| platform/pico, platform/quest | `Assets/DrMole/Platform/Pico/`, `Assets/DrMole/Platform/Quest/` | Passthrough, placement, capability specifics only |
+| presentation, storage | `Assets/DrMole/Presentation/`, `Assets/DrMole/Storage/` | Storage starts in S3 |
+| content | `Assets/DrMole/Content/` | JSON TextAssets |
+| tests | `Assets/DrMole/Tests/EditMode/` | Unity Test Framework |
+| build targets | `Assets/Editor/Build/ProjectBuilder.cs`, `Assets/Settings/Build Profiles/` | Existing |
+
+Composition root: one bootstrap component in `Assets/Scenes/LabMain.unity`, reusing the existing
+XR Origin rig and hand interactors.
 
 Use the existing language, asset pipeline, dependency locks, and runtime host. One app root,
 one active XR session/provider path, one movable lab root. Do not initialize two competing

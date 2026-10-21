@@ -1,0 +1,17 @@
+{
+    "name": "DrMole.Platform.Quest",
+    "rootNamespace": "DrMole.Platform.Quest",
+    "references": [
+        "DrMole.Application",
+        "Oculus.VR"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

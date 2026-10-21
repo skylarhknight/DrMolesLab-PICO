@@ -1,0 +1,28 @@
+{
+    "name": "DrMole.Editor",
+    "rootNamespace": "DrMole.Editor",
+    "references": [
+        "DrMole.Domain",
+        "DrMole.Application",
+        "DrMole.Content",
+        "DrMole.Presentation",
+        "DrMole.App",
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor",
+        "Unity.XR.OpenXR",
+        "Unity.XR.OpenXR.Editor",
+        "Unity.XR.Hands",
+        "Oculus.VR.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

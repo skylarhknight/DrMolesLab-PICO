@@ -63,11 +63,11 @@ branch as a dependency lock. Keep values in source config/locks; evidence links 
 | CLI entry point/version, operation mapping | Shared | `pico-cli` 0.6.0 (public) + `unity` CLI 1.0.0-beta.13; mapping in BUILD_AND_TEST |
 | Engine/runtime/language/compiler and renderer | Shared unless justified | Unity 6000.3.25f1, C#, URP 17.3.0, Linear color space, IL2CPP |
 | SDK/binding versions and dependency lock/config hash | Shared + target overlays | `Packages/manifest.json` + `packages-lock.json`. PICO XR/SpatialAdapter, MCP extensions, gltf, USD track `#main`/`#master`/`#dev` (unpinned; locked only by `packages-lock.json`). XRI 3.4.0, XR Hands 1.7.3, Input System 1.20.0, XR Management 4.6.1, OpenXR 1.18.0, Meta XR Core SDK 207.0.1 (Quest, unused by PICO build). |
-| XR provider/loader and enabled extension/features | Per target | PICO: `PXR_Loader` only (Android); OpenXR loader off. Blocks: VST, controller, hand, grab, locomotion, spatial mesh, plane (PICO-native runtime). Quest: UNRESOLVED (Meta XR/OpenXR loader and features not configured). |
-| Android build tools, SDK/NDK/JDK where applicable, API levels, ABI, graphics API | Per target | PICO: Android SDK platform 35 present; min SDK 32, target SDK Auto, ARM64, IL2CPP, Vulkan + OpenGLES3 (manual list). Quest target API 34 rule not applied. |
+| XR provider/loader and enabled extension/features | Per target | PICO: `PXR_Loader` only (Android); OpenXR loader off. Blocks: VST, controller, hand, grab (spatial mesh, plane, locomotion disabled 2026-10-20). Quest (applied by `ProjectBuilder.BuildQuest`): OpenXR loader; features MetaQuestFeature, HandTracking, MetaHandTrackingAim, MetaXRFeature; passthrough via Meta XR Core `OVRPassthroughLayer` created at runtime; Meta manifest config hands=ControllersAndHands, passthrough=Required for Quest builds only. |
+| Android build tools, SDK/NDK/JDK where applicable, API levels, ABI, graphics API | Per target | PICO: Android SDK platform 35 present; min SDK 32, target SDK Auto, ARM64, IL2CPP, Vulkan + OpenGLES3 (manual list). Quest: same, target SDK 34 (platform 34 in Unity's bundled SDK). |
 | Exact headset model, OS/runtime, permissions and capability probe | Per tested device | Supported targets PICO 4 Ultra, PICO Swan; OS/runtime versions not named; no physical device yet (emulator only); UNVERIFIED |
 | Supported/selected refresh rate and render configuration | Per tested device | UNVERIFIED |
-| Package ID, platform app ID if needed, signing reference, release route | Per target/profile | PICO package ID `com.drmoleslab.pico`; signing reference and release route UNRESOLVED (keystore not set up); no secret values |
+| Package ID, platform app ID if needed, signing reference, release route | Per target/profile | PICO `com.drmoleslab.pico`; Quest `com.drmoleslab.quest`. Dev builds debug-signed; release signing via env vars, keystores not created; release routes UNRESOLVED. Quest target SDK pinned to 34 by `ProjectBuilder.BuildQuest` (Meta: immersive apps target 32-34, Android 14 required since 2026-03-01; checked 2026-10-20 via developers.meta.com publish-mobile-manifest); PICO keeps Auto (36). Unity adds RECORD_AUDIO/MODIFY_AUDIO_SETTINGS/BLUETOOTH because SDK code references `Microphone`; `ManifestPermissionStrip` removes them from both targets, and INTERNET from release builds. PICO SDK's unconditional WRITE_SETTINGS is kept (vendor-injected; removal untested). |
 
 </compatibility_record>
 
@@ -84,7 +84,7 @@ spatial access only when using surface detection. Compositor passthrough is not 
 capture [Q03]; camera, microphone, location and broad-storage permissions are not baseline
 requirements. Review SDK-generated additions rather than approving them wholesale.
 
-The chemistry loop needs no LLM, cloud database, login or chemistry REST API. Bundle reviewed
+The chemistry loop needs no LLM, cloud database, login or chemistry REST API. Bundle verified
 content. Runtime networking/platform services require an approved release-specific need.
 Use the existing CLI for development; vendor profilers or adb may supplement it without
 becoming runtime dependencies. No extra agent framework, MCP server or vendor CLI is assumed.

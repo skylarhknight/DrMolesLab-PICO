@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using DrMole.Application;
+using DrMole.Domain;
+using UnityEngine;
+
+namespace DrMole.Content
+{
+    public sealed class ContentException : Exception
+    {
+        public ContentException(string message) : base(message) { }
+    }
+
+    // Parses bundled JSON into immutable domain definitions and rejects anything malformed.
+    public static class ContentLoader
+    {
+        public const string ResourcePath = "DrMoleContent/lab-content";
+        public const int SupportedSchema = 1;
+
+        public static LabContent LoadBundled()
+        {
+            var asset = Resources.Load<TextAsset>(ResourcePath);
+            if (asset == null) throw new ContentException($"Missing content resource '{ResourcePath}'.");
+            return Parse(asset.text);
+        }
+
+        public static LabContent Parse(string json)
+        {
+            ContentFile file;
+            try { file = JsonUtility.FromJson<ContentFile>(json); }
+            catch (ArgumentException e) { throw new ContentException("Content JSON is malformed: " + e.Message); }
+            if (file == null) throw new ContentException("Content JSON is empty.");
+            if (file.schemaVersion != SupportedSchema)
+                throw new ContentException($"Unsupported content schema {file.schemaVersion}.");
+
+            var elements = new List<ElementCard>();
+            foreach (var e in file.elements ?? new ElementDto[0])
+                elements.Add(new ElementCard(ParseElement(e.symbol), e.name, e.atomicNumber, e.atomicMass,
+                    RequireSource(e.sourceRef, "element " + e.symbol)));
+
+            var profiles = new List<BehaviorProfile>();
+            foreach (var p in file.profiles ?? new ProfileDto[0]) profiles.Add(ToProfile(p));
+
+            var compounds = new List<CompoundDefinition>();
+            foreach (var c in file.compounds ?? new CompoundDto[0]) compounds.Add(ToCompound(c, profiles));
+
+            var captions = new Dictionary<GuideStep, string>();
+            foreach (var cap in file.captions ?? new CaptionDto[0])
+            {
+                if (!Enum.TryParse(cap.step, out GuideStep step))
+                    throw new ContentException($"Unknown guide step '{cap.step}'.");
+                captions[step] = cap.text;
+            }
+
+            return new LabContent(elements, new CompoundCatalog(compounds), profiles, new CaptionSet(captions));
+        }
+
+        static CompoundDefinition ToCompound(CompoundDto c, List<BehaviorProfile> profiles)
+        {
+            if (string.IsNullOrEmpty(c.id)) throw new ContentException("Compound without id.");
+            var atoms = new List<Atom>();
+            var positions = new Dictionary<string, Vec3>();
+            foreach (var a in c.atoms ?? new AtomDto[0])
+            {
+                atoms.Add(new Atom(a.id, ParseElement(a.element)));
+                positions[a.id] = new Vec3(a.x, a.y, a.z);
+            }
+            var bonds = new List<Bond>();
+            foreach (var b in c.bonds ?? new BondDto[0]) bonds.Add(new Bond(b.id, b.a, b.b));
+
+            var graph = new MolecularGraph(atoms, bonds);
+            if (graph.IsEmpty) throw new ContentException($"Compound {c.id} has no atoms.");
+            if (GraphEditor.ValidateGraph(graph, out var detail) != ErrorCode.None)
+                throw new ContentException($"Compound {c.id}: {detail}");
+            if (graph.Components().Count != 1)
+                throw new ContentException($"Compound {c.id} must be one connected component.");
+            if (!string.IsNullOrEmpty(c.behaviorProfileId) && profiles.Find(p => p.Id == c.behaviorProfileId) == null)
+                throw new ContentException($"Compound {c.id} references unknown profile {c.behaviorProfileId}.");
+            if (c.sourceRefs == null || c.sourceRefs.Length == 0)
+                throw new ContentException($"Compound {c.id} has no source references.");
+
+            var state = ParseReview(c.reviewState, c.id);
+            return new CompoundDefinition(c.id, c.displayName, graph, new Conformer(c.conformerUnit, positions),
+                string.IsNullOrEmpty(c.behaviorProfileId) ? null : c.behaviorProfileId, c.sourceRefs, state,
+                Verification(state, c.verifiedBy, c.verifiedUtc, c.id));
+        }
+
+        static BehaviorProfile ToProfile(ProfileDto p)
+        {
+            var presets = new Dictionary<string, Conditions>();
+            foreach (var preset in p.presets ?? new PresetDto[0])
+                presets[preset.id] = new Conditions(preset.temperatureK, preset.pressurePa);
+
+            var facts = new List<Fact>();
+            foreach (var f in p.facts ?? new FactDto[0])
+            {
+                if (!Enum.TryParse(f.kind, out FactKind kind))
+                    throw new ContentException($"Profile {p.id} fact {f.key}: unknown kind '{f.kind}'.");
+                // Measured values and teaching claims must cite a source; illustration parameters are labeled instead.
+                if (kind != FactKind.Illustration) RequireSource(f.sourceRef, $"profile {p.id} fact {f.key}");
+                double? value = string.IsNullOrEmpty(f.unit) ? (double?)null : f.value;
+                facts.Add(new Fact(f.key, kind, value, f.unit, f.text, f.conditions, f.sourceRef));
+            }
+
+            var state = ParseReview(p.reviewState, p.id);
+            try
+            {
+                return new BehaviorProfile(p.id, p.version, p.kind, p.minTemperatureK, p.maxTemperatureK, p.pressurePa,
+                    p.transitionTemperatureK, p.transitionBandK, presets, facts, p.sourceRefs, state,
+                    Verification(state, p.verifiedBy, p.verifiedUtc, p.id));
+            }
+            catch (ArgumentException e)
+            {
+                throw new ContentException($"Profile {p.id}: {e.Message}");
+            }
+        }
+
+        static Verification Verification(ReviewState state, string by, string utc, string id)
+        {
+            if (state != ReviewState.Verified) return null;
+            if (string.IsNullOrEmpty(by) || string.IsNullOrEmpty(utc))
+                throw new ContentException($"{id} is Verified but has no verifiedBy/verifiedUtc record.");
+            return new Verification(by, utc);
+        }
+
+        static ReviewState ParseReview(string value, string id)
+        {
+            if (Enum.TryParse(value, out ReviewState state)) return state;
+            throw new ContentException($"{id}: unknown reviewState '{value}'.");
+        }
+
+        static Element ParseElement(string symbol)
+        {
+            if (Enum.TryParse(symbol, out Element element)) return element;
+            throw new ContentException($"Element '{symbol}' is not in the active set.");
+        }
+
+        static string RequireSource(string sourceRef, string what)
+        {
+            if (string.IsNullOrEmpty(sourceRef)) throw new ContentException($"{what} has no source reference.");
+            return sourceRef;
+        }
+
+#pragma warning disable 0649 // Assigned by JsonUtility.
+        [Serializable] class ContentFile
+        {
+            public int schemaVersion;
+            public ElementDto[] elements;
+            public CompoundDto[] compounds;
+            public ProfileDto[] profiles;
+            public CaptionDto[] captions;
+        }
+
+        [Serializable] class ElementDto { public string symbol, name, sourceRef; public int atomicNumber; public double atomicMass; }
+        [Serializable] class AtomDto { public string id, element; public double x, y, z; }
+        [Serializable] class BondDto { public string id, a, b; }
+
+        [Serializable] class CompoundDto
+        {
+            public string id, displayName, conformerUnit, behaviorProfileId, reviewState, verifiedBy, verifiedUtc;
+            public AtomDto[] atoms;
+            public BondDto[] bonds;
+            public string[] sourceRefs;
+        }
+
+        [Serializable] class PresetDto { public string id; public double temperatureK, pressurePa; }
+        [Serializable] class FactDto { public string key, kind, unit, text, conditions, sourceRef; public double value; }
+
+        [Serializable] class ProfileDto
+        {
+            public string id, kind, reviewState, verifiedBy, verifiedUtc;
+            public int version;
+            public double minTemperatureK, maxTemperatureK, pressurePa, transitionTemperatureK, transitionBandK;
+            public PresetDto[] presets;
+            public FactDto[] facts;
+            public string[] sourceRefs;
+        }
+
+        [Serializable] class CaptionDto { public string step, text; }
+#pragma warning restore 0649
+    }
+}

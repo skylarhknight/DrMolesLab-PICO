@@ -1,0 +1,84 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+namespace DrMole.Presentation
+{
+    // Poke-to-press button. The pressable face points along local -Z (toward the user); pokes travel +Z.
+    public sealed class PokeButton : MonoBehaviour
+    {
+        const float Cooldown = 0.35f;
+
+        public event Action Pressed;
+
+        TextMeshPro _label;
+        Renderer _renderer;
+        Material _normal;
+        Material _hover;
+        float _lastPress = -10f;
+        XRSimpleInteractable _interactable;
+
+        public static PokeButton Create(string name, Transform parent, Vector3 localPos, Vector2 size, string text,
+            LabTheme theme)
+        {
+            var root = Shapes.Empty(name, parent, localPos);
+            root.SetActive(false);
+            var cap = Shapes.Primitive(PrimitiveType.Cube, "Cap", root.transform, Vector3.zero,
+                new Vector3(size.x, size.y, 0.02f), theme.button, keepCollider: true);
+
+            var button = root.AddComponent<PokeButton>();
+            button._renderer = cap.GetComponent<Renderer>();
+            button._normal = theme.button;
+            button._hover = theme.hover;
+            button._label = Shapes.Label("Label", root.transform, new Vector3(0, 0, -0.0115f), text, 0.12f, size.x * 0.95f);
+
+            var interactable = root.AddComponent<XRSimpleInteractable>();
+            interactable.colliders.Add(cap.GetComponent<Collider>());
+            button._interactable = interactable;
+
+            var filter = root.AddComponent<XRPokeFilter>();
+            filter.pokeCollider = cap.GetComponent<Collider>();
+            filter.pokeInteractable = interactable;
+
+            root.SetActive(true);
+            return button;
+        }
+
+        void OnEnable()
+        {
+            if (_interactable == null) _interactable = GetComponent<XRSimpleInteractable>();
+            _interactable.selectEntered.AddListener(OnSelect);
+            _interactable.hoverEntered.AddListener(OnHoverEnter);
+            _interactable.hoverExited.AddListener(OnHoverExit);
+        }
+
+        void OnDisable()
+        {
+            _interactable.selectEntered.RemoveListener(OnSelect);
+            _interactable.hoverEntered.RemoveListener(OnHoverEnter);
+            _interactable.hoverExited.RemoveListener(OnHoverExit);
+        }
+
+        public string Text
+        {
+            get => _label.text;
+            set => _label.text = value;
+        }
+
+        void OnHoverEnter(HoverEnterEventArgs _) { if (_renderer != null && _hover != null) _renderer.sharedMaterial = _hover; }
+        void OnHoverExit(HoverExitEventArgs _) { if (_renderer != null) _renderer.sharedMaterial = _normal; }
+
+        void OnSelect(SelectEnterEventArgs _) => Press();
+
+        // Also used by editor smoke tests.
+        public void Press()
+        {
+            if (Time.unscaledTime - _lastPress < Cooldown) return;
+            _lastPress = Time.unscaledTime;
+            Pressed?.Invoke();
+        }
+    }
+}

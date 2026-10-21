@@ -4,3 +4,6 @@ Logs/
 *.csproj
 *.slnx
 .vscode/
+artifacts/
+*.keystore
+*.jks

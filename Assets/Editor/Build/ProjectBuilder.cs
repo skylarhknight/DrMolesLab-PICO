@@ -17,6 +17,9 @@ public static class ProjectBuilder
     const string OpenXRLoader = "UnityEngine.XR.OpenXR.OpenXRLoader";
     const string PicoAppId = "com.drmoleslab.pico";
     const string QuestAppId = "com.drmoleslab.quest";
+    // Meta requires immersive Quest apps to target Android 14 (SDK 34; accepted range 32-34).
+    // PICO keeps the project's Auto target.
+    const AndroidSdkVersions QuestTargetSdk = AndroidSdkVersions.AndroidApiLevel34;
 
     readonly struct TargetConfig
     {
@@ -30,8 +33,23 @@ public static class ProjectBuilder
     static readonly TargetConfig Pico = new TargetConfig("pico", PicoAppId, PicoLoader, OpenXRLoader);
     static readonly TargetConfig Quest = new TargetConfig("quest", QuestAppId, OpenXRLoader, PicoLoader);
 
-    public static void BuildPico() => Build(Pico);
-    public static void BuildQuest() => Build(Quest);
+    public static void BuildPico() => Run(Pico);
+    public static void BuildQuest() => Run(Quest);
+
+    // `unity build` reported exit code 0 for a failed build, so batch runs exit non-zero explicitly.
+    static void Run(TargetConfig target)
+    {
+        try
+        {
+            Build(target);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[{target.Name}] build failed: {e.Message}");
+            if (Application.isBatchMode) EditorApplication.Exit(1);
+            throw;
+        }
+    }
 
     static void Build(TargetConfig target)
     {
@@ -46,6 +64,7 @@ public static class ProjectBuilder
 
         // Snapshot so the project returns to its PICO-first state whatever happens.
         string prevAppId = PlayerSettings.GetApplicationIdentifier(namedTarget);
+        var prevTargetSdk = PlayerSettings.Android.targetSdkVersion;
         bool prevPicoLoader = HasLoader(settings, PicoLoader);
         bool prevOpenXRLoader = HasLoader(settings, OpenXRLoader);
 
@@ -55,10 +74,16 @@ public static class ProjectBuilder
             if (!XRPackageMetadataStore.AssignLoader(settings, target.Loader, group))
                 throw new BuildFailedException($"Could not enable XR loader {target.Loader} for {target.Name}.");
             PlayerSettings.SetApplicationIdentifier(namedTarget, target.AppId);
+            if (target.Name == "pico") DrMole.Editor.QuestXRSetup.ResetMetaManifest();
             ApplySigning();
 
             if (target.Name == "quest")
-                Debug.LogWarning("Quest build: Meta/OpenXR features and manifest are not yet verified (docs/BUILD_AND_TEST.md T9).");
+            {
+                PlayerSettings.Android.targetSdkVersion = QuestTargetSdk;
+                var missing = DrMole.Editor.QuestXRSetup.Configure();
+                if (missing.Count > 0)
+                    throw new BuildFailedException("Quest OpenXR features missing: " + string.Join(", ", missing));
+            }
 
             Directory.CreateDirectory(Path.GetDirectoryName(output) ?? ".");
             var options = new BuildPlayerOptions
@@ -82,6 +107,8 @@ public static class ProjectBuilder
             if (prevPicoLoader) XRPackageMetadataStore.AssignLoader(settings, PicoLoader, group);
             if (prevOpenXRLoader) XRPackageMetadataStore.AssignLoader(settings, OpenXRLoader, group);
             PlayerSettings.SetApplicationIdentifier(namedTarget, prevAppId);
+            PlayerSettings.Android.targetSdkVersion = prevTargetSdk;
+            DrMole.Editor.QuestXRSetup.ResetMetaManifest();
             EditorUtility.SetDirty(XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(group));
             AssetDatabase.SaveAssets();
         }

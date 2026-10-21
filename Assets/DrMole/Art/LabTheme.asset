@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e166f382cc48a4265ac4cad0c3329922, type: 3}
+  m_Name: LabTheme
+  m_EditorClassIdentifier: DrMole.Presentation::DrMole.Presentation.LabTheme
+  atomH: {fileID: 2100000, guid: 9f8e7ea1fe9f7466b9c7f29900086fef, type: 2}
+  atomC: {fileID: 2100000, guid: e22d8a5d51f7640c4980dc6dd0550d2c, type: 2}
+  atomO: {fileID: 2100000, guid: bad22989b4f66439b9433b179a4f4026, type: 2}
+  bond: {fileID: 2100000, guid: 335339ae2144347008e573b26606566e, type: 2}
+  ghostBond: {fileID: 2100000, guid: c78263474168d44b0abd27d4edd9450a, type: 2}
+  detachHighlight: {fileID: 2100000, guid: fa0003608a16640f5af71b516e308724, type: 2}
+  hover: {fileID: 2100000, guid: 914ff6b771b1a49a1b032075a4fd52ce, type: 2}
+  bench: {fileID: 2100000, guid: 122dc7155869c4a159a465fa22905926, type: 2}
+  trim: {fileID: 2100000, guid: ab17a3bc7c0974122ab907291a12364a, type: 2}
+  enamel: {fileID: 2100000, guid: 2ab14252cadb0400abe6fdbeee6a3c30, type: 2}
+  button: {fileID: 2100000, guid: 78f08759c15374d8bb45576e8bdb33ff, type: 2}
+  glass: {fileID: 2100000, guid: b7506b0dad26545c5ba7a1ddeb2ccb8b, type: 2}
+  liquid: {fileID: 2100000, guid: 6f99ec5317dab4575b4ca07ea447fe5e, type: 2}
+  lensMask: {fileID: 2100000, guid: 260c88a04b6db4a63b50532bb1fb882a, type: 2}
+  revealO: {fileID: 2100000, guid: 753e80fdcb04e476eb6b35a4a7c37c67, type: 2}
+  revealH: {fileID: 2100000, guid: 7c88de898c3994e7c863e67f24c1e986, type: 2}
+  revealBond: {fileID: 2100000, guid: 3be07421f0c9b4e3799983282dd529c9, type: 2}
+  revealHighlight: {fileID: 2100000, guid: 795ca2c1db1fb45a9945651e25d2f9bf, type: 2}
+  tether: {fileID: 2100000, guid: 3b18cb9682a674957b93fca5b54fbb12, type: 2}

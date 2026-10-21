@@ -21,7 +21,7 @@ Success: users can act without coaching and explain what changed after the exper
 | F02 | Atom Cabinet | H/C/O dispensing rack; inspect element cards. Broader periodic table is reference-only and visibly distinguishes unavailable elements. |
 | F03 | Model construction | Join, detach, move, inspect, undo, and reset. Incomplete or unsupported structures remain editable. |
 | F04 | Matter Maker | Generate a separate material sample from a recognized connected model. Explain model-to-sample generation, not real synthesis. |
-| F05 | Thermal chamber | Authored, reversible water liquid/vapor demonstration within reviewed conditions. Temperature and pressure assumptions stay visible. |
+| F05 | Thermal chamber | Authored, reversible water liquid/vapor demonstration within source-verified conditions. Temperature and pressure assumptions stay visible. |
 | F06 | Why Lens | Spatially reveal representative molecules; pluck one enlarged read-only inspection copy, then return it. |
 | F07 | Same atoms, different structure | Compare ethanol and dimethyl ether using prepared editable models, an unchanged atom inventory, and separate samples. |
 | F08 | Discovery Cabinet | Save and reopen an experiment/comparison locally, including models, conditions, observation, and sources. |
@@ -35,7 +35,7 @@ bonds. Working connection limits are H=1, C=4, O=2 within this limited model, no
 valence or stability rule. No automatic hydrogen creation, ions, radicals, or bond-energy inference.
 
 CHEM02: Recognize structures by labeled connectivity, never formula alone. A recognized
-structure still needs a reviewed behavior profile before it can generate a sample.
+structure still needs a behavior profile (Verified for release builds) before it can generate a sample.
 An unsupported graph is not necessarily chemically impossible or unstable.
 
 CHEM03: Water's molecules remain intact during liquid/vapor changes. Evaporation can occur
@@ -49,7 +49,8 @@ converting an existing material sample. [S11, S12](SOURCES.xml)
 
 CHEM05: Keep intramolecular bonds visually distinct from intermolecular attractions. Never
 present an incomplete structure as an explosion trigger. All property values, geometry,
-units, conditions, and teaching claims require provenance and review.
+units, conditions, and teaching claims require provenance and verification against reliable
+sources (CONTRACTS `<content_verification>`).
 </chemistry_invariants>
 
 <scope_boundary>

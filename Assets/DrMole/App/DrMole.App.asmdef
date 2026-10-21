@@ -1,0 +1,25 @@
+{
+    "name": "DrMole.App",
+    "rootNamespace": "DrMole.App",
+    "references": [
+        "DrMole.Domain",
+        "DrMole.Application",
+        "DrMole.Interaction",
+        "DrMole.Content",
+        "DrMole.Presentation",
+        "DrMole.Platform.Common",
+        "DrMole.Platform.Pico",
+        "DrMole.Platform.Quest",
+        "Unity.XR.Management",
+        "Unity.XR.CoreUtils"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

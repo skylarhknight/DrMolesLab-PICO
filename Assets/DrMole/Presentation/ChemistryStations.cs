@@ -1,0 +1,422 @@
+using System;
+using System.Collections.Generic;
+using DrMole.Application;
+using DrMole.Domain;
+using TMPro;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+namespace DrMole.Presentation
+{
+    // F04: generate a separate sample from one recognized connected model on the pad.
+    public sealed class MatterMaker : MonoBehaviour
+    {
+        const string Preset = "room";
+
+        LabContext _ctx;
+        Transform _padTop;
+        TextMeshPro _status;
+
+        public static MatterMaker Create(LabContext ctx, Transform bench, Vector3 localPos)
+        {
+            var go = Shapes.Empty("Matter Maker", bench, localPos);
+            var maker = go.AddComponent<MatterMaker>();
+            maker._ctx = ctx;
+            Shapes.Primitive(PrimitiveType.Cylinder, "Pad", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.14f, 0.005f, 0.14f), ctx.Theme.enamel);
+            Shapes.Primitive(PrimitiveType.Cylinder, "Pad Ring", go.transform, new Vector3(0, 0.002f, 0), new Vector3(0.155f, 0.003f, 0.155f), ctx.Theme.trim);
+            maker._padTop = Shapes.Empty("Pad Top", go.transform, new Vector3(0, 0.06f, 0)).transform;
+            Shapes.Label("Title", go.transform, new Vector3(0, 0.012f, -0.09f), "Matter Maker", 0.1f, 0.2f);
+            var make = PokeButton.Create("Make", go.transform, new Vector3(0, 0.03f, -0.115f), new Vector2(0.08f, 0.035f), "Make sample", ctx.Theme);
+            make.Pressed += maker.Make;
+            maker._status = Shapes.Label("Status", go.transform, new Vector3(0, 0.08f, -0.11f), "Place a model on the pad.", 0.08f, 0.2f);
+            return maker;
+        }
+
+        void Make()
+        {
+            var model = _ctx.Workspace.ModelNear(_padTop.position, 0.1f);
+            if (model == null)
+            {
+                _status.text = "Place one connected model on the pad.";
+                return;
+            }
+            var component = _ctx.Editor.Current.ComponentOf(model.Atoms[0].AtomId);
+            var previous = new List<string>();
+            foreach (var s in _ctx.Samples.Samples) previous.Add(s.Id);
+
+            var result = _ctx.Samples.Create(component, Preset);
+            if (!result.Ok)
+            {
+                _status.text = result.Detail;
+                return;
+            }
+            // One chamber: the new sample replaces older ones. The model stays editable on the pad.
+            foreach (var id in previous) _ctx.Samples.Remove(id);
+            var compound = _ctx.Content.Catalog.Find(result.Sample.CompoundId);
+            _status.text = $"Made a {compound.DisplayName.ToLowerInvariant()} sample from your model.\n<size=70%>A model-to-sample step, not real synthesis.</size>";
+        }
+    }
+
+    // F05: authored, reversible liquid/vapor demonstration at fixed pressure.
+    public sealed class ThermalChamber : MonoBehaviour
+    {
+        public const float Radius = 0.06f;
+        public const float Height = 0.18f;
+        const float TransitionRate = 0.35f; // authored progress per second, labeled not to scale
+
+        LabContext _ctx;
+        Transform _liquid;
+        TextMeshPro _readout;
+        TemperatureDial _dial;
+        string _sampleId;
+        float _progress;
+
+        public MoleculeField Field { get; private set; }
+        public Vector3 Center => transform.position + transform.up * (Height / 2f);
+        public SampleSnapshot Sample => _ctx.Samples.Find(_sampleId);
+
+        public static ThermalChamber Create(LabContext ctx, Transform bench, Vector3 localPos, Vector3 dialLocalPos)
+        {
+            var go = Shapes.Empty("Thermal Chamber", bench, localPos);
+            var chamber = go.AddComponent<ThermalChamber>();
+            chamber._ctx = ctx;
+            Shapes.Primitive(PrimitiveType.Cylinder, "Base", go.transform, new Vector3(0, 0.006f, 0), new Vector3(Radius * 2.4f, 0.006f, Radius * 2.4f), ctx.Theme.trim);
+            chamber._liquid = Shapes.Primitive(PrimitiveType.Cylinder, "Liquid", go.transform, new Vector3(0, 0.012f, 0),
+                new Vector3(Radius * 1.9f, 0.001f, Radius * 1.9f), ctx.Theme.liquid).transform;
+            Shapes.Primitive(PrimitiveType.Cylinder, "Glass", go.transform, new Vector3(0, Height / 2f + 0.012f, 0),
+                new Vector3(Radius * 2f, Height / 2f, Radius * 2f), ctx.Theme.glass);
+            Shapes.Primitive(PrimitiveType.Cylinder, "Lid", go.transform, new Vector3(0, Height + 0.014f, 0), new Vector3(Radius * 2.2f, 0.004f, Radius * 2.2f), ctx.Theme.trim);
+
+            chamber.Field = MoleculeField.Create(ctx, go.transform, chamber);
+            chamber._readout = Shapes.Label("Readout", go.transform, new Vector3(0, Height + 0.07f, 0), "", 0.085f, 0.24f);
+
+            var dialGo = Shapes.Empty("Dial Mount", bench, dialLocalPos);
+            chamber._dial = TemperatureDial.Create(ctx, dialGo.transform);
+            chamber._dial.ValueChanged += chamber.OnDial;
+
+            ctx.Samples.SampleChanged += chamber.OnSampleChanged;
+            chamber.Refresh();
+            return chamber;
+        }
+
+        void OnDestroy()
+        {
+            if (_ctx != null) _ctx.Samples.SampleChanged -= OnSampleChanged;
+        }
+
+        void OnSampleChanged(string id)
+        {
+            if (_ctx.Samples.Find(_sampleId) == null)
+            {
+                _sampleId = null;
+                foreach (var s in _ctx.Samples.Samples) { _sampleId = s.Id; break; }
+            }
+            if (_ctx.Samples.Find(id) != null && id != _sampleId) _sampleId = id;
+            Refresh();
+        }
+
+        void OnDial(double kelvin)
+        {
+            if (_sampleId == null) return;
+            var result = _ctx.Samples.SetTemperature(_sampleId, kelvin);
+            if (!result.Ok) _readout.text = result.Detail;
+        }
+
+        void Refresh()
+        {
+            var sample = Sample;
+            var profile = _ctx.Samples.ProfileFor(sample);
+            _dial.Interactable = sample != null && profile != null;
+            if (sample == null || profile == null)
+            {
+                _readout.text = "Thermal chamber\n<size=80%>Empty: make a sample first.</size>";
+                return;
+            }
+            _dial.Configure(profile.MinTemperatureK, profile.MaxTemperatureK, sample.Conditions.TemperatureK);
+            var c = sample.Conditions;
+            string state;
+            switch (sample.BehaviorState.Phase)
+            {
+                case Phase.Liquid: state = "Liquid. Some surface molecules escape: evaporation."; break;
+                case Phase.Boiling: state = "Boiling: liquid and vapor together."; break;
+                default: state = "Water vapor (gas): molecules far apart."; break;
+            }
+            var name = _ctx.Content.Catalog.Find(sample.CompoundId)?.DisplayName ?? sample.CompoundId;
+            _readout.text = $"<b>{name} sample</b>\n{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\n" +
+                            $"Pressure fixed at {c.PressurePa / 1000.0:0.000} kPa\n{state}\n" +
+                            "<size=65%>Molecules stay intact. Motion sped up, not to scale.</size>";
+        }
+
+        void Update()
+        {
+            var sample = Sample;
+            float target = 0f;
+            bool evaporating = false;
+            if (sample != null)
+            {
+                switch (sample.BehaviorState.Phase)
+                {
+                    case Phase.Liquid: target = 0f; break;
+                    case Phase.Boiling: target = 0.5f; break;
+                    default: target = 1f; break;
+                }
+                evaporating = sample.BehaviorState.Evaporating;
+            }
+            _progress = Mathf.MoveTowards(_progress, target, TransitionRate * Time.deltaTime);
+            float level = sample == null ? 0f : (1f - _progress) * 0.06f;
+            _liquid.gameObject.SetActive(level > 0.001f);
+            _liquid.localScale = new Vector3(Radius * 1.9f, Mathf.Max(level, 0.001f) / 2f, Radius * 1.9f);
+            _liquid.localPosition = new Vector3(0, 0.012f + level / 2f, 0);
+            Field.SetState(sample != null, _progress, evaporating, level);
+        }
+    }
+
+    // Large constrained grab-and-turn dial. 270 degrees spans the profile's range.
+    public sealed class TemperatureDial : MonoBehaviour
+    {
+        const float SweepDegrees = 270f;
+
+        public event Action<double> ValueChanged;
+
+        XRSimpleInteractable _interactable;
+        Transform _knob;
+        IXRSelectInteractor _interactor;
+        double _min = 283.15, _max = 383.15, _value = 298.15, _startValue;
+        float _startAngle;
+        double _lastSent;
+
+        public bool Interactable
+        {
+            get => _interactable.enabled;
+            set => _interactable.enabled = value;
+        }
+
+        public static TemperatureDial Create(LabContext ctx, Transform parent)
+        {
+            var go = Shapes.Empty("Temperature Dial", parent, Vector3.zero);
+            go.SetActive(false);
+            var dial = go.AddComponent<TemperatureDial>();
+            // Face the user: the knob's flat face points along local -Z.
+            dial._knob = Shapes.Primitive(PrimitiveType.Cylinder, "Knob", go.transform, Vector3.zero,
+                new Vector3(0.09f, 0.015f, 0.09f), ctx.Theme.trim, keepCollider: true).transform;
+            dial._knob.localRotation = Quaternion.Euler(-90f, 0, 0);
+            Shapes.Primitive(PrimitiveType.Cube, "Pointer", dial._knob, new Vector3(0, 1.05f, 0.3f), new Vector3(0.08f, 0.1f, 0.4f), ctx.Theme.button);
+            Shapes.Label("Dial Label", go.transform, new Vector3(0, -0.07f, -0.02f), "Temperature: grab and turn", 0.08f, 0.2f);
+            Shapes.Label("Cold", go.transform, new Vector3(-0.06f, -0.045f, -0.02f), "cold", 0.07f, 0.06f);
+            Shapes.Label("Hot", go.transform, new Vector3(0.06f, -0.045f, -0.02f), "hot", 0.07f, 0.06f);
+
+            dial._interactable = go.AddComponent<XRSimpleInteractable>();
+            dial._interactable.colliders.Add(dial._knob.GetComponent<Collider>());
+            dial._interactable.selectEntered.AddListener(dial.OnSelect);
+            dial._interactable.selectExited.AddListener(_ => dial._interactor = null);
+            go.SetActive(true);
+            return dial;
+        }
+
+        public void Configure(double min, double max, double value)
+        {
+            _min = min;
+            _max = max;
+            if (_interactor == null) _value = value;
+            ApplyVisual();
+        }
+
+        void OnSelect(SelectEnterEventArgs args)
+        {
+            _interactor = args.interactorObject;
+            _startAngle = HandAngle();
+            _startValue = _value;
+        }
+
+        float HandAngle()
+        {
+            var attach = _interactor.GetAttachTransform(_interactable);
+            var local = transform.InverseTransformPoint(attach.position);
+            return Mathf.Atan2(local.y, local.x) * Mathf.Rad2Deg;
+        }
+
+        void Update()
+        {
+            if (_interactor == null) return;
+            // Clockwise as seen by the user raises temperature.
+            float delta = -Mathf.DeltaAngle(_startAngle, HandAngle());
+            _value = Math.Max(_min, Math.Min(_max, _startValue + delta / SweepDegrees * (_max - _min)));
+            _value = Math.Round(_value * 2.0) / 2.0;
+            ApplyVisual();
+            if (Math.Abs(_value - _lastSent) >= 0.5)
+            {
+                _lastSent = _value;
+                ValueChanged?.Invoke(_value);
+            }
+        }
+
+        void ApplyVisual()
+        {
+            float t = (float)((_value - _min) / (_max - _min));
+            // Unity rotates clockwise about +Z as seen by the user, so the pointer sweeps cold (lower left) to hot (lower right).
+            _knob.localRotation = Quaternion.Euler(0, 0, -SweepDegrees / 2f + t * SweepDegrees) * Quaternion.Euler(-90f, 0, 0);
+        }
+    }
+
+    // Pooled representative water molecules, drawn only through the Why Lens (stencil).
+    // Molecules always stay intact; only their spacing and speed change (CHEM03).
+    public sealed class MoleculeField : MonoBehaviour
+    {
+        const int Count = 18;
+
+        sealed class Molecule
+        {
+            public Transform View;
+            public Vector3 Position;
+            public Vector3 Velocity;
+            public Vector3 Spin;
+            public bool InVapor;
+            public float EscapeTimer;
+        }
+
+        readonly List<Molecule> _molecules = new List<Molecule>();
+        System.Random _random = new System.Random(7);
+        bool _visible;
+        bool _shown = true;
+        float _progress;
+        bool _evaporating;
+        float _liquidLevel;
+
+        public Transform Representative => _molecules.Count > 0 ? _molecules[0].View : null;
+        public XRSimpleInteractable RepresentativeHandle { get; private set; }
+
+        public static MoleculeField Create(LabContext ctx, Transform parent, ThermalChamber chamber)
+        {
+            var go = Shapes.Empty("Molecule Field", parent, new Vector3(0, 0.012f, 0));
+            var field = go.AddComponent<MoleculeField>();
+            var water = ctx.Content.Catalog.Find("water");
+            for (int i = 0; i < Count; i++)
+            {
+                var view = BuildMolecule(ctx, go.transform, water, i == 0).transform;
+                var m = new Molecule { View = view, Spin = field.RandomVector(60f) };
+                m.Position = field.RandomPointIn(0.05f);
+                field._molecules.Add(m);
+            }
+
+            var handleGo = field._molecules[0].View.gameObject;
+            handleGo.SetActive(false);
+            var collider = handleGo.AddComponent<SphereCollider>();
+            collider.radius = 0.02f / Mathf.Max(handleGo.transform.lossyScale.x, 1e-4f);
+            field.RepresentativeHandle = handleGo.AddComponent<XRSimpleInteractable>();
+            field.RepresentativeHandle.colliders.Add(collider);
+            field.RepresentativeHandle.enabled = false;
+            handleGo.SetActive(true);
+            return field;
+        }
+
+        static GameObject BuildMolecule(LabContext ctx, Transform parent, CompoundDefinition water, bool highlight)
+        {
+            var go = Shapes.Empty(highlight ? "Representative Molecule" : "Molecule", parent);
+            const float scale = 0.012f; // meters per angstrom for lens particles; illustrative
+            var positions = new Dictionary<string, Vector3>();
+            foreach (var atom in water.Graph.Atoms)
+            {
+                var p = water.Conformer.Positions[atom.Id];
+                var local = new Vector3((float)p.X, (float)p.Y, (float)p.Z) * scale;
+                positions[atom.Id] = local;
+                var mat = highlight && atom.Element == Element.O ? ctx.Theme.revealHighlight
+                    : atom.Element == Element.O ? ctx.Theme.revealO : ctx.Theme.revealH;
+                float r = atom.Element == Element.H ? 0.0035f : 0.0055f;
+                Shapes.Primitive(PrimitiveType.Sphere, atom.Element.ToString(), go.transform, local, Vector3.one * r * 2f, mat);
+            }
+            foreach (var bond in water.Graph.Bonds)
+            {
+                var cyl = Shapes.Primitive(PrimitiveType.Cylinder, "Bond", go.transform, Vector3.zero, Vector3.one, ctx.Theme.revealBond).transform;
+                var a = positions[bond.AtomA];
+                var b = positions[bond.AtomB];
+                cyl.localPosition = (a + b) / 2f;
+                cyl.localRotation = Quaternion.FromToRotation(Vector3.up, (b - a).normalized);
+                cyl.localScale = new Vector3(0.002f, (b - a).magnitude / 2f, 0.002f);
+            }
+            return go;
+        }
+
+        public void SetState(bool visible, float progress, bool evaporating, float liquidLevel)
+        {
+            _visible = visible;
+            _progress = progress;
+            _evaporating = evaporating;
+            _liquidLevel = liquidLevel;
+        }
+
+        void Update()
+        {
+            if (_shown != _visible)
+            {
+                _shown = _visible;
+                foreach (var m in _molecules) m.View.gameObject.SetActive(_visible);
+            }
+            if (!_visible) return;
+
+            float dt = Time.deltaTime;
+            int vaporTarget = Mathf.RoundToInt(_progress * Count);
+            int vaporCount = 0;
+            foreach (var m in _molecules) if (m.InVapor) vaporCount++;
+
+            // Authored balance between liquid and vapor populations; keep the representative in view.
+            for (int i = 1; i < _molecules.Count && vaporCount != vaporTarget; i++)
+            {
+                var m = _molecules[i];
+                if (vaporCount < vaporTarget && !m.InVapor) { m.InVapor = true; m.Velocity = RandomVector(0.08f); vaporCount++; }
+                else if (vaporCount > vaporTarget && m.InVapor && m.EscapeTimer <= 0f) { m.InVapor = false; vaporCount--; }
+            }
+
+            float liquidTop = Mathf.Max(_liquidLevel, 0.012f);
+            for (int i = 0; i < _molecules.Count; i++)
+            {
+                var m = _molecules[i];
+                // Evaporation below boiling: an occasional surface molecule escapes, then returns.
+                if (_evaporating && !m.InVapor && m.EscapeTimer <= 0f && _random.NextDouble() < 0.15 * dt)
+                {
+                    m.InVapor = true;
+                    m.EscapeTimer = 2.5f;
+                    m.Velocity = new Vector3(0, 0.05f, 0) + RandomVector(0.02f);
+                }
+                if (m.EscapeTimer > 0f)
+                {
+                    m.EscapeTimer -= dt;
+                    if (m.EscapeTimer <= 0f && i >= vaporTarget) m.InVapor = false;
+                }
+
+                float speed = m.InVapor ? 0.08f : 0.012f;
+                m.Velocity += RandomVector(speed * 2f) * dt;
+                m.Velocity = Vector3.ClampMagnitude(m.Velocity, speed);
+                m.Position += m.Velocity * dt;
+
+                float top = m.InVapor ? ThermalChamber.Height - 0.01f : liquidTop;
+                float bottom = 0.006f;
+                if (m.Position.y > top) { m.Position.y = top; m.Velocity.y = -Mathf.Abs(m.Velocity.y); }
+                if (m.Position.y < bottom) { m.Position.y = bottom; m.Velocity.y = Mathf.Abs(m.Velocity.y); }
+                var flat = new Vector2(m.Position.x, m.Position.z);
+                float maxR = ThermalChamber.Radius - 0.01f;
+                if (flat.magnitude > maxR)
+                {
+                    flat = flat.normalized * maxR;
+                    m.Position.x = flat.x;
+                    m.Position.z = flat.y;
+                    m.Velocity = Vector3.Reflect(m.Velocity, new Vector3(flat.x, 0, flat.y).normalized);
+                }
+
+                m.View.localPosition = m.Position;
+                m.View.localRotation *= Quaternion.Euler(m.Spin * dt);
+            }
+        }
+
+        Vector3 RandomPointIn(float height)
+        {
+            float a = (float)(_random.NextDouble() * Math.PI * 2);
+            float r = (float)Math.Sqrt(_random.NextDouble()) * (ThermalChamber.Radius - 0.012f);
+            return new Vector3(Mathf.Cos(a) * r, 0.006f + (float)_random.NextDouble() * height, Mathf.Sin(a) * r);
+        }
+
+        Vector3 RandomVector(float magnitude) =>
+            new Vector3((float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f) * 2f * magnitude;
+    }
+}

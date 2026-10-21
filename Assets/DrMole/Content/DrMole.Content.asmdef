@@ -1,0 +1,17 @@
+{
+    "name": "DrMole.Content",
+    "rootNamespace": "DrMole.Content",
+    "references": [
+        "DrMole.Domain",
+        "DrMole.Application"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

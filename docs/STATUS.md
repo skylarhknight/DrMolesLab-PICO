@@ -1,9 +1,11 @@
 # Status and decisions
 
 <summary>
-Revised 2026-10-20. Confirmed: custom CLI, PICO primary, Meta Quest build compatibility.
-No application source, CLI definition, or device evidence was supplied for this revision.
-Implementation is UNASSESSED, not presumed unstarted; preserve existing repository progress.
+Revised 2026-10-20. Confirmed: custom CLI, PICO primary, Meta Quest build compatibility,
+Meta VR Start competition entry (Quest judged build due 2026-11-18). Repository has a configured
+Unity XR rig, M0-M2 water-loop code, dev and release-config APKs for both targets, emulator smoke
+results, and no device evidence.
+First vertical slice = S0 close-out + S1 + S2 (water loop), frozen 2026-11-16. See roadmap.
 </summary>
 
 <confirmed>
@@ -25,21 +27,59 @@ Build profiles and capability requirements are owned by INTEGRATIONS and BUILD_A
 
 | Slice | Scope | Gate from BUILD_AND_TEST | Evidence state |
 | --- | --- | --- | --- |
-| S0 | Discover CLI/stack; record target profiles; one hands interactable | PICO T0; T9 configuration/build isolation; record Quest T0 gaps | UNASSESSED |
-| S1 | F01-F03: placement and water construction | Shared T1; PICO T2/T6; repeat T9 after platform changes | UNASSESSED |
-| S2 | F04-F06: sample, thermal behavior, lens | T3; PICO T6/T7; Quest build regression | UNASSESSED |
-| S3 | F07-F09: comparison, notebook, guidance | T4/T5; PICO T6; Quest build regression | UNASSESSED |
-| S4 | Content freeze, portability, usability, release | T0-T9 for each advertised target; conditional submission checks | UNASSESSED |
+| S0 | Discover CLI/stack; record target profiles; one hands interactable | PICO T0; T9 configuration/build isolation; record Quest T0 gaps | IN_PROGRESS: CLI test/build verified, both APKs build, T9 config/package isolation checked; device T0 NOT_RUN |
+| S1 | F01-F03: placement and water construction | Shared T1; PICO T2/T6; repeat T9 after platform changes | IN_PROGRESS: implemented; T1 passed (EditMode); T2/T6 NOT_RUN |
+| S2 | F04-F06: sample, thermal behavior, lens | T3; PICO T6/T7; Quest build regression | IN_PROGRESS: implemented; T3 unit passed; Quest build passes; device/stereo lens NOT_RUN |
+| S3 | F07-F09: comparison, notebook, guidance | T4/T5; PICO T6; Quest build regression | NOT_STARTED |
+| S4 | Content freeze, portability, usability, release | T0-T9 for each advertised target; conditional submission checks | NOT_STARTED |
 
+Reconciled with code 2026-10-20 (end of day): M0-M2 code exists under `Assets/DrMole/`; 47 EditMode
+tests pass. Nothing has run on a headset. Emulator results are in `artifacts/pico/verification.md`.
 </delivery_order>
+
+<roadmap>
+First vertical slice: place bench → take H/O → build water → generate sample → turn thermal
+dial (liquid↔vapor) → Why Lens pluck/return (EXPERIENCE 0:00-2:15). Because of D01, Quest is a
+parallel delivery track with device gates, not only a T9 isolation check. PICO stays primary.
+Dates are targets; record slips as dated updates.
+
+| Milestone | Window | Scope | Exit gate |
+| --- | --- | --- | --- |
+| M0 = S0 close-out | 10-20 → 10-23 | Doc fixes; EditMode test runner via CLI; first PICO dev APK via `ProjectBuilder.BuildPico`; emulator install/launch; Quest OpenXR loader + Meta Quest, hand tracking subsystem, hand-tracking aim, passthrough via installed Meta XR Core SDK; first Quest dev APK | One passing test through CLI; both APKs build; merged manifests/libs inspected (T9) |
+| M1 = S1 | 10-23 → 11-02 | Domain graph + GraphEditor + CHEM01 + labeled recognition; water definition (Draft); manual bench placement; H/O/C cabinet; join/move/detach/undo/reset with preview/commit | T1 green; PICO build + emulator smoke; Quest build regression + T9 |
+| M2 = S2 | 11-02 → 11-11 | Water behavior profile; Matter Maker; thermal dial; Why Lens (verify both eyes); minimal skippable caption guidance (F09 subset, needed for judges) | T3 green; both builds; first Quest device run of full loop (T0/T2) |
+| M3 = harden + submit | 11-11 → 11-18 | Quest T0/T2/T6 subset/T7; perf pass; source verification flips water content to Verified; release signing; `Competition` channel upload, access link, <3 min video | Submission frozen 11-16; submitted before 2026-11-18 12:00 PST |
+
+Unity mapping of ARCHITECTURE modules is recorded in ARCHITECTURE `<layout>`.
+Storage/F08 and F07 comparison are outside this slice (S3).
+
+Blockers to resolve during the slice:
+- Quest hardware: team has a Quest for later testing (2026-10-20). Needed in hand by M2
+  (first full-loop Quest run) at the latest; confirm model is Quest 3/3S (judging hardware).
+- PICO: local iteration on emulator; device gates run by an external tester with hardware.
+  Their results count as device evidence only with headset model/OS, build hash and logs recorded.
+- Meta developer account/app for the `Competition` release channel.
+- PICO SDK crash (emulator-observed, development builds only): `PXR_Loader` log-level-change
+  handler calls `PLog.d` -> `Time.frameCount` off the Unity main thread -> SIGABRT. Triggered when
+  the system raises the Unity log level (pre-display diagnostic, bug reports). Release builds skip
+  Unity's thread check and survive (2026-10-20). Upstream report draft:
+  `artifacts/pico/upstream-plog-crash.md` (one-line fix: `showFrameCount: false`). Package tracks
+  `#main`; report upstream or pin a fixed revision. External tester should run release builds.
+- PICO emulator: app's VST state never reaches active, so passthrough runs cannot be inspected
+  there. Interaction (T2) on the emulator is untested.
+- Release keystores by M3 (dev builds use debug signing). Owner: user; created outside the repo
+  (BUILD_AND_TEST Package/release row). Quest uploads must keep the same key for every version.
+- M3 items needing the user: Quest 3/3S device runs (T0/T2/T6/T7), Meta developer app +
+  `Competition` channel upload and access link, <3 min public video, description/track/division.
+</roadmap>
 
 <open_decisions>
 
 | ID | Decision | Resolution needed |
 | --- | --- | --- |
-| D01 | Competition participation, category, division | Confirm current submission intent/history; apply only the relevant release checklist. |
+| D01 | Competition participation, category, division | PARTIAL: entering (2026-10-20). Category/division, eligibility and Meta developer app still to confirm. |
 | D02 | Existing CLI, stack, target identities and pins | Discover command/config paths; fill BUILD_AND_TEST command mapping and INTEGRATIONS compatibility record. |
-| D03 | Chemistry content approval | Review data, geometry, and teaching text before experiments are release-ready. |
+| D03 | Chemistry content approval | RESOLVED 2026-10-20: verify against reliable sources (CONTRACTS `<content_verification>`), no human reviewer. Draft allowed in dev builds; release builds require Verified. |
 | D04 | Interaction tuning | Test join/detach thresholds and tracking recovery on each target; do not assume shared thresholds. |
 | D05 | Supported hardware and capability floors | Name exact headsets/OS, verify hands/passthrough, choose supported render rates, record surface fallback. |
 
@@ -54,7 +94,7 @@ Append material decisions as `date | ID | decision | evidence/reason`.
 2026-10-20 | PLATFORM | Custom CLI; PICO primary; Quest build support; engine unspecified |
 Explicit user direction. Earlier Unity/Meta-only defaults are superseded, not migrated code.
 
-2026-10-20 | D02 | Unity 6000.3.25f1, PICO XR SDK (PICO-native loader), URP 17.3.0, XRI 3.4.0, XR Hands 1.7.3, Android IL2CPP ARM64, min SDK 29, app ID `com.drmoleslab.pico`; targets `pico swan`, `pico 4 ultra` |
+2026-10-20 | D02 | Unity 6000.3.25f1, PICO XR SDK (PICO-native loader), URP 17.3.0, XRI 3.4.0, XR Hands 1.7.3, Android IL2CPP ARM64, min SDK 32 (corrected from 29 on 2026-10-20 per `ProjectSettings`), app ID `com.drmoleslab.pico`; targets `pico swan`, `pico 4 ultra` |
 Source: `.pico-cli/config.json`, `Packages/manifest.json`, `ProjectSettings`. SDK packages track `#main` (unpinned). Quest build path not yet started.
 
 2026-10-20 | S0 | IN_PROGRESS: `Assets/Scenes/LabMain.unity` has XR Origin with VST, controllers, hands, grab broker |
@@ -71,6 +111,39 @@ User answer. OS/runtime versions and refresh rate not yet named. Emulator result
 
 2026-10-20 | QUEST | Intent: separate Quest build profile, kept apart from PICO. Not created |
 Unity exposes no public API to create build profiles, and `unity build --create-profile` needs the project closed in the Editor. XR loaders are per build target, not per profile, so a Quest build also needs a pre-build step that switches loader, features and app ID. Meta XR Core SDK and OpenXR packages are installed but unconfigured.
+
+2026-10-20 | QUEST | Supersedes entry above: empty `PICO`/`Quest` build profiles exist in `Assets/Settings/Build Profiles/`; `ProjectBuilder.BuildQuest` swaps loader and app ID (`com.drmoleslab.quest`) |
+Commits 87c44cc, 0b4d15b. Compiles; never run. Quest OpenXR features (Meta Quest, hands, passthrough) still unconfigured.
+
+2026-10-20 | D01 | Entering Meta VR Start Developer Competition |
+User answer. Quest 3/3S hands-only build via `Competition` channel due 2026-11-18 12:00 PST; BUILD_AND_TEST `<meta_competition_only>` now applies.
+
+2026-10-20 | SLICE | First vertical slice = S0 close-out + S1 + S2 (water loop); freeze 2026-11-16 |
+User answer. Milestones M0-M3 in `<roadmap>`.
+
+2026-10-20 | D05 | Quest available to team for later testing; PICO device testing delegated to an external tester with hardware; local PICO work on emulator |
+User answer. Exact Quest model and PICO tester's headset/OS still to record.
+
+2026-10-20 | D03 | Human chemistry review replaced by verification against reliable sources; Draft content allowed in dev builds, release builds require Verified |
+User direction. Procedure in CONTRACTS `<content_verification>`; release check to be added to `ProjectBuilder` with the content loader (M1).
+
+2026-10-20 | M0-M2 | IMPLEMENTED, device-unverified: domain/application/interaction/content + Unity presentation for the water loop |
+`Assets/DrMole/` (Domain, Application, Interaction, Content, Presentation, Platform/{Common,Pico,Quest}, App, Editor, Tests). EditMode 47/47 passed via `unity test`. Water content Verified against S14/S15/S16/S17/S18; release builds fail on Draft content (`ContentReleaseCheck`).
+
+2026-10-20 | T9 | Both dev APKs build; per-target isolation enforced |
+`VendorLibraryStrip` removes the other vendor's native plugins from each Gradle project (PICO build had duplicate `libopenxr_loader.so` from OVRPlugin). Removed Meta-generated `Assets/Plugins/Android/AndroidManifest.xml` (Quest-only entries leaked into PICO; broke build). Meta's manifest patcher runs on every Android build, so `QuestXRSetup` sets hand-tracking/passthrough config only for Quest and `ProjectBuilder` restores it. Evidence: `artifacts/{pico,quest}/verification.md`.
+
+2026-10-20 | S0 | PICO blocks Spatial Mesh, Plane Detection and Locomotion disabled via `pico_xr_*` |
+Unused in this slice; spatial blocks forced a SPATIAL_DATA prompt and drew broken magenta meshes; locomotion (move/teleport/gravity) conflicts with a tabletop MR lab (EXPERIENCE). Re-enable through the MCP tools if surface detection is promoted.
+
+2026-10-20 | PICO emulator | Installs and launches; lab builds; opaque diagnostic build renders the lab; passthrough runs abort after ~8 s (PICO SDK bug above). T0 NOT_RUN |
+Emulator PICO Swan image, Android 36. Not device verification.
+
+2026-10-20 | M3 | Local hardening done; device, signing and submission steps remain with the user |
+Quest target SDK pinned to 34 (Meta rule: immersive 32-34, Android 14 since 2026-03-01). `ManifestPermissionStrip` removes Unity-added RECORD_AUDIO/MODIFY_AUDIO_SETTINGS/BLUETOOTH (both targets) and INTERNET (release). Perf: no boxed enumerator in `MolecularGraph.Degree` hot path; molecule visibility toggled on change only. Handedness: "Swap sides" mirrors stations; docked Why Lens now follows the bench. Release-config APKs build for both targets (debug keystore); EditMode 47/47. Evidence: `artifacts/{pico,quest}/verification.md`.
+
+2026-10-20 | PICO emulator | Release build survives the log-level event that aborts dev builds; alive at 35 s |
+Same pre_display trigger; `PLog.d` ran on the Android UI thread without Unity's dev-only thread check. Not device verification.
 
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

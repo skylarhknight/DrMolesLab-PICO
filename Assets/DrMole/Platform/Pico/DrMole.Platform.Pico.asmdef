@@ -1,0 +1,17 @@
+{
+    "name": "DrMole.Platform.Pico",
+    "rootNamespace": "DrMole.Platform.Pico",
+    "references": [
+        "DrMole.Application",
+        "ByteDance.PICO.XR"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,17 @@
+{
+    "name": "DrMole.Platform.Common",
+    "rootNamespace": "DrMole.Platform.Common",
+    "references": [
+        "DrMole.Application",
+        "Unity.XR.Hands"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

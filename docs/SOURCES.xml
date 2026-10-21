@@ -73,4 +73,24 @@
     <title>Meta competition: judging</title>
     <use>Competition-specific performance floor and experience expectations.</use>
   </source>
+  <source id="S14" checked="2026-10-20" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&amp;Mask=4">
+    <title>NIST WebBook: water phase change data</title>
+    <use>Tboil = 373.17 ± 0.04 K (average of 7 values). Water profile transition temperature at 101325 Pa.</use>
+  </source>
+  <source id="S15" checked="2026-10-20" url="https://cccbdb.nist.gov/exp2x.asp?casno=7732185">
+    <title>NIST CCCBDB: water experimental geometry</title>
+    <use>r(O-H) = 0.958 Å, angle H-O-H = 104.4776° (Hoy and Bunker 1979). Water conformer.</use>
+  </source>
+  <source id="S16" checked="2026-10-20" url="https://openstax.org/books/chemistry-2e/pages/10-3-phase-transitions">
+    <title>OpenStax Chemistry 2e: phase transitions</title>
+    <use>Some molecules have enough energy to overcome IMF and vaporize below boiling; normal boiling point is defined at 1 atm.</use>
+  </source>
+  <source id="S17" checked="2026-10-20" url="https://openstax.org/books/chemistry-2e/pages/10-1-intermolecular-forces">
+    <title>OpenStax Chemistry 2e: intermolecular forces</title>
+    <use>State changes overcome intermolecular attractions; intramolecular forces keep a molecule intact (CHEM03/CHEM05 teaching text).</use>
+  </source>
+  <source id="S18" checked="2026-10-20" url="https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV">
+    <title>PubChem periodic table</title>
+    <use>Element cards: H 1 / 1.0080, C 6 / 12.011, O 8 / 15.999 (atomic number / atomic mass).</use>
+  </source>
 </sources>

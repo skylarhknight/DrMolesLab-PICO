@@ -1,0 +1,22 @@
+{
+    "name": "DrMole.Presentation",
+    "rootNamespace": "DrMole.Presentation",
+    "references": [
+        "DrMole.Domain",
+        "DrMole.Application",
+        "DrMole.Interaction",
+        "DrMole.Content",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.XR.CoreUtils",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

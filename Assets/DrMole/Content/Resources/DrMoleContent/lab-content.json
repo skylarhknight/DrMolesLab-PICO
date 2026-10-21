@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "elements": [
+    { "symbol": "H", "name": "Hydrogen", "atomicNumber": 1, "atomicMass": 1.008, "sourceRef": "S18" },
+    { "symbol": "C", "name": "Carbon", "atomicNumber": 6, "atomicMass": 12.011, "sourceRef": "S18" },
+    { "symbol": "O", "name": "Oxygen", "atomicNumber": 8, "atomicMass": 15.999, "sourceRef": "S18" }
+  ],
+  "compounds": [
+    {
+      "id": "water",
+      "displayName": "Water",
+      "atoms": [
+        { "id": "O1", "element": "O", "x": 0.0, "y": 0.0, "z": 0.0 },
+        { "id": "H1", "element": "H", "x": 0.7574, "y": -0.5867, "z": 0.0 },
+        { "id": "H2", "element": "H", "x": -0.7574, "y": -0.5867, "z": 0.0 }
+      ],
+      "bonds": [
+        { "id": "OH1", "a": "O1", "b": "H1" },
+        { "id": "OH2", "a": "O1", "b": "H2" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "water-liquid-vapor",
+      "sourceRefs": [ "S15" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; r(O-H)=0.958 angstrom and H-O-H=104.4776 deg checked against S15",
+      "verifiedUtc": "2026-10-20"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "water-liquid-vapor",
+      "version": 1,
+      "kind": "liquid-vapor",
+      "minTemperatureK": 283.15,
+      "maxTemperatureK": 383.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 373.17,
+      "transitionBandK": 0.5,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 373.17, "unit": "K", "text": "Water boils at about 100 °C when the pressure is 1 atm (101.325 kPa).", "conditions": "101325 Pa; NIST average of 7 values, ±0.04 K", "sourceRef": "S14" },
+        { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
+        { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each water molecule stay intact.", "conditions": "", "sourceRef": "S17" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S14", "S16", "S17" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; boiling point checked against S14, claims against S16/S17",
+      "verifiedUtc": "2026-10-20"
+    }
+  ],
+  "captions": [
+    { "step": "PlaceBench", "text": "Move the bench by its handle so you can reach it comfortably, then poke Confirm." },
+    { "step": "TakeAtom", "text": "Grab an atom from the cabinet and pull it away from its tile." },
+    { "step": "BuildWater", "text": "Build water: join two hydrogen atoms to one oxygen. Bring a free site close and let go to connect." },
+    { "step": "MakeSample", "text": "Put your water model on the Matter Maker pad and poke Make. It makes a sample from your model, not a real synthesis." },
+    { "step": "ChangeTemperature", "text": "Turn the dial. Pressure stays at 101.325 kPa. Even below boiling, some molecules escape the surface: evaporation." },
+    { "step": "InspectLens", "text": "Hold the Why Lens near the chamber. Each water molecule stays whole; heating pulls molecules apart from each other. Pinch the glowing one to look closer." },
+    { "step": "Sandbox", "text": "Free play: build, heat and look again. Poke Replay for the introduction." }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+    "name": "DrMole.Interaction",
+    "rootNamespace": "DrMole.Interaction",
+    "references": [
+        "DrMole.Domain",
+        "DrMole.Application"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

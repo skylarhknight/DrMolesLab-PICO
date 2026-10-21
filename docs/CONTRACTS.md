@@ -27,7 +27,10 @@ DiscoveryEntry    { schemaVersion, entryId, createdUtc, catalogVersion, modelSna
 ```
 
 `element` supports only the F02 active set; `order` is 1 for the baseline.
-`reviewState`: Draft or Reviewed. Only Reviewed profiles enable experiments.
+`reviewState`: Draft or Verified. Verified means every value, unit, condition and teaching
+claim was checked against its cited reliable source and matches it, with the result recorded
+(see `<content_verification>`). Dev builds may enable experiments from Draft content. Release
+builds must fail the build if any shipped experiment depends on Draft content.
 `Recognition.status`: Incomplete, Recognized, or Unsupported. None is a stability estimate.
 Units: K and Pa internally; convert to °C only for display. Conformer units must be explicit.
 Facts distinguish sourced measurements from authored illustration parameters.
@@ -40,7 +43,7 @@ Signatures name proposed services. Implement the smallest concrete types that sa
 | --- | --- |
 | GraphEditor.Apply(command, expectedRevision) | EditResult: new workspace or typed failure. Commands: AddAtom, RemoveAtom, AddBond, RemoveBond, AddModel, Undo, Reset. |
 | CompoundCatalog.Recognize(model) | Recognition plus mapping from runtime atom IDs to catalog atom IDs. Graph-isomorphic copies match regardless of order or pose. |
-| SampleService.Create(model, presetId) | New independent SampleSnapshot only for a recognized model and reviewed compatible profile. |
+| SampleService.Create(model, presetId) | New independent SampleSnapshot only for a recognized model and a compatible profile allowed by the build mode (Verified in release). |
 | SampleService.SetTemperature(sampleId, temperatureK) | Updated conditions/behavior, or UnsupportedOperation/OutOfRange. Does not edit model topology. |
 | DiscoveryService.Save(entry) | SaveResult with entry ID or typed failure. No false success toast. |
 | DiscoveryService.Load(entryId) | Validated entry or typed failure; never partially replace the active session. |
@@ -68,12 +71,29 @@ never fabricate a default profile. Profile evaluation is deterministic for its i
 The water animation may use authored transition progress, labeled non-quantitative.
 </mutation_rules>
 
+<content_verification>
+Replaces human chemistry sign-off (STATUS D03, 2026-10-20). An agent or a person can verify.
+
+Reliable sources: NIST (WebBook, CODATA, CCCBDB), IUPAC, CRC Handbook, PubChem, peer-reviewed
+literature and peer-reviewed open textbooks (OpenStax), and for qualitative teaching claims, ACS
+or RSC educational material. Not acceptable as the only
+source: general wikis, forums, AI-generated text, vendor marketing.
+
+For each Fact or claim: open the cited source, confirm the value, unit and conditions match,
+and register the source in `docs/SOURCES.xml` with a check date. Numeric values match the
+source within its stated precision. Where reliable sources disagree, use the most authoritative
+one and note the spread. Teaching text must not claim more than its source supports (CHEM03-05).
+Record `verifiedBy`, `verifiedUtc` and the source IDs on the content entry. If anything fails
+to match, the entry stays Draft and the mismatch goes into STATUS.
+Changing a value or claim resets the entry to Draft until it is checked again.
+</content_verification>
+
 <events_and_errors>
 Application events after successful commits: `WorkspaceChanged(revision)`,
 `SampleChanged(sampleId)`, `DiscoverySaved(entryId)`, `GuidanceStepChanged(stepId)`.
 Use direct subscriptions and clean them up on teardown; no global string-message bus.
 
-Expected errors: NotFound, InvalidGraph, StaleRevision, UnsupportedStructure, UnreviewedContent,
+Expected errors: NotFound, InvalidGraph, StaleRevision, UnsupportedStructure, UnverifiedContent,
 UnsupportedOperation, UnsupportedCapability, OutOfRange, PermissionDenied, TrackingUnavailable, SaveFailed,
 CorruptSave, UnsupportedSaveVersion, Cancelled. A failed command preserves the last valid
 state. Surface denial and tracking loss are recoverable statuses, not crash conditions.

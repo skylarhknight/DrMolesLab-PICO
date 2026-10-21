@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+
+namespace DrMole.Domain
+{
+    public enum ReviewState { Draft, Verified }
+
+    public enum RecognitionStatus { Incomplete, Recognized, Unsupported }
+
+    public readonly struct Vec3
+    {
+        public readonly double X, Y, Z;
+        public Vec3(double x, double y, double z) { X = x; Y = y; Z = z; }
+    }
+
+    // Geometry for display. Positions are keyed by catalog atom id; Unit is explicit (e.g. "angstrom").
+    public sealed class Conformer
+    {
+        public string Unit { get; }
+        public IReadOnlyDictionary<string, Vec3> Positions { get; }
+
+        public Conformer(string unit, IDictionary<string, Vec3> positions)
+        {
+            if (string.IsNullOrEmpty(unit)) throw new ArgumentException("Conformer unit required.", nameof(unit));
+            Unit = unit;
+            Positions = new Dictionary<string, Vec3>(positions);
+        }
+    }
+
+    public sealed class Verification
+    {
+        public string VerifiedBy { get; }
+        public string VerifiedUtc { get; }
+        public Verification(string by, string utc) { VerifiedBy = by; VerifiedUtc = utc; }
+    }
+
+    public sealed class CompoundDefinition
+    {
+        public string Id { get; }
+        public string DisplayName { get; }
+        public MolecularGraph Graph { get; }
+        public Conformer Conformer { get; }
+        public string BehaviorProfileId { get; }
+        public IReadOnlyList<string> SourceRefs { get; }
+        public ReviewState ReviewState { get; }
+        public Verification Verification { get; }
+
+        public CompoundDefinition(string id, string displayName, MolecularGraph graph, Conformer conformer,
+            string behaviorProfileId, IReadOnlyList<string> sourceRefs, ReviewState reviewState,
+            Verification verification = null)
+        {
+            Id = id;
+            DisplayName = displayName;
+            Graph = graph;
+            Conformer = conformer;
+            BehaviorProfileId = behaviorProfileId;
+            SourceRefs = sourceRefs ?? Array.Empty<string>();
+            ReviewState = reviewState;
+            Verification = verification;
+        }
+    }
+
+    public sealed class Recognition
+    {
+        public RecognitionStatus Status { get; }
+        public CompoundDefinition Compound { get; }
+        // Runtime atom id -> catalog atom id.
+        public IReadOnlyDictionary<string, string> AtomMapping { get; }
+
+        public Recognition(RecognitionStatus status, CompoundDefinition compound = null,
+            IReadOnlyDictionary<string, string> mapping = null)
+        {
+            Status = status;
+            Compound = compound;
+            AtomMapping = mapping ?? new Dictionary<string, string>();
+        }
+    }
+
+    // CHEM02: recognition by labeled connectivity, never formula alone.
+    public sealed class CompoundCatalog
+    {
+        readonly List<CompoundDefinition> _compounds;
+
+        public CompoundCatalog(IEnumerable<CompoundDefinition> compounds)
+        {
+            _compounds = new List<CompoundDefinition>(compounds);
+        }
+
+        public IReadOnlyList<CompoundDefinition> Compounds => _compounds;
+
+        public CompoundDefinition Find(string id) => _compounds.Find(c => c.Id == id);
+
+        public Recognition Recognize(ModelSnapshot model)
+        {
+            if (model == null || model.IsEmpty) return new Recognition(RecognitionStatus.Incomplete);
+
+            foreach (var compound in _compounds)
+            {
+                var mapping = GraphMatcher.FindIsomorphism(model, compound.Graph);
+                if (mapping != null) return new Recognition(RecognitionStatus.Recognized, compound, mapping);
+            }
+
+            // An unrecognized graph is not called impossible or unstable; open sites mean it can still grow.
+            return new Recognition(model.HasFreeConnections ? RecognitionStatus.Incomplete : RecognitionStatus.Unsupported);
+        }
+    }
+
+    // Labeled graph isomorphism by backtracking. Catalog molecules are small.
+    public static class GraphMatcher
+    {
+        public static Dictionary<string, string> FindIsomorphism(MolecularGraph from, MolecularGraph to)
+        {
+            if (from.Atoms.Count != to.Atoms.Count || from.Bonds.Count != to.Bonds.Count) return null;
+
+            var signatureCounts = new Dictionary<(Element, int), int>();
+            foreach (var a in from.Atoms) Bump(signatureCounts, (a.Element, from.Degree(a.Id)), 1);
+            foreach (var a in to.Atoms) Bump(signatureCounts, (a.Element, to.Degree(a.Id)), -1);
+            foreach (var count in signatureCounts.Values) if (count != 0) return null;
+
+            var map = new Dictionary<string, string>();
+            var used = new HashSet<string>();
+            return Extend(from, to, 0, map, used) ? map : null;
+        }
+
+        static void Bump(Dictionary<(Element, int), int> counts, (Element, int) key, int delta)
+        {
+            counts.TryGetValue(key, out var value);
+            counts[key] = value + delta;
+        }
+
+        static bool Extend(MolecularGraph from, MolecularGraph to, int index,
+            Dictionary<string, string> map, HashSet<string> used)
+        {
+            if (index == from.Atoms.Count) return true;
+            var atom = from.Atoms[index];
+            foreach (var candidate in to.Atoms)
+            {
+                if (used.Contains(candidate.Id)) continue;
+                if (candidate.Element != atom.Element) continue;
+                if (from.Degree(atom.Id) != to.Degree(candidate.Id)) continue;
+                if (!Consistent(from, to, atom.Id, candidate.Id, map)) continue;
+
+                map[atom.Id] = candidate.Id;
+                used.Add(candidate.Id);
+                if (Extend(from, to, index + 1, map, used)) return true;
+                map.Remove(atom.Id);
+                used.Remove(candidate.Id);
+            }
+            return false;
+        }
+
+        static bool Consistent(MolecularGraph from, MolecularGraph to, string a, string b,
+            Dictionary<string, string> map)
+        {
+            foreach (var pair in map)
+            {
+                bool bondedFrom = from.FindBondBetween(a, pair.Key) != null;
+                bool bondedTo = to.FindBondBetween(b, pair.Value) != null;
+                if (bondedFrom != bondedTo) return false;
+            }
+            return true;
+        }
+    }
+}

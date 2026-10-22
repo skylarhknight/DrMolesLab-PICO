@@ -145,5 +145,8 @@ Quest target SDK pinned to 34 (Meta rule: immersive 32-34, Android 14 since 2026
 2026-10-20 | PICO emulator | Release build survives the log-level event that aborts dev builds; alive at 35 s |
 Same pre_display trigger; `PLog.d` ran on the Android UI thread without Unity's dev-only thread check. Not device verification.
 
+2026-10-21 | F01 | IMPLEMENTED, device-unverified: table placement on PICO + digital bench override |
+`SurfacePicker`/`ISurfaceSource` (Application), `PicoSurfaceSource` (PXR plane detection, `QuestSurfaceSource` reports Unavailable), `BenchPlacement` chooser, bench modes Scanning/OnTable/Digital (digital bench gets legs). Plane detection re-enabled through `PXR_ProjectSetting.planeDetection`, not the MCP plane block (no visualizer); PICO builds now request SPATIAL_DATA once; denial falls back to the digital bench without re-prompting. EditMode 56/56 in Editor. Hardening: stop during the permission prompt stops the provider once started; passthrough loss pauses the search and hides "Use this table", resuming when it returns; PICO `RecenterSuccess` (raised off the main thread, only counted) bumps `SpaceRevision`, which cancels spatial previews, clears the SDK's cached plane poses and rescans (table) or re-places (digital). Plane poses are tracking-space (SDK queries with base space 0) and mapped through the camera parent; restarting detection does not re-prompt (SDK checks the grant first). Editor menu `DrMole > Simulate Surface` (Off/Table/No Table/Permission Denied, plus table removal and recenter in play mode) exercised every path in play mode. Device run (T6) and T9 manifest check pending.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

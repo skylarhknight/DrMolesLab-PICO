@@ -53,7 +53,7 @@
     }
   ],
   "captions": [
-    { "step": "PlaceBench", "text": "Move the bench by its handle so you can reach it comfortably, then poke Confirm." },
+    { "step": "PlaceBench", "text": "Poke Use this table to build on your real table, or use the digital bench: move it by its handle, then poke Confirm." },
     { "step": "TakeAtom", "text": "Grab an atom from the cabinet and pull it away from its tile." },
     { "step": "BuildWater", "text": "Build water: join two hydrogen atoms to one oxygen. Bring a free site close and let go to connect." },
     { "step": "MakeSample", "text": "Put your water model on the Matter Maker pad and poke Make. It makes a sample from your model, not a real synthesis." },

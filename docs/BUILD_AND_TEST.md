@@ -93,6 +93,22 @@ All tests initially NOT_RUN in this documentation revision; reconcile with real 
 | T8 | Novice usability | Five first-time testers on primary target; task times, first-attempt actions, assistance, comfort and chemistry question; Quest-specific usability smoke test before claiming parity. |
 | T9 | Cross-target isolation | Both profiles compile/package; inspect manifests/libs; clean target switching; shared core has no vendor types; capability-denial paths tested; no cross-vendor startup dependency. |
 
+F01 placement procedures (part of T6 and T9; NOT_RUN on device). Editor rehearsal: menu
+DrMole > Simulate Surface (Off / Table / No Table / Permission Denied, plus table toggle and
+recenter in play mode); verified 2026-10-21, not device evidence. Filter logs on `[DrMole] Surface:`.
+
+| ID | Gate | Procedure | Expected |
+| --- | --- | --- | --- |
+| T6-P1 | T6 | PICO, table 0.2–0.9 m below eyes within reach; grant SPATIAL_DATA | Outline on table; "Use this table" places bench just above the real top, no slab or legs; log `picked=` and `bench on table` |
+| T6-P2 | T6 | Deny SPATIAL_DATA; relaunch app | Digital bench with legs, no "Find my table"; no second prompt on relaunch or Move bench |
+| T6-P3 | T6 | No table in reach | Digital bench after about 6 s of active detection; "Find my table" rescans |
+| T6-P4 | T6 | Poke "Use digital bench" while waiting for the prompt, while scanning, and with a candidate shown | Digital bench every time; detection stops (log `stopRequested=True` if pressed during start) |
+| T6-P5 | T6 | Bench on table, poke Move bench; then remove/cover the table during a scan | Rescan; candidate lost returns to scanning, then times out to digital |
+| T6-P6 | T6 | Recenter with bench on table, and again with digital bench confirmed | Log `reference space changed`; table bench rescans and lands flush on the table again (stale-plane cache cleared, no errors); digital bench re-placed in front with handle |
+| T6-P7 | T6 | Lose passthrough during a scan, then restore it | Waiting message, no buttons; scan resumes on return; a bench already on the table stays |
+| T6-P8 | T6 | Quest build | Always digital bench, no surface permission prompt |
+| T9-P1 | T9 | Inspect merged manifests of both dev APKs (`aapt dump xmltree <apk> AndroidManifest.xml`) | PICO: `com.picovr.permission.SPATIAL_DATA` and `enable_plane_detection`=1. Quest: neither |
+
 Run shared tests once per relevant code/config change. Repeat device gates for each declared
 supported model/OS. Keep PICO and Quest results separate; missing hardware is NOT_RUN, not a
 pass. Run Quest build checks early and after integration changes; do not defer portability

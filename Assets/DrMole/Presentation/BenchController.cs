@@ -1,3 +1,4 @@
+using System;
 using DrMole.Domain;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -5,12 +6,19 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace DrMole.Presentation
 {
-    // F01: manual bench placement is the first-class path. Height and position follow a grab
-    // handle; the bench always turns to face the user. Surface detection is not used in this slice.
+    public enum BenchMode { Scanning, OnTable, Digital }
+
+    // F01: the bench sits on a detected real table when one is in reach (OnTable); otherwise it is a
+    // free-standing digital bench whose height and position follow a grab handle (Digital). Either way
+    // it turns to face the user. BenchPlacement chooses the mode.
     public sealed class BenchController : MonoBehaviour
     {
         public const float Width = 0.9f;
         public const float Depth = 0.5f;
+        // The lab sits just above a physical surface so targets never sink into it (EXPERIENCE <layout>).
+        const float SurfaceClearance = 0.005f;
+        const float LegRadius = 0.015f;
+        const float LegInset = 0.04f;
 
         LabContext _ctx;
         Transform _head;
@@ -18,12 +26,21 @@ namespace DrMole.Presentation
         Vector3 _handleLocal;
         PokeButton _confirm;
         PokeButton _move;
+        GameObject _top;
+        GameObject _trim;
+        GameObject _legs;
+        Transform[] _legParts;
         bool _snapPending;
 
         // Bench parts that stay put when the layout mirrors for handedness.
-        static readonly string[] FixedParts = { "Top", "Front Trim", "Guide Panel", "Workspace" };
+        static readonly string[] FixedParts = { "Top", "Front Trim", "Legs", "Guide Panel", "Workspace", "Placement Panel" };
 
         public bool Mirrored { get; private set; }
+        public BenchMode Mode { get; private set; }
+
+        // Move bench was poked; BenchPlacement decides between rescanning and the handle.
+        public event Action MoveRequested;
+        public event Action Confirmed;
 
         public static BenchController Create(LabContext ctx, Transform head)
         {
@@ -33,10 +50,11 @@ namespace DrMole.Presentation
             controller._ctx = ctx;
             controller._head = head;
 
-            Shapes.Primitive(PrimitiveType.Cube, "Top", bench.transform, new Vector3(0, -0.015f, 0),
+            controller._top = Shapes.Primitive(PrimitiveType.Cube, "Top", bench.transform, new Vector3(0, -0.015f, 0),
                 new Vector3(Width, 0.03f, Depth), ctx.Theme.bench);
-            Shapes.Primitive(PrimitiveType.Cube, "Front Trim", bench.transform, new Vector3(0, -0.015f, -Depth / 2f),
+            controller._trim = Shapes.Primitive(PrimitiveType.Cube, "Front Trim", bench.transform, new Vector3(0, -0.015f, -Depth / 2f),
                 new Vector3(Width, 0.035f, 0.01f), ctx.Theme.trim);
+            controller.BuildLegs();
 
             controller._handleLocal = new Vector3(Width / 2f + 0.06f, 0.02f, -Depth / 2f + 0.05f);
             controller.BuildHandle();
@@ -46,10 +64,9 @@ namespace DrMole.Presentation
             controller._confirm.Pressed += controller.Confirm;
             controller._move = PokeButton.Create("Move Bench", bench.transform, new Vector3(Width / 2f - 0.07f, 0.06f, -Depth / 2f + 0.02f),
                 new Vector2(0.09f, 0.04f), "Move bench", ctx.Theme);
-            controller._move.Pressed += controller.BeginMove;
-            controller._move.gameObject.SetActive(false);
+            controller._move.Pressed += () => controller.MoveRequested?.Invoke();
 
-            controller.PlaceInFrontOfUser();
+            controller.EnterScanning();
             return controller;
         }
 
@@ -71,6 +88,49 @@ namespace DrMole.Presentation
             Shapes.Label("Handle Label", go.transform, new Vector3(0, 1.4f, 0), "Move", 2.5f, 3f);
         }
 
+        // Legs make the digital bench read as free-standing furniture rather than a real tabletop.
+        void BuildLegs()
+        {
+            _legs = Shapes.Empty("Legs", transform);
+            _legParts = new Transform[4];
+            for (int i = 0; i < 4; i++)
+                _legParts[i] = Shapes.Primitive(PrimitiveType.Cylinder, "Leg", _legs.transform, Vector3.zero, Vector3.one, _ctx.Theme.trim).transform;
+        }
+
+        // Preview pose while looking for a table: digital look, no handle or confirm yet.
+        public void EnterScanning()
+        {
+            Mode = BenchMode.Scanning;
+            PlaceInFrontOfUser();
+            SetDigitalLook(true);
+            SetControls(handle: false, confirm: false, move: false);
+        }
+
+        // Shows the bench resting on a detected surface (world position of the bench center on the plane).
+        public void PreviewOnSurface(Vector3 surfacePoint)
+        {
+            var position = surfacePoint + Vector3.up * SurfaceClearance;
+            transform.SetPositionAndRotation(position, Quaternion.LookRotation(FacingFrom(position), Vector3.up));
+            SetDigitalLook(false);
+            SnapHandle();
+        }
+
+        public void CommitTable()
+        {
+            Mode = BenchMode.OnTable;
+            SetControls(handle: false, confirm: false, move: true);
+            _ctx.Guide.NotifyBenchPlaced();
+            Confirmed?.Invoke();
+        }
+
+        public void UseDigital()
+        {
+            Mode = BenchMode.Digital;
+            PlaceInFrontOfUser();
+            SetDigitalLook(true);
+            BeginMove();
+        }
+
         public void PlaceInFrontOfUser()
         {
             if (_head == null) return;
@@ -81,6 +141,14 @@ namespace DrMole.Presentation
             transform.position = _head.position + forward * 0.5f + Vector3.down * 0.38f;
             transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
             SnapHandle();
+        }
+
+        Vector3 FacingFrom(Vector3 position)
+        {
+            var forward = _head != null ? Vector3.ProjectOnPlane(position - _head.position, Vector3.up) : Vector3.zero;
+            if (forward.sqrMagnitude < 1e-4f) forward = _head != null ? Vector3.ProjectOnPlane(_head.forward, Vector3.up) : Vector3.forward;
+            if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;
+            return forward.normalized;
         }
 
         void Update()
@@ -98,10 +166,42 @@ namespace DrMole.Presentation
             transform.position = target - transform.rotation * _handleLocal;
         }
 
+        void LateUpdate()
+        {
+            if (!_legs.activeSelf) return;
+            // Legs reach the rig floor (XR Origin root, floor-level tracking).
+            float floor = _head != null && _head.root != _head ? _head.root.position.y : 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                float x = (i % 2 == 0 ? -1f : 1f) * (Width / 2f - LegInset);
+                float z = (i < 2 ? -1f : 1f) * (Depth / 2f - LegInset);
+                var top = transform.TransformPoint(new Vector3(x, -0.03f, z));
+                bool visible = top.y - floor > 0.05f;
+                _legParts[i].gameObject.SetActive(visible);
+                if (visible) Shapes.Span(_legParts[i], top, new Vector3(top.x, floor, top.z), LegRadius);
+            }
+        }
+
         void SnapHandle()
         {
             if (_handle == null) return;
             _handle.transform.SetPositionAndRotation(transform.TransformPoint(_handleLocal), transform.rotation);
+        }
+
+        void SetDigitalLook(bool digital)
+        {
+            // On a real table the physical surface is the bench; drawing a slab would hide it.
+            _top.SetActive(digital);
+            _trim.SetActive(digital);
+            _legs.SetActive(digital);
+        }
+
+        void SetControls(bool handle, bool confirm, bool move)
+        {
+            if (handle) SnapHandle();
+            _handle.gameObject.SetActive(handle);
+            _confirm.gameObject.SetActive(confirm);
+            _move.gameObject.SetActive(move);
         }
 
         // Mirrors station positions across the bench center line for left/right handedness
@@ -121,19 +221,12 @@ namespace DrMole.Presentation
 
         void Confirm()
         {
-            _handle.gameObject.SetActive(false);
-            _confirm.gameObject.SetActive(false);
-            _move.gameObject.SetActive(true);
+            SetControls(handle: false, confirm: false, move: true);
             _ctx.Guide.NotifyBenchPlaced();
+            Confirmed?.Invoke();
         }
 
-        void BeginMove()
-        {
-            SnapHandle();
-            _handle.gameObject.SetActive(true);
-            _confirm.gameObject.SetActive(true);
-            _move.gameObject.SetActive(false);
-        }
+        public void BeginMove() => SetControls(handle: true, confirm: true, move: false);
     }
 
     // F02: H/C/O rack. Grab and pull a raised atom to take it; poke the tile face for its card.

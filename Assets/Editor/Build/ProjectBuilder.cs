@@ -67,6 +67,7 @@ public static class ProjectBuilder
         var prevTargetSdk = PlayerSettings.Android.targetSdkVersion;
         bool prevPicoLoader = HasLoader(settings, PicoLoader);
         bool prevOpenXRLoader = HasLoader(settings, OpenXRLoader);
+        bool prevPlaneDetection = PicoPlaneDetection;
 
         try
         {
@@ -75,6 +76,8 @@ public static class ProjectBuilder
                 throw new BuildFailedException($"Could not enable XR loader {target.Loader} for {target.Name}.");
             PlayerSettings.SetApplicationIdentifier(namedTarget, target.AppId);
             if (target.Name == "pico") DrMole.Editor.QuestXRSetup.ResetMetaManifest();
+            // PICO table placement (F01). Adds SPATIAL_DATA + enable_plane_detection to the PICO manifest only.
+            PicoPlaneDetection = target.Name == "pico";
             ApplySigning();
 
             if (target.Name == "quest")
@@ -109,8 +112,19 @@ public static class ProjectBuilder
             PlayerSettings.SetApplicationIdentifier(namedTarget, prevAppId);
             PlayerSettings.Android.targetSdkVersion = prevTargetSdk;
             DrMole.Editor.QuestXRSetup.ResetMetaManifest();
+            PicoPlaneDetection = prevPlaneDetection;
             EditorUtility.SetDirty(XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(group));
             AssetDatabase.SaveAssets();
+        }
+    }
+
+    static bool PicoPlaneDetection
+    {
+        get => ByteDance.PICO.XR.PXR_ProjectSetting.GetProjectConfig().planeDetection;
+        set
+        {
+            ByteDance.PICO.XR.PXR_ProjectSetting.GetProjectConfig().planeDetection = value;
+            ByteDance.PICO.XR.PXR_ProjectSetting.SaveAssets();
         }
     }
 

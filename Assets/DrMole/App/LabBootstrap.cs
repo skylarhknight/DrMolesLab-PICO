@@ -40,6 +40,7 @@ namespace DrMole.App
         HandTrackingMonitor _tracking;
         GuidePanel _guide;
         BenchController _bench;
+        BenchPlacement _placement;
         readonly List<GameObject> _stations = new List<GameObject>();
         bool _paused;
 
@@ -107,6 +108,23 @@ namespace DrMole.App
 
         void OnDestroy() => _ctx?.Guide.Dispose();
 
+        ISurfaceSource CreateSurfaceSource()
+        {
+            var trackingSpace = Camera.main != null ? Camera.main.transform.parent : null;
+            switch (Runtime)
+            {
+                case TargetRuntime.Pico: return new PicoSurfaceSource(trackingSpace);
+                case TargetRuntime.Quest: return new QuestSurfaceSource();
+                default:
+#if UNITY_EDITOR
+                    var simulated = SimulatedSurfaceSource.EditorMode;
+                    if (simulated != SimulatedSurface.Off)
+                        return new SimulatedSurfaceSource(simulated, Camera.main != null ? Camera.main.transform : null);
+#endif
+                    return null;
+            }
+        }
+
         IPassthroughAdapter CreatePassthrough()
         {
             switch (Runtime)
@@ -130,6 +148,7 @@ namespace DrMole.App
         {
             var head = Camera.main != null ? Camera.main.transform : null;
             _bench = BenchController.Create(_ctx, head);
+            _placement = BenchPlacement.Create(_ctx, _bench, CreateSurfaceSource(), head);
             var bench = _bench.transform;
 
             _ctx.Workspace = WorkspacePresenter.Create(_ctx, bench);
@@ -160,7 +179,7 @@ namespace DrMole.App
                 if (cam != null && cam.transform.position.sqrMagnitude > 0.01f) break;
                 yield return null;
             }
-            _bench.PlaceInFrontOfUser();
+            _placement.Begin();
             var head = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
             Debug.Log($"[DrMole] Lab ready. Runtime={Runtime} camera={(Camera.main != null ? Camera.main.name : "none")} " +
                       $"head={head} bench={_bench.transform.position} hands={_tracking.Hands.Availability}");
@@ -198,6 +217,7 @@ namespace DrMole.App
             if (paused == _paused) return;
             _paused = paused;
             if (paused) _ctx.Gate.InvalidateSpace();
+            _placement.SetPaused(paused);
             foreach (var station in _stations) station.SetActive(!paused);
         }
     }

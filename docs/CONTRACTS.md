@@ -47,7 +47,7 @@ Signatures name proposed services. Implement the smallest concrete types that sa
 | SampleService.SetTemperature(sampleId, temperatureK) | Updated conditions/behavior, or UnsupportedOperation/OutOfRange. Does not edit model topology. |
 | DiscoveryService.Save(entry) | SaveResult with entry ID or typed failure. No false success toast. |
 | DiscoveryService.Load(entryId) | Validated entry or typed failure; never partially replace the active session. |
-| PlacementAdapter.ResolveSurface(cancel) | Asynchronous SurfaceResult with pose/bounds/status; unsupported or denied resolves to manual placement. |
+| PlacementAdapter.ResolveSurface(cancel) | Asynchronous SurfaceResult with pose/bounds/status; unsupported or denied resolves to manual placement. Implemented (F01, 2026-10-21) as polled `ISurfaceSource` (`Assets/DrMole/Application/Placement.cs`): `Start`/`Stop` replace `cancel`, `State` + `Planes` replace SurfaceResult, and `SurfacePicker.TryPick` chooses the reachable table. |
 
 </operations>
 
@@ -122,7 +122,7 @@ Unsupported confidence fields remain absent; do not invent confidence from missi
 | HandInputAdapter | Produce normalized frames/validity; never treat inactivity as a release. |
 | InteractionIntentSource | Translate valid input to app actions and Preview/Commit/Cancel; SDK callbacks never directly edit graphs. |
 | PassthroughAdapter | Request presentation state and report actual state/failure; never return raw camera frames. |
-| PlacementAdapter | Return normalized surface candidates when available; handle cancellation and permission denial. |
+| PlacementAdapter | Return normalized surface candidates when available; handle cancellation and permission denial. `ISurfaceSource`: `SurfacePlane` is world meters with a unit XZ width axis, no vendor types; `Stop` during a pending start stops once it resolves; Denied is final and `Start` never prompts again; `SpaceRevision` increments on recenter and stale cached planes are discarded. Adapters: `PicoSurfaceSource` (plane detection), `QuestSurfaceSource` (always Unavailable), Editor-only `SimulatedSurfaceSource`. |
 | LifecycleAdapter | Report focus, session and reference-space changes; increment spaceRevision when mapping changes. |
 | StorageAdapter | Read/write versioned bytes with explicit success/failure and app-private path ownership. |
 

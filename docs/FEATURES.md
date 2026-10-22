@@ -17,7 +17,7 @@ Success: users can act without coaching and explain what changed after the exper
 
 | ID | Feature | Minimum behavior |
 | --- | --- | --- |
-| F01 | Tabletop lab | Reachable, adjustable bench; manual placement always available. Adapt to detected surfaces only when supported and permitted. |
+| F01 | Tabletop lab | Reachable, adjustable bench; manual placement always available. Adapt to detected surfaces only when supported and permitted. PICO: auto-picks a reachable table and asks "Use this table"; "Use digital bench" (free-standing virtual bench in passthrough) is always offered and is the fallback. |
 | F02 | Atom Cabinet | H/C/O dispensing rack; inspect element cards. Broader periodic table is reference-only and visibly distinguishes unavailable elements. |
 | F03 | Model construction | Join, detach, move, inspect, undo, and reset. Incomplete or unsupported structures remain editable. |
 | F04 | Matter Maker | Generate a separate material sample from a recognized connected model. Explain model-to-sample generation, not real synthesis. |

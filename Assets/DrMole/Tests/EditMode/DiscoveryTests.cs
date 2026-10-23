@@ -1,0 +1,292 @@
+using System.Collections.Generic;
+using System.IO;
+using DrMole.Application;
+using DrMole.Content;
+using DrMole.Domain;
+using DrMole.Platform.Common;
+using NUnit.Framework;
+
+namespace DrMole.Tests
+{
+    // In-memory StorageAdapter; can be told to fail writes or report stored states.
+    sealed class MemoryStore : IDiscoveryStore
+    {
+        public StoreRead NextRead = new StoreRead(StoreStatus.Missing);
+        public DiscoveryFile Written;
+        public int Writes;
+        public bool FailWrites;
+        public bool SetAside;
+
+        public StoreRead Read() => NextRead;
+
+        public bool Write(DiscoveryFile file, out string detail)
+        {
+            detail = FailWrites ? "disk full" : null;
+            if (FailWrites) return false;
+            Writes++;
+            Written = file;
+            return true;
+        }
+
+        public bool SetAsideCorrupt(out string detail)
+        {
+            detail = null;
+            SetAside = true;
+            return true;
+        }
+    }
+
+    // T5: save/restore, failures and schema handling (docs/CONTRACTS <persistence_v1>).
+    public class DiscoveryServiceTests
+    {
+        LabContent _content;
+        MemoryStore _store;
+        DiscoveryService _service;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _content = ContentLoader.LoadBundled();
+            _store = new MemoryStore();
+            _service = new DiscoveryService(_store, _content.Catalog, _content.Profiles, new ContentPolicy(allowDraft: false));
+            _service.Open();
+        }
+
+        DiscoveryRecord WaterDiscovery(double temperatureK = 360)
+        {
+            var water = _content.Catalog.Find("water");
+            var record = new DiscoveryRecord
+            {
+                CreatedUtc = "2026-10-22T12:00:00Z",
+                Title = "Water",
+                Observation = "Water at 86.9 °C: liquid.",
+                Workspace = DiscoveryService.ToRecord(water.Graph, id => (0.1, 0.2, 0.3)),
+            };
+            record.Samples.Add(new SampleRecord
+            {
+                Station = SampleStation.Chamber, CompoundId = "water", ProfileId = "water-liquid-vapor", ProfileVersion = 1,
+                TemperatureK = temperatureK, PressurePa = 101325, Model = DiscoveryService.ToRecord(water.Graph),
+            });
+            record.SourceRefs.Add("S14");
+            return record;
+        }
+
+        [Test]
+        public void Save_ThenLoad_RoundTrips()
+        {
+            string saved = null;
+            _service.DiscoverySaved += id => saved = id;
+
+            var result = _service.Save(WaterDiscovery());
+            Assert.IsTrue(result.Ok, result.Detail);
+            Assert.AreEqual(result.EntryId, saved);
+            Assert.AreEqual(1, _store.Written.Entries.Count);
+
+            var load = _service.Load(result.EntryId);
+            Assert.IsTrue(load.Ok, load.Detail);
+            Assert.AreEqual(360, load.Entry.Samples[0].TemperatureK, 1e-9);
+            Assert.AreEqual(3, load.Entry.Workspace.Atoms.Count);
+        }
+
+        [Test]
+        public void WriteFailure_NoEventAndNoEntry()
+        {
+            bool raised = false;
+            _service.DiscoverySaved += _ => raised = true;
+            _store.FailWrites = true;
+
+            var result = _service.Save(WaterDiscovery());
+            Assert.AreEqual(ErrorCode.SaveFailed, result.Error);
+            Assert.IsFalse(raised);
+            Assert.AreEqual(0, _service.Entries.Count);
+        }
+
+        [Test]
+        public void NewerSchema_IsReadOnly()
+        {
+            _store.NextRead = new StoreRead(StoreStatus.NewerVersion);
+            _service.Open();
+
+            Assert.IsFalse(_service.CanSave);
+            Assert.AreEqual(ErrorCode.SaveFailed, _service.Save(WaterDiscovery()).Error);
+            Assert.AreEqual(0, _store.Writes);
+            Assert.IsNotNull(_service.OpenProblem);
+        }
+
+        [Test]
+        public void CorruptFile_SetAsideAndStartsEmpty()
+        {
+            _store.NextRead = new StoreRead(StoreStatus.Corrupt, detail: "truncated");
+            _service.Open();
+
+            Assert.IsTrue(_store.SetAside);
+            Assert.IsTrue(_service.CanSave);
+            Assert.AreEqual(0, _service.Entries.Count);
+            Assert.IsNotNull(_service.OpenProblem);
+        }
+
+        [Test]
+        public void InvalidContent_Rejected()
+        {
+            var nan = WaterDiscovery(double.NaN);
+            Assert.AreEqual(ErrorCode.CorruptSave, _service.Save(nan).Error);
+
+            var outOfRange = WaterDiscovery(500);
+            Assert.AreEqual(ErrorCode.OutOfRange, _service.Save(outOfRange).Error);
+
+            var unknown = WaterDiscovery();
+            unknown.Samples[0].CompoundId = "benzene";
+            Assert.AreEqual(ErrorCode.NotFound, _service.Save(unknown).Error);
+
+            var newerProfile = WaterDiscovery();
+            newerProfile.Samples[0].ProfileVersion = 2;
+            Assert.AreEqual(ErrorCode.UnsupportedSaveVersion, _service.Save(newerProfile).Error);
+
+            var mismatched = WaterDiscovery();
+            mismatched.Samples[0].Model.Bonds.RemoveAt(0);
+            Assert.AreEqual(ErrorCode.InvalidGraph, _service.Save(mismatched).Error);
+
+            var badPose = WaterDiscovery();
+            badPose.Workspace.Atoms[0].X = double.PositiveInfinity;
+            Assert.AreEqual(ErrorCode.CorruptSave, _service.Save(badPose).Error);
+
+            Assert.AreEqual(0, _store.Writes);
+        }
+
+        [Test]
+        public void FullCabinet_NeedsReplaceOldest()
+        {
+            var first = _service.Save(WaterDiscovery()).EntryId;
+            for (int i = 1; i < DiscoveryService.Capacity; i++) Assert.IsTrue(_service.Save(WaterDiscovery()).Ok);
+            Assert.IsTrue(_service.IsFull);
+
+            Assert.AreEqual(ErrorCode.SaveFailed, _service.Save(WaterDiscovery()).Error);
+            var replaced = _service.Save(WaterDiscovery(), replaceOldest: true);
+            Assert.IsTrue(replaced.Ok, replaced.Detail);
+            Assert.AreEqual(DiscoveryService.Capacity, _service.Entries.Count);
+            Assert.AreEqual(ErrorCode.NotFound, _service.Load(first).Error);
+            Assert.AreNotEqual(first, replaced.EntryId);
+        }
+
+        [Test]
+        public void IntroCompleted_Persists()
+        {
+            _service.MarkIntroCompleted();
+            Assert.IsTrue(_store.Written.IntroCompleted);
+            _store.NextRead = new StoreRead(StoreStatus.Ok, _store.Written);
+            _service.Open();
+            Assert.IsTrue(_service.IntroCompleted);
+        }
+    }
+
+    public class FileDiscoveryStoreTests
+    {
+        string _dir;
+
+        [SetUp] public void SetUp() => _dir = Path.Combine(Path.GetTempPath(), "drmole-store-" + System.Guid.NewGuid().ToString("N"));
+        [TearDown] public void TearDown() { if (Directory.Exists(_dir)) Directory.Delete(_dir, true); }
+
+        static DiscoveryFile Fixture()
+        {
+            var file = new DiscoveryFile { IntroCompleted = true };
+            var entry = new DiscoveryRecord { Id = "d1", CreatedUtc = "2026-10-22T12:00:00Z", Title = "Water", Observation = "obs" };
+            entry.Workspace.Atoms.Add(new AtomRecord { Id = "a1", Element = Element.O, X = 0.1, Y = 0.2, Z = -0.3 });
+            entry.Samples.Add(new SampleRecord
+            {
+                Station = SampleStation.StandB, CompoundId = "dimethyl-ether", ProfileId = "dimethyl-ether-reference",
+                ProfileVersion = 1, TemperatureK = 298.15, PressurePa = 101325,
+                Model = new ModelRecord { Atoms = new List<AtomRecord> { new AtomRecord { Id = "x", Element = Element.C } } },
+            });
+            entry.SourceRefs.Add("S12");
+            file.Entries.Add(entry);
+            return file;
+        }
+
+        [Test]
+        public void WriteRead_RoundTripsAndKeepsBackup()
+        {
+            var store = new FileDiscoveryStore(_dir);
+            Assert.AreEqual(StoreStatus.Missing, store.Read().Status);
+            Assert.IsTrue(store.Write(Fixture(), out var detail), detail);
+            Assert.IsTrue(store.Write(Fixture(), out detail), detail);
+
+            var read = store.Read();
+            Assert.AreEqual(StoreStatus.Ok, read.Status, read.Detail);
+            Assert.IsTrue(read.File.IntroCompleted);
+            var entry = read.File.Entries[0];
+            Assert.AreEqual(Element.O, entry.Workspace.Atoms[0].Element);
+            Assert.AreEqual(-0.3, entry.Workspace.Atoms[0].Z, 1e-9);
+            Assert.AreEqual(SampleStation.StandB, entry.Samples[0].Station);
+            Assert.AreEqual("S12", entry.SourceRefs[0]);
+            Assert.IsTrue(File.Exists(Path.Combine(_dir, "discoveries.json.bak")));
+            Assert.IsFalse(File.Exists(Path.Combine(_dir, "discoveries.json.tmp")));
+        }
+
+        [Test]
+        public void TruncatedFile_ReadsCorrupt_AndIsSetAside()
+        {
+            var store = new FileDiscoveryStore(_dir);
+            store.Write(Fixture(), out _);
+            var path = Path.Combine(_dir, "discoveries.json");
+            var text = File.ReadAllText(path);
+            File.WriteAllText(path, text.Substring(0, text.Length / 2));
+
+            Assert.AreEqual(StoreStatus.Corrupt, store.Read().Status);
+            Assert.IsTrue(store.SetAsideCorrupt(out _));
+            Assert.IsTrue(File.Exists(Path.Combine(_dir, "discoveries.corrupt.json")));
+            Assert.AreEqual(StoreStatus.Missing, store.Read().Status);
+        }
+
+        [Test]
+        public void NewerSchema_NotParsed()
+        {
+            Directory.CreateDirectory(_dir);
+            File.WriteAllText(Path.Combine(_dir, "discoveries.json"), "{\"schemaVersion\":2,\"entries\":[]}");
+            Assert.AreEqual(StoreStatus.NewerVersion, new FileDiscoveryStore(_dir).Read().Status);
+        }
+    }
+
+    public class RestoreCommandTests
+    {
+        [Test]
+        public void Restore_ReplacesWorkspaceInOneRevision_AndIsUndoable()
+        {
+            var editor = new GraphEditor();
+            TestGraphs.AddAtoms(editor, Element.C, Element.H);
+            int before = editor.Current.Revision;
+
+            var result = editor.Apply(new GraphCommand.Restore(TestGraphs.Water("o", "h1", "h2")), before);
+            Assert.IsTrue(result.Ok, result.Detail);
+            Assert.AreEqual(before + 1, editor.Current.Revision);
+            Assert.AreEqual(3, editor.Current.Atoms.Count);
+            Assert.IsNotNull(editor.Current.FindAtom(result.IdMap["o"]));
+            Assert.AreNotEqual("o", result.IdMap["o"]);
+
+            Assert.IsTrue(editor.Apply(new GraphCommand.Undo(), editor.Current.Revision).Ok);
+            Assert.AreEqual(2, editor.Current.Atoms.Count);
+        }
+
+        [Test]
+        public void Restore_InvalidGraph_LeavesWorkspaceUnchanged()
+        {
+            var editor = new GraphEditor();
+            var ids = TestGraphs.AddAtoms(editor, Element.O);
+            var bad = new MolecularGraph(new[] { new Atom("h", Element.H) }, new[] { new Bond("b", "h", "h") });
+
+            var result = editor.Apply(new GraphCommand.Restore(bad), editor.Current.Revision);
+            Assert.AreEqual(ErrorCode.InvalidGraph, result.Error);
+            Assert.AreEqual(1, editor.Current.Atoms.Count);
+            Assert.IsNotNull(editor.Current.FindAtom(ids[0]));
+        }
+
+        [Test]
+        public void Restore_EmptyGraph_ClearsWorkspace()
+        {
+            var editor = new GraphEditor();
+            TestGraphs.AddAtoms(editor, Element.O);
+            var result = editor.Apply(new GraphCommand.Restore(new MolecularGraph(null, null)), editor.Current.Revision);
+            Assert.IsTrue(result.Ok, result.Detail);
+            Assert.IsTrue(editor.Current.IsEmpty);
+        }
+    }
+}

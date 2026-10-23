@@ -120,6 +120,8 @@ namespace DrMole.Application
             if (sample == null) return SampleResult.Fail(ErrorCode.NotFound, $"Sample {sampleId} not found.");
             var profile = ProfileFor(sample);
             if (profile == null) return SampleResult.Fail(ErrorCode.UnsupportedOperation, "Sample has no profile.");
+            if (!profile.Adjustable)
+                return SampleResult.Fail(ErrorCode.UnsupportedOperation, "Comparison samples stay at their reference conditions (25 °C, 101.325 kPa).");
 
             var conditions = new Conditions(temperatureK, sample.Conditions.PressurePa);
             if (!profile.InEnvelope(conditions))

@@ -67,10 +67,12 @@ namespace DrMole.Domain
         }
     }
 
-    // Authored, reversible liquid/vapor demonstration at one fixed pressure (FEATURES F05).
+    // Liquid-vapor: authored, reversible demonstration at one fixed pressure (FEATURES F05).
+    // Reference-phase: comparison substances shown only at their reference conditions (FEATURES scope boundary).
     public sealed class BehaviorProfile
     {
         public const string LiquidVaporKind = "liquid-vapor";
+        public const string ReferencePhaseKind = "reference-phase";
 
         public string Id { get; }
         public int Version { get; }
@@ -91,8 +93,11 @@ namespace DrMole.Domain
             IReadOnlyList<Fact> facts, IReadOnlyList<string> sourceRefs, ReviewState reviewState,
             Verification verification = null)
         {
-            if (kind != LiquidVaporKind) throw new ArgumentException($"Unsupported profile kind '{kind}'.", nameof(kind));
-            if (!(minK < maxK)) throw new ArgumentException("Operating envelope is empty.");
+            if (kind != LiquidVaporKind && kind != ReferencePhaseKind)
+                throw new ArgumentException($"Unsupported profile kind '{kind}'.", nameof(kind));
+            // A reference profile is a single condition point; an adjustable one needs a range.
+            if (kind == LiquidVaporKind ? !(minK < maxK) : !(minK <= maxK))
+                throw new ArgumentException("Operating envelope is empty.");
             Id = id;
             Version = version;
             Kind = kind;
@@ -108,6 +113,9 @@ namespace DrMole.Domain
             Verification = verification;
         }
 
+        // Only liquid-vapor samples accept temperature changes.
+        public bool Adjustable => Kind == LiquidVaporKind;
+
         public bool InEnvelope(Conditions c) =>
             !double.IsNaN(c.TemperatureK) && !double.IsInfinity(c.TemperatureK)
             && c.TemperatureK >= MinTemperatureK && c.TemperatureK <= MaxTemperatureK
@@ -117,6 +125,8 @@ namespace DrMole.Domain
         public BehaviorState Evaluate(Conditions c)
         {
             double t = c.TemperatureK;
+            if (Kind == ReferencePhaseKind)
+                return new BehaviorState(t < TransitionTemperatureK ? Phase.Liquid : Phase.Vapor, evaporating: false);
             if (t < TransitionTemperatureK - TransitionBandK) return new BehaviorState(Phase.Liquid, evaporating: true);
             if (t > TransitionTemperatureK + TransitionBandK) return new BehaviorState(Phase.Vapor, evaporating: false);
             return new BehaviorState(Phase.Boiling, evaporating: true);

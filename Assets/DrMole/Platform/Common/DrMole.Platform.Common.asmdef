@@ -2,6 +2,7 @@
     "name": "DrMole.Platform.Common",
     "rootNamespace": "DrMole.Platform.Common",
     "references": [
+        "DrMole.Domain",
         "DrMole.Application",
         "Unity.XR.Hands"
     ],

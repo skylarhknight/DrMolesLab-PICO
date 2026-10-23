@@ -30,7 +30,7 @@ Build profiles and capability requirements are owned by INTEGRATIONS and BUILD_A
 | S0 | Discover CLI/stack; record target profiles; one hands interactable | PICO T0; T9 configuration/build isolation; record Quest T0 gaps | IN_PROGRESS: CLI test/build verified, both APKs build, T9 config/package isolation checked; device T0 NOT_RUN |
 | S1 | F01-F03: placement and water construction | Shared T1; PICO T2/T6; repeat T9 after platform changes | IN_PROGRESS: implemented; T1 passed (EditMode); T2/T6 NOT_RUN |
 | S2 | F04-F06: sample, thermal behavior, lens | T3; PICO T6/T7; Quest build regression | IN_PROGRESS: implemented; T3 unit passed; Quest build passes; device/stereo lens NOT_RUN |
-| S3 | F07-F09: comparison, notebook, guidance | T4/T5; PICO T6; Quest build regression | NOT_STARTED |
+| S3 | F07-F09: comparison, notebook, guidance | T4/T5; PICO T6; Quest build regression | IN_PROGRESS: implemented 2026-10-22; T4/T5 unit tests pass (EditMode 79/79); Editor play-mode checks done; builds and device runs NOT_RUN |
 | S4 | Content freeze, portability, usability, release | T0-T9 for each advertised target; conditional submission checks | NOT_STARTED |
 
 Reconciled with code 2026-10-20 (end of day): M0-M2 code exists under `Assets/DrMole/`; 47 EditMode
@@ -51,7 +51,7 @@ Dates are targets; record slips as dated updates.
 | M3 = harden + submit | 11-11 → 11-18 | Quest T0/T2/T6 subset/T7; perf pass; source verification flips water content to Verified; release signing; `Competition` channel upload, access link, <3 min video | Submission frozen 11-16; submitted before 2026-11-18 12:00 PST |
 
 Unity mapping of ARCHITECTURE modules is recorded in ARCHITECTURE `<layout>`.
-Storage/F08 and F07 comparison are outside this slice (S3).
+S3 (F07 comparison, F08 Discovery Cabinet, F09 guidance) joined the competition slice on 2026-10-22 (user decision), so the judged build follows the full EXPERIENCE 0:00-5:00 flow.
 
 Blockers to resolve during the slice:
 - Quest hardware: team has a Quest for later testing (2026-10-20). Needed in hand by M2
@@ -147,6 +147,12 @@ Same pre_display trigger; `PLog.d` ran on the Android UI thread without Unity's 
 
 2026-10-21 | F01 | IMPLEMENTED, device-unverified: table placement on PICO + digital bench override |
 `SurfacePicker`/`ISurfaceSource` (Application), `PicoSurfaceSource` (PXR plane detection, `QuestSurfaceSource` reports Unavailable), `BenchPlacement` chooser, bench modes Scanning/OnTable/Digital (digital bench gets legs). Plane detection re-enabled through `PXR_ProjectSetting.planeDetection`, not the MCP plane block (no visualizer); PICO builds now request SPATIAL_DATA once; denial falls back to the digital bench without re-prompting. EditMode 56/56 in Editor. Hardening: stop during the permission prompt stops the provider once started; passthrough loss pauses the search and hides "Use this table", resuming when it returns; PICO `RecenterSuccess` (raised off the main thread, only counted) bumps `SpaceRevision`, which cancels spatial previews, clears the SDK's cached plane poses and rescans (table) or re-places (digital). Plane poses are tracking-space (SDK queries with base space 0) and mapped through the camera parent; restarting detection does not re-prompt (SDK checks the grant first). Editor menu `DrMole > Simulate Surface` (Off/Table/No Table/Permission Denied, plus table removal and recenter in play mode) exercised every path in play mode. Device run (T6) and T9 manifest check pending.
+
+2026-10-22 | SLICE | S3 joins the competition slice (user) |
+The judged build includes F07-F09. Freeze is still 2026-11-16. Ethanol and dimethyl ether content must be Verified for release builds.
+
+2026-10-22 | S3 | IMPLEMENTED, device-unverified: comparison, Discovery Cabinet, full guidance |
+F07: ethanol and dimethyl ether compounds and `reference-phase` profiles, Verified against S11/S12 (NIST Tboil 351.5 ± 0.2 K and 248.3 K; ethanol Tfus 159 K). Conformers: ethanol uses the S19 Cartesians; dimethyl ether is rebuilt from S20 r_s internal coordinates, because the page's Cartesian block is approximate (redundant H-C-H angle 109.84° vs listed 109.21°). `ComparisonStand` holds two independent reference samples; reference samples reject temperature changes. The Matter Maker and chamber now track only their own sample, and the Matter Maker sends comparison structures to the stand. F08: `DiscoveryService`, `GraphCommand.Restore`, `FileDiscoveryStore`, and `DiscoveryCabinet` with grabbable specimen cards and the save-unsaved-work prompt. F09: Compare/SaveDiscovery steps, `GuideCue` (ring plus "Here" marker, ghost-atom demonstration), intro skip for returning users, and Replay that no longer asks to re-place the bench. Evidence: EditMode 79/79 (CLI and Editor). Editor play mode (no XR runtime) confirmed: load and make both samples (vials show liquid/gas), save, then reset and pull the card to get the prompt, then restore both models and samples; the card persists across play sessions; the intro flag skips to Sandbox; a corrupt file is set aside with a status message; the Matter Maker redirect works. Layout checked in renders and adjusted. Pending: PICO/Quest builds, the Quest release `ContentReleaseCheck`, Android `File.Replace` behaviour, comfort tuning of model positions and card pull on device.
 
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

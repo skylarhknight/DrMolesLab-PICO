@@ -41,12 +41,12 @@ Signatures name proposed services. Implement the smallest concrete types that sa
 
 | Operation | Result and behavior |
 | --- | --- |
-| GraphEditor.Apply(command, expectedRevision) | EditResult: new workspace or typed failure. Commands: AddAtom, RemoveAtom, AddBond, RemoveBond, AddModel, Undo, Reset. |
+| GraphEditor.Apply(command, expectedRevision) | EditResult: new workspace or typed failure. Commands: AddAtom, RemoveAtom, AddBond, RemoveBond, AddModel, Restore, Undo, Reset. Restore replaces the whole workspace with a validated saved graph in one revision (fresh IDs, undoable). |
 | CompoundCatalog.Recognize(model) | Recognition plus mapping from runtime atom IDs to catalog atom IDs. Graph-isomorphic copies match regardless of order or pose. |
 | SampleService.Create(model, presetId) | New independent SampleSnapshot only for a recognized model and a compatible profile allowed by the build mode (Verified in release). |
 | SampleService.SetTemperature(sampleId, temperatureK) | Updated conditions/behavior, or UnsupportedOperation/OutOfRange. Does not edit model topology. |
 | DiscoveryService.Save(entry) | SaveResult with entry ID or typed failure. No false success toast. |
-| DiscoveryService.Load(entryId) | Validated entry or typed failure; never partially replace the active session. |
+| DiscoveryService.Load(entryId) | Validated entry or typed failure; never partially replace the active session. Implemented (F08, 2026-10-22) in `Assets/DrMole/Application/Discovery.cs`: Save validates first and raises `DiscoverySaved` only after the store write succeeds; capacity 6, replacing the oldest needs explicit confirmation. The cabinet rebuilds samples first, then applies `GraphCommand.Restore`, and rolls the samples back if either step fails. |
 | PlacementAdapter.ResolveSurface(cancel) | Asynchronous SurfaceResult with pose/bounds/status; unsupported or denied resolves to manual placement. Implemented (F01, 2026-10-21) as polled `ISurfaceSource` (`Assets/DrMole/Application/Placement.cs`): `Start`/`Stop` replace `cancel`, `State` + `Planes` replace SurfaceResult, and `SurfacePicker.TryPick` chooses the reachable table. |
 
 </operations>
@@ -124,7 +124,7 @@ Unsupported confidence fields remain absent; do not invent confidence from missi
 | PassthroughAdapter | Request presentation state and report actual state/failure; never return raw camera frames. |
 | PlacementAdapter | Return normalized surface candidates when available; handle cancellation and permission denial. `ISurfaceSource`: `SurfacePlane` is world meters with a unit XZ width axis, no vendor types; `Stop` during a pending start stops once it resolves; Denied is final and `Start` never prompts again; `SpaceRevision` increments on recenter and stale cached planes are discarded. Adapters: `PicoSurfaceSource` (plane detection), `QuestSurfaceSource` (always Unavailable), Editor-only `SimulatedSurfaceSource`. |
 | LifecycleAdapter | Report focus, session and reference-space changes; increment spaceRevision when mapping changes. |
-| StorageAdapter | Read/write versioned bytes with explicit success/failure and app-private path ownership. |
+| StorageAdapter | Read/write versioned bytes with explicit success/failure and app-private path ownership. `IDiscoveryStore` / `FileDiscoveryStore` (both targets): `persistentDataPath/discoveries.json`; write temp file, flush, then `File.Replace` keeping `.bak`; a newer schema leaves the service read-only; a corrupt file is moved to `discoveries.corrupt.json` and the cabinet starts empty. |
 
 Reference-space changes cancel spatial previews. Hand/joint flags required by an action must
 be valid; lost tracking cancels rather than commits. Gesture thresholds belong to tested
@@ -133,6 +133,10 @@ INTEGRATIONS; user-facing recovery is defined in EXPERIENCE.
 </platform_contracts>
 
 <persistence_v1>
+Schema v1 (`DiscoveryFile`): `schemaVersion`, `introCompleted`, `entries[]` of `{ id, createdUtc, title,
+observation, workspace{atoms[{id, element, x, y, z}], bonds[{id, a, b}]}, samples[{station (Chamber|StandA|StandB),
+compoundId, profileId, profileVersion, temperatureK, pressurePa, model}], sourceRefs[] }`. Positions are meters
+relative to the bench; each sample keeps its own model snapshot.
 Store versioned JSON in app-private persistent storage via the storage adapter
 [A01](SOURCES.xml). Use serializable data records compatible with the actual runtime;
 do not serialize engine objects or assume framework-specific dictionary/polymorphism support.

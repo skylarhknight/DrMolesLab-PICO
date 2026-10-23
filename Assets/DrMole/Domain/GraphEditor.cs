@@ -37,6 +37,13 @@ namespace DrMole.Domain
             public AddModel(MolecularGraph model) { Model = model; }
         }
 
+        // Replaces the whole workspace with a validated saved graph in one revision (discovery restore).
+        public sealed class Restore : GraphCommand
+        {
+            public MolecularGraph Workspace { get; }
+            public Restore(MolecularGraph workspace) { Workspace = workspace; }
+        }
+
         public sealed class Undo : GraphCommand { }
         public sealed class Reset : GraphCommand { }
     }
@@ -49,7 +56,7 @@ namespace DrMole.Domain
         public WorkspaceSnapshot Workspace { get; }
         // Ids created by this command (new atom, new bond, or remapped preset atoms), in order.
         public IReadOnlyList<string> CreatedIds { get; }
-        // AddModel only: preset atom id -> new workspace atom id.
+        // AddModel/Restore only: source atom id -> new workspace atom id.
         public IReadOnlyDictionary<string, string> IdMap { get; }
 
         EditResult(ErrorCode error, string detail, WorkspaceSnapshot workspace,
@@ -149,7 +156,13 @@ namespace DrMole.Domain
                     return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds));
                 }
                 case GraphCommand.AddModel addModel:
-                    return EvaluateAddModel(ws, addModel.Model, next);
+                    if (addModel.Model == null || addModel.Model.IsEmpty)
+                        return EditResult.Fail(ErrorCode.InvalidGraph, "Preset model is empty.", ws);
+                    return EvaluateMerge(ws, ws, addModel.Model, next);
+                case GraphCommand.Restore restore:
+                    if (restore.Workspace == null)
+                        return EditResult.Fail(ErrorCode.InvalidGraph, "Nothing to restore.", ws);
+                    return EvaluateMerge(ws, WorkspaceSnapshot.Empty, restore.Workspace, next);
                 case GraphCommand.Undo _:
                 {
                     if (_history.Count == 0)
@@ -165,15 +178,14 @@ namespace DrMole.Domain
             }
         }
 
-        EditResult EvaluateAddModel(WorkspaceSnapshot ws, MolecularGraph model, int next)
+        // Validates model and adds it to the base graph with fresh ids; failure leaves ws unchanged.
+        EditResult EvaluateMerge(WorkspaceSnapshot ws, MolecularGraph baseGraph, MolecularGraph model, int next)
         {
-            if (model == null || model.IsEmpty)
-                return EditResult.Fail(ErrorCode.InvalidGraph, "Preset model is empty.", ws);
             var graphError = ValidateGraph(model, out var detail);
             if (graphError != ErrorCode.None) return EditResult.Fail(graphError, detail, ws);
 
             var map = new Dictionary<string, string>();
-            var atoms = new List<Atom>(ws.Atoms);
+            var atoms = new List<Atom>(baseGraph.Atoms);
             var created = new List<string>();
             foreach (var atom in model.Atoms)
             {
@@ -182,7 +194,7 @@ namespace DrMole.Domain
                 atoms.Add(new Atom(id, atom.Element));
                 created.Add(id);
             }
-            var bonds = new List<Bond>(ws.Bonds);
+            var bonds = new List<Bond>(baseGraph.Bonds);
             foreach (var bond in model.Bonds)
                 bonds.Add(new Bond(NewBondId(), map[bond.AtomA], map[bond.AtomB], bond.Order));
             return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds), created, map);

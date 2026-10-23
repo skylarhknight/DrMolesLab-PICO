@@ -53,13 +53,13 @@
     <title>ACS: changing state, evaporation</title>
     <use>Intact water molecules and explanatory models; chemistry unchanged in platform revision.</use>
   </source>
-  <source id="S11" checked="2026-10-12" status="inherited-reference" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&amp;Mask=4">
-    <title>NIST: ethanol</title>
-    <use>Formula and reference phase-change data.</use>
+  <source id="S11" checked="2026-10-22" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&amp;Mask=4">
+    <title>NIST WebBook: ethanol phase change data</title>
+    <use>Formula C2H6O; Tboil = 351.5 ± 0.2 K (average of 138 of 148 values); Tfus = 159 ± 2 K (average of 11). Ethanol reference profile (liquid at 298.15 K).</use>
   </source>
-  <source id="S12" checked="2026-10-12" status="inherited-reference" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C115106&amp;Mask=4">
-    <title>NIST: dimethyl ether</title>
-    <use>Formula and reference phase-change data.</use>
+  <source id="S12" checked="2026-10-22" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C115106&amp;Mask=4">
+    <title>NIST WebBook: dimethyl ether phase change data</title>
+    <use>Formula C2H6O; Tboil = 248.3 K (Majer and Svoboda 1985); listed values span 248.2-249.5 K. Dimethyl ether reference profile (gas at 298.15 K).</use>
   </source>
   <source id="C01" checked="2026-10-20" url="https://start-developer-competition-26.devpost.com/rules">
     <title>Meta competition: official rules</title>
@@ -92,5 +92,13 @@
   <source id="S18" checked="2026-10-20" url="https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV">
     <title>PubChem periodic table</title>
     <use>Element cards: H 1 / 1.0080, C 6 / 12.011, O 8 / 15.999 (atomic number / atomic mass).</use>
+  </source>
+  <source id="S19" checked="2026-10-22" url="https://cccbdb.nist.gov/exp2x.asp?casno=64175">
+    <title>NIST CCCBDB: ethanol experimental geometry</title>
+    <use>Trans conformer Cartesians (Coussan et al. 1998): r(C-C) 1.512, r(C-O) 1.431, r(O-H) 0.971 Å, C-C-O 107.8°, H-O-C 105.4°. CCCBDB lists r(C1-H5) 1.088 / r(C1-H6) 1.098 Å while its Cartesians give the reverse labels. Ethanol conformer.</use>
+  </source>
+  <source id="S20" checked="2026-10-22" url="https://cccbdb.nist.gov/exp2x.asp?casno=115106">
+    <title>NIST CCCBDB: dimethyl ether experimental geometry</title>
+    <use>r_s internal coordinates (Niide and Hayashi 2003): r(C-O) 1.411, r(C-H) 1.085/1.099 Å, C-O-C 111.2°, H-C-O 107.12/111.01°, H-C-H 109.21/108.03°. The page's Cartesian block is approximate (C-H 1.096 Å, C-O-C 111.7°); the app conformer is rebuilt from the internal coordinates. Dimethyl ether conformer.</use>
   </source>
 </sources>

@@ -19,6 +19,7 @@ namespace DrMole.Presentation
 
         public WorkspacePresenter Workspace { get; set; }
         public RecoveryTray Tray { get; set; }
+        public DiscoveryService Discoveries { get; set; }
 
         public LabContext(LabContent content, GraphEditor editor, PreviewGate gate, SampleService samples,
             GuideFlow guide, ITrackingMonitor tracking, LabTheme theme, Transform labRoot)

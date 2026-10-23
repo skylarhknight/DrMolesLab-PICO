@@ -94,10 +94,13 @@ namespace DrMole.App
             var editor = new GraphEditor();
             var gate = new PreviewGate(editor);
             var samples = new SampleService(content.Catalog, content.Profiles, policy);
-            var guide = new GuideFlow(editor, samples, content.Catalog, "water");
+            var discoveries = new DiscoveryService(FileDiscoveryStore.Default(), content.Catalog, content.Profiles, policy);
+            discoveries.Open();
+            var guide = new GuideFlow(editor, samples, content.Catalog, "water", discoveries, "ethanol", "dimethyl-ether");
 
             var labRoot = new GameObject("[DrMole] Lab").transform;
             _ctx = new LabContext(content, editor, gate, samples, guide, _tracking, theme, labRoot);
+            _ctx.Discoveries = discoveries;
 
             ConfigureCamera();
             BuildLab(content);
@@ -157,6 +160,9 @@ namespace DrMole.App
             var maker = MatterMaker.Create(_ctx, bench, new Vector3(0.12f, 0, 0.02f));
             var chamber = ThermalChamber.Create(_ctx, bench, new Vector3(0.29f, 0, 0.15f), new Vector3(0.29f, 0.07f, -0.07f));
             var lens = WhyLens.Create(_ctx, bench, new Vector3(0.41f, 0, 0.0f), chamber);
+            maker.SampleMade += chamber.Show;
+            var stand = ComparisonStand.Create(_ctx, bench, new Vector3(-0.07f, 0, 0.17f));
+            var discoveries = DiscoveryCabinet.Create(_ctx, bench, new Vector3(-0.36f, 0.1f, 0.22f), maker, stand);
 
             bool drafts = content.DraftEntries().Count > 0;
             string badge = drafts ? "<color=#FFB000>DEV: unverified content</color>" : "Content: source-verified";
@@ -168,6 +174,9 @@ namespace DrMole.App
             _stations.Add(maker.gameObject);
             _stations.Add(chamber.gameObject);
             _stations.Add(lens.gameObject);
+            _stations.Add(stand.gameObject);
+            _stations.Add(discoveries.gameObject);
+            _stations.Add(GuideCue.Create(_ctx, bench).gameObject);
         }
 
         IEnumerator PlaceBenchWhenTracked()

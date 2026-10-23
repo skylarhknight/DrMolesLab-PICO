@@ -24,6 +24,68 @@
       "reviewState": "Verified",
       "verifiedBy": "Claude agent; r(O-H)=0.958 angstrom and H-O-H=104.4776 deg checked against S15",
       "verifiedUtc": "2026-10-20"
+    },
+    {
+      "id": "ethanol",
+      "displayName": "Ethanol",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 1.1879, "y": -0.3829, "z": 0.0 },
+        { "id": "C2", "element": "C", "x": 0.0, "y": 0.5526, "z": 0.0 },
+        { "id": "O3", "element": "O", "x": -1.1867, "y": -0.2472, "z": 0.0 },
+        { "id": "H4", "element": "H", "x": -1.9237, "y": 0.3850, "z": 0.0 },
+        { "id": "H5", "element": "H", "x": 2.0985, "y": 0.2306, "z": 0.0 },
+        { "id": "H6", "element": "H", "x": 1.1184, "y": -1.0093, "z": 0.8869 },
+        { "id": "H7", "element": "H", "x": 1.1184, "y": -1.0093, "z": -0.8869 },
+        { "id": "H8", "element": "H", "x": -0.0227, "y": 1.1812, "z": 0.8852 },
+        { "id": "H9", "element": "H", "x": -0.0227, "y": 1.1812, "z": -0.8852 }
+      ],
+      "bonds": [
+        { "id": "CC", "a": "C1", "b": "C2" },
+        { "id": "CO", "a": "C2", "b": "O3" },
+        { "id": "OH", "a": "O3", "b": "H4" },
+        { "id": "CH5", "a": "C1", "b": "H5" },
+        { "id": "CH6", "a": "C1", "b": "H6" },
+        { "id": "CH7", "a": "C1", "b": "H7" },
+        { "id": "CH8", "a": "C2", "b": "H8" },
+        { "id": "CH9", "a": "C2", "b": "H9" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "ethanol-reference",
+      "sourceRefs": [ "S11", "S19" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; trans conformer = S19 Cartesians, which reproduce r(C-C)=1.512, r(C-O)=1.431, r(O-H)=0.971, r(C-H)=1.086/1.088/1.098 angstrom, C-C-O 107.8 and H-O-C 105.4 deg; formula C2H6O per S11",
+      "verifiedUtc": "2026-10-22"
+    },
+    {
+      "id": "dimethyl-ether",
+      "displayName": "Dimethyl ether",
+      "atoms": [
+        { "id": "O1", "element": "O", "x": 0.0, "y": 0.0, "z": 0.0 },
+        { "id": "C2", "element": "C", "x": 0.0, "y": 1.1642, "z": -0.7972 },
+        { "id": "C3", "element": "C", "x": 0.0, "y": -1.1642, "z": -0.7972 },
+        { "id": "H4", "element": "H", "x": 0.0, "y": 2.0136, "z": -0.1220 },
+        { "id": "H5", "element": "H", "x": 0.0, "y": -2.0136, "z": -0.1220 },
+        { "id": "H6", "element": "H", "x": 0.8893, "y": 1.2003, "z": -1.4419 },
+        { "id": "H7", "element": "H", "x": -0.8893, "y": 1.2003, "z": -1.4419 },
+        { "id": "H8", "element": "H", "x": -0.8893, "y": -1.2003, "z": -1.4419 },
+        { "id": "H9", "element": "H", "x": 0.8893, "y": -1.2003, "z": -1.4419 }
+      ],
+      "bonds": [
+        { "id": "OC2", "a": "O1", "b": "C2" },
+        { "id": "OC3", "a": "O1", "b": "C3" },
+        { "id": "CH4", "a": "C2", "b": "H4" },
+        { "id": "CH6", "a": "C2", "b": "H6" },
+        { "id": "CH7", "a": "C2", "b": "H7" },
+        { "id": "CH5", "a": "C3", "b": "H5" },
+        { "id": "CH8", "a": "C3", "b": "H8" },
+        { "id": "CH9", "a": "C3", "b": "H9" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "dimethyl-ether-reference",
+      "sourceRefs": [ "S12", "S20" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; C2v conformer built from S20 r_s internal coordinates: r(C-O)=1.411, r(C-H)=1.085 in-plane / 1.099 out-of-plane angstrom, C-O-C 111.2, H-C-O 107.12/111.01, H-C-H 108.03 deg (redundant H4-C-H6 gives 109.84 vs listed 109.21 deg; S20's own Cartesian block is approximate and not used); formula C2H6O per S12",
+      "verifiedUtc": "2026-10-22"
     }
   ],
   "profiles": [
@@ -50,6 +112,51 @@
       "reviewState": "Verified",
       "verifiedBy": "Claude agent; boiling point checked against S14, claims against S16/S17",
       "verifiedUtc": "2026-10-20"
+    },
+    {
+      "id": "ethanol-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 351.5,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 351.5, "unit": "K", "text": "Ethanol boils at about 78 °C at 1 atm (101.325 kPa), so at 25 °C it is a liquid.", "conditions": "NIST average of 138 of 148 values, ±0.2 K", "sourceRef": "S11" },
+        { "key": "melting-point", "kind": "Measured", "value": 159, "unit": "K", "text": "Ethanol melts at about -114 °C, far below 25 °C.", "conditions": "NIST average of 11 values, ±2 K", "sourceRef": "S11" },
+        { "key": "same-formula", "kind": "Claim", "text": "Ethanol is C2H6O: its oxygen sits between a carbon and a hydrogen (CH3-CH2-OH).", "conditions": "", "sourceRef": "S11" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Comparison samples are shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S11" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 351.5 ± 0.2 K and Tfus 159 ± 2 K checked against S11 (both NIST averages); 159 K < 298.15 K < 351.5 K gives liquid at the reference condition",
+      "verifiedUtc": "2026-10-22"
+    },
+    {
+      "id": "dimethyl-ether-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 248.3,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 248.3, "unit": "K", "text": "Dimethyl ether boils at about -25 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "Majer and Svoboda 1985 via NIST; listed values 248.2-249.5 K", "sourceRef": "S12" },
+        { "key": "same-formula", "kind": "Claim", "text": "Dimethyl ether is also C2H6O: its oxygen sits between two carbons (CH3-O-CH3).", "conditions": "", "sourceRef": "S12" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Comparison samples are shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S12" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil checked against S12: 248.3 K (Majer and Svoboda 1985), other listed values 248.2-249.5 K; all below 298.15 K, so gas at the reference condition",
+      "verifiedUtc": "2026-10-22"
     }
   ],
   "captions": [
@@ -59,6 +166,8 @@
     { "step": "MakeSample", "text": "Put your water model on the Matter Maker pad and poke Make. It makes a sample from your model, not a real synthesis." },
     { "step": "ChangeTemperature", "text": "Turn the dial. Pressure stays at 101.325 kPa. Even below boiling, some molecules escape the surface: evaporation." },
     { "step": "InspectLens", "text": "Hold the Why Lens near the chamber. Each water molecule stays whole; heating pulls molecules apart from each other. Pinch the glowing one to look closer." },
-    { "step": "Sandbox", "text": "Free play: build, heat and look again. Poke Replay for the introduction." }
+    { "step": "Compare", "text": "Poke Load comparison. Ethanol and dimethyl ether use the same atoms, C2H6O, joined differently. Poke Make A and Make B: at 25 °C one is a liquid, the other a gas." },
+    { "step": "SaveDiscovery", "text": "Poke Save discovery to keep this experiment as a card in the Discovery Cabinet." },
+    { "step": "Sandbox", "text": "Free play: build, heat, compare and look again. Pull a card out of the cabinet to reopen a discovery. Poke Replay for the introduction." }
   ]
 }

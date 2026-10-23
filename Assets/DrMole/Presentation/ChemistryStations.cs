@@ -19,6 +19,10 @@ namespace DrMole.Presentation
         Transform _padTop;
         TextMeshPro _status;
 
+        // The sample this station made; other stations' samples are never touched here.
+        public string SampleId { get; private set; }
+        public event Action<string> SampleMade;
+
         public static MatterMaker Create(LabContext ctx, Transform bench, Vector3 localPos)
         {
             var go = Shapes.Empty("Matter Maker", bench, localPos);
@@ -43,8 +47,17 @@ namespace DrMole.Presentation
                 return;
             }
             var component = _ctx.Editor.Current.ComponentOf(model.Atoms[0].AtomId);
-            var previous = new List<string>();
-            foreach (var s in _ctx.Samples.Samples) previous.Add(s.Id);
+            // The chamber animates adjustable (liquid-vapor) samples; reference structures belong on the comparison stand.
+            var recognition = _ctx.Content.Catalog.Recognize(component);
+            if (recognition.Status == RecognitionStatus.Recognized)
+            {
+                var profile = _ctx.Content.Profile(recognition.Compound.BehaviorProfileId);
+                if (profile != null && !profile.Adjustable)
+                {
+                    _status.text = $"{recognition.Compound.DisplayName} is a comparison structure: make its sample at the comparison stand.";
+                    return;
+                }
+            }
 
             var result = _ctx.Samples.Create(component, Preset);
             if (!result.Ok)
@@ -52,10 +65,19 @@ namespace DrMole.Presentation
                 _status.text = result.Detail;
                 return;
             }
-            // One chamber: the new sample replaces older ones. The model stays editable on the pad.
-            foreach (var id in previous) _ctx.Samples.Remove(id);
+            // One chamber: the new sample replaces this station's older one. The model stays editable on the pad.
+            Adopt(result.Sample.Id);
             var compound = _ctx.Content.Catalog.Find(result.Sample.CompoundId);
             _status.text = $"Made a {compound.DisplayName.ToLowerInvariant()} sample from your model.\n<size=70%>A model-to-sample step, not real synthesis.</size>";
+        }
+
+        // Takes ownership of a sample (newly made or restored from a discovery) and shows it in the chamber.
+        public void Adopt(string sampleId)
+        {
+            var previous = SampleId;
+            SampleId = sampleId;
+            if (previous != null && previous != sampleId) _ctx.Samples.Remove(previous);
+            SampleMade?.Invoke(sampleId);
         }
     }
 
@@ -106,14 +128,17 @@ namespace DrMole.Presentation
             if (_ctx != null) _ctx.Samples.SampleChanged -= OnSampleChanged;
         }
 
+        // Shows the Matter Maker's sample; comparison samples live on the stand.
+        public void Show(string sampleId)
+        {
+            _sampleId = sampleId;
+            Refresh();
+        }
+
         void OnSampleChanged(string id)
         {
-            if (_ctx.Samples.Find(_sampleId) == null)
-            {
-                _sampleId = null;
-                foreach (var s in _ctx.Samples.Samples) { _sampleId = s.Id; break; }
-            }
-            if (_ctx.Samples.Find(id) != null && id != _sampleId) _sampleId = id;
+            if (id != _sampleId) return;
+            if (_ctx.Samples.Find(_sampleId) == null) _sampleId = null;
             Refresh();
         }
 

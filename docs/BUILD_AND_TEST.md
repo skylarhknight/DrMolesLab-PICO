@@ -109,6 +109,19 @@ recenter in play mode); verified 2026-10-21, not device evidence. Filter logs on
 | T6-P8 | T6 | Quest build | Always digital bench, no surface permission prompt |
 | T9-P1 | T9 | Inspect merged manifests of both dev APKs (`aapt dump xmltree <apk> AndroidManifest.xml`) | PICO: `com.picovr.permission.SPATIAL_DATA` and `enable_plane_detection`=1. Quest: neither |
 
+S3 checks (2026-10-22). Unit: `ComparisonTests` (T4/CHEM04), `DiscoveryServiceTests`, `FileDiscoveryStoreTests`,
+`RestoreCommandTests` (T5), `GuideFlowTests` (full intro). Device checks, NOT_RUN:
+
+| ID | Gate | Procedure | Expected |
+| --- | --- | --- | --- |
+| T4-D1 | T4 | Poke Load comparison, count atoms, poke Make A and Make B | Both labels read C2H6O · 2 C, 6 H, 1 O; ethanol vial liquid (fill), dimethyl ether gas (no fill, spread molecules); text states phase |
+| T4-D2 | T4 | Detach a bond on model A, then look at vial A | Vial unchanged ("made from the model as it was"); Make A on the broken model is refused |
+| T5-D1 | T5 | Save discovery, force-quit, relaunch, place bench, pull the card out | Card still there; bench restores models and samples; no prompt on an empty bench |
+| T5-D2 | T5 | Edit the bench, then pull a card | Prompt: Save, then open / Open anyway / Cancel; each does what it says |
+| T5-D3 | T5 | Fill all 6 slots, then Save again | Replace-oldest confirmation; cancel keeps all six |
+| T5-D4 | T5 | Truncate `discoveries.json` in the app's `Application.persistentDataPath` (log it once; usually `files/`, reachable with `adb shell run-as <package>` on a debuggable build), relaunch | Status explains; `discoveries.corrupt.json` kept; saving works |
+| T6-S1 | T6 | Fresh install: follow guidance to Sandbox; relaunch | Ring and "Here" marker on each step's station; ghost atom on TakeAtom; second launch goes to free play after placement; Replay restarts at TakeAtom |
+
 Run shared tests once per relevant code/config change. Repeat device gates for each declared
 supported model/OS. Keep PICO and Quest results separate; missing hardware is NOT_RUN, not a
 pass. Run Quest build checks early and after integration changes; do not defer portability

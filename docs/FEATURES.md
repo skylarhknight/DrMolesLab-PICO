@@ -23,9 +23,9 @@ Success: users can act without coaching and explain what changed after the exper
 | F04 | Matter Maker | Generate a separate material sample from a recognized connected model. Explain model-to-sample generation, not real synthesis. |
 | F05 | Thermal chamber | Authored, reversible water liquid/vapor demonstration within source-verified conditions. Temperature and pressure assumptions stay visible. |
 | F06 | Why Lens | Spatially reveal representative molecules; pluck one enlarged read-only inspection copy, then return it. |
-| F07 | Same atoms, different structure | Compare ethanol and dimethyl ether using prepared editable models, an unchanged atom inventory, and separate samples. |
-| F08 | Discovery Cabinet | Save and reopen an experiment/comparison locally, including models, conditions, observation, and sources. |
-| F09 | Dr. Mole guidance | Short contextual demonstrations and captions; skippable/replayable water introduction followed by open experimentation. |
+| F07 | Same atoms, different structure | Compare ethanol and dimethyl ether using prepared editable models, an unchanged atom inventory, and separate samples. Comparison stand: Load comparison places both models; Make A / Make B create reference samples at 25 °C, 101.325 kPa (ethanol liquid, dimethyl ether gas; no temperature control). |
+| F08 | Discovery Cabinet | Save and reopen an experiment/comparison locally, including models, conditions, observation, and sources. Six specimen-card slots; a card appears only after a successful save; pulling a card out reopens it, offering to save unsaved work first. |
+| F09 | Dr. Mole guidance | Short contextual demonstrations and captions; skippable/replayable water introduction followed by open experimentation. Steps continue Compare → Save discovery → Sandbox; the current station is marked (ring plus "Here"), a ghost atom demonstrates taking an atom, and returning users go straight to free play. |
 
 </features>
 

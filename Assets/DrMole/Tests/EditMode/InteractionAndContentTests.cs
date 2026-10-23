@@ -167,6 +167,76 @@ namespace DrMole.Tests
             Assert.AreEqual(GuideStep.Sandbox, flow.Step);
             flow.Replay();
             Assert.AreEqual(GuideStep.PlaceBench, flow.Step);
+            flow.NotifyBenchPlaced();
+            flow.Replay();
+            Assert.AreEqual(GuideStep.TakeAtom, flow.Step, "A placed bench is not placed again");
+        }
+
+        static GuideFlow FullFlow(GraphEditor editor, SampleService samples, LabContent content, DiscoveryService discoveries) =>
+            new GuideFlow(editor, samples, content.Catalog, "water", discoveries, "ethanol", "dimethyl-ether");
+
+        [Test]
+        public void FullIntro_CompareThenSaveThenSandbox()
+        {
+            var content = ContentLoader.LoadBundled();
+            var editor = new GraphEditor();
+            var samples = new SampleService(content.Catalog, content.Profiles, new ContentPolicy(allowDraft: false));
+            var store = new MemoryStore();
+            var discoveries = new DiscoveryService(store, content.Catalog, content.Profiles, new ContentPolicy(allowDraft: false));
+            discoveries.Open();
+            var flow = FullFlow(editor, samples, content, discoveries);
+
+            flow.NotifyBenchPlaced();
+            var water = samples.Create(TestGraphs.BuildWater(editor), "room").Sample;
+            samples.SetTemperature(water.Id, 380);
+            flow.NotifyLensInspected();
+            Assert.AreEqual(GuideStep.Compare, flow.Step);
+
+            var ethanol = editor.Apply(new GraphCommand.AddModel(content.Catalog.Find("ethanol").Graph), editor.Current.Revision);
+            samples.Create(editor.Current.ComponentOf(ethanol.CreatedIds[0]), "room");
+            Assert.AreEqual(GuideStep.Compare, flow.Step, "Needs both structures");
+            var ether = editor.Apply(new GraphCommand.AddModel(content.Catalog.Find("dimethyl-ether").Graph), editor.Current.Revision);
+            samples.Create(editor.Current.ComponentOf(ether.CreatedIds[0]), "room");
+            Assert.AreEqual(GuideStep.SaveDiscovery, flow.Step);
+
+            var record = new DiscoveryRecord { Workspace = new ModelRecord(), Title = "t", Observation = "o", CreatedUtc = "2026-10-22T00:00:00Z" };
+            Assert.IsTrue(discoveries.Save(record).Ok);
+            Assert.AreEqual(GuideStep.Sandbox, flow.Step);
+            Assert.IsTrue(store.Written.IntroCompleted);
+            flow.Dispose();
+        }
+
+        [Test]
+        public void ReturningUser_SkipsIntroAfterPlacement()
+        {
+            var content = ContentLoader.LoadBundled();
+            var store = new MemoryStore { NextRead = new StoreRead(StoreStatus.Ok, new DiscoveryFile { IntroCompleted = true }) };
+            var discoveries = new DiscoveryService(store, content.Catalog, content.Profiles, new ContentPolicy(allowDraft: false));
+            discoveries.Open();
+            var editor = new GraphEditor();
+            var flow = FullFlow(editor, new SampleService(content.Catalog, content.Profiles, new ContentPolicy(false)), content, discoveries);
+
+            Assert.AreEqual(GuideStep.PlaceBench, flow.Step);
+            flow.NotifyBenchPlaced();
+            Assert.AreEqual(GuideStep.Sandbox, flow.Step);
+            flow.Replay();
+            Assert.AreEqual(GuideStep.TakeAtom, flow.Step);
+        }
+
+        [Test]
+        public void ComparisonSample_DoesNotAdvanceWaterSteps()
+        {
+            var content = ContentLoader.LoadBundled();
+            var editor = new GraphEditor();
+            var samples = new SampleService(content.Catalog, content.Profiles, new ContentPolicy(allowDraft: false));
+            var flow = FullFlow(editor, samples, content, null);
+            flow.NotifyBenchPlaced();
+            TestGraphs.BuildWater(editor);
+            Assert.AreEqual(GuideStep.MakeSample, flow.Step);
+
+            var ethanol = editor.Apply(new GraphCommand.AddModel(content.Catalog.Find("ethanol").Graph), editor.Current.Revision);
+            samples.Create(editor.Current.ComponentOf(ethanol.CreatedIds[0]), "room");
+            Assert.AreEqual(GuideStep.MakeSample, flow.Step);
         }
     }
 }

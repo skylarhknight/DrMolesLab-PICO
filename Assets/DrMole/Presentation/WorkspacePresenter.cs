@@ -163,6 +163,14 @@ namespace DrMole.Presentation
 
         public IEnumerable<ModelView> Models => _models;
 
+        // Bench-local pose of a workspace atom: its view if shown, else its last known or pending pose.
+        public Vector3 BenchPose(string atomId)
+        {
+            if (_pending.TryGetValue(atomId, out var pending)) return pending;
+            if (_atoms.TryGetValue(atomId, out var view) && view != null) return transform.parent.InverseTransformPoint(view.transform.position);
+            return _poses.TryGetValue(atomId, out var pose) ? pose : Vector3.zero;
+        }
+
         public ModelView ModelNear(Vector3 worldPos, float radius)
         {
             ModelView best = null;

@@ -7,7 +7,8 @@
         "DrMole.Domain",
         "DrMole.Application",
         "DrMole.Interaction",
-        "DrMole.Content"
+        "DrMole.Content",
+        "DrMole.Platform.Common"
     ],
     "includePlatforms": [
         "Editor"

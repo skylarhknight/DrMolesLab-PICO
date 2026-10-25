@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DrMole.Domain;
 
@@ -21,6 +22,40 @@ namespace DrMole.Application
         }
     }
 
+    // Reference-only periodic table entry. Buildable atoms stay limited to Element (CHEM01).
+    public sealed class ReferenceElement
+    {
+        public int AtomicNumber { get; }
+        public string Symbol { get; }
+        public string Name { get; }
+        public double AtomicMass { get; }
+        public string Category { get; }
+        public string StandardState { get; }
+        public int Period { get; }
+        public int Group { get; }
+        public int Row { get; }
+        public int Column { get; }
+        public string SourceRef { get; }
+
+        public ReferenceElement(int atomicNumber, string symbol, string name, double atomicMass, string category,
+            string standardState, int period, int group, int row, int column, string sourceRef)
+        {
+            AtomicNumber = atomicNumber;
+            Symbol = symbol;
+            Name = name;
+            AtomicMass = atomicMass;
+            Category = category;
+            StandardState = standardState;
+            Period = period;
+            Group = group;
+            Row = row;
+            Column = column;
+            SourceRef = sourceRef;
+        }
+
+        public bool TryGetBuildable(out Element element) => Enum.TryParse(Symbol, out element);
+    }
+
     public sealed class CaptionSet
     {
         readonly Dictionary<GuideStep, string> _captions;
@@ -35,10 +70,13 @@ namespace DrMole.Application
         public CompoundCatalog Catalog { get; }
         public IReadOnlyList<BehaviorProfile> Profiles { get; }
         public CaptionSet Captions { get; }
+        public IReadOnlyList<ReferenceElement> PeriodicTable { get; }
 
         public LabContent(IReadOnlyList<ElementCard> elements, CompoundCatalog catalog,
-            IReadOnlyList<BehaviorProfile> profiles, CaptionSet captions)
+            IReadOnlyList<BehaviorProfile> profiles, CaptionSet captions,
+            IReadOnlyList<ReferenceElement> periodicTable = null)
         {
+            PeriodicTable = periodicTable ?? new ReferenceElement[0];
             Elements = elements;
             Catalog = catalog;
             Profiles = profiles;

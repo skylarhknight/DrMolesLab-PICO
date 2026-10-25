@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace DrMole.Presentation
 {
@@ -73,11 +74,32 @@ namespace DrMole.Presentation
 
         void OnSelect(SelectEnterEventArgs _) => Press();
 
+        // The starter rig maps controller Select to grip; trigger is UI Press. Let a pointing ray press on trigger too.
+        void Update()
+        {
+            var hovering = _interactable.interactorsHovering;
+            for (var i = 0; i < hovering.Count; i++)
+            {
+                var press = hovering[i] switch
+                {
+                    NearFarInteractor nearFar => nearFar.uiPressInput,
+                    XRRayInteractor ray => ray.uiPressInput,
+                    _ => null,
+                };
+                if (press != null && press.ReadWasPerformedThisFrame())
+                {
+                    Press();
+                    return;
+                }
+            }
+        }
+
         // Also used by editor smoke tests.
         public void Press()
         {
             if (Time.unscaledTime - _lastPress < Cooldown) return;
             _lastPress = Time.unscaledTime;
+            Debug.Log("[DrMole] Pressed " + name);
             Pressed?.Invoke();
         }
     }

@@ -8,7 +8,9 @@
         "DrMole.Content",
         "Unity.XR.Interaction.Toolkit",
         "Unity.XR.CoreUtils",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Unity.XR.Hands",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

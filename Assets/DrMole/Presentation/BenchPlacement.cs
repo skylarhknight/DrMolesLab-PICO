@@ -49,7 +49,7 @@ namespace DrMole.Presentation
 
         void BuildPanel()
         {
-            _panel = Shapes.Empty("Placement Panel", _bench.transform, new Vector3(-0.12f, 0.12f, -BenchController.Depth / 2f + 0.04f));
+            _panel = Shapes.Empty("Placement Panel", _bench.transform, new Vector3(0.2f, 0.2f, -BenchController.Depth / 2f + 0.04f));
             _panel.transform.localRotation = Quaternion.Euler(-20f, 0, 0);
             Shapes.Primitive(PrimitiveType.Cube, "Board", _panel.transform, new Vector3(0, 0.01f, 0.006f), new Vector3(0.34f, 0.12f, 0.01f), _ctx.Theme.enamel);
             _message = Shapes.Label("Message", _panel.transform, new Vector3(0, 0.035f, 0), "", 0.09f, 0.32f);
@@ -59,6 +59,8 @@ namespace DrMole.Presentation
             _useDigital.Pressed += UseDigital;
             _scan = PokeButton.Create("Scan Again", _panel.transform, new Vector3(-0.08f, -0.025f, -0.01f), new Vector2(0.14f, 0.04f), "Find my table", _ctx.Theme);
             _scan.Pressed += Begin;
+            // Confirm only shows on the digital bench, when the Use buttons are hidden, so it takes the right slot.
+            _bench.DockConfirm(_panel.transform, new Vector3(0.08f, -0.025f, -0.01f));
         }
 
         void BuildOutline()
@@ -190,7 +192,7 @@ namespace DrMole.Presentation
         {
             StopScan();
             _bench.UseDigital();
-            string text = (string.IsNullOrEmpty(reason) ? "" : reason + " ") + "Using a digital bench.";
+            string text = (string.IsNullOrEmpty(reason) ? "" : reason + " ") + "Move the digital bench by its handle, then Confirm.";
             ShowPanel(text, table: false, digital: false, scan: CanScan());
             Debug.Log("[DrMole] Surface: fallback to digital bench. " + reason);
         }

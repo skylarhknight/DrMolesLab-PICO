@@ -103,6 +103,7 @@ namespace DrMole.App
             _ctx.Discoveries = discoveries;
 
             ConfigureCamera();
+            Tooltip.Init(theme);
             BuildLab(content);
             _passthrough = CreatePassthrough();
             StartCoroutine(PlaceBenchWhenTracked());
@@ -156,7 +157,7 @@ namespace DrMole.App
 
             _ctx.Workspace = WorkspacePresenter.Create(_ctx, bench);
             _ctx.Tray = RecoveryTray.Create(_ctx, bench, new Vector3(-0.33f, 0, 0.15f));
-            var cabinet = AtomCabinet.Create(_ctx, bench, new Vector3(-0.27f, 0, -0.13f));
+            var table = PeriodicTable.Create(_ctx, bench, new Vector3(-0.25f, 0.005f, -0.2f));
             var maker = MatterMaker.Create(_ctx, bench, new Vector3(0.12f, 0, 0.02f));
             var chamber = ThermalChamber.Create(_ctx, bench, new Vector3(0.29f, 0, 0.15f), new Vector3(0.29f, 0.07f, -0.07f));
             var lens = WhyLens.Create(_ctx, bench, new Vector3(0.41f, 0, 0.0f), chamber);
@@ -166,17 +167,42 @@ namespace DrMole.App
 
             bool drafts = content.DraftEntries().Count > 0;
             string badge = drafts ? "<color=#FFB000>DEV: unverified content</color>" : "Content: source-verified";
-            _guide = GuidePanel.Create(_ctx, bench, new Vector3(0, 0.28f, 0.24f), badge);
-            _guide.SwapSidesPressed += _bench.Mirror;
+            _guide = GuidePanel.Create(_ctx, bench, new Vector3(0, 0.26f, 0.24f), badge);
+            var menu = BuildHandMenu(stand, discoveries);
 
             _stations.Add(_ctx.Workspace.gameObject);
-            _stations.Add(cabinet.gameObject);
+            _stations.Add(table.gameObject);
             _stations.Add(maker.gameObject);
             _stations.Add(chamber.gameObject);
             _stations.Add(lens.gameObject);
             _stations.Add(stand.gameObject);
             _stations.Add(discoveries.gameObject);
-            _stations.Add(GuideCue.Create(_ctx, bench).gameObject);
+            _stations.Add(menu.gameObject);
+            _stations.Add(GuideCue.Create(_ctx, bench, menu).gameObject);
+        }
+
+        // Palm-up menu replaces the buttons that used to sit on the bench and its stations.
+        HandMenu BuildHandMenu(ComparisonStand stand, DiscoveryCabinet discoveries)
+        {
+            var guide = _ctx.Guide;
+            var menu = HandMenu.Create(_ctx);
+            bool Placed() => guide.Step != GuideStep.PlaceBench;
+            menu.Add("Confirm bench", _bench.ConfirmPlacement, () => _bench.CanConfirm);
+            menu.Add("Undo", () => _guide.Edit(new GraphCommand.Undo()), Placed);
+            menu.Add("Reset", () => _guide.Edit(new GraphCommand.Reset()), Placed);
+            menu.Add("Undock", _ctx.Workspace.Undock, () => _ctx.Workspace.HasDocked);
+            menu.Add("Load comparison", stand.Load, Placed);
+            menu.Add("Save discovery", discoveries.RequestSave, Placed);
+            menu.Add("Skip intro", guide.Skip, () => Placed() && guide.Step != GuideStep.Sandbox);
+            menu.Add("Replay intro", guide.Replay, () => guide.Step == GuideStep.Sandbox);
+            menu.Add("Move bench", _bench.RequestMove, () => _bench.CanMove);
+            menu.Add("Swap sides", () =>
+            {
+                _bench.Mirror();
+                menu.LeftHanded = _bench.Mirrored;
+            }, Placed);
+            menu.AddToggle(_bench.transform, new Vector3(BenchController.Width / 2f - 0.05f, 0.03f, -BenchController.Depth / 2f + 0.02f));
+            return menu;
         }
 
         IEnumerator PlaceBenchWhenTracked()

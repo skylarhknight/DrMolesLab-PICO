@@ -15,16 +15,22 @@ namespace DrMole.Content
     public static class ContentLoader
     {
         public const string ResourcePath = "DrMoleContent/lab-content";
+        public const string PeriodicTablePath = "DrMoleContent/periodic-table";
         public const int SupportedSchema = 1;
 
         public static LabContent LoadBundled()
         {
-            var asset = Resources.Load<TextAsset>(ResourcePath);
-            if (asset == null) throw new ContentException($"Missing content resource '{ResourcePath}'.");
-            return Parse(asset.text);
+            return Parse(LoadText(ResourcePath), LoadText(PeriodicTablePath));
         }
 
-        public static LabContent Parse(string json)
+        static string LoadText(string path)
+        {
+            var asset = Resources.Load<TextAsset>(path);
+            if (asset == null) throw new ContentException($"Missing content resource '{path}'.");
+            return asset.text;
+        }
+
+        public static LabContent Parse(string json, string periodicTableJson = null)
         {
             ContentFile file;
             try { file = JsonUtility.FromJson<ContentFile>(json); }
@@ -52,7 +58,33 @@ namespace DrMole.Content
                 captions[step] = cap.text;
             }
 
-            return new LabContent(elements, new CompoundCatalog(compounds), profiles, new CaptionSet(captions));
+            var table = periodicTableJson == null ? null : ParsePeriodicTable(periodicTableJson);
+            return new LabContent(elements, new CompoundCatalog(compounds), profiles, new CaptionSet(captions), table);
+        }
+
+        public static List<ReferenceElement> ParsePeriodicTable(string json)
+        {
+            TableFile file;
+            try { file = JsonUtility.FromJson<TableFile>(json); }
+            catch (ArgumentException e) { throw new ContentException("Periodic table JSON is malformed: " + e.Message); }
+            if (file == null || file.elements == null) throw new ContentException("Periodic table JSON is empty.");
+            if (file.schemaVersion != SupportedSchema)
+                throw new ContentException($"Unsupported periodic table schema {file.schemaVersion}.");
+            var source = RequireSource(file.sourceRef, "periodic table");
+
+            var table = new List<ReferenceElement>();
+            var numbers = new HashSet<int>();
+            var cells = new HashSet<int>();
+            foreach (var e in file.elements)
+            {
+                if (string.IsNullOrEmpty(e.symbol) || !numbers.Add(e.atomicNumber))
+                    throw new ContentException($"Periodic table entry {e.atomicNumber} is missing or duplicated.");
+                if (!cells.Add(e.row * 100 + e.column))
+                    throw new ContentException($"Periodic table cell {e.row},{e.column} is used twice.");
+                table.Add(new ReferenceElement(e.atomicNumber, e.symbol, e.name, e.atomicMass, e.category, e.standardState,
+                    e.period, e.group, e.row, e.column, source));
+            }
+            return table;
         }
 
         static CompoundDefinition ToCompound(CompoundDto c, List<BehaviorProfile> profiles)
@@ -149,6 +181,20 @@ namespace DrMole.Content
             public CompoundDto[] compounds;
             public ProfileDto[] profiles;
             public CaptionDto[] captions;
+        }
+
+        [Serializable] class TableFile
+        {
+            public int schemaVersion;
+            public string sourceRef;
+            public TableElementDto[] elements;
+        }
+
+        [Serializable] class TableElementDto
+        {
+            public string symbol, name, category, standardState;
+            public int atomicNumber, period, group, row, column;
+            public double atomicMass;
         }
 
         [Serializable] class ElementDto { public string symbol, name, sourceRef; public int atomicNumber; public double atomicMass; }

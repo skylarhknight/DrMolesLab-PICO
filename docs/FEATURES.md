@@ -1,40 +1,59 @@
 # Features and scientific scope
 
 <summary>
-The proposed product connects model construction, material behavior, and explanation.
-Implement F01-F09 in STATUS order. Only curated structures generate samples; a broad
-periodic table does not imply a general chemistry simulator. Features are platform-neutral;
-capability requirements are owned by INTEGRATIONS.
+Deliver a complete, polished XR chemistry application, including the full laboratory journey,
+substantial verified content, guided learning and free exploration, finished presentation,
+accessibility, dependable persistence, and device-validated releases. F01-F18 define the
+release scope. Incremental milestones organize delivery; they do not cap the product.
+Features are platform-neutral; capability requirements are owned by INTEGRATIONS.
 </summary>
 
 <product>
-Audience assumption: chemistry-curious newcomers without prior XR experience.
+Audience: chemistry-curious newcomers, returning explorers, and learners comparing experiments.
 Core loop: take atoms → build → generate sample → change conditions → inspect → save/compare.
-Success: users can act without coaching and explain what changed after the experiment.
+The full journey includes first launch, mode selection, onboarding, guided experiments,
+free exploration, an organized discovery collection, settings/help, resume, and recovery.
+Success: users can act without coaching, explain what changed, and return to meaningful
+new experiments. The five-minute introduction is the entrance to a lasting laboratory.
 </product>
 
 <features>
+These are release requirements. Current code and historical evidence remain in STATUS and
+CONTRACTS; the requirements below must not be read as already implemented.
 
-| ID | Feature | Minimum behavior |
+| ID | Feature | Complete release behavior |
 | --- | --- | --- |
-| F01 | Tabletop lab | Reachable, adjustable bench; manual placement always available. Adapt to detected surfaces only when supported and permitted. PICO: auto-picks a reachable table and asks "Use this table"; "Use digital bench" (free-standing virtual bench in passthrough) is always offered and is the fallback. |
-| F02 | Atom Cabinet | H/C/O dispensing rack; inspect element cards. Broader periodic table is reference-only and visibly distinguishes unavailable elements. |
-| F03 | Model construction | Join, detach, move, inspect, undo, and reset. Incomplete or unsupported structures remain editable. |
-| F04 | Matter Maker | Generate a separate material sample from a recognized connected model. Explain model-to-sample generation, not real synthesis. |
-| F05 | Thermal chamber | Authored, reversible water liquid/vapor demonstration within source-verified conditions. Temperature and pressure assumptions stay visible. |
-| F06 | Why Lens | Spatially reveal representative molecules; pluck one enlarged read-only inspection copy, then return it. |
-| F07 | Same atoms, different structure | Compare ethanol and dimethyl ether using prepared editable models, an unchanged atom inventory, and separate samples. Comparison stand: Load comparison places both models; Make A / Make B create reference samples at 25 °C, 101.325 kPa (ethanol liquid, dimethyl ether gas; no temperature control). |
-| F08 | Discovery Cabinet | Save and reopen an experiment/comparison locally, including models, conditions, observation, and sources. Six specimen-card slots; a card appears only after a successful save; pulling a card out reopens it, offering to save unsaved work first. |
-| F09 | Dr. Mole guidance | Short contextual demonstrations and captions; skippable/replayable water introduction followed by open experimentation. Steps continue Compare → Save discovery → Sandbox; the current station is marked (ring plus "Here"), a ghost atom demonstrates taking an atom, and returning users go straight to free play. |
-
+| F01 | XR laboratory | Reachable, adjustable MR bench and a finished immersive VR laboratory. Manual placement is always available; supported surface detection, occlusion and remembered placement enhance MR with explicit recovery. PICO's existing table/digital-bench chooser remains usable. |
+| F02 | Periodic table | All 118 elements have readable sourced reference cards, search/filter and contextual explanations. Buildable elements have dispensers and verified construction rules; expand beyond the current H/C/O set as the catalog requires. Reference-only status describes actual capability, not a permanent product cap. |
+| F03 | Model construction | Join, detach, move, inspect, undo/redo, reset, load presets and compare structures with clear previews and one-handed alternatives. Extend the current single-bond model through explicit verified rule sets for catalog content; preserve existing graph and save semantics. |
+| F04 | Matter Maker | Generate independent samples for every supported catalog experiment from recognized models on the pad. Communicate readiness, supported conditions and failure recovery. Explain model-to-sample generation, not real synthesis. |
+| F05 | Conditions chamber | Temperature and pressure exploration with verified operating envelopes and explicit apparatus assumptions, covering solid/liquid/gas behavior where the authored profile supports it. Water is the introduction; additional substances have meaningful controls and reversible demonstrations. |
+| F06 | Why Lens | Comfortable stereo inspection, dock/pluck/return, molecular motion, structure and clearly distinguished intermolecular interactions. Layered polarity/electron explanations are available for verified content; legends explain scale and abstraction. |
+| F07 | Structural comparison | Editable side-by-side models, separate samples, atom inventories, geometry and property explanations. Preserve the ethanol/dimethyl ether reference comparison and add comparisons across the catalog, including chirality with explicit stereochemical identity. |
+| F08 | Discovery Cabinet | Persistent, browsable collection with titles, observations, conditions, sources, search, rename, delete confirmation and replay. Page beyond six visible specimen cards; six is a shelf layout, not a total save limit. Preserve unsaved work and recover failed/corrupt saves. |
+| F09 | Dr. Mole guidance | Animated character demonstrations, contextual hints, voiced guidance with complete captions, skip/replay, and progressive help. Preserve palm-menu actions, contextual tooltips, automatic sample creation and the returning-user sandbox path. |
+| F10 | Experiment library | A discoverable collection of guided investigations and optional challenges with objectives, prerequisites, hints, completion feedback, explanations and replay. Open sandbox remains available without completing lessons. |
+| F11 | Authored transformations | Verified reaction demonstrations with explicit reactants/products, atom and charge accounting, and explanations separating reactions from phase changes. These are virtual educational experiments, not instructions for real-world chemical handling. |
+| F12 | Progress and return visits | Save lesson progress, discoveries, settings and recoverable in-progress work; resume or start fresh without accidental loss. Show meaningful next experiments and optional goals without blocking exploration. |
+| F13 | Finished visual identity | Cohesive lab assets, Dr. Mole character/animation, materials, lighting, particles, readable spatial typography, molecular representations and transitions. Remove user-visible placeholder/debug art and broken stereo effects. |
+| F14 | Audio and feedback | Spatial action feedback, ambience, character voice and supported controller haptics; independent volume controls, mute and captions. Required information remains available without audio or haptics. |
+| F15 | Accessibility and settings | Seated/standing use, handedness, one-handed operation, reach/height controls, text/caption sizing, non-color cues, reduced motion, audio settings and discoverable help. Hands complete every essential flow; controllers are a fully usable alternate input path. |
+| F16 | Session reliability | Clean startup, loading, pause/resume, mode transitions, focus/recenter/tracking recovery, save migration, low-storage handling and safe exit. Failures preserve committed work and give actionable recovery. |
+| F17 | Spatial integration | Surface-aware MR placement, supported depth occlusion and persistent placement with permissions, reset/forget and stale-room recovery. Capability absence uses manual placement and readable rendering; no vendor service becomes a shared startup dependency. |
+| F18 | Release and support | Tested PICO and Quest packages, target-specific performance/comfort evidence, signed install/update paths, credits/licenses, privacy/help information, accurate distribution metadata and a reproducible release checklist. |
 </features>
 
 <chemistry_invariants>
-CHEM01: The construction rules cover neutral H/C/O models with explicit hydrogens and single
-bonds. Working connection limits are H=1, C=4, O=2 within this limited model, not a universal
-valence or stability rule. No automatic hydrogen creation, ions, radicals, or bond-energy inference.
+CHEM01: The existing construction rule set covers neutral H/C/O models with explicit hydrogens
+and single bonds. Its working limits H=1, C=4, O=2 remain valid only within that model, never
+as universal valence or stability rules. No automatic hydrogen creation or bond-energy inference.
+Expanded content must use separately specified and source-verified rule sets for additional
+elements, bond orders, charge or stereochemistry; never apply the H/C/O rules to them silently.
+Ions/radicals remain unsupported by the existing rule set until their own contracts and tests
+exist. Expanding the product must preserve scientific correctness and existing saved models.
 
-CHEM02: Recognize structures by labeled connectivity, never formula alone. A recognized
+CHEM02: Recognize structures by labeled connectivity and, where the rule set supports it,
+explicit stereochemical identity, never formula alone. A recognized
 structure still needs a behavior profile (Verified for release builds) before it can generate a sample.
 An unsupported graph is not necessarily chemically impossible or unstable.
 
@@ -54,14 +73,56 @@ sources (CONTRACTS `<content_verification>`).
 </chemistry_invariants>
 
 <scope_boundary>
-Water gets thermal controls; comparison substances initially get reference-condition
-samples only. The chamber is a conceptual fixed-pressure apparatus, not a sealed rigid
-vessel with silently constant pressure. No quantitative molecular dynamics or general
-reaction/phase prediction is promised.
+Scientific fidelity is a release requirement, not a reason to restrict the app to three
+compounds. Each supported experiment uses verified structures, properties, conditions and
+teaching claims. Unsupported structures remain editable and are explained truthfully;
+unknown properties are never invented. Quantitative simulation claims require a validated
+model and accuracy evidence. Conceptual demonstrations clearly identify their abstractions.
+A fixed-pressure chamber and a variable-pressure apparatus must state different assumptions.
 
-Deferred: pressure piston, electron/polarity overlays, authored reactions, chirality,
-additional molecules. Excluded from this product baseline: radiation, isotopes,
-arbitrary imports, all-element simulation, AI tutoring, multiplayer, backend accounts,
-raw camera analysis, and real-world chemical procedures. Do not scaffold these features
-until explicitly promoted into scope.
+Pressure controls, polarity/electron explanations, authored reactions, chirality, additional
+molecules and immersive VR are now in the release scope. Previous blanket deferred/excluded
+lists are retired. Multiplayer, accounts/cloud sync, AI tutoring, imports, isotope/radiation
+lessons and raw-camera features are possible product extensions, not prohibited categories;
+this revision does not silently make them dependencies of the complete offline laboratory.
+Select such extensions by user value and define their behavior, data handling, scientific
+validation and acceptance gates before implementation. No account, backend or network service
+is necessary to complete the core laboratory journey.
 </scope_boundary>
+
+<content_release>
+Release content must cover all of these learning families, with at least one complete,
+replayable investigation per row. The catalog must support the full set; water/ethanol/
+dimethyl ether alone do not satisfy release. Select and record exact additional compounds,
+source IDs and rule/profile dependencies in the content inventory before implementing them.
+A family is complete only when its shipped entries are Verified and pass T10.
+
+| Family | Required learning experience |
+| --- | --- |
+| Elements and bonds | Navigate the periodic table, construct supported models and explain their connection rules. |
+| Molecular geometry | Inspect and compare verified 3D structures and bond types without using physics as chemical truth. |
+| States of matter | Explore solid/liquid/gas, evaporation and boiling with intact molecules where applicable. |
+| Temperature and pressure | Compare independent condition changes within stated apparatus assumptions and verified envelopes. |
+| Intermolecular behavior | Use polarity/electron and attraction overlays to explain supported property differences. |
+| Isomers and chirality | Distinguish identical formulas with different connectivity and stereochemical arrangements. |
+| Chemical change | Follow authored reactant/product transformations and conservation, distinguished from phase change. |
+| Independent investigation | Choose a question, build/compare, vary conditions, record an observation and reopen the discovery. |
+
+Every investigation needs an objective, available materials, supported controls, expected
+observations, explanation, source references, hints, reset/replay and save integration.
+Learning-family coverage is a completion floor, not a maximum catalog size.
+</content_release>
+
+<definition_of_done>
+The app is complete only when F01-F18 and every content family are delivered, the entire
+first-launch-to-return-visit journey works, and BUILD_AND_TEST T0-T14 pass for their applicable
+targets. Validate both MR and VR, hands and controllers, novice and returning-user flows,
+and accessibility settings. Capability-specific enhancements may be N/A only with a recorded
+hardware reason and a passed equivalent fallback; missing implementation is not N/A.
+
+No placeholder assets, dead actions, unexplained unsupported states, unresolved release-blocking
+crashes, data loss or comfort defects remain. All shipped chemistry is Verified. PICO and Quest
+have separate real-device, performance, signing and update evidence. Record outstanding defects
+and target limitations honestly; a successful build, emulator smoke test, competition submission
+or finished water loop alone cannot satisfy this definition.
+</definition_of_done>

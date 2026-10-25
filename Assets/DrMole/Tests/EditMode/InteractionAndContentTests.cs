@@ -126,6 +126,49 @@ namespace DrMole.Tests
         {
             Assert.Throws<ContentException>(() => ContentLoader.Parse("{\"schemaVersion\":2}"));
         }
+
+        [Test]
+        public void PeriodicTable_HasAllElementsInDistinctCells()
+        {
+            var table = ContentLoader.LoadBundled().PeriodicTable;
+            Assert.AreEqual(118, table.Count);
+            var numbers = new System.Collections.Generic.HashSet<int>();
+            var cells = new System.Collections.Generic.HashSet<int>();
+            foreach (var e in table)
+            {
+                Assert.IsTrue(numbers.Add(e.AtomicNumber), e.Symbol);
+                Assert.IsTrue(cells.Add(e.Row * 100 + e.Column), e.Symbol);
+                Assert.That(e.Column, Is.InRange(1, 18), e.Symbol);
+                Assert.IsNotEmpty(e.SourceRef, e.Symbol);
+            }
+            for (int z = 1; z <= 118; z++) Assert.IsTrue(numbers.Contains(z), z.ToString());
+        }
+
+        [Test]
+        public void PeriodicTable_BuildableElementsMatchElementCards()
+        {
+            var content = ContentLoader.LoadBundled();
+            int buildable = 0;
+            foreach (var e in content.PeriodicTable)
+            {
+                if (!e.TryGetBuildable(out var element)) continue;
+                buildable++;
+                var card = content.Card(element);
+                Assert.IsNotNull(card, e.Symbol);
+                Assert.AreEqual(card.AtomicNumber, e.AtomicNumber, e.Symbol);
+                Assert.AreEqual(card.AtomicMass, e.AtomicMass, 1e-6, e.Symbol);
+            }
+            Assert.AreEqual(3, buildable);
+        }
+
+        [Test]
+        public void PeriodicTable_DuplicateCellRejected()
+        {
+            const string json = "{\"schemaVersion\":1,\"sourceRef\":\"S18\",\"elements\":[" +
+                "{\"atomicNumber\":1,\"symbol\":\"H\",\"row\":1,\"column\":1}," +
+                "{\"atomicNumber\":2,\"symbol\":\"He\",\"row\":1,\"column\":1}]}";
+            Assert.Throws<ContentException>(() => ContentLoader.ParsePeriodicTable(json));
+        }
     }
 
     public class GuideFlowTests

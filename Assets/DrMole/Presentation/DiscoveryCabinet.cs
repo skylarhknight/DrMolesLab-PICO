@@ -20,7 +20,8 @@ namespace DrMole.Presentation
         LabContext _ctx;
         MatterMaker _maker;
         ComparisonStand _stand;
-        TextMeshPro _status;
+        Tooltip _tip;
+        string _status = "Turn your palm up and choose Save discovery to keep this experiment as a card.";
         Transform[] _slots;
         readonly List<SpecimenCard> _cards = new List<SpecimenCard>();
         GameObject _prompt;
@@ -39,9 +40,9 @@ namespace DrMole.Presentation
             cabinet._maker = maker;
             cabinet._stand = stand;
 
-            Shapes.Primitive(PrimitiveType.Cube, "Back", go.transform, new Vector3(0, 0.12f, 0.012f), new Vector3(0.18f, 0.24f, 0.01f), ctx.Theme.enamel);
+            var back = Shapes.Primitive(PrimitiveType.Cube, "Back", go.transform, new Vector3(0, 0.12f, 0.012f), new Vector3(0.18f, 0.24f, 0.01f), ctx.Theme.enamel, keepCollider: true);
+            cabinet._tip = Tooltip.Add(back, () => "<b>Discovery Cabinet</b>\n" + cabinet._status);
             Shapes.Primitive(PrimitiveType.Cube, "Top Trim", go.transform, new Vector3(0, 0.243f, 0), new Vector3(0.19f, 0.008f, 0.03f), ctx.Theme.trim);
-            Shapes.Label("Title", go.transform, new Vector3(0, 0.225f, 0), "<b>Discovery Cabinet</b>", 0.08f, 0.18f);
             cabinet._slots = new Transform[DiscoveryService.Capacity];
             for (int i = 0; i < cabinet._slots.Length; i++)
             {
@@ -50,15 +51,12 @@ namespace DrMole.Presentation
                 Shapes.Primitive(PrimitiveType.Cube, "Rail", cabinet._slots[i], new Vector3(0, -CardSize.y / 2f - 0.003f, 0.004f),
                     new Vector3(CardSize.x + 0.006f, 0.003f, 0.012f), ctx.Theme.trim);
             }
-            var save = PokeButton.Create("Save Discovery", go.transform, new Vector3(0, 0.0f, -0.01f), new Vector2(0.11f, 0.035f), "Save discovery", ctx.Theme);
-            save.Pressed += cabinet.RequestSave;
-            cabinet._status = Shapes.Label("Status", go.transform, new Vector3(0, -0.04f, -0.01f), "", 0.065f, 0.2f);
             cabinet.BuildPrompt();
 
             ctx.Samples.SampleChanged += cabinet.OnSampleChanged;
             cabinet.MarkClean();
             cabinet.RebuildCards();
-            if (ctx.Discoveries.OpenProblem != null) cabinet._status.text = ctx.Discoveries.OpenProblem;
+            if (ctx.Discoveries.OpenProblem != null) cabinet.Say(ctx.Discoveries.OpenProblem);
             return cabinet;
         }
 
@@ -87,16 +85,23 @@ namespace DrMole.Presentation
 
         // ---------- Save ----------
 
-        void RequestSave()
+        void Say(string text)
+        {
+            _status = text;
+            _tip.Flash(text);
+        }
+
+        // Hand menu: Save discovery.
+        public void RequestSave()
         {
             if (!_ctx.Discoveries.CanSave)
             {
-                _status.text = _ctx.Discoveries.ReadOnlyReason;
+                Say(_ctx.Discoveries.ReadOnlyReason);
                 return;
             }
             if (_ctx.Editor.Current.IsEmpty && CurrentSamples().Count == 0)
             {
-                _status.text = "Build a model or make a sample first.";
+                Say("Build a model or make a sample first.");
                 return;
             }
             if (_ctx.Discoveries.IsFull)
@@ -113,12 +118,12 @@ namespace DrMole.Presentation
             var result = _ctx.Discoveries.Save(BuildRecord(), replaceOldest);
             if (!result.Ok)
             {
-                _status.text = result.Detail;
+                Say(result.Detail);
                 return false;
             }
             MarkClean();
             RebuildCards();
-            _status.text = "Saved. Pull a card out of the cabinet to reopen it.";
+            Say("Saved. Pull a card out of the cabinet to reopen it.");
             then?.Invoke();
             return true;
         }
@@ -196,7 +201,7 @@ namespace DrMole.Presentation
             var load = _ctx.Discoveries.Load(card.EntryId);
             if (!load.Ok)
             {
-                _status.text = load.Detail;
+                Say(load.Detail);
                 return;
             }
             if (HasUnsavedWork())
@@ -215,7 +220,7 @@ namespace DrMole.Presentation
         bool SaveBeforeOpen()
         {
             if (!_ctx.Discoveries.IsFull) return Save(replaceOldest: false, then: null);
-            _status.text = "The cabinet is full: open without saving, or cancel and replace the oldest first.";
+            Say("The cabinet is full: open without saving, or cancel and replace the oldest first.");
             return false;
         }
 
@@ -269,13 +274,13 @@ namespace DrMole.Presentation
                 _restoring = false;
             }
             MarkClean();
-            _status.text = $"Opened: {entry.Title}.\n<size=80%>{entry.Observation}</size>";
+            Say($"Opened: {entry.Title}.\n<size=80%>{entry.Observation}</size>");
         }
 
         void Abort(List<(SampleStation station, string id)> made, string detail)
         {
             foreach (var (_, id) in made) _ctx.Samples.Remove(id);
-            _status.text = "Could not open this discovery: " + detail;
+            Say("Could not open this discovery: " + detail);
         }
 
         // ---------- Cards ----------

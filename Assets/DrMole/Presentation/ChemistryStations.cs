@@ -10,14 +10,21 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace DrMole.Presentation
 {
-    // F04: generate a separate sample from one recognized connected model on the pad.
+    // F04: generate a separate sample from one recognized connected model resting on the pad.
     public sealed class MatterMaker : MonoBehaviour
     {
         const string Preset = "room";
+        const float RestSeconds = 0.75f;
 
         LabContext _ctx;
         Transform _padTop;
-        TextMeshPro _status;
+        Tooltip _tip;
+        string _status = "Rest one connected model on the pad to make a sample.";
+        ModelView _resting;
+        float _restingSince;
+        // Last model and workspace revision tried, so a model resting on the pad is made once per edit.
+        ModelView _triedModel;
+        int _triedRevision = -1;
 
         // The sample this station made; other stations' samples are never touched here.
         public string SampleId { get; private set; }
@@ -28,24 +35,41 @@ namespace DrMole.Presentation
             var go = Shapes.Empty("Matter Maker", bench, localPos);
             var maker = go.AddComponent<MatterMaker>();
             maker._ctx = ctx;
-            Shapes.Primitive(PrimitiveType.Cylinder, "Pad", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.14f, 0.005f, 0.14f), ctx.Theme.enamel);
+            var pad = Shapes.Primitive(PrimitiveType.Cylinder, "Pad", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.14f, 0.005f, 0.14f), ctx.Theme.enamel, keepCollider: true);
             Shapes.Primitive(PrimitiveType.Cylinder, "Pad Ring", go.transform, new Vector3(0, 0.002f, 0), new Vector3(0.155f, 0.003f, 0.155f), ctx.Theme.trim);
             maker._padTop = Shapes.Empty("Pad Top", go.transform, new Vector3(0, 0.06f, 0)).transform;
-            Shapes.Label("Title", go.transform, new Vector3(0, 0.012f, -0.09f), "Matter Maker", 0.1f, 0.2f);
-            var make = PokeButton.Create("Make", go.transform, new Vector3(0, 0.03f, -0.115f), new Vector2(0.08f, 0.035f), "Make sample", ctx.Theme);
-            make.Pressed += maker.Make;
-            maker._status = Shapes.Label("Status", go.transform, new Vector3(0, 0.08f, -0.11f), "Place a model on the pad.", 0.08f, 0.2f);
+            maker._tip = Tooltip.Add(pad, () => "<b>Matter Maker</b>\n" + maker._status).HoverOnly();
             return maker;
         }
 
-        void Make()
+        void Update()
         {
             var model = _ctx.Workspace.ModelNear(_padTop.position, 0.1f);
-            if (model == null)
+            if (model == null || model.IsHeld)
             {
-                _status.text = "Place one connected model on the pad.";
+                _resting = null;
                 return;
             }
+            if (model != _resting)
+            {
+                _resting = model;
+                _restingSince = Time.unscaledTime;
+            }
+            int revision = _ctx.Editor.Current.Revision;
+            if (Time.unscaledTime - _restingSince < RestSeconds || (model == _triedModel && revision == _triedRevision)) return;
+            _triedModel = model;
+            _triedRevision = revision;
+            Make(model);
+        }
+
+        void Say(string text)
+        {
+            _status = text;
+            _tip.Flash(text);
+        }
+
+        void Make(ModelView model)
+        {
             var component = _ctx.Editor.Current.ComponentOf(model.Atoms[0].AtomId);
             // The chamber animates adjustable (liquid-vapor) samples; reference structures belong on the comparison stand.
             var recognition = _ctx.Content.Catalog.Recognize(component);
@@ -54,7 +78,7 @@ namespace DrMole.Presentation
                 var profile = _ctx.Content.Profile(recognition.Compound.BehaviorProfileId);
                 if (profile != null && !profile.Adjustable)
                 {
-                    _status.text = $"{recognition.Compound.DisplayName} is a comparison structure: make its sample at the comparison stand.";
+                    Say($"{recognition.Compound.DisplayName} is a comparison structure: its sample is made at the comparison stand.");
                     return;
                 }
             }
@@ -62,13 +86,15 @@ namespace DrMole.Presentation
             var result = _ctx.Samples.Create(component, Preset);
             if (!result.Ok)
             {
-                _status.text = result.Detail;
+                // A model still being built only updates the hover text; finished-but-unsupported ones say so.
+                if (recognition.Status == RecognitionStatus.Incomplete) _status = result.Detail;
+                else Say(result.Detail);
                 return;
             }
             // One chamber: the new sample replaces this station's older one. The model stays editable on the pad.
             Adopt(result.Sample.Id);
             var compound = _ctx.Content.Catalog.Find(result.Sample.CompoundId);
-            _status.text = $"Made a {compound.DisplayName.ToLowerInvariant()} sample from your model.\n<size=70%>A model-to-sample step, not real synthesis.</size>";
+            Say($"Made a {compound.DisplayName.ToLowerInvariant()} sample from your model.\n<size=70%>A model-to-sample step, not real synthesis.</size>");
         }
 
         // Takes ownership of a sample (newly made or restored from a discovery) and shows it in the chamber.
@@ -228,7 +254,6 @@ namespace DrMole.Presentation
                 new Vector3(0.09f, 0.015f, 0.09f), ctx.Theme.trim, keepCollider: true).transform;
             dial._knob.localRotation = Quaternion.Euler(-90f, 0, 0);
             Shapes.Primitive(PrimitiveType.Cube, "Pointer", dial._knob, new Vector3(0, 1.05f, 0.3f), new Vector3(0.08f, 0.1f, 0.4f), ctx.Theme.button);
-            Shapes.Label("Dial Label", go.transform, new Vector3(0, -0.07f, -0.02f), "Temperature: grab and turn", 0.08f, 0.2f);
             Shapes.Label("Cold", go.transform, new Vector3(-0.06f, -0.045f, -0.02f), "cold", 0.07f, 0.06f);
             Shapes.Label("Hot", go.transform, new Vector3(0.06f, -0.045f, -0.02f), "hot", 0.07f, 0.06f);
 
@@ -237,6 +262,8 @@ namespace DrMole.Presentation
             dial._interactable.selectEntered.AddListener(dial.OnSelect);
             dial._interactable.selectExited.AddListener(_ => dial._interactor = null);
             go.SetActive(true);
+            Tooltip.Add(go, () => dial._interactor != null ? null
+                : "<b>Temperature</b>\nGrab the knob and turn it. Pressure stays at 101.325 kPa.");
             return dial;
         }
 

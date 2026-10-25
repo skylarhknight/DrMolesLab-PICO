@@ -29,8 +29,8 @@ namespace DrMole.Presentation
         public static WhyLens Create(LabContext ctx, Transform bench, Vector3 dockLocalPos, ThermalChamber chamber)
         {
             var dock = Shapes.Empty("Lens Dock", bench, dockLocalPos).transform;
-            Shapes.Primitive(PrimitiveType.Cube, "Dock Stand", dock, new Vector3(0, 0.005f, 0), new Vector3(0.1f, 0.01f, 0.06f), ctx.Theme.enamel);
-            Shapes.Label("Dock Label", dock, new Vector3(0, 0.012f, -0.04f), "Why Lens", 0.09f, 0.15f);
+            var stand = Shapes.Primitive(PrimitiveType.Cube, "Dock Stand", dock, new Vector3(0, 0.005f, 0), new Vector3(0.1f, 0.01f, 0.06f), ctx.Theme.enamel, keepCollider: true);
+            Tooltip.Add(stand, "<b>Why Lens</b>\nGrab the lens and hold it near the chamber to see the molecules.");
 
             var go = Shapes.Empty("Why Lens", ctx.LabRoot);
             go.SetActive(false);

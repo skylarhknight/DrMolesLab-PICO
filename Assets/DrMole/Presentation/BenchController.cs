@@ -25,7 +25,7 @@ namespace DrMole.Presentation
         XRGrabInteractable _handle;
         Vector3 _handleLocal;
         PokeButton _confirm;
-        PokeButton _move;
+        bool _canMove;
         GameObject _top;
         GameObject _trim;
         GameObject _legs;
@@ -38,9 +38,33 @@ namespace DrMole.Presentation
         public bool Mirrored { get; private set; }
         public BenchMode Mode { get; private set; }
 
-        // Move bench was poked; BenchPlacement decides between rescanning and the handle.
+        // Move bench was chosen (hand menu); BenchPlacement decides between rescanning and the handle.
         public event Action MoveRequested;
+
+        // Placed and confirmed, so the hand menu may offer Move bench.
+        public bool CanMove => _canMove;
+
+        public void RequestMove()
+        {
+            if (_canMove) MoveRequested?.Invoke();
+        }
         public event Action Confirmed;
+
+        // Placement can be confirmed now (digital bench or move in progress).
+        public bool CanConfirm => _confirm.gameObject.activeSelf;
+
+        public void ConfirmPlacement()
+        {
+            if (CanConfirm) Confirm();
+        }
+
+        // The placement panel hosts Confirm next to its other choices so it is never hidden behind the panel.
+        public void DockConfirm(Transform parent, Vector3 localPos)
+        {
+            _confirm.transform.SetParent(parent, false);
+            _confirm.transform.localPosition = localPos;
+            _confirm.transform.localRotation = Quaternion.identity;
+        }
 
         public static BenchController Create(LabContext ctx, Transform head)
         {
@@ -62,9 +86,6 @@ namespace DrMole.Presentation
             controller._confirm = PokeButton.Create("Confirm Bench", bench.transform, new Vector3(Width / 2f - 0.07f, 0.06f, -Depth / 2f + 0.02f),
                 new Vector2(0.09f, 0.04f), "Confirm", ctx.Theme);
             controller._confirm.Pressed += controller.Confirm;
-            controller._move = PokeButton.Create("Move Bench", bench.transform, new Vector3(Width / 2f - 0.07f, 0.06f, -Depth / 2f + 0.02f),
-                new Vector2(0.09f, 0.04f), "Move bench", ctx.Theme);
-            controller._move.Pressed += () => controller.MoveRequested?.Invoke();
 
             controller.EnterScanning();
             return controller;
@@ -201,7 +222,7 @@ namespace DrMole.Presentation
             if (handle) SnapHandle();
             _handle.gameObject.SetActive(handle);
             _confirm.gameObject.SetActive(confirm);
-            _move.gameObject.SetActive(move);
+            _canMove = move;
         }
 
         // Mirrors station positions across the bench center line for left/right handedness
@@ -227,106 +248,5 @@ namespace DrMole.Presentation
         }
 
         public void BeginMove() => SetControls(handle: true, confirm: true, move: false);
-    }
-
-    // F02: H/C/O rack. Grab and pull a raised atom to take it; poke the tile face for its card.
-    public sealed class AtomCabinet : MonoBehaviour
-    {
-        public static AtomCabinet Create(LabContext ctx, Transform bench, Vector3 localPos)
-        {
-            var go = Shapes.Empty("Atom Cabinet", bench, localPos);
-            var cabinet = go.AddComponent<AtomCabinet>();
-            Shapes.Primitive(PrimitiveType.Cube, "Rack", go.transform, new Vector3(0, 0.01f, 0), new Vector3(0.27f, 0.02f, 0.09f), ctx.Theme.enamel);
-            Shapes.Label("Rack Label", go.transform, new Vector3(0, 0.03f, -0.06f), "Atom Cabinet", 0.1f, 0.25f);
-            var elements = new[] { Element.H, Element.C, Element.O };
-            for (int i = 0; i < elements.Length; i++)
-                AtomTile.Create(ctx, go.transform, new Vector3((i - 1) * 0.09f, 0.02f, 0), elements[i]);
-            return cabinet;
-        }
-    }
-
-    public sealed class AtomTile : MonoBehaviour
-    {
-        LabContext _ctx;
-        Element _element;
-        Transform _socket;
-        XRGrabInteractable _dispenser;
-        GameObject _card;
-        double _grabTime;
-        bool _returnPending;
-
-        public static AtomTile Create(LabContext ctx, Transform parent, Vector3 localPos, Element element)
-        {
-            var go = Shapes.Empty("Tile " + element, parent, localPos);
-            var tile = go.AddComponent<AtomTile>();
-            tile._ctx = ctx;
-            tile._element = element;
-            Shapes.Primitive(PrimitiveType.Cube, "Tile", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.075f, 0.01f, 0.075f), ctx.Theme.trim);
-            tile._socket = Shapes.Empty("Socket", go.transform, new Vector3(0, 0.06f, 0.005f)).transform;
-
-            var info = PokeButton.Create("Info " + element, go.transform, new Vector3(0, 0.022f, -0.045f), new Vector2(0.06f, 0.03f),
-                element + "  info", ctx.Theme);
-            info.Pressed += tile.ToggleCard;
-
-            tile.BuildCard();
-            tile.BuildDispenser();
-            return tile;
-        }
-
-        void BuildCard()
-        {
-            var card = _ctx.Content.Card(_element);
-            _card = Shapes.Empty("Card", transform, new Vector3(0, 0.17f, 0));
-            Shapes.Primitive(PrimitiveType.Cube, "Card Back", _card.transform, new Vector3(0, 0, 0.003f), new Vector3(0.12f, 0.1f, 0.004f), _ctx.Theme.enamel);
-            string text = card == null
-                ? _element.ToString()
-                : $"<b>{card.Element}</b>  {card.Name}\nAtomic number {card.AtomicNumber}\nAtomic mass {card.AtomicMass:0.###}\n" +
-                  $"In this lab: {ConnectionRules.MaxConnections(_element)} connection(s)\n<size=70%>Single bonds, neutral models only. Source {card.SourceRef}</size>";
-            Shapes.Label("Card Text", _card.transform, Vector3.zero, text, 0.09f, 0.11f);
-            _card.SetActive(false);
-        }
-
-        void BuildDispenser()
-        {
-            float r = LabMetrics.AtomRadius(_element);
-            var go = Shapes.Primitive(PrimitiveType.Sphere, "Dispenser " + _element, transform, _socket.localPosition,
-                Vector3.one * r * 2f, _ctx.Theme.Atom(_element), keepCollider: true);
-            go.SetActive(false);
-            var body = go.AddComponent<Rigidbody>();
-            body.isKinematic = true;
-            body.useGravity = false;
-            _dispenser = go.AddComponent<XRGrabInteractable>();
-            _dispenser.movementType = XRBaseInteractable.MovementType.Instantaneous;
-            _dispenser.throwOnDetach = false;
-            _dispenser.retainTransformParent = true;
-            _dispenser.selectEntered.AddListener(_ => _grabTime = _ctx.Tracking.Now);
-            _dispenser.selectExited.AddListener(_ => OnReleased());
-            go.SetActive(true);
-            Shapes.Label("Symbol", go.transform, new Vector3(0, 0, -0.55f), _element.ToString(), 4f, 1f);
-        }
-
-        void ToggleCard() => _card.SetActive(!_card.activeSelf);
-
-        void OnReleased()
-        {
-            var pos = _dispenser.transform.position;
-            bool taken = !_ctx.Tracking.LostSince(_grabTime)
-                         && Vector3.Distance(pos, _socket.position) > LabMetrics.DispenseDistance;
-            if (taken)
-            {
-                var ws = _ctx.Editor.Current;
-                var result = _ctx.Editor.Apply(new GraphCommand.AddAtom(_element), ws.Revision);
-                if (result.Ok) _ctx.Workspace.SetPose(result.CreatedIds[0], pos);
-            }
-            // Socket replenishes; a cancelled take returns the preview without duplicating atoms.
-            _returnPending = true;
-        }
-
-        void LateUpdate()
-        {
-            if (!_returnPending || _dispenser.isSelected) return;
-            _returnPending = false;
-            _dispenser.transform.SetPositionAndRotation(_socket.position, _socket.rotation);
-        }
     }
 }

@@ -150,13 +150,13 @@ namespace DrMole.Presentation
         void BuildCradle(Transform bench)
         {
             _cradle = Shapes.Empty("Construction Cradle", bench, new Vector3(0, 0.1f, -0.12f)).transform;
-            Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Base", _cradle, new Vector3(0, -0.095f, 0),
-                new Vector3(0.12f, 0.005f, 0.12f), _ctx.Theme.trim);
+            var cradleBase = Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Base", _cradle, new Vector3(0, -0.095f, 0),
+                new Vector3(0.12f, 0.005f, 0.12f), _ctx.Theme.trim, keepCollider: true);
             Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Post", _cradle, new Vector3(0, -0.05f, 0),
                 new Vector3(0.01f, 0.045f, 0.01f), _ctx.Theme.trim);
-            Shapes.Label("Cradle Label", _cradle, new Vector3(0, -0.07f, -0.075f), "Cradle: dock here, pull an atom to detach", 0.08f, 0.22f);
-            var release = PokeButton.Create("Undock", _cradle, new Vector3(0.11f, -0.07f, -0.04f), new Vector2(0.07f, 0.035f), "Undock", _ctx.Theme);
-            release.Pressed += Undock;
+            Tooltip.Add(cradleBase, () => HasDocked
+                ? "<b>Construction cradle</b>\nPull an atom away to detach it. Palm menu: Undock."
+                : "<b>Construction cradle</b>\nLet go of a model here to dock it.").HoverOnly();
         }
 
         public void SetPose(string atomId, Vector3 worldPos) => _pending[atomId] = transform.parent.InverseTransformPoint(worldPos);
@@ -444,7 +444,10 @@ namespace DrMole.Presentation
             AddPullHandles(model);
         }
 
-        void Undock()
+        public bool HasDocked => _models.Exists(m => m.Docked);
+
+        // Hand menu: Undock.
+        public void Undock()
         {
             var model = _models.Find(m => m.Docked);
             _dockAnchor = null;

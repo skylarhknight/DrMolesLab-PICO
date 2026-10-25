@@ -1,61 +1,75 @@
 # Status and decisions
 
 <summary>
-Revised 2026-10-20. Confirmed: custom CLI, PICO primary, Meta Quest build compatibility,
-Meta VR Start competition entry (Quest judged build due 2026-11-18). Repository has a configured
-Unity XR rig, M0-M2 water-loop code, dev and release-config APKs for both targets, emulator smoke
-results, and no device evidence.
-First vertical slice = S0 close-out + S1 + S2 (water loop), frozen 2026-11-16. See roadmap.
+Revised 2026-10-24. Confirmed: complete polished XR application, custom CLI, PICO primary,
+Meta Quest delivery path, and Meta VR Start competition entry. FEATURES F01-F18 now define
+the product; the water loop and competition build are milestones, not scope ceilings.
+Existing Unity code implements the introductory loop, comparison, discoveries and guidance,
+with 2026-10-24 UI changes and prior build/emulator evidence recorded below. No headset
+verification is recorded. Expanded content, VR and release polish remain delivery work.
 </summary>
 
 <confirmed>
 Dr. Mole's Miraculous Laboratory is a playful, educational XR chemistry sandbox emphasizing
 intuitive hands, element inspection, and molecular construction/separation. Use the team's
-custom CLI workflow. Deliver on PICO first while maintaining a separate Quest build path.
+custom CLI workflow. Deliver the full FEATURES scope on PICO first with a separately validated
+Quest release path. Preserve scientific accuracy, accessibility, target isolation and honest evidence.
 The team previously preferred avoiding Gaming; no category has been selected.
 </confirmed>
 
 <baseline>
-Provisional product: tabletop MR, offline single-user, curated chemistry, water-first
-vertical slice, then structural comparison. Engine, language, renderer, exact PICO/Quest
-models, and SDK pins are not specified. Keep an existing implementation; use language-neutral
-contracts. OpenXR is a candidate shared XR boundary, subject to S0 and actual stack support.
-Build profiles and capability requirements are owned by INTEGRATIONS and BUILD_AND_TEST.
+Confirmed product direction (2026-10-24): complete MR and immersive VR chemistry laboratory,
+full guided/free-exploration journey, expanded verified content, polished character/art/audio,
+accessible hands/controller interaction, persistent discoveries/progress and reliable releases.
+Offline use of the core lab remains a capability, not a breadth limit. Former water-only,
+three-compound, six-save and blanket deferred/excluded scope restrictions are superseded.
+
+Existing stack: Unity 6000.3.25f1, C#, URP and the team's pico-cli/unity workflow. Preserve its
+source, configuration and locks. Exact tested headset/OS combinations and render rates still
+need device evidence (D05). New requirements are not implemented simply by changing these docs.
+FEATURES owns release scope; BUILD_AND_TEST owns T0-T14; INTEGRATIONS owns capability fallbacks.
 </baseline>
 
 <delivery_order>
+Implementation increments serve the full app; none is an independent definition of completion.
+States below summarize existing records, not a fresh code/build/device verification.
 
-| Slice | Scope | Gate from BUILD_AND_TEST | Evidence state |
+| Workstream | Scope | Acceptance gates | Evidence state |
 | --- | --- | --- | --- |
-| S0 | Discover CLI/stack; record target profiles; one hands interactable | PICO T0; T9 configuration/build isolation; record Quest T0 gaps | IN_PROGRESS: CLI test/build verified, both APKs build, T9 config/package isolation checked; device T0 NOT_RUN |
-| S1 | F01-F03: placement and water construction | Shared T1; PICO T2/T6; repeat T9 after platform changes | IN_PROGRESS: implemented; T1 passed (EditMode); T2/T6 NOT_RUN |
-| S2 | F04-F06: sample, thermal behavior, lens | T3; PICO T6/T7; Quest build regression | IN_PROGRESS: implemented; T3 unit passed; Quest build passes; device/stereo lens NOT_RUN |
-| S3 | F07-F09: comparison, notebook, guidance | T4/T5; PICO T6; Quest build regression | IN_PROGRESS: implemented 2026-10-22; T4/T5 unit tests pass (EditMode 79/79); Editor play-mode checks done; builds and device runs NOT_RUN |
-| S4 | Content freeze, portability, usability, release | T0-T9 for each advertised target; conditional submission checks | NOT_STARTED |
+| S0-S2 foundation | Existing placement, construction, water, chamber and lens | T0-T3/T6/T7/T9 | IN_PROGRESS: prior unit/build/emulator evidence; all headset gates NOT_RUN |
+| S3 comparison/collection/guidance | Existing F07-F09 plus 2026-10-24 palm menu/tooltips/table | T4/T5/T6/T9 | IN_PROGRESS: latest recorded EditMode 82/82 and PICO release emulator run; Quest regression after UI changes NOT_RUN |
+| R1 full journey and interaction | F01/F03/F08-F10/F12/F15/F16; home/library/resume/settings, collection paging, accessible hands/controllers | T2/T5/T6/T8/T11/T12 | NOT_STARTED for new requirements; foundation features have evidence above |
+| R2 chemistry and experiments | Complete FEATURES content families; F02-F07/F10/F11; versioned rules, catalog, pressure, overlays, chirality, reactions | T1/T3/T4/T10/T12 | NOT_STARTED for expanded scope; existing three-compound content remains recorded below |
+| R3 modes and spatial integration | MR/VR, scene transitions, supported occlusion/anchors and fallbacks; F01/F17 | T0/T2/T6/T9/T14 | NOT_STARTED for new VR/anchor/occlusion requirements; PICO placement already implemented, device-unverified |
+| R4 presentation and polish | Finished lab/Dr. Mole assets, animation, lighting, audio, captions, accessibility; F09/F13-F15 | T6/T7/T8/T11/T14 | IN_PROGRESS in existing UI work; full polish acceptance NOT_RUN |
+| R5 release qualification | Full catalog/journey, migration, performance, comfort, signed updates, distribution/support; F18 | All applicable T0-T14, separately by target/device | NOT_STARTED; signing, device validation and release-route blockers remain |
 
-Reconciled with code 2026-10-20 (end of day): M0-M2 code exists under `Assets/DrMole/`; 47 EditMode
-tests pass. Nothing has run on a headset. Emulator results are in `artifacts/pico/verification.md`.
+R1-R4 can advance together where dependencies permit. Run target regressions throughout;
+reserve R5 for final qualification, not first device or accessibility testing.
 </delivery_order>
 
 <roadmap>
-First vertical slice: place bench → take H/O → build water → generate sample → turn thermal
-dial (liquid↔vapor) → Why Lens pluck/return (EXPERIENCE 0:00-2:15). Because of D01, Quest is a
-parallel delivery track with device gates, not only a T9 isolation check. PICO stays primary.
-Dates are targets; record slips as dated updates.
+The full release is governed by FEATURES `<definition_of_done>` and T0-T14. No date is assigned
+for full completion until remaining content, implementation and device work are estimated.
+Do not delete requirements to meet the competition date or label its checkpoint as the full app.
 
-| Milestone | Window | Scope | Exit gate |
-| --- | --- | --- | --- |
-| M0 = S0 close-out | 10-20 → 10-23 | Doc fixes; EditMode test runner via CLI; first PICO dev APK via `ProjectBuilder.BuildPico`; emulator install/launch; Quest OpenXR loader + Meta Quest, hand tracking subsystem, hand-tracking aim, passthrough via installed Meta XR Core SDK; first Quest dev APK | One passing test through CLI; both APKs build; merged manifests/libs inspected (T9) |
-| M1 = S1 | 10-23 → 11-02 | Domain graph + GraphEditor + CHEM01 + labeled recognition; water definition (Draft); manual bench placement; H/O/C cabinet; join/move/detach/undo/reset with preview/commit | T1 green; PICO build + emulator smoke; Quest build regression + T9 |
-| M2 = S2 | 11-02 → 11-11 | Water behavior profile; Matter Maker; thermal dial; Why Lens (verify both eyes); minimal skippable caption guidance (F09 subset, needed for judges) | T3 green; both builds; first Quest device run of full loop (T0/T2) |
-| M3 = harden + submit | 11-11 → 11-18 | Quest T0/T2/T6 subset/T7; perf pass; source verification flips water content to Verified; release signing; `Competition` channel upload, access link, <3 min video | Submission frozen 11-16; submitted before 2026-11-18 12:00 PST |
+| Milestone | Scope | Exit gate / schedule |
+| --- | --- | --- |
+| Existing foundation (historical M0-M2) | Water loop, comparison, cabinet and guidance; preserve recorded implementation/evidence | Close remaining device gates and the latest Quest regression; see S0-S3 above |
+| Competition checkpoint (historical M3) | Demonstrate the implemented lab journey, including F07-F09, with polished hands interaction on judging hardware | Existing target freeze 2026-11-16 and submission 2026-11-18; reverify external rules before release. This checkpoint does not waive full-product requirements. |
+| Complete feature/content implementation | R1-R4, all F01-F18 and content-family coverage, contract/save migrations | Each feature has verified content and passing relevant tests; no missing implementation relabeled as optional hardware capability |
+| Polished release candidate | Entire journey on PICO and Quest, both modes/input paths, finished assets, accessibility and recovery | T0-T14; no open release-blocking defects; named device/performance evidence |
+| Full release | Signed install/update packages, support/privacy/credits and distribution metadata | R5 gates pass; publication through the chosen target routes with required account access |
 
-Unity mapping of ARCHITECTURE modules is recorded in ARCHITECTURE `<layout>`.
-S3 (F07 comparison, F08 Discovery Cabinet, F09 guidance) joined the competition slice on 2026-10-22 (user decision), so the judged build follows the full EXPERIENCE 0:00-5:00 flow.
+Next implementation work: inventory F01-F18 against current code/assets, select exact expanded
+catalog entries and their rule/profile dependencies, then complete the R1 journey and shared
+contracts while scheduling headset checks early. Continue through the requested product outcome;
+an inventory, a prototype or one passing increment does not complete a full-app request.
 
-Blockers to resolve during the slice:
-- Quest hardware: team has a Quest for later testing (2026-10-20). Needed in hand by M2
-  (first full-loop Quest run) at the latest; confirm model is Quest 3/3S (judging hardware).
+Current blockers and external steps:
+
+- Quest hardware: team has a Quest for later testing (2026-10-20); confirm exact model/OS
+  and arrange the first full-loop device run. Competition judging hardware was recorded as Quest 3/3S.
 - PICO: local iteration on emulator; device gates run by an external tester with hardware.
   Their results count as device evidence only with headset model/OS, build hash and logs recorded.
 - Meta developer account/app for the `Competition` release channel.
@@ -67,9 +81,9 @@ Blockers to resolve during the slice:
   `#main`; report upstream or pin a fixed revision. External tester should run release builds.
 - PICO emulator: app's VST state never reaches active, so passthrough runs cannot be inspected
   there. Interaction (T2) on the emulator is untested.
-- Release keystores by M3 (dev builds use debug signing). Owner: user; created outside the repo
+- Release keystores for competition/full release (dev builds use debug signing). Owner: user; created outside the repo
   (BUILD_AND_TEST Package/release row). Quest uploads must keep the same key for every version.
-- M3 items needing the user: Quest 3/3S device runs (T0/T2/T6/T7), Meta developer app +
+- Competition items needing the user: Quest 3/3S device runs (T0/T2/T6/T7), Meta developer app +
   `Competition` channel upload and access link, <3 min public video, description/track/division.
 </roadmap>
 
@@ -78,7 +92,7 @@ Blockers to resolve during the slice:
 | ID | Decision | Resolution needed |
 | --- | --- | --- |
 | D01 | Competition participation, category, division | PARTIAL: entering (2026-10-20). Category/division, eligibility and Meta developer app still to confirm. |
-| D02 | Existing CLI, stack, target identities and pins | Discover command/config paths; fill BUILD_AND_TEST command mapping and INTEGRATIONS compatibility record. |
+| D02 | Existing CLI, stack, target identities and pins | Stack/commands recorded in BUILD_AND_TEST and INTEGRATIONS; dependency reproducibility and target configuration still need release qualification. |
 | D03 | Chemistry content approval | RESOLVED 2026-10-20: verify against reliable sources (CONTRACTS `<content_verification>`), no human reviewer. Draft allowed in dev builds; release builds require Verified. |
 | D04 | Interaction tuning | Test join/detach thresholds and tracking recovery on each target; do not assume shared thresholds. |
 | D05 | Supported hardware and capability floors | Name exact headsets/OS, verify hands/passthrough, choose supported render rates, record surface fallback. |
@@ -90,6 +104,8 @@ States: UNASSESSED, NOT_STARTED, IN_PROGRESS, BLOCKED, VERIFIED. Reconcile with 
 assigning implementation state. Record verification by target/device; one headset cannot
 verify the other. Inapplicable optional capabilities are N/A with a reason, not passes.
 Append material decisions as `date | ID | decision | evidence/reason`.
+Historical entries retain what was true then. The 2026-10-24 FULL_SCOPE decision supersedes
+earlier scope restrictions and milestone ceilings; earlier test results remain historical evidence.
 
 2026-10-20 | PLATFORM | Custom CLI; PICO primary; Quest build support; engine unspecified |
 Explicit user direction. Earlier Unity/Meta-only defaults are superseded, not migrated code.
@@ -153,6 +169,19 @@ The judged build includes F07-F09. Freeze is still 2026-11-16. Ethanol and dimet
 
 2026-10-22 | S3 | IMPLEMENTED, device-unverified: comparison, Discovery Cabinet, full guidance |
 F07: ethanol and dimethyl ether compounds and `reference-phase` profiles, Verified against S11/S12 (NIST Tboil 351.5 ± 0.2 K and 248.3 K; ethanol Tfus 159 K). Conformers: ethanol uses the S19 Cartesians; dimethyl ether is rebuilt from S20 r_s internal coordinates, because the page's Cartesian block is approximate (redundant H-C-H angle 109.84° vs listed 109.21°). `ComparisonStand` holds two independent reference samples; reference samples reject temperature changes. The Matter Maker and chamber now track only their own sample, and the Matter Maker sends comparison structures to the stand. F08: `DiscoveryService`, `GraphCommand.Restore`, `FileDiscoveryStore`, and `DiscoveryCabinet` with grabbable specimen cards and the save-unsaved-work prompt. F09: Compare/SaveDiscovery steps, `GuideCue` (ring plus "Here" marker, ghost-atom demonstration), intro skip for returning users, and Replay that no longer asks to re-place the bench. Evidence: EditMode 79/79 (CLI and Editor). Editor play mode (no XR runtime) confirmed: load and make both samples (vials show liquid/gas), save, then reset and pull the card to get the prompt, then restore both models and samples; the card persists across play sessions; the intro flag skips to Sandbox; a corrupt file is set aside with a status message; the Matter Maker redirect works. Layout checked in renders and adjusted. Builds 2026-10-22 (commit 5ad105b): PICO dev, Quest dev and Quest release all succeed; the Quest release passes `ContentReleaseCheck`, so all shipped content is Verified. Manifests gained no permissions from S3. Quest release has HAND_TRACKING only. The Quest dev APK lists FOREGROUND_SERVICE and FOREGROUND_SERVICE_MEDIA_PROJECTION, which the 2026-10-20 dev record did not list: the source is unidentified, and they are absent from the release build. Pending: Android `File.Replace` behaviour, comfort tuning of model positions and card pull on device.
+
+2026-10-24 | UI | IMPLEMENTED, device-unverified: tooltips, palm menu, periodic table (user request: fewer buttons and pop-ups) |
+Bench buttons went from 18 to 1 (Confirm, shown only while placing; the placement and save-prompt modals keep theirs). Actions moved to `HandMenu`: palm-up on the menu hand (left, right when swapped), controller menu button as fallback. `Tooltip` (ray hover via XRI, fingertip proximity via XR Hands, `Flash` for results) replaces station titles, hints and status lines; the cradle and Matter Maker pad are ray-only so building does not trigger them. Matter Maker makes a sample when a model rests on the pad for 0.75 s (once per edit). Load comparison also makes both reference samples. Undock moved to the menu (shown only while a model is docked). F02: `PeriodicTable` replaces `AtomCabinet`; 118 elements from S18 (PubChem CSV, fetched 2026-10-24) in `periodic-table.json`; row/column derived from atomic number; H/C/O values match the existing element cards (test). `Element` stays H/C/O. Controller ray + trigger now presses buttons (`PokeButton`; the starter rig maps Select to grip). EditMode 82/82. PICO release build runs on the emulator with no exceptions; screenshots checked. Pending: palm-menu comfort and tooltip proximity distance on device; Quest build regression.
+
+2026-10-24 | FULL_SCOPE | Full polished XR application replaces the prototype/vertical-slice product ceiling |
+User requested removal of documentation limits that shrink scope. FEATURES F01-F18 and its
+content-family matrix now require the complete journey, broader verified chemistry, pressure,
+overlays, chirality, authored reactions, MR/VR, collection/progress, finished art/audio,
+accessibility and release reliability. Six cabinet slots and H/C/O-only rules are current
+implementation facts, not permanent product limits. README/AGENTS and the canonical experience,
+architecture, contracts, integrations and build gates are aligned. Competition dates remain
+checkpoint targets, not a reduction of release scope. This change edits documentation only;
+no new runtime features, chemistry verification, builds or device passes are claimed.
 
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

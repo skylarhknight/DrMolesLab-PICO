@@ -160,14 +160,14 @@
     }
   ],
   "captions": [
-    { "step": "PlaceBench", "text": "Poke Use this table to build on your real table, or use the digital bench: move it by its handle, then poke Confirm." },
-    { "step": "TakeAtom", "text": "Grab an atom from the cabinet and pull it away from its tile." },
+    { "step": "PlaceBench", "text": "Build on your real table with \"Use this table\", or use the digital bench: move it by its handle, then poke Confirm." },
+    { "step": "TakeAtom", "text": "Grab H, C or O from the periodic table and pull it away from its tile. Point at any element to read about it." },
     { "step": "BuildWater", "text": "Build water: join two hydrogen atoms to one oxygen. Bring a free site close and let go to connect." },
-    { "step": "MakeSample", "text": "Put your water model on the Matter Maker pad and poke Make. It makes a sample from your model, not a real synthesis." },
+    { "step": "MakeSample", "text": "Rest your water model on the Matter Maker pad. It makes a sample from your model, not a real synthesis." },
     { "step": "ChangeTemperature", "text": "Turn the dial. Pressure stays at 101.325 kPa. Even below boiling, some molecules escape the surface: evaporation." },
     { "step": "InspectLens", "text": "Hold the Why Lens near the chamber. Each water molecule stays whole; heating pulls molecules apart from each other. Pinch the glowing one to look closer." },
-    { "step": "Compare", "text": "Poke Load comparison. Ethanol and dimethyl ether use the same atoms, C2H6O, joined differently. Poke Make A and Make B: at 25 °C one is a liquid, the other a gas." },
-    { "step": "SaveDiscovery", "text": "Poke Save discovery to keep this experiment as a card in the Discovery Cabinet." },
-    { "step": "Sandbox", "text": "Free play: build, heat, compare and look again. Pull a card out of the cabinet to reopen a discovery. Poke Replay for the introduction." }
+    { "step": "Compare", "text": "Turn your left palm up and choose Load comparison. Ethanol and dimethyl ether use the same atoms, C2H6O, joined differently: at 25 °C one is a liquid, the other a gas." },
+    { "step": "SaveDiscovery", "text": "Turn your left palm up and choose Save discovery to keep this experiment as a card in the Discovery Cabinet." },
+    { "step": "Sandbox", "text": "Free play: build, heat, compare and look again. Pull a card out of the cabinet to reopen a discovery. Palm up for Undo, Reset and Replay intro." }
   ]
 }

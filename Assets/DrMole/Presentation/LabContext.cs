@@ -46,9 +46,8 @@ namespace DrMole.Presentation
         public static RecoveryTray Create(LabContext ctx, Transform bench, Vector3 localPos)
         {
             var go = Shapes.Empty("Recovery Tray", bench, localPos);
-            Shapes.Primitive(PrimitiveType.Cube, "Tray", go.transform, Vector3.zero, new Vector3(0.18f, 0.01f, 0.12f), ctx.Theme.enamel);
-            Shapes.Label("Label", go.transform, new Vector3(0, 0.012f, -0.07f), "Recovery tray", 0.1f, 0.2f)
-                .transform.localRotation = Quaternion.Euler(60, 0, 0);
+            var tray = Shapes.Primitive(PrimitiveType.Cube, "Tray", go.transform, Vector3.zero, new Vector3(0.18f, 0.01f, 0.12f), ctx.Theme.enamel, keepCollider: true);
+            Tooltip.Add(tray, "<b>Recovery tray</b>\nAtoms dropped out of reach come back here.");
             return go.AddComponent<RecoveryTray>();
         }
 

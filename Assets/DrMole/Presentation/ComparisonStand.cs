@@ -18,7 +18,8 @@ namespace DrMole.Presentation
         static readonly Vector3[] ModelSpots = { new Vector3(-0.3f, 0.09f, 0.04f), new Vector3(0.13f, 0.09f, 0.03f) };
 
         LabContext _ctx;
-        TextMeshPro _status;
+        Tooltip _tip;
+        string _status = "Turn your palm up and choose Load comparison.";
         readonly ReferenceVial[] _vials = new ReferenceVial[2];
         // A workspace atom from each loaded model; its component is the model that slot samples.
         readonly string[] _anchors = new string[2];
@@ -31,21 +32,10 @@ namespace DrMole.Presentation
             var go = Shapes.Empty("Comparison Stand", bench, localPos);
             var stand = go.AddComponent<ComparisonStand>();
             stand._ctx = ctx;
-            Shapes.Primitive(PrimitiveType.Cube, "Base", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.3f, 0.01f, 0.09f), ctx.Theme.enamel);
-            Shapes.Label("Title", go.transform, new Vector3(0, 0.012f, -0.06f), "<b>Same atoms, different structure</b>", 0.09f, 0.3f)
-                .transform.localRotation = Quaternion.Euler(60, 0, 0);
-            var load = PokeButton.Create("Load Comparison", go.transform, new Vector3(0, 0.03f, -0.085f), new Vector2(0.1f, 0.035f), "Load comparison", ctx.Theme);
-            load.Pressed += stand.Load;
-            stand._status = Shapes.Label("Status", go.transform, new Vector3(0, 0.075f, -0.06f), "", 0.07f, 0.3f);
-
+            var bed = Shapes.Primitive(PrimitiveType.Cube, "Base", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.3f, 0.01f, 0.09f), ctx.Theme.enamel, keepCollider: true);
+            stand._tip = Tooltip.Add(bed, () => "<b>Same atoms, different structure</b>\n" + stand._status);
             for (int i = 0; i < 2; i++)
-            {
-                int slot = i;
-                float x = i == 0 ? -0.075f : 0.075f;
-                stand._vials[i] = ReferenceVial.Create(ctx, go.transform, new Vector3(x, 0.01f, 0.015f), SlotNames[i]);
-                var make = PokeButton.Create("Make " + SlotNames[i], go.transform, new Vector3(x, 0.03f, -0.045f), new Vector2(0.065f, 0.03f), "Make " + SlotNames[i], ctx.Theme);
-                make.Pressed += () => stand.Make(slot);
-            }
+                stand._vials[i] = ReferenceVial.Create(ctx, go.transform, new Vector3(i == 0 ? -0.075f : 0.075f, 0.01f, 0.015f), SlotNames[i]);
             ctx.Samples.SampleChanged += stand.OnSampleChanged;
             return stand;
         }
@@ -55,11 +45,12 @@ namespace DrMole.Presentation
             if (_ctx != null) _ctx.Samples.SampleChanged -= OnSampleChanged;
         }
 
-        void Load()
+        // Places both prepared models and makes a reference sample from each (hand menu: Load comparison).
+        public void Load()
         {
             if (FindModel(0) != null || FindModel(1) != null)
             {
-                _status.text = "The comparison models are already on the bench.";
+                Say("The comparison models are already on the bench.");
                 return;
             }
             var bench = transform.parent;
@@ -70,13 +61,13 @@ namespace DrMole.Presentation
                 var compound = _ctx.Content.Catalog.Find(CompoundIds[i]);
                 if (compound == null)
                 {
-                    _status.text = $"Missing content: {CompoundIds[i]}.";
+                    Say($"Missing content: {CompoundIds[i]}.");
                     return;
                 }
                 var result = _ctx.Editor.Apply(new GraphCommand.AddModel(compound.Graph), _ctx.Editor.Current.Revision);
                 if (!result.Ok)
                 {
-                    _status.text = result.Detail;
+                    Say(result.Detail);
                     return;
                 }
                 var spot = new Vector3(ModelSpots[i].x * side, ModelSpots[i].y, ModelSpots[i].z);
@@ -84,22 +75,30 @@ namespace DrMole.Presentation
                     _ctx.Workspace.SetPose(result.IdMap[pair.Key], bench.TransformPoint(pair.Value));
                 _anchors[i] = result.IdMap[compound.Graph.Atoms[0].Id];
             }
-            _status.text = "A: ethanol. B: dimethyl ether. Count the atoms, then poke Make A and Make B.";
+            for (int i = 0; i < 2; i++)
+                if (!Make(i)) return;
+            Say("A: ethanol. B: dimethyl ether. Same atoms, C2H6O. At 25 °C one is a liquid, the other a gas.");
         }
 
-        void Make(int slot)
+        void Say(string text)
+        {
+            _status = text;
+            _tip.Flash(text);
+        }
+
+        bool Make(int slot)
         {
             var model = FindModel(slot);
             if (model == null)
             {
-                _status.text = "Poke Load comparison first.";
-                return;
+                Say("Turn your palm up and choose Load comparison first.");
+                return false;
             }
             var result = _ctx.Samples.Create(model, Preset);
             if (!result.Ok)
             {
-                _status.text = $"{SlotNames[slot]}: {result.Detail}";
-                return;
+                Say($"{SlotNames[slot]}: {result.Detail}");
+                return false;
             }
             // Each slot holds its own sample; a new one replaces only that slot's previous sample.
             var previous = _sampleIds[slot];
@@ -107,7 +106,7 @@ namespace DrMole.Presentation
             if (previous != null) _ctx.Samples.Remove(previous);
             // SampleChanged fired inside Create, before this slot knew its id.
             Refresh();
-            _status.text = "";
+            return true;
         }
 
         // The loaded model for a slot (even if edited since); otherwise any model recognized as the slot's
@@ -194,6 +193,7 @@ namespace DrMole.Presentation
         LabContext _ctx;
         Transform _fill;
         TextMeshPro _label;
+        string _details;
         Transform _molecules;
         readonly List<Transform> _views = new List<Transform>();
         readonly List<Vector3> _velocity = new List<Vector3>();
@@ -206,11 +206,12 @@ namespace DrMole.Presentation
             var go = Shapes.Empty("Vial " + slot, parent, localPos);
             var vial = go.AddComponent<ReferenceVial>();
             vial._ctx = ctx;
-            Shapes.Primitive(PrimitiveType.Cylinder, "Glass", go.transform, new Vector3(0, Height / 2f, 0), new Vector3(Radius * 2f, Height / 2f, Radius * 2f), ctx.Theme.glass);
+            var glass = Shapes.Primitive(PrimitiveType.Cylinder, "Glass", go.transform, new Vector3(0, Height / 2f, 0), new Vector3(Radius * 2f, Height / 2f, Radius * 2f), ctx.Theme.glass, keepCollider: true);
             vial._fill = Shapes.Primitive(PrimitiveType.Cylinder, "Fill", go.transform, new Vector3(0, 0.015f, 0),
                 new Vector3(Radius * 1.8f, 0.015f, Radius * 1.8f), ctx.Theme.liquid).transform;
             vial._molecules = Shapes.Empty("Molecules", go.transform).transform;
-            vial._label = Shapes.Label("Label", go.transform, new Vector3(0, Height + 0.05f, 0), "", 0.06f, 0.14f);
+            vial._label = Shapes.Label("Label", go.transform, new Vector3(0, Height + 0.02f, 0), "", 0.07f, 0.14f);
+            Tooltip.Add(glass, () => vial._details);
             vial.Show(null, null, null);
             return vial;
         }
@@ -221,7 +222,8 @@ namespace DrMole.Presentation
             {
                 _fill.gameObject.SetActive(false);
                 _molecules.gameObject.SetActive(false);
-                _label.text = "<size=80%>Empty: make a sample.</size>";
+                _label.text = "";
+                _details = "Empty: choose Load comparison from your palm menu.";
                 _compoundId = null;
                 return;
             }
@@ -234,7 +236,8 @@ namespace DrMole.Presentation
             var boiling = profile?.FindFact("normal-boiling-point");
             string phase = _liquid ? "Liquid" : "Gas";
             string why = boiling != null ? $"Boils at {boiling.Value - 273.15:0} °C" : "";
-            _label.text = $"<b>{compound.DisplayName}</b>\n{Condensed(compound.Id)}\n{sample.Model.Formula()} · {Inventory(sample.Model)}\n" +
+            _label.text = $"<b>{compound.DisplayName}</b>: {phase}";
+            _details = $"<b>{compound.DisplayName}</b>\n{Condensed(compound.Id)}\n{sample.Model.Formula()} · {Inventory(sample.Model)}\n" +
                           $"{c.TemperatureC:0} °C, {c.PressurePa / 1000.0:0.000} kPa: <b>{phase}</b>\n" +
                           $"<size=70%>{why}. Made from the model as it was. Source {string.Join(", ", compound.SourceRefs)}.</size>";
         }

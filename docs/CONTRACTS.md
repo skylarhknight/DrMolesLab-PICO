@@ -1,10 +1,11 @@
 # Internal API and data contracts
 
 <summary>
-Proposed application-owned contracts, not existing SDK methods or implemented code.
-Keep graph edits atomic, recognition topology-based, samples immutable in identity, and
-saved discoveries versioned. Engine and vendor APIs belong only in adapters; selection is
-owned by INTEGRATIONS.
+Application-owned contracts with current implementation notes and explicit full-product
+extensions; proposed signatures are not SDK methods. Keep graph edits atomic, recognition
+topology-based with explicit stereochemical identity where supported, samples immutable in
+identity, and saved discoveries versioned. Engine and vendor APIs belong only in adapters;
+selection is owned by INTEGRATIONS.
 </summary>
 
 <types>
@@ -26,7 +27,10 @@ DiscoveryEntry    { schemaVersion, entryId, createdUtc, catalogVersion, modelSna
                     sampleSnapshots[], observationKey, benchLocalPoses[] }
 ```
 
-`element` supports only the F02 active set; `order` is 1 for the baseline.
+Current implementation: `element` is H/C/O and `order` is 1. These are schema/rule-set
+constraints of existing code, not the release catalog ceiling. F02/F03/F07/F11 require explicit
+versioned extensions for selected elements, bond orders, charge and stereochemical identity.
+Preserve CHEM01 for legacy models; never reinterpret existing saves under new rules silently.
 `reviewState`: Draft or Verified. Verified means every value, unit, condition and teaching
 claim was checked against its cited reliable source and matches it, with the result recorded
 (see `<content_verification>`). Dev builds may enable experiments from Draft content. Release
@@ -37,7 +41,8 @@ Facts distinguish sourced measurements from authored illustration parameters.
 </types>
 
 <operations>
-Signatures name proposed services. Implement the smallest concrete types that satisfy them.
+Signatures name application services. Extend concrete types to satisfy the full feature
+contracts; current operations below are not an exhaustive ceiling on supported functionality.
 
 | Operation | Result and behavior |
 | --- | --- |
@@ -46,14 +51,14 @@ Signatures name proposed services. Implement the smallest concrete types that sa
 | SampleService.Create(model, presetId) | New independent SampleSnapshot only for a recognized model and a compatible profile allowed by the build mode (Verified in release). |
 | SampleService.SetTemperature(sampleId, temperatureK) | Updated conditions/behavior, or UnsupportedOperation/OutOfRange. Does not edit model topology. |
 | DiscoveryService.Save(entry) | SaveResult with entry ID or typed failure. No false success toast. |
-| DiscoveryService.Load(entryId) | Validated entry or typed failure; never partially replace the active session. Implemented (F08, 2026-10-22) in `Assets/DrMole/Application/Discovery.cs`: Save validates first and raises `DiscoverySaved` only after the store write succeeds; capacity 6, replacing the oldest needs explicit confirmation. The cabinet rebuilds samples first, then applies `GraphCommand.Restore`, and rolls the samples back if either step fails. |
+| DiscoveryService.Load(entryId) | Validated entry or typed failure; never partially replace the active session. Implemented (F08, 2026-10-22) in `Assets/DrMole/Application/Discovery.cs`: Save validates first and raises `DiscoverySaved` only after the store write succeeds; current capacity 6, replacing the oldest needs explicit confirmation. F08 replaces that product limit with a paged collection and explicit capacity/storage errors; never evict entries silently. The cabinet rebuilds samples first, then applies `GraphCommand.Restore`, and rolls the samples back if either step fails. |
 | PlacementAdapter.ResolveSurface(cancel) | Asynchronous SurfaceResult with pose/bounds/status; unsupported or denied resolves to manual placement. Implemented (F01, 2026-10-21) as polled `ISurfaceSource` (`Assets/DrMole/Application/Placement.cs`): `Start`/`Stop` replace `cancel`, `State` + `Planes` replace SurfaceResult, and `SurfacePicker.TryPick` chooses the reachable table. |
 
 </operations>
 
 <mutation_rules>
-GraphEditor rejects self-bonds, duplicate bonds, missing endpoints, and edits beyond CHEM01's
-restricted connection rules. RemoveAtom also removes incident bonds in the same transaction.
+GraphEditor rejects self-bonds, duplicate bonds, missing endpoints, and edits beyond the
+model's verified rule set. Existing H/C/O graphs retain CHEM01's restricted connection rules. RemoveAtom also removes incident bonds in the same transaction.
 Incomplete models are allowed; structural validity is separate from catalog recognition.
 Joining preserves existing IDs. Cutting splits connectivity without destroying atoms.
 AddModel loads an in-app preset, validates its graph, and remaps IDs to avoid collisions;
@@ -148,6 +153,26 @@ last-known-good backup; verify replacement behavior on Android. Corrupt/newer sc
 must not be overwritten silently. Restore through a validated session transaction,
 reconstructing runtime objects and resolving transforms relative to the newly placed bench.
 Atom IDs stay unique across restored models. Do not serialize live SDK objects or credentials.
-The schema is vendor-neutral; automatic transfer of saves between headsets is not implemented
-or required. Test the same fixture through both storage adapters; a shared schema is not sync.
+The schema is vendor-neutral; automatic transfer of saves between headsets is not implemented.
+Test the same fixture through both storage adapters; a shared schema is not sync. A future
+transfer/sync feature must define conflict handling and consent without weakening offline storage.
 </persistence_v1>
+
+<full_product_extensions>
+Required design/implementation work, not claims about available methods or a migration already run:
+
+| Area | Required contract and acceptance |
+| --- | --- |
+| Expanded chemistry | Version each rule set, graph identity and behavior profile. Specify supported elements/bond orders/charge/stereochemistry and recognition equivalence; legacy H/C/O fixtures must retain their meaning. Every shipped definition passes content verification. |
+| Conditions and reactions | Add pressure control with explicit envelopes and apparatus constraints. Reactions use authored reactant/product mappings, atom/charge conservation and separate identities/events; do not mutate an old sample by editing its source model. Unsupported operations preserve state. |
+| Experiment library | Stable experiment/objective IDs, prerequisites, permitted controls, verified claims, hint/replay state and completion from committed events. Progress must not lock sandbox access. |
+| Collection | Page/search/rename/delete discoveries without a six-entry ceiling. Confirm deletion, never silently replace entries, report resource limits, and preserve existing entries during migration. |
+| Session/settings/progress | Versioned settings, lesson progress and recoverable workspace/session snapshots distinct from named discoveries. Save atomically, define checkpoint/resume semantics and test interruption and low-storage failures. |
+| Spatial/mode state | MR/VR/input changes cancel pending previews while preserving chemistry and progress. Anchors remain adapter-owned, with reset/forget and localization failure; manual placement always works. |
+| Presentation/accessibility | Shared settings/events for captions, text size, reach, reduced motion, hint level and audio; no domain dependence on visual/audio assets. |
+
+Update concrete types, serialization schema, errors, migrations and fixtures with each feature.
+Load v1 saves without silent data loss; unsupported newer schemas remain protected. Storage
+failures must never report a successful save or erase the last known good state. No placeholder
+schema or speculative service is necessary merely to document the expanded scope.
+</full_product_extensions>

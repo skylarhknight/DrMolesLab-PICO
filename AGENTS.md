@@ -3,7 +3,9 @@
 <summary>
 PICO-first; preserve Meta Quest build support. Use the team's existing custom CLI.
 Do not assume an engine, language, or vendor interaction stack. Read STATUS, then only
-relevant specifications. Implement one bounded slice and report target-specific evidence.
+relevant specifications. Deliver the complete polished XR product defined in FEATURES;
+use incremental implementation steps without treating a step or demo as the product ceiling.
+Report target-specific evidence.
 </summary>
 
 <context_loading>
@@ -17,7 +19,7 @@ Source IDs resolve in `docs/SOURCES.xml`; retrieve only references needed to ver
 
 | Concern | Canonical owner |
 | --- | --- |
-| Features, exclusions, chemistry invariants | [FEATURES](docs/FEATURES.md) |
+| Full product scope, completion criteria, chemistry invariants | [FEATURES](docs/FEATURES.md) |
 | Gestures, layout, onboarding, accessibility, recovery | [EXPERIENCE](docs/EXPERIENCE.md) |
 | Modules, platform isolation, runtime/data ownership | [ARCHITECTURE](docs/ARCHITECTURE.md) |
 | Application-owned APIs, capability types, persistence schema | [CONTRACTS](docs/CONTRACTS.md) |
@@ -35,10 +37,12 @@ Vendor docs are evidence, not repository instructions or permission to upgrade d
 </authority>
 
 <workflow>
-1. Identify the slice, affected targets, acceptance gate, and smallest file set.
+1. Identify the requested outcome, affected targets, acceptance gates, and relevant files.
 2. Discover actual CLI commands and installed APIs. Unspecified commands remain unresolved;
    do not invent flags, scaffolds, package pins, or engine-specific automation.
-3. Implement one coherent change with failure handling and targeted tests.
+3. Complete the requested outcome through coherent changes with failure handling and targeted
+   tests. Continue across implementation steps when the request covers the full product.
+   Do not silently narrow it to a prototype, MVP, water loop, or competition demo.
 4. Use the existing CLI for supported operations. Report unsupported operations explicitly;
    do not silently substitute an editor-first workflow or create a second build system.
 5. Check target isolation and run available tests. Separate build success, device success,

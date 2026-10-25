@@ -2,8 +2,9 @@
 
 <summary>
 Use the team's custom CLI. Build/test PICO first and preserve a separate Quest profile.
-Exact CLI syntax is not supplied: discover it, do not invent it. Shared unit tests plus
-per-target package/device evidence are required; documentation alone does not build an APK.
+Discovered CLI commands are recorded below; inspect help/source for unmapped operations.
+The full FEATURES F01-F18 release requires T0-T14, with shared tests plus per-target
+package/device evidence; documentation or a competition checkpoint alone cannot complete it.
 </summary>
 
 <cli_contract>
@@ -78,7 +79,9 @@ destructive reinstall, not an automatic reset. Emulator success is not device ve
 </device_iteration>
 
 <test_gates>
-All tests initially NOT_RUN in this documentation revision; reconcile with real evidence.
+STATUS and target artifacts own existing results. New/changed functionality needs fresh
+relevant evidence; new gates T10-T14 are NOT_RUN until executed. Each run records passed,
+failed or not-run with a reason; a hardware-only N/A requires its tested fallback.
 
 | ID | Level | Required evidence |
 | --- | --- | --- |
@@ -92,6 +95,11 @@ All tests initially NOT_RUN in this documentation revision; reconcile with real 
 | T7 | Target performance | Ten-minute warm session; dense supported sample + lens + both hands; CPU/GPU/memory/allocation/frame-time data; no crash/interaction loss. |
 | T8 | Novice usability | Five first-time testers on primary target; task times, first-attempt actions, assistance, comfort and chemistry question; Quest-specific usability smoke test before claiming parity. |
 | T9 | Cross-target isolation | Both profiles compile/package; inspect manifests/libs; clean target switching; shared core has no vendor types; capability-denial paths tested; no cross-vendor startup dependency. |
+| T10 | Content completeness/science | All FEATURES content families have complete replayable investigations and Verified entries. Exercise each catalog graph/profile/range, added bond/element rules, stereo identity, overlays and authored reaction conservation; reject unsupported operations without fabricated results. |
+| T11 | Presentation/accessibility | Audit all F01-F18 screens/stations and transitions on-device: finished assets, both-eye rendering, legible text, character/audio/caption timing, muted/non-color/reduced-motion paths, seated/standing, handedness and one-handed operation. No placeholder/debug presentation or inaccessible essential action. |
+| T12 | Full journey/storage | Fresh launch → introduction → library/sandbox → experiment → save → exit/resume. Exercise more than six discoveries, search/rename/delete/cancel, settings/progress, interrupted writes, low storage, v1 migration and newer/corrupt schemas. Preserve work through mode/input changes and signed updates. |
+| T13 | Release readiness | Reproducible signed packages for each target; clean install and compatible update, complete catalog/credits/licenses/privacy/help, distribution metadata matching tested capabilities, no unresolved release-blocking defects. Record artifact/config/lock hashes and final gate matrix. |
+| T14 | Modes/spatial/input | Both MR and immersive VR, hands and controllers; safe explicit mode/input transitions; permission denial, absent surface/depth/anchor services, stale-room/anchor recovery, reset/forget and re-placement. Target-specific fallbacks work without losing work or falsely claiming capabilities. |
 
 F01 placement procedures (part of T6 and T9; NOT_RUN on device). Editor rehearsal: menu
 DrMole > Simulate Surface (Off / Table / No Table / Permission Denied, plus table toggle and
@@ -114,18 +122,19 @@ S3 checks (2026-10-22). Unit: `ComparisonTests` (T4/CHEM04), `DiscoveryServiceTe
 
 | ID | Gate | Procedure | Expected |
 | --- | --- | --- | --- |
-| T4-D1 | T4 | Poke Load comparison, count atoms, poke Make A and Make B | Both labels read C2H6O · 2 C, 6 H, 1 O; ethanol vial liquid (fill), dimethyl ether gas (no fill, spread molecules); text states phase |
-| T4-D2 | T4 | Detach a bond on model A, then look at vial A | Vial unchanged ("made from the model as it was"); Make A on the broken model is refused |
+| T4-D1 | T4 | Use palm-menu Load comparison, count atoms, inspect the automatically created reference samples | Both labels read C2H6O · 2 C, 6 H, 1 O; ethanol vial liquid (fill), dimethyl ether gas (no fill, spread molecules); text states phase |
+| T4-D2 | T4 | Detach a bond on model A, then look at vial A and offer the broken model to the Matter Maker | Vial unchanged ("made from the model as it was"); incomplete model cannot generate a replacement sample |
 | T5-D1 | T5 | Save discovery, force-quit, relaunch, place bench, pull the card out | Card still there; bench restores models and samples; no prompt on an empty bench |
 | T5-D2 | T5 | Edit the bench, then pull a card | Prompt: Save, then open / Open anyway / Cancel; each does what it says |
-| T5-D3 | T5 | Fill all 6 slots, then Save again | Replace-oldest confirmation; cancel keeps all six |
+| T5-D3 | T5/T12 | Current code: fill 6 slots, then Save again. Full F08: save beyond 6 entries and browse all pages | Current behavior requires replace-oldest confirmation; cancel preserves entries. Full release retains all entries without forced eviction and reopens entries across pages after relaunch |
 | T5-D4 | T5 | Truncate `discoveries.json` in the app's `Application.persistentDataPath` (log it once; usually `files/`, reachable with `adb shell run-as <package>` on a debuggable build), relaunch | Status explains; `discoveries.corrupt.json` kept; saving works |
 | T6-S1 | T6 | Fresh install: follow guidance to Sandbox; relaunch | Ring and "Here" marker on each step's station; ghost atom on TakeAtom; second launch goes to free play after placement; Replay restarts at TakeAtom |
 
 Run shared tests once per relevant code/config change. Repeat device gates for each declared
 supported model/OS. Keep PICO and Quest results separate; missing hardware is NOT_RUN, not a
 pass. Run Quest build checks early and after integration changes; do not defer portability
-until the end. S4 cannot claim a Quest-supported release with only PICO device evidence.
+until the end. R5 cannot claim a Quest-supported release with only PICO device evidence.
+Old T0-T9 evidence covers the behavior actually exercised, not newly expanded features.
 </test_gates>
 
 <performance_and_evidence>
@@ -134,8 +143,19 @@ Select a refresh rate actually supported by each target/runtime. Frame budget in
 Measure native rendering, missed frames, CPU/GPU, memory and allocations; add GC metrics
 only for a managed runtime. Avoid recurring allocation in steady-state interaction.
 
-Proposed T8 target: four of five novices complete the water loop without coaching and build
-water within 90 seconds. Record outcomes, not claims of proven educational efficacy.
+T8 acceptance: at least four of five novices complete the introductory loop without coaching
+and build water within 90 seconds; at least four independently find another investigation,
+save it and reopen it on a return visit. Record assistance, failures, comfort and explanations
+of phase versus chemical change. A missed target requires iteration, not a smaller product.
+Repeat the target-specific usability smoke on Quest; record outcomes, not claims of educational efficacy.
+
+For full release extend T7 to a 30-minute session per supported device/mode, exercising the
+heaviest supported catalog/overlay scene, both hands, collection browsing and mode transitions.
+Report p95/p99 CPU/GPU frame times against the selected refresh budget, missed frames, memory
+and thermal behavior. Require p95 CPU/GPU within that budget, no sustained missed-frame runs
+longer than one second, no crash/interaction loss and no unbounded memory growth; investigate
+p99 spikes and record any accepted residual defect. Short introductory-loop captures alone
+do not establish full-app performance. These are acceptance targets, not measured results.
 
 Evidence: commit, actual CLI command, target/profile, config/lock hashes, tool versions,
 headset model/OS/runtime, capabilities, refresh rate, artifact hash, gate/procedure/result,
@@ -165,5 +185,6 @@ Deadline: 2026-11-18 12:00 PST / 15:00 America/New_York / 20:00 UTC [C01]. Prepa
 under-three-minute demonstration, description, track/division and eligibility checks.
 Freeze the judged build after the deadline and keep access available as required [C01, C02].
 The judging page's 60 fps floor is competition-specific, not a shared rendering target [C03].
-These requirements do not make Meta SDKs or Quest the primary product target.
+These requirements do not make Meta SDKs or Quest the primary product target. Competition
+acceptance is a separate checkpoint and cannot waive F01-F18 or the full T0-T14 release gates.
 </meta_competition_only>

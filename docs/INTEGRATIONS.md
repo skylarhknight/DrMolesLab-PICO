@@ -20,15 +20,19 @@ minimum existing dependencies; do not import either vendor's full suite by defau
 </selection_policy>
 
 <capability_policy>
-Same product contract for both targets; initial evidence is UNVERIFIED for every row.
+Same full-product contract for both targets. STATUS and target artifacts own current evidence;
+new capability work is UNVERIFIED until separately tested on each supported headset/runtime.
 
 | Capability | Required behavior | Missing/denied behavior |
 | --- | --- | --- |
 | Head tracking/stereo/session lifecycle | Required to enter the XR experience | Explain failure; do not enter a broken session. |
-| Hand tracking and app selection/manipulation | Required for the hands-first loop | Recovery/unsupported state; controllers do not count as hands compliance. |
-| Passthrough | Required for the physical-table MR mode | Pause tabletop interaction; do not encourage reaching toward unseen furniture. |
-| Surface detection/room semantics | Optional placement enhancement (PICO plane detection; Quest not integrated) | Digital bench with manual reachable placement; no repeated permission prompts. |
-| Persistent anchors, depth occlusion, eye tracking | Not required by baseline | Omit; do not make shared startup depend on them. |
+| Hand tracking and app selection/manipulation | Required for the hands-first release gate | Explain recovery and offer explicit controller input; controllers do not count as hands compliance. |
+| Controllers | Complete alternate input path through shared intents | Preserve the hands path; test device-supported buttons/haptics separately. |
+| Immersive VR | Required complete laboratory mode | Explain unavailable XR/session prerequisites; do not claim a finished VR mode until tested. |
+| Passthrough | Required for the physical-table MR mode | Pause tabletop interaction; offer explicit safe transition to VR or recovery. Do not encourage reaching toward unseen furniture. |
+| Surface detection/room semantics | F17 placement enhancement where supported; currently PICO plane detection, Quest not integrated | Digital bench with manual reachable placement; no repeated permission prompts. Missing integration on capable hardware remains delivery work. |
+| Persistent placement and depth occlusion | F17 enhancements on supported runtimes; implementation and device tests required where available | Manual re-placement and readable rendering fallback; denial or stale anchors preserve saved work. Never gate shared startup. |
+| Eye tracking | Optional enhancement to the same interaction contract | Every essential action remains available without it. |
 | Store/platform account services | Only when a distribution path requires them | Isolate to that profile; never bypass a required entitlement check. |
 
 </capability_policy>
@@ -84,8 +88,9 @@ spatial access only when using surface detection. Compositor passthrough is not 
 capture [Q03]; camera, microphone, location and broad-storage permissions are not baseline
 requirements. Review SDK-generated additions rather than approving them wholesale.
 
-The chemistry loop needs no LLM, cloud database, login or chemistry REST API. Bundle verified
-content. Runtime networking/platform services require an approved release-specific need.
+The full core laboratory, catalog, progress and discoveries work offline with bundled verified
+content. Online services are extension choices, not prerequisites or permanently excluded features.
+Define their purpose, consent, failure behavior and data ownership before adding dependencies.
 Use the existing CLI for development; vendor profilers or adb may supplement it without
 becoming runtime dependencies. No extra agent framework, MCP server or vendor CLI is assumed.
 </isolation_and_permissions>

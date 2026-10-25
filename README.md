@@ -1,39 +1,31 @@
 # Dr. Mole's Miraculous Laboratory
 
 <summary>
-Hands-first XR chemistry workshop: PICO is primary, Meta Quest is the secondary build target.
-Use the team's custom CLI and existing repository stack. This pack contains specifications,
-not application code, a CLI implementation, installed SDKs, or compiled APKs.
+A complete, polished, hands-first XR chemistry laboratory: build molecules, experiment with
+materials, reveal molecular behavior, and collect discoveries. PICO is the primary delivery
+target; Meta Quest has a separate supported build and device-validation path.
 </summary>
 
 ## Product
 
-Build a molecular model, generate a material sample, manipulate conditions, and reveal
-molecular behavior. Prioritize understandable hands and curated chemistry over breadth.
+Deliver an inviting laboratory with mixed-reality and immersive VR modes, a substantial
+verified chemistry catalog, guided experiments and open exploration, expressive Dr. Mole
+guidance, finished art and audio, accessible interaction, and dependable saved discoveries.
+The water loop and five-minute introduction are the opening experience, not the whole app.
 
-## Use this pack
+[FEATURES.md](docs/FEATURES.md) defines the full release scope and completion criteria.
+[EXPERIENCE.md](docs/EXPERIENCE.md) defines interaction, comfort, and presentation quality.
+The competition build is a milestone; its schedule does not shrink the finished product.
 
-Merge `AGENTS.md`, this README, and `docs/` into the repository; preserve existing code,
-commands, configuration, and progress. [AGENTS.md](AGENTS.md) routes tasks to their canonical
-specification. [STATUS.md](docs/STATUS.md) distinguishes confirmed platform decisions from
-provisional product details and unverified implementation.
+## Development
 
-The revision removes mandatory Unity/C#/Meta-stack assumptions. It does not mandate a new
-engine. [INTEGRATIONS.md](docs/INTEGRATIONS.md) owns platform boundaries;
-[BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md) owns CLI discovery, separate build profiles, and
-release-specific requirements. OpenXR is a preferred portability path when compatible with
-the existing stack, not an instruction to replace it.
+The repository contains a Unity/C# application under `Assets/DrMole/`, target build entry
+points under `Assets/Editor/Build/`, and SDK configuration/locks under `Packages/`.
+Preserve the team's existing `pico-cli` / `unity` CLI workflow and target isolation.
+[BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md) records commands and release gates;
+[INTEGRATIONS.md](docs/INTEGRATIONS.md) records target capabilities and compatibility.
 
-## First agent task
-
-```xml
-<task>
-  <goal>Assess and complete S0 from docs/STATUS.md.</goal>
-  <scope>Existing CLI and stack; PICO smoke test; Quest build-isolation check.</scope>
-  <exclude>Engine migration, new CLI, new chemistry features, category changes.</exclude>
-  <deliver>Actual command mapping, target evidence, changed files, blockers.</deliver>
-</task>
-```
-
-Unspecified CLI syntax, versions, and headset models remain unresolved until inspected.
-The Meta competition checklist is conditional release guidance, not a PICO runtime dependency.
+Read [AGENTS.md](AGENTS.md), then [STATUS.md](docs/STATUS.md), before making changes.
+STATUS separates implemented behavior, build evidence, device evidence, and planned work.
+Expanded scope is a delivery requirement, not a claim that the features already exist.
+Complete requested work in verifiable increments while retaining the full product goal.

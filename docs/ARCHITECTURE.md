@@ -21,7 +21,7 @@ backend, distributed event bus, or ECS migration is required.
 | Module | Responsibility | State it owns |
 | --- | --- | --- |
 | Domain | Graph validation, connected components, curated matching, behavior evaluation | Immutable graph/material values |
-| Application | GraphEditor, SampleService, DiscoveryService, GuideFlow | Revision, sample identities, notebook operations, progression |
+| Application | GraphEditor, SampleService, DiscoveryService, GuideFlow; extend for experiment library, progress and settings | Revision, sample identities, notebook operations, progression and session state |
 | Interaction | Normalize selection, preview, commit/cancel from available hand input | Transient gesture/target state; no chemistry writes |
 | Platform/Common | Reusable XR/session integration where supported | Normalized frames, capability/lifecycle state |
 | Platform/Pico or Platform/Quest | Target-only extension, permission, surface and distribution integration | Runtime handles/status, never chemical truth |
@@ -53,7 +53,7 @@ module so references enforce dependency direction.
 | interaction | `Assets/DrMole/Interaction/` | Intent state machine; refs Application only |
 | platform/common | `Assets/DrMole/Platform/Common/` | XRI 3.4 + XR Hands adapters shared by PICO loader and OpenXR |
 | platform/pico, platform/quest | `Assets/DrMole/Platform/Pico/`, `Assets/DrMole/Platform/Quest/` | Passthrough, placement, capability specifics only |
-| presentation, storage | `Assets/DrMole/Presentation/`, `Assets/DrMole/Storage/` | Storage starts in S3 |
+| presentation, storage | `Assets/DrMole/Presentation/`, `Assets/DrMole/Storage/` | Local discovery storage implemented in S3; full collection/session extensions planned |
 | content | `Assets/DrMole/Content/` | JSON TextAssets |
 | tests | `Assets/DrMole/Tests/EditMode/` | Unity Test Framework |
 | build targets | `Assets/Editor/Build/ProjectBuilder.cs`, `Assets/Settings/Build Profiles/` | Existing |
@@ -76,12 +76,16 @@ Only include dependencies/manifests required by the selected profile. A shared s
 extension supported by both targets is reusable; an extension's vendor prefix alone is not
 a reason to duplicate it. Quest must not require PICO-only startup services, and vice versa.
 Optional scene detection resolves to manual placement. Missing essential hands/passthrough
-uses the INTEGRATIONS capability policy, not a false success or automatic controller mode.
+uses the INTEGRATIONS capability policy. Mode/input changes are explicit and preserve work;
+MR, VR and controller paths must not falsely claim hands or passthrough compliance.
 </platform_boundary>
 
 <state_and_flow>
-Boot → CapabilityCheck → Placement → Guided → Sandbox. Unsupported/recovery states preserve
-session data and explain unavailable features. Returning users can skip the replayable intro.
+Target flow: Boot → CapabilityCheck → Mode/ComfortSetup → Placement → Home/Resume →
+GuidedExperiment or Sandbox → DiscoveryCollection. First use includes the replayable intro;
+returning users can resume or explore directly. Pause, settings, help and recovery are available
+throughout. This extends the existing Boot/Placement/Guided/Sandbox flow; it is not implemented
+evidence. MR/VR transitions preserve application state and cancel transient spatial previews.
 
 Input adapter → shared intent preview → GraphEditor validation → atomic commit → feedback.
 Disconnected components remain in the workspace. Samples retain independent model snapshots;
@@ -93,7 +97,7 @@ uses atom labels/connectivity, not insertion order or rendered coordinates.
 <rendering_and_physics>
 Pool model views; use one transform owner per held connected model. Physics assists placement,
 not chemical validity or bond breaking. Topology edits rebuild only affected interaction groups.
-Prototype the Why Lens with a local mask/stencil or bounded secondary representation; select
+Finish the Why Lens with a local mask/stencil or bounded secondary representation; ship
 an implementation verified for both eyes on target hardware. Do not assume a second scene
 camera or engine-specific shader feature is portable. Pool/instance representative particles;
 sample and lens consume the same behavior state. Inspection copies never add inventory.
@@ -103,11 +107,25 @@ sample and lens consume the same behavior state. Inspection copies never add inv
 App spatial contract: meters, right-handed, +Y up, forward -Z; quaternion order x/y/z/w.
 Adapters convert engine/runtime coordinates and scale exactly once. Molecular geometry has
 separate explicit units and display scale. Save layout relative to the lab root; replace
-runtime space/anchor handles with logical poses. Re-place the bench each launch; persistent
-room anchors are outside baseline scope.
+runtime space/anchor handles with logical poses. Current behavior re-places the bench each
+launch. F17 adds persistent placement through platform adapters where supported, with explicit
+consent, forget/reset, stale-room detection and a manual fallback. Save logical content separately
+from platform anchor identifiers; failed localization must never discard discoveries.
 
 Focus loss, recenter, restore and session changes invalidate previews. Rebase/invalidate
 spatial input consistently; never let an origin jump become a bond edit. Save completed
 discoveries immediately. Shutdown alone is not a save strategy. Storage failure keeps work
 usable and visibly unsaved. CONTRACTS owns schema/transaction details.
 </coordinates_and_persistence>
+
+<full_product_evolution>
+Extend the existing modules for F10-F18; do not create a second application or duplicate chemistry
+per mode/target. Content owns experiment definitions, objectives, verified rule/profile versions,
+overlays and authored transformations. Application owns progress, collection operations and
+recoverable sessions. Presentation owns the lab environment, Dr. Mole, audio, menus and accessibility
+views. Platform adapters own capability-specific occlusion, anchors and input integration.
+
+Add concrete contracts alongside each feature and migration, with tests before replacing an
+existing rule set or schema. Rendering, physics and optional services never decide chemical truth.
+A broader catalog, guided content and polish are required delivery work, not speculative scaffolding.
+</full_product_evolution>

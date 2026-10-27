@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.Transformers;
 
 namespace DrMole.Presentation
 {
@@ -16,17 +17,20 @@ namespace DrMole.Presentation
         public XRSimpleInteractable PullHandle { get; set; }
         // Settle animation target in the owning model's local space.
         public Vector3? SettleTarget { get; set; }
+        public bool ShowSymbol { get; set; } = true;
+        Vector3 _settleVelocity;
 
         public static AtomView Create(string id, Element element, Transform parent, LabTheme theme)
         {
             float r = LabMetrics.AtomRadius(element);
             var go = Shapes.Primitive(PrimitiveType.Sphere, $"Atom {element} {id}", parent, Vector3.zero,
                 Vector3.one * r * 2f, theme.Atom(element), keepCollider: true);
+            go.GetComponent<MeshFilter>().sharedMesh = theme.AtomMesh;
             var view = go.AddComponent<AtomView>();
             view.AtomId = id;
             view.Element = element;
             view.Collider = go.GetComponent<SphereCollider>();
-            var symbol = Shapes.Label("Symbol", go.transform, Vector3.zero, element.ToString(), 4f, 1f);
+            var symbol = Shapes.Label("Symbol", go.transform, Vector3.zero, element.ToString(), 3f, 1f);
             symbol.color = LabTheme.SymbolColor(element);
             view._symbol = symbol.transform;
             view._symbolText = symbol;
@@ -50,14 +54,17 @@ namespace DrMole.Presentation
 
         void Update()
         {
-            if (SettleTarget == null) return;
-            transform.localPosition = Vector3.MoveTowards(transform.localPosition, SettleTarget.Value, 0.3f * Time.deltaTime);
+            if (SettleTarget == null) { _settleVelocity = Vector3.zero; return; }
+            transform.localPosition = Vector3.SmoothDamp(transform.localPosition, SettleTarget.Value,
+                ref _settleVelocity, 0.1f, 0.6f, Time.deltaTime);
             if ((transform.localPosition - SettleTarget.Value).sqrMagnitude < 1e-8f) SettleTarget = null;
         }
 
         // The element symbol sits on the side of the atom facing the viewer.
         void LateUpdate()
         {
+            _symbol.gameObject.SetActive(ShowSymbol);
+            if (!_symbol.gameObject.activeSelf) return;
             var cam = Camera.main;
             if (cam == null) return;
             var toViewer = cam.transform.position - transform.position;
@@ -68,6 +75,32 @@ namespace DrMole.Presentation
         }
     }
 
+    // A second hand stretches a fragment; it must not scale/rotate the entire molecule.
+    // Single-hand movement remains XRI's normal dynamic-attach grab.
+    public sealed class MoleculeAnchorTransformer : XRBaseGrabTransformer
+    {
+        protected override RegistrationMode registrationMode => RegistrationMode.None;
+        Vector3 _position;
+        Quaternion _rotation;
+
+        public override void OnGrabCountChanged(XRGrabInteractable grab, Pose pose, Vector3 scale)
+        {
+            if (grab.interactorsSelecting.Count < 2) return;
+            var hand = grab.interactorsSelecting[0].GetAttachTransform(grab);
+            _position = hand.InverseTransformPoint(pose.position);
+            _rotation = Quaternion.Inverse(hand.rotation) * pose.rotation;
+        }
+
+        public override void Process(XRGrabInteractable grab, XRInteractionUpdateOrder.UpdatePhase phase,
+            ref Pose pose, ref Vector3 scale)
+        {
+            if (grab.interactorsSelecting.Count < 2) return;
+            var hand = grab.interactorsSelecting[0].GetAttachTransform(grab);
+            pose.position = hand.TransformPoint(_position);
+            pose.rotation = hand.rotation * _rotation;
+        }
+    }
+
     // One connected component; grabbed and moved as a unit. Movement never edits topology.
     public sealed class ModelView : MonoBehaviour
     {
@@ -75,6 +108,10 @@ namespace DrMole.Presentation
         public readonly List<AtomView> Atoms = new List<AtomView>();
         public bool Docked { get; set; }
         public LineRenderer HeldIndicator { get; set; }
+        public LineRenderer PullIndicator { get; set; }
+        public AtomView HeldAtom { get; set; }
+        // Floating name above the model (Settings > Name labels); null when the model has no name yet.
+        public TMPro.TextMeshPro NameTag { get; set; }
         public double SelectTime { get; set; }
         public int SelectSpaceRevision { get; set; }
         public bool IsHeld => Grab != null && Grab.enabled && Grab.isSelected;
@@ -101,6 +138,8 @@ namespace DrMole.Presentation
             grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
             grab.throwOnDetach = false;
             grab.useDynamicAttach = true;
+            grab.selectMode = InteractableSelectMode.Multiple;
+            grab.AddMultipleGrabTransformer(go.AddComponent<MoleculeAnchorTransformer>());
             foreach (var atom in atoms) grab.colliders.Add(atom.Collider);
             grab.enabled = !docked;
             view.Grab = grab;
@@ -135,7 +174,7 @@ namespace DrMole.Presentation
         readonly List<ModelView> _models = new List<ModelView>();
         readonly List<BondVisual> _bonds = new List<BondVisual>();
 
-        const float BondRadius = 0.007f;
+        const float BondRadius = LabMetrics.BondRadius;
         const int IonicDots = 4;
 
         // One bond: a stick per bond order (CHEM07), or a dotted ionic link (CHEM08). Docked covalent bonds get
@@ -161,8 +200,33 @@ namespace DrMole.Presentation
         string _dockAnchor;
         bool _dirty;
         int _defaultSlot;
+        bool _showNames = true;
+
+        const float NameTagGap = 0.025f;
+
+        // Settings > Name labels: each recognized compound shows its name above it, a lone atom its element.
+        public bool ShowNames
+        {
+            get => _showNames;
+            set
+            {
+                _showNames = value;
+                foreach (var m in _models)
+                    if (m.NameTag != null) m.NameTag.gameObject.SetActive(value);
+            }
+        }
 
         PullState _pull;
+        RetainedGrip _retainedGrip;
+
+        sealed class RetainedGrip
+        {
+            public IXRSelectInteractor Hand;
+            public XRInteractionManager Manager;
+            public string AtomId;
+            public double Started;
+            public int SpaceRevision;
+        }
 
         sealed class PullState
         {
@@ -173,6 +237,10 @@ namespace DrMole.Presentation
             public double StartTime;
             public int SpaceRevision;
             public string BondId;
+            public bool TwoHanded;
+            public IXRSelectInteractable Handle;
+            public Vector3 AttachOffset;
+            public readonly Dictionary<AtomView, Vector3> FragmentRest = new Dictionary<AtomView, Vector3>();
         }
 
         // Atoms live under the workspace frame; poses are stored relative to it.
@@ -246,6 +314,7 @@ namespace DrMole.Presentation
             if (_pull != null) EndPull(commit: false);
             _joinModel = null;
             _formingBondId = null;
+            _retainedGrip = null;
             _feedback.Clear();
         }
 
@@ -254,7 +323,10 @@ namespace DrMole.Presentation
             if (_ctx == null) return;
             OnTrackingLost();
             foreach (var model in _models)
+            {
                 if (model.HeldIndicator != null) model.HeldIndicator.enabled = false;
+                if (model.PullIndicator != null) model.PullIndicator.enabled = false;
+            }
         }
 
         void OnPreviewChanged(TopologyPreview preview)
@@ -296,7 +368,7 @@ namespace DrMole.Presentation
                 var b = bond.B.transform.position;
                 float radius = BondRadius;
                 bool stretching = _pull != null && preview?.Kind == PreviewKind.Detach && preview.BondId == bond.BondId;
-                foreach (var r in bond.Renderers) r.sharedMaterial = stretching ? _feedback.StretchedMaterial : _ctx.Theme.bond;
+                foreach (var r in bond.Renderers) r.sharedMaterial = stretching ? _feedback.StretchedMaterial : _ctx.Theme.Connection;
                 if (stretching)
                     radius *= 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 18f); // shape cue as well as red
                 if (bond.BondId == _formingBondId)
@@ -315,11 +387,20 @@ namespace DrMole.Presentation
             }
             var viewer = Camera.main;
             foreach (var model in _models)
-                _feedback.ShowHeld(model, (model.IsHeld && model.SelectSpaceRevision == _ctx.Gate.SpaceRevision && !_ctx.Tracking.LostSince(model.SelectTime))
-                    || (_pull != null && _pull.Model == model), viewer != null ? viewer.transform : null);
+            {
+                bool held = model.IsHeld && model.SelectSpaceRevision == _ctx.Gate.SpaceRevision && !_ctx.Tracking.LostSince(model.SelectTime);
+                var pulled = _pull != null && _pull.Model == model ? _pull.Atom : null;
+                _feedback.ShowHeld(model, held || pulled != null, viewer != null ? viewer.transform : null, pulled);
+                // Connected structures have one model label, including while held or pulled.
+                // Only a standalone atom uses a symbol when floating labels are switched off.
+                foreach (var atom in model.Atoms)
+                    atom.ShowSymbol = model.Atoms.Count == 1 && !_showNames;
+            }
+            if (_showNames && viewer != null)
+                foreach (var model in _models) PlaceNameTag(model, viewer.transform);
             // Update after XRI and conformer settling so previews follow the final displayed poses.
             if (preview?.Kind == PreviewKind.Join && _joinModel != null && _joinHeldAtom != null && _joinOtherAtom != null)
-                _feedback.ShowJoin(_joinHeldAtom.transform.position, _joinOtherAtom.transform.position);
+                ShowJoin();
         }
 
         // ---------- Synchronization ----------
@@ -390,8 +471,9 @@ namespace DrMole.Presentation
                 bool docked = _dockAnchor != null && component.FindAtom(_dockAnchor) != null;
                 var model = ModelView.Create(transform, sum / views.Count, views, docked);
                 model.HeldIndicator = _feedback.CreateHeldIndicator(model.transform);
-                model.Grab.selectEntered.AddListener(args => OnModelGrabbed(model));
-                model.Grab.selectExited.AddListener(args => { if (!args.isCanceled) OnModelReleased(model); else CancelModelGesture(model); });
+                model.PullIndicator = _feedback.CreateHeldIndicator(model.transform);
+                model.Grab.selectEntered.AddListener(args => OnModelGrabbed(model, args.interactorObject));
+                model.Grab.selectExited.AddListener(args => OnSelectionEnded(model, args));
                 _models.Add(model);
 
                 foreach (var bond in component.Bonds)
@@ -399,9 +481,24 @@ namespace DrMole.Presentation
                 foreach (var atom in component.Atoms) _atoms[atom.Id].SetCharge(component.IonCharge(atom.Id));
 
                 if (docked) AddPullHandles(model);
-                Settle(model, component);
+                var recognition = component.Atoms.Count > 1 ? _ctx.Content.Catalog.Recognize(component) : null;
+                AddNameTag(model, component, recognition);
+                if (recognition != null) Settle(model, component, recognition);
             }
             _syncing = false;
+            var grip = _retainedGrip;
+            _retainedGrip = null;
+            if (grip != null && grip.Hand is Behaviour hand && hand != null && hand.isActiveAndEnabled
+                && grip.Manager != null && grip.Hand.isSelectActive && grip.Hand.interactablesSelected.Count == 0
+                && grip.SpaceRevision == _ctx.Gate.SpaceRevision && !_ctx.Tracking.LostSince(grip.Started))
+            {
+                var model = _models.Find(m => m.Contains(grip.AtomId));
+                if (model != null && !model.Docked)
+                {
+                    model.Grab.interactionManager = grip.Manager;
+                    grip.Manager.SelectEnter(grip.Hand, model.Grab);
+                }
+            }
         }
 
         BondVisual CreateBond(Transform parent, Bond bond, bool ionic, bool docked)
@@ -416,7 +513,7 @@ namespace DrMole.Presentation
             for (int i = 0; i < parts; i++)
             {
                 var part = Shapes.Primitive(ionic ? PrimitiveType.Sphere : PrimitiveType.Cylinder, "Part " + i,
-                    visual.Root.transform, Vector3.zero, Vector3.one, _ctx.Theme.bond).transform;
+                    visual.Root.transform, Vector3.zero, Vector3.one, _ctx.Theme.Connection).transform;
                 visual.Parts.Add(part);
                 visual.Renderers.Add(part.GetComponent<Renderer>());
             }
@@ -424,7 +521,7 @@ namespace DrMole.Presentation
             {
                 // Pinch target over the whole bond; only on the cradle, where atoms are not grabbed.
                 var hit = Shapes.Primitive(PrimitiveType.Cylinder, "Bond Target", visual.Root.transform, Vector3.zero,
-                    Vector3.one, _ctx.Theme.bond, keepCollider: true);
+                    Vector3.one, _ctx.Theme.Connection, keepCollider: true);
                 hit.GetComponent<Renderer>().enabled = false;
                 var capsule = hit.GetComponent<Collider>();
                 var target = hit.AddComponent<XRSimpleInteractable>();
@@ -524,10 +621,46 @@ namespace DrMole.Presentation
             return new Vector3(-0.15f + i * 0.06f, 0.08f, 0.02f);
         }
 
-        // Recognized compounds settle into their sourced conformer, aligned to the current pose.
-        void Settle(ModelView model, ModelSnapshot component)
+        // ---------- Name tags ----------
+
+        // Compact reference-style labels. Partial graphs show their formula without inventing a compound name.
+        void AddNameTag(ModelView model, ModelSnapshot component, Recognition recognition)
         {
-            var recognition = _ctx.Content.Catalog.Recognize(component);
+            string name = null;
+            if (component.Atoms.Count == 1)
+            {
+                var element = component.Atoms[0].Element;
+                name = element + " · " + (_ctx.Content.Card(element)?.Name ?? element.ToString());
+            }
+            else if (recognition.Status == RecognitionStatus.Recognized)
+                name = recognition.Compound.DisplayName + " · " + component.Formula();
+            else name = component.Formula() + " · Building";
+            // Author TMP at normal point sizes then scale into meters; sub-point fonts lose SDF detail.
+            var tag = Shapes.Label("Name Tag", model.transform, Vector3.zero, name, 16f, 32f);
+            tag.rectTransform.sizeDelta = new Vector2(32f, 5f);
+            tag.transform.localScale = Vector3.one * 0.01f;
+            tag.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            tag.gameObject.SetActive(_showNames);
+            model.NameTag = tag;
+        }
+
+        // Just above the model's highest atom, turned to the viewer.
+        static void PlaceNameTag(ModelView model, Transform viewer)
+        {
+            if (model.NameTag == null || model.Atoms.Count == 0) return;
+            float top = float.MinValue;
+            foreach (var atom in model.Atoms)
+                top = Mathf.Max(top, atom.transform.position.y + LabMetrics.AtomRadius(atom.Element));
+            var center = model.Centroid();
+            var position = new Vector3(center.x, top + NameTagGap, center.z);
+            var away = position - viewer.position;
+            if (away.sqrMagnitude < 1e-8f) return;
+            model.NameTag.transform.SetPositionAndRotation(position, Quaternion.LookRotation(away, Vector3.up));
+        }
+
+        // Recognized compounds settle into their sourced conformer, aligned to the current pose.
+        void Settle(ModelView model, ModelSnapshot component, Recognition recognition)
+        {
             if (recognition.Status != RecognitionStatus.Recognized) return;
             var compound = recognition.Compound;
             var conformer = compound.Conformer;
@@ -579,7 +712,8 @@ namespace DrMole.Presentation
         {
             ModelView held = null;
             foreach (var m in _models)
-                if (m.IsHeld && m.SelectSpaceRevision == _ctx.Gate.SpaceRevision && !_ctx.Tracking.LostSince(m.SelectTime)) { held = m; break; }
+                if (m.IsHeld && m.Grab.interactorsSelecting.Count == 1 && m.SelectSpaceRevision == _ctx.Gate.SpaceRevision
+                    && !_ctx.Tracking.LostSince(m.SelectTime)) { held = m; break; }
 
             if (held == null)
             {
@@ -618,13 +752,49 @@ namespace DrMole.Presentation
             _joinModel = held;
             _joinHeldAtom = bestA;
             _joinOtherAtom = bestB;
-            _feedback.ShowJoin(bestA.transform.position, bestB.transform.position);
+            ShowJoin();
         }
 
-        void OnModelGrabbed(ModelView model)
+        void ShowJoin() => _feedback.ShowJoin(_joinHeldAtom.transform.position, _joinOtherAtom.transform.position,
+            LabMetrics.AtomRadius(_joinHeldAtom.Element), LabMetrics.AtomRadius(_joinOtherAtom.Element));
+
+        static AtomView NearestAtom(ModelView model, Vector3 point)
         {
+            AtomView best = null;
+            float distance = float.MaxValue;
+            foreach (var atom in model.Atoms)
+            {
+                float d = (atom.transform.position - point).sqrMagnitude;
+                if (d < distance) { best = atom; distance = d; }
+            }
+            return best;
+        }
+
+        void OnModelGrabbed(ModelView model, IXRSelectInteractor hand)
+        {
+            if (model.Grab.interactorsSelecting.Count > 1)
+            {
+                BeginTwoHandPull(model, hand);
+                return;
+            }
             model.SelectTime = _ctx.Tracking.Now;
             model.SelectSpaceRevision = _ctx.Gate.SpaceRevision;
+            model.HeldAtom = NearestAtom(model, hand.GetAttachTransform(model.Grab).position);
+        }
+
+        void OnSelectionEnded(ModelView model, SelectExitEventArgs args)
+        {
+            if (_pull != null && _pull.TwoHanded && _pull.Model == model)
+            {
+                // Releasing the anchoring hand cancels. Only the pulling hand can confirm the cut.
+                EndPull(!args.isCanceled && args.interactorObject == _pull.Interactor);
+                if (model.Grab.interactorsSelecting.Count > 0)
+                    model.HeldAtom = NearestAtom(model, model.Grab.interactorsSelecting[0].GetAttachTransform(model.Grab).position);
+                return;
+            }
+            if (model.Grab.interactorsSelecting.Count > 0) return;
+            if (args.isCanceled) CancelModelGesture(model);
+            else OnModelReleased(model);
         }
 
         void CancelModelGesture(ModelView model)
@@ -771,7 +941,43 @@ namespace DrMole.Presentation
                 RestLocal = atom.transform.localPosition,
                 StartTime = _ctx.Tracking.Now,
                 SpaceRevision = _ctx.Gate.SpaceRevision,
+                Handle = atom.PullHandle,
             };
+            _pull.FragmentRest[atom] = atom.transform.localPosition;
+        }
+
+        void BeginTwoHandPull(ModelView model, IXRSelectInteractor hand)
+        {
+            if (_pull != null || _dirty || _syncing || model.Docked || model.Grab.interactorsSelecting.Count != 2
+                || model.SelectSpaceRevision != _ctx.Gate.SpaceRevision || _ctx.Tracking.LostSince(model.SelectTime)) return;
+            _ctx.Gate.Cancel();
+            _joinModel = null;
+            var point = hand.GetAttachTransform(model.Grab).position;
+            var atom = NearestAtom(model, point);
+            if (atom == null || atom == model.HeldAtom
+                || Vector3.Distance(point, atom.transform.position) > LabMetrics.AtomRadius(atom.Element) + 0.04f) return;
+            // Only a bridge that separates the two grasped atoms is a clear cut target. Rings stay intact.
+            Bond cut = null;
+            HashSet<string> fragment = null;
+            foreach (var bond in _ctx.Editor.Current.Bonds)
+            {
+                if (!bond.Touches(atom.AtomId)) continue;
+                var side = FragmentAfterCut(_ctx.Editor.Current, bond, atom.AtomId);
+                if (side.Contains(model.HeldAtom.AtomId)) continue;
+                if (cut != null) return;
+                cut = bond;
+                fragment = side;
+            }
+            if (cut == null) return;
+            foreach (var member in model.Atoms) member.SettleTarget = null;
+            _pull = new PullState
+            {
+                Atom = atom, Model = model, Interactor = hand, Handle = model.Grab,
+                RestLocal = atom.transform.localPosition, StartTime = model.SelectTime,
+                SpaceRevision = model.SelectSpaceRevision, TwoHanded = true, BondId = cut.Id,
+                AttachOffset = model.transform.InverseTransformVector(atom.transform.position - point),
+            };
+            foreach (var id in fragment) _pull.FragmentRest[_atoms[id]] = _atoms[id].transform.localPosition;
         }
 
         void UpdatePull()
@@ -779,13 +985,14 @@ namespace DrMole.Presentation
             if (_pull == null) return;
             if (_ctx.Tracking.LostSince(_pull.StartTime) || _pull.SpaceRevision != _ctx.Gate.SpaceRevision)
             { EndPull(commit: false); return; }
-            var attach = _pull.Interactor.GetAttachTransform(_pull.Atom.PullHandle);
+            var attach = _pull.Interactor.GetAttachTransform(_pull.Handle);
             var rest = _pull.Model.transform.TransformPoint(_pull.RestLocal);
-            var pull = attach.position - rest;
+            var pull = attach.position + _pull.Model.transform.TransformVector(_pull.AttachOffset) - rest;
             float distance = pull.magnitude;
-            _pull.Atom.transform.position = rest + Vector3.ClampMagnitude(pull, 0.1f);
+            var offset = _pull.Model.transform.InverseTransformVector(Vector3.ClampMagnitude(pull, 0.14f));
+            foreach (var member in _pull.FragmentRest) member.Key.transform.localPosition = member.Value + offset;
 
-            var bond = ChooseBond(_pull.Atom, rest, pull);
+            var bond = _pull.TwoHanded ? _ctx.Editor.Current.FindBond(_pull.BondId) : ChooseBond(_pull.Atom, rest, pull);
             if (bond == null) return;
             if (distance > LabMetrics.DetachPullDistance)
             {
@@ -798,7 +1005,7 @@ namespace DrMole.Presentation
             else if (distance < LabMetrics.DetachCancelDistance && _ctx.Gate.Active?.Kind == PreviewKind.Detach)
             {
                 _ctx.Gate.Cancel();
-                _pull.BondId = null;
+                if (!_pull.TwoHanded) _pull.BondId = null;
             }
         }
 
@@ -823,7 +1030,8 @@ namespace DrMole.Presentation
             var pull = _pull;
             _pull = null;
             var stretchedPosition = pull.Atom.transform.position;
-            if (pull.Atom != null) pull.Atom.transform.localPosition = pull.RestLocal;
+            foreach (var member in pull.FragmentRest)
+                if (member.Key != null) member.Key.transform.localPosition = member.Value;
             var preview = _ctx.Gate.Active;
             bool lost = _ctx.Tracking.LostSince(pull.StartTime) || pull.SpaceRevision != _ctx.Gate.SpaceRevision;
             if (!commit || lost || preview == null || preview.Kind != PreviewKind.Detach || preview.BondId != pull.BondId)
@@ -839,9 +1047,20 @@ namespace DrMole.Presentation
             var otherPosition = _atoms[keepSide].transform.position;
             var fragment = FragmentAfterCut(ws, bond, pull.Atom.AtomId);
             var direction = stretchedPosition - pull.Atom.transform.position;
-            var offset = direction.sqrMagnitude > 1e-8f ? direction.normalized * 0.12f : transform.up * 0.12f;
+            var offset = pull.TwoHanded ? direction
+                : direction.sqrMagnitude > 1e-8f ? direction.normalized * 0.12f : transform.up * 0.12f;
             var result = _ctx.Gate.Commit(preview);
             if (!result.Ok) return;
+            if (pull.TwoHanded && pull.Model.Grab.interactorsSelecting.Count == 1)
+            {
+                var anchorHand = pull.Model.Grab.interactorsSelecting[0];
+                if (anchorHand != pull.Interactor)
+                    _retainedGrip = new RetainedGrip
+                    {
+                        Hand = anchorHand, Manager = pull.Model.Grab.interactionManager,
+                        AtomId = pull.Model.HeldAtom.AtomId, Started = pull.StartTime, SpaceRevision = pull.SpaceRevision,
+                    };
+            }
             var frame = transform.parent;
             foreach (var id in fragment)
                 _pending[id] = frame.InverseTransformPoint(_atoms[id].transform.position + offset);

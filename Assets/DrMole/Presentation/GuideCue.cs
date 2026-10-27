@@ -8,7 +8,8 @@ namespace DrMole.Presentation
     // F09 contextual demonstration: marks the station the current step needs with a pulsing ring and a
     // bobbing "Here" marker (shape and text, not color alone), and during TakeAtom shows a ghost atom
     // travelling from the periodic table's H tile to the cradle ("Dr. Mole demonstrates taking one atom").
-    // Steps done from the palm menu point at the menu hand instead of a station.
+    // Steps done from the palm menu point at the menu hand instead of a station. While an F10 experiment
+    // runs, its current objective chooses the station instead of the intro step.
     public sealed class GuideCue : MonoBehaviour
     {
         const float DemoSeconds = 2.4f;
@@ -25,6 +26,14 @@ namespace DrMole.Presentation
             [GuideStep.InspectLens] = "Lens Dock",
             [GuideStep.Compare] = "Comparison Stand",
             [GuideStep.SaveDiscovery] = "Discovery Cabinet",
+        };
+        readonly Dictionary<ObjectiveKind, string> _objectiveTargets = new Dictionary<ObjectiveKind, string>
+        {
+            [ObjectiveKind.Build] = "Construction Cradle",
+            [ObjectiveKind.Sample] = "Matter Maker",
+            [ObjectiveKind.Compare] = "Comparison Stand",
+            [ObjectiveKind.Lens] = "Lens Dock",
+            [ObjectiveKind.Save] = "Discovery Cabinet",
         };
         Transform _target;
         Transform _ring;
@@ -51,32 +60,50 @@ namespace DrMole.Presentation
             cue._ghost = Shapes.Primitive(PrimitiveType.Sphere, "Ghost Atom", go.transform, Vector3.zero,
                 Vector3.one * LabMetrics.AtomRadius(DrMole.Domain.Element.H) * 2f, ctx.Theme.ghostBond).transform;
             ctx.Guide.GuidanceStepChanged += cue.Show;
+            if (ctx.Experiments != null) ctx.Experiments.Changed += cue.OnExperimentChanged;
             cue.Show(ctx.Guide.Step);
             return cue;
         }
 
         void OnDestroy()
         {
-            if (_ctx != null) _ctx.Guide.GuidanceStepChanged -= Show;
+            if (_ctx == null) return;
+            _ctx.Guide.GuidanceStepChanged -= Show;
+            if (_ctx.Experiments != null) _ctx.Experiments.Changed -= OnExperimentChanged;
         }
 
         void Show(GuideStep step)
         {
             _step = step;
-            _menuStep = step == GuideStep.Compare || step == GuideStep.SaveDiscovery;
             Resolve();
+        }
+
+        void OnExperimentChanged() => Resolve();
+
+        ExperimentObjective Objective => _ctx.Experiments != null && _ctx.Experiments.IsRunning ? _ctx.Experiments.Objective : null;
+
+        string TargetName()
+        {
+            var objective = Objective;
+            if (objective != null) return _objectiveTargets.TryGetValue(objective.Kind, out var station) ? station : null;
+            return _targets.TryGetValue(_step, out var name) ? name : null;
         }
 
         // Tools come and go (toolkit, guide spawning), so targets are looked up again while missing.
         void Resolve()
         {
-            _target = _targets.TryGetValue(_step, out var name) ? FindOut(name) : null;
+            var objective = Objective;
+            _menuStep = objective != null
+                ? objective.Kind == ObjectiveKind.Compare || objective.Kind == ObjectiveKind.Save
+                : _step == GuideStep.Compare || _step == GuideStep.SaveDiscovery;
+            var name = TargetName();
+            _target = name != null ? FindOut(name) : null;
             if (_cabinet == null || !_cabinet.gameObject.activeInHierarchy) _cabinet = FindOut("Tile H");
             if (_cradle == null || !_cradle.gameObject.activeInHierarchy) _cradle = FindOut("Construction Cradle");
             bool on = _target != null;
             _ring.gameObject.SetActive(on);
             _marker.gameObject.SetActive(on);
-            _ghost.gameObject.SetActive(_step == GuideStep.TakeAtom && _cabinet != null && _cradle != null);
+            _ghost.gameObject.SetActive(DemoTakeAtom && _cabinet != null && _cradle != null);
         }
 
         Transform FindOut(string name)
@@ -87,8 +114,8 @@ namespace DrMole.Presentation
 
         void LateUpdate()
         {
-            bool missing = (_target == null && _targets.ContainsKey(_step)) || (_target != null && !_target.gameObject.activeInHierarchy)
-                           || (_step == GuideStep.TakeAtom && !_ghost.gameObject.activeSelf);
+            bool missing = (_target == null && TargetName() != null) || (_target != null && !_target.gameObject.activeInHierarchy)
+                           || (DemoTakeAtom && !_ghost.gameObject.activeSelf);
             if (missing && Time.unscaledTime >= _nextResolve)
             {
                 _nextResolve = Time.unscaledTime + 0.5f;
@@ -129,6 +156,8 @@ namespace DrMole.Presentation
                 _ghost.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, k)) + Vector3.up * (0.06f * Mathf.Sin(k * Mathf.PI));
             }
         }
+
+        bool DemoTakeAtom => Objective == null && _step == GuideStep.TakeAtom;
 
         static void Face(Transform marker)
         {

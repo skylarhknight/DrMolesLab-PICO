@@ -36,8 +36,8 @@ namespace DrMole.Presentation
             var feedback = Shapes.Empty("Molecule Feedback", parent).AddComponent<MoleculeFeedback>();
             // Copies are owned here, never changes to the shared theme or atom colors.
             feedback._ghost = Tint(theme.ghostBond, "Bond preview cyan", new Color(0.35f, 0.95f, 1f, 0.7f));
-            feedback._held = Tint(theme.tether, "Held molecule cyan", new Color(0.35f, 0.95f, 1f));
-            feedback._red = Tint(theme.bond, "Stretched bond red", new Color(1f, 0.12f, 0.16f));
+            feedback._held = Tint(theme.tether, "Held atom mint", new Color(0.1f, 1f, 0.64f));
+            feedback._red = Tint(theme.Connection, "Stretched bond red", new Color(1f, 0.08f, 0.12f));
             feedback._ghostRoot = Shapes.Empty("Dashed join preview", feedback.transform).transform;
             for (int i = 0; i < DashCount; i++)
                 feedback._dashes[i] = feedback.Cylinder("Dash " + i, feedback._ghostRoot, feedback._ghost);
@@ -65,15 +65,20 @@ namespace DrMole.Presentation
             return go.transform;
         }
 
-        public void ShowJoin(Vector3 a, Vector3 b)
+        public void ShowJoin(Vector3 a, Vector3 b, float radiusA = 0, float radiusB = 0)
         {
+            var axis = b - a;
+            float distance = axis.magnitude;
+            if (distance <= radiusA + radiusB + 0.002f) { HideJoin(); return; }
+            a += axis / distance * radiusA;
+            b -= axis / distance * radiusB;
             _ghostRoot.gameObject.SetActive(true);
             // Real gaps, not transparency sorting or a screen-space shader: visible in both eyes.
             for (int i = 0; i < DashCount; i++)
             {
                 float start = (i + 0.12f) / DashCount;
                 float end = (i + 0.72f) / DashCount;
-                Shapes.Span(_dashes[i], Vector3.Lerp(a, b, start), Vector3.Lerp(a, b, end), 0.0025f);
+                Shapes.Span(_dashes[i], Vector3.Lerp(a, b, start), Vector3.Lerp(a, b, end), 0.0012f);
             }
         }
 
@@ -89,7 +94,7 @@ namespace DrMole.Presentation
             ring.useWorldSpace = true;
             ring.loop = true;
             ring.positionCount = RingSegments;
-            ring.widthMultiplier = 0.0025f;
+            ring.widthMultiplier = 0.0013f;
             ring.numCornerVertices = 2;
             ring.shadowCastingMode = ShadowCastingMode.Off;
             ring.receiveShadows = false;
@@ -97,17 +102,22 @@ namespace DrMole.Presentation
             return ring;
         }
 
-        public void ShowHeld(ModelView model, bool selected, Transform viewer)
+        public void ShowHeld(ModelView model, bool selected, Transform viewer, AtomView pulled = null)
         {
-            var ring = model.HeldIndicator;
-            ring.enabled = selected && viewer != null;
+            var atom = model.HeldAtom != null ? model.HeldAtom : model.Atoms[0];
+            if (model.Docked && pulled != null) atom = pulled;
+            PlaceIndicator(model.HeldIndicator, atom, selected, viewer);
+            if (model.PullIndicator != null)
+                PlaceIndicator(model.PullIndicator, pulled, selected && pulled != null && pulled != atom, viewer);
+        }
+
+        static void PlaceIndicator(LineRenderer ring, AtomView atom, bool selected, Transform viewer)
+        {
+            ring.enabled = selected && viewer != null && atom != null;
             if (!ring.enabled) return;
-            var center = model.Centroid();
-            float radius = 0;
-            foreach (var atom in model.Atoms)
-                radius = Mathf.Max(radius, Vector3.Distance(center, atom.transform.position) + LabMetrics.AtomRadius(atom.Element));
-            radius += 0.012f;
-            // A stable outline around the entire held component; no material/color overwrite on atoms.
+            var center = atom.transform.position;
+            float radius = LabMetrics.AtomRadius(atom.Element) + 0.004f;
+            // Tight ring at the pinch target, just outside the sphere silhouette.
             var toViewer = viewer.position - center;
             var facing = toViewer.sqrMagnitude > 1e-8f ? Quaternion.LookRotation(toViewer, viewer.up) : viewer.rotation;
             for (int i = 0; i < RingSegments; i++)
@@ -187,8 +197,8 @@ namespace DrMole.Presentation
             if (burst.Breaking)
             {
                 // Two actual connector halves recoil from the split and shrink away.
-                Shapes.Span(burst.Left, a, Vector3.Lerp(mid, a, ease), 0.007f * shrink);
-                Shapes.Span(burst.Right, b, Vector3.Lerp(mid, b, ease), 0.007f * shrink);
+                Shapes.Span(burst.Left, a, Vector3.Lerp(mid, a, ease), LabMetrics.BondRadius * shrink);
+                Shapes.Span(burst.Right, b, Vector3.Lerp(mid, b, ease), LabMetrics.BondRadius * shrink);
             }
             for (int i = 0; i < burst.Sparks.Length; i++)
             {

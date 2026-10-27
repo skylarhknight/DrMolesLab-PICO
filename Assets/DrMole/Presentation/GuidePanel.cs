@@ -27,16 +27,55 @@ namespace DrMole.Presentation
             Shapes.Label("Badge", face, new Vector3(0.17f, -0.07f, 0), contentBadge, 0.06f, 0.12f);
 
             ctx.Guide.GuidanceStepChanged += panel.Show;
-            panel.Show(ctx.Guide.Step);
+            if (ctx.Experiments != null)
+            {
+                ctx.Experiments.Changed += panel.Refresh;
+                ctx.Experiments.ExperimentCompleted += panel.OnCompleted;
+            }
+            panel.Refresh();
             return panel;
         }
 
         void OnDestroy()
         {
-            if (_ctx != null) _ctx.Guide.GuidanceStepChanged -= Show;
+            if (_ctx == null) return;
+            _ctx.Guide.GuidanceStepChanged -= Show;
+            if (_ctx.Experiments != null)
+            {
+                _ctx.Experiments.Changed -= Refresh;
+                _ctx.Experiments.ExperimentCompleted -= OnCompleted;
+            }
         }
 
-        void Show(GuideStep step) => _caption.text = _ctx.Content.Captions.For(step);
+        void Show(GuideStep step) => Refresh();
+
+        // F10: a running experiment replaces the step caption with its objective and any requested hint;
+        // a finished one shows its explanation until it is closed.
+        void Refresh()
+        {
+            var run = _ctx.Experiments;
+            var experiment = run?.Current;
+            if (experiment == null)
+            {
+                _caption.text = _ctx.Content.Captions.For(_ctx.Guide.Step);
+                return;
+            }
+            if (run.IsComplete)
+            {
+                _caption.text = $"<b>{experiment.Title}: done!</b>\n<size=75%>{experiment.Explanation}</size>";
+                return;
+            }
+            var text = $"<b>{experiment.Title}</b> <size=75%>step {run.ObjectiveIndex + 1} of {experiment.Objectives.Count}</size>\n" +
+                       run.Objective.Text;
+            var hint = run.Hint;
+            text += hint != null
+                ? $"\n<size=75%>Hint {run.HintLevel} of {ExperimentObjective.HintLevels}: {hint}</size>"
+                : "\n<size=75%>Palm up and choose Hint if you are stuck.</size>";
+            _caption.text = text;
+        }
+
+        void OnCompleted(string id) =>
+            SetStatus(_ctx.Experiments.ProgressProblem ?? "Saved to your progress. Palm up: Experiments for the next one, or keep exploring.");
 
         public void SetStatus(string text) => _status.text = text ?? "";
 

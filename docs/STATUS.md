@@ -38,7 +38,7 @@ States below summarize existing records, not a fresh code/build/device verificat
 | --- | --- | --- | --- |
 | S0-S2 foundation | Existing placement, construction, water, chamber and lens | T0-T3/T6/T7/T9 | IN_PROGRESS: prior unit/build/emulator evidence; all headset gates NOT_RUN |
 | S3 comparison/collection/guidance | Existing F07-F09 plus 2026-10-24 palm menu/tooltips/table | T4/T5/T6/T9 | IN_PROGRESS: latest recorded EditMode 82/82 and PICO release emulator run; Quest regression after UI changes NOT_RUN |
-| R1 full journey and interaction | F01/F03/F08-F10/F12/F15/F16; home/library/resume/settings, collection paging, accessible hands/controllers | T2/T5/T6/T8/T11/T12 | NOT_STARTED for new requirements; foundation features have evidence above |
+| R1 full journey and interaction | F01/F03/F08-F10/F12/F15/F16; home/library/resume/settings, collection paging, accessible hands/controllers | T2/T5/T6/T8/T11/T12 | IN_PROGRESS: F10 library first slice 2026-10-27 (EditMode/PlayMode/builds; device NOT_RUN); other new requirements NOT_STARTED |
 | R2 chemistry and experiments | Complete FEATURES content families; F02-F07/F10/F11; versioned rules, catalog, pressure, overlays, chirality, reactions | T1/T3/T4/T10/T12 | NOT_STARTED for expanded scope; existing three-compound content remains recorded below |
 | R3 modes and spatial integration | MR/VR, scene transitions, supported occlusion/anchors and fallbacks; F01/F17 | T0/T2/T6/T9/T14 | NOT_STARTED for new VR/anchor/occlusion requirements; PICO placement already implemented, device-unverified |
 | R4 presentation and polish | Finished lab/Dr. Mole assets, animation, lighting, audio, captions, accessibility; F09/F13-F15 | T6/T7/T8/T11/T14 | IN_PROGRESS in existing UI work; full polish acceptance NOT_RUN |
@@ -215,6 +215,63 @@ On the PICO XR plugin a pinch arrives through the `PicoHandInteraction` device, 
 
 2026-10-26 | F02/F03 CHEM07-09 | IMPLEMENTED, device-unverified: double/triple bonds, ionic metals, solid reference phase, 26 compounds (user request) |
 Elements: Ge, As, Te, Li, Na, K, Mg, Al appended to `Element` (21 buildable). `GraphCommand.SetBondOrder` + `GraphEditor.NextBondOrder`; metal links are ionic with order = charge transferred (auto on join); `CanLink` rejects metal-metal and metal-C/Si/Ge/B/P/As. Recognition compares bond order. `Phase.Solid` from the sourced melting point (CHEM09). Saves: bond `order`, discovery and session schema 2 (v1 reads as single bonds). Presenter: 2-3 parallel sticks, dotted ionic links, ion charge labels, pinch a docked bond to cycle its order. Content S46-S90: arsine, methane, methanol, hydrogen peroxide, hydrazine, chloroform, methylamine, white phosphorus, sulfur (S8), iodine, O2, N2, CO2, ethene, acetylene, formaldehyde, hydrogen cyanide, formic acid, acetone (NIST CCCBDB geometry; methylamine, acetone, S8 and chloroform Cartesians derived from the listed internal coordinates by stated symmetry) and NaCl, KCl, LiF, KBr, MgO, MgCl2, NaOH (illustration layouts); phase data PubChem HSDB. Dropped for missing sourced data: germane (no experimental geometry), hydrogen telluride (no phase data), lithium hydride (decomposes, no boiling point), acetic acid (incomplete geometry; formic acid instead). Ge and Te are buildable but have no catalog compound yet.
+
+2026-10-26 | F12 Settings: name labels | IMPLEMENTED, device-unverified (user request) |
+Settings > Name labels (`LabSettings.NameLabels`, PlayerPrefs `drmole.namelabels`, default off). `WorkspacePresenter.ShowNames` puts a `Name Tag` label on each `ModelView`: the compound `DisplayName` once recognized, the element card name for a lone atom, none for partial models. The tag floats just above the highest atom and turns to the viewer. Settings rows were respaced to fit five rows. EditMode 139/139. PlayMode 17/17 (+1: the toggle, the NaCl and lone O tags, hiding). Pending: text size and readability on device.
+
+| 2026-10-26 | F03/F12 reference-style molecules and free-space two-hand separation (user recording) |
+Reviewed the supplied 14.4-second recording. Editable molecules now use smooth shared sphere
+geometry, glossy studio shading, vivid CPK colors, smaller silver hydrogen, longer slim blue
+connectors, tight mint grasp rings, and floating name/formula labels. Settings > Name labels
+defaults on for new preferences and preserves saved choices; turning it off shows atom symbols.
+Atoms settle smoothly into the existing sourced conformers. Cyan previews occupy the surface
+gap; successful edits retain the forming/pop animation and subtle sounds. A second hand can
+pull a uniquely separated graph fragment while the first anchors the molecule. Retreat,
+anchor release, tracking loss and stale edits cancel; pulling-hand release confirms through
+PreviewGate and retains the anchor grip across rebuilding views. Cradle editing stays available.
+Changes: `Presentation/LabTheme.cs`, `WorkspacePresenter.cs`, `MoleculeFeedback.cs`,
+`LabSettings.cs`, `WhyLens.cs`, `Resources/MoleculeSurface.shader` (under `Assets/DrMole/`),
+the PlayMode tests, and EXPERIENCE. No package or scene migration.
+Passed: 139 EditMode tests, 21 PlayMode tests, Unity render inspection, PICO and Quest
+release-configuration builds, and diff checks. Commands/evidence:
+`unity test . --mode EditMode --filter DrMole --output artifacts/tests/reference-style-editmode.xml --timeout 240 --json`;
+same command with `--mode PlayMode --output artifacts/tests/reference-style-playmode.xml`;
+target build commands, logs, provenance and hashes in
+`artifacts/pico/reference-style/verification.md` and `artifacts/quest/reference-style/verification.md`.
+Final rendered images: `artifacts/reference-style/final/`. Not run: physical PICO/Quest
+two-hand feel, stereo visibility, sound levels, comfort and frame-time checks. Build success
+is not device verification or store release approval.
+
+2026-10-26 | F12 whole-molecule labels (user correction) |
+Connected structures keep one name/formula label, with no individual atom text while held,
+stretched, or ionically linked. Standalone atoms keep their own label; with name labels off,
+only standalone atoms show a symbol. Updated `WorkspacePresenter.cs` and EXPERIENCE.
+Fixed focused PlayMode fixture cleanup to preserve Unity's initial runner scene.
+Passed: 10 existing molecule feedback tests via
+`unity test . --mode PlayMode --filter DrMole.Tests.MoleculeFeedbackTests --output artifacts/tests/whole-molecule-labels.xml --timeout 120 --json`,
+render inspection and diff checks. PICO/Quest builds and device checks not rerun for this label-only correction.
+
+2026-10-27 | F10 experiment library (first slice) | IMPLEMENTED, device-unverified (user request) |
+Palm menu Experiments opens a library of eight guided investigations built from existing Verified catalog
+content: bond-order-gases, carbon-multiple-bonds, same-atoms-different-shape, ionic-vs-covalent,
+hydride-family, hydrogen-halides, water-up-close, challenge-acetone. Objectives (Build/Sample/Compare/Lens/Save)
+complete only from committed events; three progressive hints each; prerequisites suggest, never lock; End
+experiment returns to free play with the lab unchanged. Explanations restate values already Verified on the cited
+compounds/profiles (Verified 2026-10-27). Progress: `discoveries.json` schema 3 `completedExperiments`
+(v1/v2 read as none; v3 is NewerVersion to older builds). New: `Application/Experiments.cs`,
+`Presentation/ExperimentLibrary.cs`, `Tests/EditMode/ExperimentTests.cs`; changed: Content, ContentLoader,
+Discovery, FileDiscoveryStore, GuidePanel, GuideCue, WhyLens, LabContext, LabBootstrap (adds
+`DiscoveryDirectoryOverride` so PlayMode runs no longer write the developer's discoveries file), lab-content.json,
+CONTRACTS, EXPERIENCE. Limits: Sample/Compare only work where stations already make samples (water in the
+chamber; ethanol/dimethyl ether via Load comparison), so other compounds use Build objectives. A running experiment is not saved in
+`lab-session.json`. Library shows up to eight cards without paging.
+Passed: EditMode 155/155 (`artifacts/tests/f10-editmode.xml`); PICO and Quest release-configuration builds
+(`artifacts/pico/f10/verification.md`, `artifacts/quest/f10/verification.md`). PlayMode 21/22
+(`artifacts/tests/f10-playmode.xml`): new ExperimentLibrary_StartCompleteAndEnd passes;
+SodiumChloride_IonicLinkAndCharges fails because the 2026-10-26 whole-molecule-labels correction hides
+per-atom ion text (that correction re-ran only MoleculeFeedbackTests). Fixed the same day: the test now checks that charges
+stay on the atoms with no per-atom text shown (EXPERIENCE "Change bond"); PlayMode 22/22
+(`artifacts/tests/nacl-fix-playmode.xml`). Not run: Unity render capture of the panels, physical PICO/Quest poke/readability/reach and comfort checks.
 
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

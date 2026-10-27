@@ -140,19 +140,20 @@ INTEGRATIONS; user-facing recovery is defined in EXPERIENCE.
 </platform_contracts>
 
 <persistence_v1>
-Schema v2 (`DiscoveryFile`, 2026-10-26): `schemaVersion`, `introCompleted`, `entries[]` of `{ id, createdUtc, title,
+Schema v3 (`DiscoveryFile`, 2026-10-27): `schemaVersion`, `introCompleted`, `completedExperiments[]` (F10 experiment IDs), `entries[]` of `{ id, createdUtc, title,
 observation, workspace{atoms[{id, element, x, y, z}], bonds[{id, a, b, order}]}, samples[{station (Chamber|StandA|StandB),
 compoundId, profileId, profileVersion, temperatureK, pressurePa, model}], sourceRefs[] }`. Positions are meters
 relative to the bench; each sample keeps its own model snapshot. v2 adds bond `order` (CHEM07; ionic
-links carry the charge transferred, CHEM08) and the CHEM07/08 elements. v1 files read with every bond single;
-a file newer than v2 reports NewerVersion and is never overwritten.
+links carry the charge transferred, CHEM08) and the CHEM07/08 elements. v3 adds `completedExperiments`
+(F10 progress, written through the same atomic replace). v1 files read with every bond single and v1/v2 files
+with no completed experiments; a file newer than v3 reports NewerVersion and is never overwritten.
 
 Lab session (`lab-session.json`, `LabSessionRecord` schema v2, same bond `order` change, F12 subset): `schemaVersion`, `savedUtc`,
 `experiment` (one entry in the discovery shape above, id `session`, validated the same way before Load Lab
 restores it) and `tools[{tool (ToolId name), x, y, z, yaw}]` relative to the workspace frame. One slot,
 auto-saved every 10 s while a lab runs, on pause/focus loss/quit and on Main menu; a write whose content
 (ignoring `savedUtc`) matches the last one is skipped. Same atomic replace and `.bak` as discoveries.
-Settings live in PlayerPrefs (`drmole.workbench`, `drmole.lefthanded`, `drmole.intro`, `drmole.volume`).
+Settings live in PlayerPrefs (`drmole.workbench`, `drmole.lefthanded`, `drmole.intro`, `drmole.namelabels`, `drmole.volume`).
 Store versioned JSON in app-private persistent storage via the storage adapter
 [A01](SOURCES.xml). Use serializable data records compatible with the actual runtime;
 do not serialize engine objects or assume framework-specific dictionary/polymorphism support.
@@ -176,11 +177,25 @@ Required design/implementation work, not claims about available methods or a mig
 | --- | --- |
 | Expanded chemistry | Version each rule set, graph identity and behavior profile. Specify supported elements/bond orders/charge/stereochemistry and recognition equivalence; legacy H/C/O fixtures must retain their meaning. Every shipped definition passes content verification. |
 | Conditions and reactions | Add pressure control with explicit envelopes and apparatus constraints. Reactions use authored reactant/product mappings, atom/charge conservation and separate identities/events; do not mutate an old sample by editing its source model. Unsupported operations preserve state. |
-| Experiment library | Stable experiment/objective IDs, prerequisites, permitted controls, verified claims, hint/replay state and completion from committed events. Progress must not lock sandbox access. |
+| Experiment library | Stable experiment/objective IDs, prerequisites, permitted controls, verified claims, hint/replay state and completion from committed events. Progress must not lock sandbox access. Implemented first slice 2026-10-27 (see below). |
 | Collection | Page/search/rename/delete discoveries without a six-entry ceiling. Confirm deletion, never silently replace entries, report resource limits, and preserve existing entries during migration. |
 | Session/settings/progress | Versioned settings, lesson progress and recoverable workspace/session snapshots distinct from named discoveries. Save atomically, define checkpoint/resume semantics and test interruption and low-storage failures. |
 | Spatial/mode state | MR/VR/input changes cancel pending previews while preserving chemistry and progress. Anchors remain adapter-owned, with reset/forget and localization failure; manual placement always works. |
 | Presentation/accessibility | Shared settings/events for captions, text size, reach, reduced motion, hint level and audio; no domain dependence on visual/audio assets. |
+
+F10 first slice (2026-10-27). Content: `lab-content.json` `experiments[]` of `{ id, title, question,
+prerequisites[], challenge, objectives[{ id, kind, compounds[], phase?, text, hints[3] }], explanation,
+sourceRefs[], reviewState, verifiedBy, verifiedUtc }`. `ContentLoader` rejects missing/duplicate experiment or
+objective IDs, unknown compounds or prerequisites, objectives without text, a `phase` on anything but Sample,
+and any hint count other than three. Draft experiments appear in `DraftEntries()`, so release builds refuse them.
+Objective kinds (`ObjectiveKind`), each met only by committed events: Build (every listed compound recognized
+among workspace models at once), Sample (a sample of each listed compound, in `phase` when given), Compare (samples
+of all listed compounds at once), Lens (Why Lens used while the listed sample exists) and Save (a discovery saved
+while the objective is current). `ExperimentRunner` (`Assets/DrMole/Application/Experiments.cs`) keeps the
+workspace and samples on Start, so satisfied state objectives pass at once; Lens and Save never count earlier
+events. Prerequisites only suggest an order. Completion calls `DiscoveryService.MarkExperimentCompleted`; a
+refused or failed write is reported (`ProgressProblem`) and the card stays unmarked. A running experiment is not
+part of `lab-session.json`: Load Lab, Replay intro and Main menu end it.
 
 Update concrete types, serialization schema, errors, migrations and fixtures with each feature.
 Load v1 saves without silent data loss; unsupported newer schemas remain protected. Storage

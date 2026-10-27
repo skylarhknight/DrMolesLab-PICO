@@ -21,6 +21,7 @@ namespace DrMole.Presentation
         public RecoveryTray Tray { get; set; }
         public Toolkit Toolkit { get; set; }
         public DiscoveryService Discoveries { get; set; }
+        public ExperimentRunner Experiments { get; set; }
 
         public LabContext(LabContent content, GraphEditor editor, PreviewGate gate, SampleService samples,
             GuideFlow guide, ITrackingMonitor tracking, LabTheme theme, Transform labRoot)

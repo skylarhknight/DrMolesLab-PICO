@@ -41,8 +41,8 @@ locomotion must respect system boundaries and reduced-motion settings.
 | Make sample | Rest a model on the Matter Maker pad for 0.75 s. | Made once per edit; incomplete models only update the tooltip; other failures flash. |
 | Join | Bring valid connection sites together; release to commit the preview. | Dashed cyan ghost connector while a valid join is in range; release grows the solid connector with a soft spatial tone. No bonding from incidental contact. |
 | Move | One-hand grab moves the connected model as a unit. | A cyan outline identifies the entire held component without replacing element colors. Topology never changes from movement alone. |
-| Change bond | Dock a model on the cradle and pinch a bond: single → double → triple → single, skipping orders either atom has no room for (CHEM07). Ionic links (metal to nonmetal, CHEM08) are set by their charges and do not change. | Double and triple bonds draw as two or three parallel sticks; ionic links as a dotted line, and linked ions show their charge (Na⁺, Mg²⁺, Cl⁻, O²⁻). The same forming beat as a join plays. Undo restores the previous order. |
-| Detach | Dock-and-pull baseline. Optional two-hand separation only when one bond is unambiguously targeted. | The exact connector turns red and gently pulses beyond the pull threshold; retreat cancels. Successful release splits/recoils the connector with a short pop. No force or bond-energy measurement claim. |
+| Change bond | Dock a model on the cradle and pinch a bond: single → double → triple → single, skipping orders either atom has no room for (CHEM07). Ionic links (metal to nonmetal, CHEM08) are set by their charges and do not change. | Double and triple bonds draw as two or three parallel sticks; ionic links as a dotted line, and connected ionic units use one whole-structure label, with charge retained in the model data. The same forming beat as a join plays. Undo restores the previous order. |
+| Detach | Hold one atom, pinch a different atom with the other hand and pull; a unique bridge between the grasped atoms identifies the cut. Cradle dock-and-pull remains available. | The exact connector turns red and gently pulses beyond the pull threshold; retreat cancels. Release the pulling hand to confirm. Releasing the anchor hand cancels. Cyclic/ambiguous cuts do not arm. Successful release splits/recoils the connector with a short pop. No force or bond-energy measurement claim. |
 | Control conditions | Grab/turn large constrained temperature/pressure controls where the profile supports them. | Visible units, setting, affected sample, supported range and apparatus assumptions; reset to reference conditions. |
 | Inspect sample | Move or dock lens; pinch highlighted representative molecule. | Enlarged copy stays tethered and read-only; return removes the copy. |
 | Save/open | Palm menu Save discovery puts a specimen card in the cabinet; take a saved card to restore. | Clear save confirmation; restoring offers to preserve unsaved work. |
@@ -94,6 +94,14 @@ input does not satisfy the separate hands-first acceptance gate.
 
 <visual_direction>
 Miniature cabinet-of-curiosities lab: restrained enamel, glass, warm trim, clean molecules.
+Editable molecules follow the supplied 2026-10-26 reference recording: glossy vivid CPK
+spheres (red oxygen, silver hydrogen), slender sky-blue connectors, mint rings at grasped
+atoms, and compact floating name/formula labels. Studio shading keeps their form readable
+against passthrough without depending on room lights. Each connected structure has one floating label for the whole molecule. Its constituent
+atoms stay free of individual text, including while grasped, stretched, or ionically linked.
+Display spacing is 0.135 m per angstrom, with a 0.125 m generic connector and 0.17 m join
+range. Hydrogen spheres are 0.017 m in radius and connector shafts 0.0035 m. These are
+illustrative display/gesture proportions, never chemical measurements or atomic radii.
 Distinguish element symbols, editable models, real-material representations, and lens views.
 Dr. Mole points and demonstrates instead of lecturing. Short settling sounds and local
 animation mark successful actions; effects never obscure a target or imply hand haptics.
@@ -102,7 +110,7 @@ animation mark successful actions; effects never obscure a target or imply hand 
 <complete_journey>
 Implemented start screen (2026-10-25): "Dr. Mole's Lab" with New Lab (intro per Settings; asks before
 replacing a saved lab), Load Lab (shown only when an auto-saved lab exists, with its time) and Settings
-(workbench, menu hand, guided intro, sound volume). Palm menu Main menu saves the lab and returns here.
+(workbench, menu hand, guided intro, name labels, sound volume). Name labels default on for new preferences, retain saved choices, and float name/formula above recognized models or symbol/name above a lone atom. Partial models show their formula with “Building”, without claiming recognition. Turning name labels off hides structure labels; only standalone atoms fall back to a symbol. Palm menu Main menu saves the lab and returns here.
 
 First launch: introduce Dr. Mole, establish readable text/captions and comfortable reach,
 choose MR or VR, explain only the permissions needed for that mode, then enter the replayable
@@ -112,6 +120,19 @@ After the introduction: offer the experiment library, open sandbox and discoveri
 clear destinations. Each investigation gives a question, a demonstration when needed, feedback
 from actual committed actions, an explanation and a save/replay path. Optional challenges do
 not lock tools or punish exploration. Contextual hints become more detailed when requested.
+
+Implemented experiment library (F10 first slice, 2026-10-27): palm menu Experiments opens a movable
+panel of eight cards (title, question, Start/Replay, and a status line: Done with a round marker, In progress,
+Challenge, or "Suggested after" a prerequisite). Every card starts; nothing is locked. Starting from the
+introduction skips the rest of it and keeps the lab as it is. The guide panel shows the title, step count and
+current objective; palm menu Hint reveals three levels of help one at a time, reset for each objective. The
+Here marker and the Toolkit follow the objective (Build: periodic table and cradle; Sample: Matter Maker,
+plus the chamber when heating; Compare: comparison stand; Lens: chamber and lens; Save: cabinet, pointing at
+the palm). Completion shows the sourced explanation and saves progress, or says it could not. Palm menu
+End experiment returns to free play without touching models or samples. Lessons: double and triple bonds
+(O2, N2), carbon's multiple bonds (ethene, acetylene), same atoms/different structure (ethanol and dimethyl
+ether, then save), ionic and covalent (NaCl, HCl), hydrogen partners (CH4, NH3, H2O), hydrogen and the
+halogens (HF, HCl), water up close (sample, boil, lens, save) and the acetone challenge.
 
 Return visit: offer resume, library or free exploration; preserve settings and progress.
 The cabinet pages/searches the complete collection beyond its six visible cards. Rename,
@@ -135,9 +156,9 @@ Verify these requirements through T6, T8 and T11-T14, not screenshots alone.
 </polish_acceptance>
 
 <molecule_feedback>
-F03 interaction feedback (2026-10-25): valid join previews use separated cyan dashes. A held
-connected component has a camera-facing cyan outline; dock-and-pull selection marks that
-component too. Stretching beyond the existing 6 cm detach threshold changes the selected
+F03 interaction feedback (2026-10-26): valid join previews use separated cyan dashes in the
+gap between atom surfaces. Tight camera-facing mint rings mark the grasped atoms; two-hand
+pulls show both pinch points. Stretching beyond the existing 6 cm detach threshold changes the selected
 connector to red with a subtle thickness pulse; retreat below 3 cm cancels. Release commits
 through PreviewGate, then a successful join grows the connector over 0.24 s with a soft tone;
 a successful detach splits and retracts two connector halves over 0.32 s with a short pop.
@@ -146,8 +167,11 @@ The distances are gesture tuning values, not physical bond-strength measurements
 Effects are cosmetic, shared across supported elements/compounds and both target adapters.
 Rejected, stale, cancelled or tracking-interrupted edits must not emit success effects or
 sounds. Never change atom inventory, sample identity or chemistry from animation timing.
-Preserve the dock-and-pull workflow; this feedback does not add force-driven bond breaking.
-Use a bounded effect/audio pool and existing shipped shaders. Sounds respect the normal
+Free-space two-hand pulls keep the first hand as the model anchor and move only the selected
+fragment; they never scale the molecule. A confirmed cut keeps the anchor fragment in its
+still-pinching hand across the view rebuild. Cuts require a unique graph bridge separating the
+grasped atoms. Preserve dock-and-pull and tracking/recenter cancellation; no force-driven edits.
+Use a bounded effect/audio pool and a shared mobile stereo shader included via Resources. Sounds respect the normal
 Unity listener mute/volume state. Device stereo visibility, levels and comfort remain T2/T6
 checks on both PICO and Quest.
 </molecule_feedback>

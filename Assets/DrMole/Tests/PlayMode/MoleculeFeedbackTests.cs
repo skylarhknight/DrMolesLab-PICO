@@ -39,7 +39,7 @@ namespace DrMole.Tests
         PreviewGate _gate;
         WorkspacePresenter _workspace;
         MoleculeFeedback _feedback;
-        FeedbackTestInteractor _hand;
+        FeedbackTestInteractor _hand, _other;
         XRInteractionManager _manager;
         Tracking _tracking;
         string _a, _b;
@@ -57,6 +57,15 @@ namespace DrMole.Tests
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            // Lab scene tests leave their XR rig active. Isolate the camera and interaction manager so
+            // feedback billboards and captures use the same viewer, regardless of test execution order.
+            var previous = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            var scene = UnityEngine.SceneManagement.SceneManager.CreateScene("Molecule feedback " + Guid.NewGuid().ToString("N"));
+            UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);
+            // Keep Unity's initial test scene: it owns the runner in a focused test invocation.
+            if (previous.IsValid() && previous.isLoaded
+                && (previous.name == "LabMain" || previous.name.StartsWith("Molecule feedback ", StringComparison.Ordinal)))
+                yield return UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(previous);
             _root = new GameObject("Feedback test lab");
             _manager = _root.AddComponent<XRInteractionManager>();
 #if UNITY_EDITOR
@@ -79,6 +88,7 @@ namespace DrMole.Tests
             camera.transform.position = new Vector3(0, 0.5f, -0.6f);
             camera.AddComponent<Camera>();
             camera.AddComponent<AudioListener>();
+            Assert.AreSame(camera.GetComponent<Camera>(), Camera.main);
             _editor = new GraphEditor();
             _gate = new PreviewGate(_editor);
             _tracking = new Tracking();
@@ -212,6 +222,139 @@ namespace DrMole.Tests
             Assert.IsTrue(_workspace.HasDocked);
         }
 
+        IEnumerator HoldWithTwoHands()
+        {
+            _workspace.SetPose(_a, new Vector3(-0.06f, 0.3f, 0));
+            _workspace.SetPose(_b, new Vector3(0.06f, 0.3f, 0));
+            Assert.IsTrue(_editor.Apply(new GraphCommand.AddBond(_a, _b), _editor.Current.Revision).Ok);
+            yield return null;
+            yield return null;
+            var model = Model(_a);
+            var anchor = Atom(_a);
+            var pulled = Atom(_b);
+            model.Grab.interactionManager = _manager;
+            model.Grab.attachEaseInTime = 0;
+            _hand.transform.position = anchor.transform.position;
+            _hand.Target = model.Grab;
+            _hand.Selecting = true;
+            _manager.SelectEnter((IXRSelectInteractor)_hand, model.Grab);
+            yield return null;
+            var otherObject = new GameObject("Second hand");
+            otherObject.transform.SetParent(_root.transform);
+            var other = otherObject.AddComponent<FeedbackTestInteractor>();
+            _other = other;
+            other.interactionManager = _manager;
+            other.transform.position = pulled.transform.position;
+            other.Target = model.Grab;
+            other.Selecting = true;
+            _manager.SelectEnter((IXRSelectInteractor)other, model.Grab);
+            yield return null;
+            Assert.That(model.Grab.interactorsSelecting.Count, Is.EqualTo(2));
+            Assert.AreSame(anchor, model.HeldAtom, "First pinch anchors oxygen.");
+            Assert.IsTrue(model.PullIndicator.enabled, "Second pinch must arm a fragment pull; hand=" + other.transform.position
+                + " atom=" + pulled.transform.position);
+        }
+
+        [UnityTest]
+        public IEnumerator TwoHands_PullsFragmentWithoutScaling_RetreatsAndBreaksOnRelease()
+        {
+            yield return HoldWithTwoHands();
+            var model = Model(_a);
+            var anchor = Atom(_a);
+            var other = _other;
+            var start = other.transform.position;
+            var fixedPosition = anchor.transform.position;
+            var scale = model.transform.localScale;
+            other.transform.position += Vector3.right * 0.08f;
+            yield return null;
+            yield return null;
+            Assert.That(_gate.Active?.Kind, Is.EqualTo(PreviewKind.Detach));
+            Assert.Less(Vector3.Distance(anchor.transform.position, fixedPosition), 0.002f);
+            Assert.AreEqual(scale, model.transform.localScale, "Two hands must not scale the molecule.");
+            Assert.IsTrue(model.HeldIndicator.enabled);
+            Assert.IsTrue(model.PullIndicator.enabled);
+            Capture("two-hand-stretch", model.Centroid());
+            other.transform.position = start;
+            yield return null;
+            yield return null;
+            Assert.IsNull(_gate.Active, "Retreat cancels the cut.");
+            Assert.AreEqual(1, _editor.Current.Bonds.Count);
+            other.transform.position += Vector3.right * 0.08f;
+            yield return null;
+            yield return null;
+            other.Selecting = false;
+            other.Target = null;
+            _manager.SelectExit((IXRSelectInteractor)other, model.Grab);
+            Assert.IsEmpty(_editor.Current.Bonds);
+            Assert.AreEqual("Bond pop", ActiveVoice.clip.name);
+            yield return null;
+            Assert.AreEqual(2, _workspace.Models.Count());
+            Assert.IsTrue(Model(_a).IsHeld, "The anchoring hand keeps its fragment after the split.");
+            _hand.Target = Model(_a).Grab;
+            yield return null;
+            Assert.Less(Vector3.Distance(Atom(_a).transform.position, fixedPosition), 0.002f);
+        }
+
+        [UnityTest]
+        public IEnumerator TwoHands_AnchorReleaseCancelsWithoutCutting()
+        {
+            yield return HoldWithTwoHands();
+            _other.transform.position += Vector3.right * 0.08f;
+            yield return null;
+            yield return null;
+            Assert.That(_gate.Active?.Kind, Is.EqualTo(PreviewKind.Detach));
+            Release(Model(_a).Grab);
+            Assert.IsNull(_gate.Active);
+            Assert.AreEqual(1, _editor.Current.Bonds.Count);
+            Assert.IsNull(ActiveVoice);
+            _other.Selecting = false;
+            _other.Target = null;
+            _manager.SelectExit((IXRSelectInteractor)_other, Model(_a).Grab);
+            Assert.AreEqual(1, _editor.Current.Bonds.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator TwoHands_TrackingLossCancelsAndRequiresFreshSelection()
+        {
+            yield return HoldWithTwoHands();
+            _other.transform.position += Vector3.right * 0.08f;
+            yield return null;
+            yield return null;
+            Assert.That(_gate.Active?.Kind, Is.EqualTo(PreviewKind.Detach));
+            _tracking.Lose();
+            yield return null;
+            yield return null;
+            Assert.IsNull(_gate.Active);
+            Assert.IsFalse(Model(_a).HeldIndicator.enabled);
+            Assert.IsFalse(Model(_a).PullIndicator.enabled);
+            _other.Selecting = false;
+            _other.Target = null;
+            _manager.SelectExit((IXRSelectInteractor)_other, Model(_a).Grab);
+            Release(Model(_a).Grab);
+            Assert.AreEqual(1, _editor.Current.Bonds.Count);
+            Assert.IsNull(ActiveVoice);
+        }
+
+        [UnityTest]
+        public IEnumerator ReferenceStyle_WaterHasGlossyAtoms_BlueThinBonds_AndCompactLabel()
+        {
+            var second = _editor.Apply(new GraphCommand.AddAtom(Element.H), _editor.Current.Revision).CreatedIds[0];
+            _workspace.SetPose(_a, new Vector3(0, 0.3f, 0));
+            _workspace.SetPose(_b, new Vector3(-0.07f, 0.26f, 0));
+            _workspace.SetPose(second, new Vector3(0.07f, 0.26f, 0));
+            _editor.Apply(new GraphCommand.AddBond(_a, _b), _editor.Current.Revision);
+            _editor.Apply(new GraphCommand.AddBond(_a, second), _editor.Current.Revision);
+            yield return new WaitForSecondsRealtime(0.6f);
+            var model = Model(_a);
+            Assert.That(model.NameTag.text, Does.Contain("H2O"));
+            Assert.IsTrue(model.NameTag.gameObject.activeSelf);
+            Assert.That(Atom(_a).GetComponent<Renderer>().sharedMaterial.shader.name, Is.EqualTo("DrMole/MoleculeSurface"));
+            Assert.IsTrue(Atom(_a).GetComponent<Renderer>().sharedMaterial.shader.isSupported);
+            Assert.IsFalse(Atom(_a).transform.Find("Symbol").gameObject.activeSelf,
+                "Idle spheres stay clear when model labels provide identification.");
+            Capture("water-reference-style", model.Centroid());
+        }
+
         [UnityTest]
         public IEnumerator Pull_TurnsConnectorRed_RetreatCancels_CommitPops()
         {
@@ -231,7 +374,7 @@ namespace DrMole.Tests
             yield return null;
             yield return null;
             Assert.IsNull(_gate.Active, "Retreat cancels without changing chemistry.");
-            Assert.AreSame(_theme.bond, connector.sharedMaterial);
+            Assert.AreSame(_theme.Connection, connector.sharedMaterial);
             Assert.That(_editor.Current.Bonds.Count, Is.EqualTo(1));
             _hand.transform.position += Vector3.right * 0.08f;
             yield return null;

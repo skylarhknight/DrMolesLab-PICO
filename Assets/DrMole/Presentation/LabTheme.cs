@@ -35,33 +35,80 @@ namespace DrMole.Presentation
         public Material tether;
 
         readonly Dictionary<Element, Material> _variants = new Dictionary<Element, Material>();
+        Material _connection;
+        Shader _moleculeShader;
+        Mesh _atomMesh;
+
+        // Shared by workspace atoms: a round silhouette without per-atom mesh allocations.
+        public Mesh AtomMesh
+        {
+            get
+            {
+                if (_atomMesh != null) return _atomMesh;
+                const int rings = 32, segments = 48;
+                var vertices = new Vector3[(rings + 1) * (segments + 1)];
+                var normals = new Vector3[vertices.Length];
+                var indices = new int[rings * segments * 6];
+                int index = 0;
+                for (int y = 0; y <= rings; y++)
+                {
+                    float latitude = y * Mathf.PI / rings;
+                    for (int x = 0; x <= segments; x++)
+                    {
+                        float longitude = x * 2f * Mathf.PI / segments;
+                        int v = y * (segments + 1) + x;
+                        normals[v] = new Vector3(Mathf.Sin(latitude) * Mathf.Cos(longitude), Mathf.Cos(latitude),
+                            Mathf.Sin(latitude) * Mathf.Sin(longitude));
+                        vertices[v] = normals[v] * 0.5f;
+                        if (y == rings || x == segments) continue;
+                        int next = v + segments + 1;
+                        indices[index++] = v; indices[index++] = v + 1; indices[index++] = next;
+                        indices[index++] = next; indices[index++] = v + 1; indices[index++] = next + 1;
+                    }
+                }
+                _atomMesh = new Mesh { name = "Smooth molecule sphere" };
+                _atomMesh.vertices = vertices;
+                _atomMesh.normals = normals;
+                _atomMesh.triangles = indices;
+                _atomMesh.RecalculateBounds();
+                _atomMesh.UploadMeshData(true);
+                return _atomMesh;
+            }
+        }
+
+        // Resources keeps the shader in both players; no scene/material migration required.
+        Material MoleculeMaterial(Material source, string label, Color color, float gloss)
+        {
+            if (_moleculeShader == null) _moleculeShader = Resources.Load<Shader>("MoleculeSurface");
+            var material = new Material(source) { name = label };
+            if (_moleculeShader != null) material.shader = _moleculeShader;
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Smoothness", gloss);
+            return material;
+        }
+
+        public Material Connection => _connection != null ? _connection
+            : (_connection = MoleculeMaterial(bond, "Sky blue connector", new Color(0.18f, 0.66f, 0.86f), 0.55f));
 
         public Material Atom(Element element)
         {
-            switch (element)
-            {
-                case Element.H: return atomH;
-                case Element.C: return atomC;
-                case Element.O: return atomO;
-            }
-            // CHEM06 elements reuse the carbon material (its shader is already in builds) with their own color.
             if (!_variants.TryGetValue(element, out var mat) || mat == null)
             {
-                mat = new Material(atomC) { name = "Atom" + element };
-                mat.SetColor("_BaseColor", AtomColor(element));
+                var source = element == Element.H ? atomH : element == Element.O ? atomO : atomC;
+                mat = MoleculeMaterial(source, "Polished " + element, AtomColor(element), 0.9f);
                 _variants[element] = mat;
             }
             return mat;
         }
 
-        // CPK-style colors; every atom also shows its symbol, so color is never the only cue.
+        // CPK-style colors, paired with floating labels and symbols on grasped atoms.
         public static Color AtomColor(Element element)
         {
             switch (element)
             {
-                case Element.H: return new Color(0.95f, 0.95f, 0.93f);
-                case Element.C: return new Color(0.18f, 0.18f, 0.2f);
-                case Element.O: return new Color(0.85f, 0.16f, 0.14f);
+                case Element.H: return new Color(0.78f, 0.84f, 0.9f);
+                case Element.C: return new Color(0.19f, 0.23f, 0.29f);
+                case Element.O: return new Color(1f, 0.025f, 0.08f);
                 case Element.N: return new Color(0.19f, 0.31f, 0.97f);
                 case Element.F: return new Color(0.56f, 0.88f, 0.31f);
                 case Element.Si: return new Color(0.94f, 0.78f, 0.63f);
@@ -91,14 +138,27 @@ namespace DrMole.Presentation
             var c = AtomColor(element);
             return 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b > 0.5f ? new Color(0.1f, 0.1f, 0.12f) : Color.white;
         }
+
+        void OnDisable()
+        {
+            foreach (var material in _variants.Values)
+                if (material != null) { if (UnityEngine.Application.isPlaying) Destroy(material); else DestroyImmediate(material); }
+            _variants.Clear();
+            if (_connection != null) { if (UnityEngine.Application.isPlaying) Destroy(_connection); else DestroyImmediate(_connection); }
+            _connection = null;
+            if (_atomMesh != null) { if (UnityEngine.Application.isPlaying) Destroy(_atomMesh); else DestroyImmediate(_atomMesh); }
+            _atomMesh = null;
+        }
     }
 
     // Display scale and sizes (meters). Ball-and-stick sizes are illustrative, not to scale.
     public static class LabMetrics
     {
-        public const float MetersPerAngstrom = 0.065f;
-        public const float DefaultBondLength = 0.06f;
-        public const float JoinRadius = 0.085f;
+        // Extra spacing exposes the connectors without enlarging the atom spheres.
+        public const float MetersPerAngstrom = 0.135f;
+        public const float DefaultBondLength = 0.125f;
+        public const float JoinRadius = 0.17f;
+        public const float BondRadius = 0.0035f;
         public const float DetachPullDistance = 0.06f;
         public const float DetachCancelDistance = 0.03f;
         public const float DispenseDistance = 0.08f;
@@ -108,7 +168,7 @@ namespace DrMole.Presentation
         {
             switch (element)
             {
-                case Element.H: return 0.022f;
+                case Element.H: return 0.017f;
                 case Element.C:
                 case Element.O:
                 case Element.N:

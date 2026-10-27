@@ -29,6 +29,7 @@ namespace DrMole.Presentation
         PokeButton _workbench;
         PokeButton _hand;
         PokeButton _intro;
+        PokeButton _names;
         TextMeshPro _volume;
 
         public event Action NewLabChosen;
@@ -73,21 +74,24 @@ namespace DrMole.Presentation
         {
             _settingsPage = Shapes.Empty("Settings", transform);
             Shapes.Label("Heading", _settingsPage.transform, new Vector3(0, 0.14f, 0), "<b>Settings</b>", 0.16f, Width - 0.04f);
-            _workbench = Row("Workbench", "Start labs with the workbench", 0.08f);
+            _workbench = Row("Workbench", "Start labs with the workbench", 0.095f);
             _workbench.Pressed += () => _settings.Workbench = !_settings.Workbench;
-            _hand = Row("Menu hand", "Palm that opens the lab menu", 0.03f);
+            _hand = Row("Menu hand", "Palm that opens the lab menu", 0.052f);
             _hand.Pressed += () => _settings.LeftHanded = !_settings.LeftHanded;
-            _intro = Row("Guided intro", "Dr. Mole walks you through New Lab", -0.02f);
+            _intro = Row("Guided intro", "Dr. Mole walks you through New Lab", 0.009f);
             _intro.Pressed += () => _settings.SetIntro(!IntroOn);
+            _names = Row("Name labels", "Names above molecules and atoms", -0.034f);
+            _names.Pressed += () => _settings.NameLabels = !_settings.NameLabels;
 
-            RowLabel("Sound", "Volume of lab sounds", -0.07f);
-            var quieter = PokeButton.Create("Settings Volume Down", _settingsPage.transform, new Vector3(0.07f, -0.07f, -0.01f), StepButton, "-", _ctx.Theme);
+            const float soundY = -0.077f;
+            RowLabel("Sound", "Volume of lab sounds", soundY);
+            var quieter = PokeButton.Create("Settings Volume Down", _settingsPage.transform, new Vector3(0.07f, soundY, -0.01f), StepButton, "-", _ctx.Theme);
             quieter.Pressed += () => _settings.Volume -= LabSettings.VolumeStep;
-            _volume = Shapes.Label("Volume", _settingsPage.transform, new Vector3(0.13f, -0.07f, 0), "", 0.1f, 0.07f);
-            var louder = PokeButton.Create("Settings Volume Up", _settingsPage.transform, new Vector3(0.19f, -0.07f, -0.01f), StepButton, "+", _ctx.Theme);
+            _volume = Shapes.Label("Volume", _settingsPage.transform, new Vector3(0.13f, soundY, 0), "", 0.1f, 0.07f);
+            var louder = PokeButton.Create("Settings Volume Up", _settingsPage.transform, new Vector3(0.19f, soundY, -0.01f), StepButton, "+", _ctx.Theme);
             louder.Pressed += () => _settings.Volume += LabSettings.VolumeStep;
 
-            var back = PokeButton.Create("Settings Back", _settingsPage.transform, new Vector3(0, -0.125f, -0.01f), MainButton, "Back", _ctx.Theme);
+            var back = PokeButton.Create("Settings Back", _settingsPage.transform, new Vector3(0, -0.135f, -0.01f), MainButton, "Back", _ctx.Theme);
             back.Pressed += () => Show(_main);
         }
 
@@ -166,6 +170,7 @@ namespace DrMole.Presentation
             _workbench.Text = _settings.Workbench ? "On" : "Off";
             _hand.Text = _settings.LeftHanded ? "Right palm" : "Left palm";
             _intro.Text = IntroOn ? "On" : "Off";
+            _names.Text = _settings.NameLabels ? "On" : "Off";
             _volume.text = Mathf.RoundToInt(_settings.Volume * 100f) + "%";
         }
     }

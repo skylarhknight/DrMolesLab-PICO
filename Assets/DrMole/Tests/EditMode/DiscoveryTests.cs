@@ -241,7 +241,7 @@ namespace DrMole.Tests
         public void NewerSchema_NotParsed()
         {
             Directory.CreateDirectory(_dir);
-            File.WriteAllText(Path.Combine(_dir, "discoveries.json"), "{\"schemaVersion\":3,\"entries\":[]}");
+            File.WriteAllText(Path.Combine(_dir, "discoveries.json"), "{\"schemaVersion\":4,\"entries\":[]}");
             Assert.AreEqual(StoreStatus.NewerVersion, new FileDiscoveryStore(_dir).Read().Status);
         }
     }

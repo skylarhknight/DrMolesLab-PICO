@@ -49,10 +49,12 @@ namespace DrMole.Application
     public sealed class DiscoveryFile
     {
         // 2: bond orders (CHEM07) and the CHEM08 elements. Schema 1 files read as single bonds.
-        public const int CurrentSchemaVersion = 2;
+        // 3: completed experiment IDs (F10). Schema 1-2 files read as none completed.
+        public const int CurrentSchemaVersion = 3;
 
         public int SchemaVersion = CurrentSchemaVersion;
         public bool IntroCompleted;
+        public List<string> CompletedExperiments = new List<string>();
         public List<DiscoveryRecord> Entries = new List<DiscoveryRecord>();
     }
 
@@ -133,6 +135,7 @@ namespace DrMole.Application
         public IReadOnlyList<DiscoveryRecord> Entries => _file.Entries;
         public bool IsFull => _file.Entries.Count >= Capacity;
         public bool IntroCompleted => _file.IntroCompleted;
+        public bool IsExperimentCompleted(string id) => _file.CompletedExperiments.Contains(id);
         // Saving is refused (with this reason) when the stored file must not be overwritten.
         public string ReadOnlyReason { get; private set; }
         public bool CanSave => ReadOnlyReason == null;
@@ -219,6 +222,24 @@ namespace DrMole.Application
             if (_store.Write(next, out _)) _file = next;
         }
 
+        // F10 progress. Returns false with a reason when it could not be kept; the experiment still counts
+        // as finished for this session, but the card will not show it next launch.
+        public bool MarkExperimentCompleted(string id, out string detail)
+        {
+            detail = null;
+            if (IsExperimentCompleted(id)) return true;
+            if (!CanSave)
+            {
+                detail = ReadOnlyReason;
+                return false;
+            }
+            var next = Copy(_file);
+            next.CompletedExperiments.Add(id);
+            if (!_store.Write(next, out detail)) return false;
+            _file = next;
+            return true;
+        }
+
         string NextId()
         {
             int max = 0;
@@ -232,6 +253,7 @@ namespace DrMole.Application
         {
             SchemaVersion = DiscoveryFile.CurrentSchemaVersion,
             IntroCompleted = file.IntroCompleted,
+            CompletedExperiments = new List<string>(file.CompletedExperiments),
             Entries = new List<DiscoveryRecord>(file.Entries),
         };
 

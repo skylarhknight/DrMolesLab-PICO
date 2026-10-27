@@ -5,13 +5,14 @@ namespace DrMole.Presentation
 {
     // Start screen Settings, remembered between launches (PlayerPrefs). Unreadable or unwritable prefs fall
     // back to the defaults: workbench off, right-handed (menu on the left palm), intro for first-time users,
-    // full volume.
+    // name labels on, full volume.
     public sealed class LabSettings
     {
         public const string WorkbenchKey = "drmole.workbench";
         public const string LeftHandedKey = "drmole.lefthanded";
         public const string IntroKey = "drmole.intro";
         public const string VolumeKey = "drmole.volume";
+        public const string NameLabelsKey = "drmole.namelabels";
         public const float VolumeStep = 0.1f;
 
         public event Action Changed;
@@ -28,6 +29,13 @@ namespace DrMole.Presentation
         {
             get => GetInt(LeftHandedKey, 0) == 1;
             set => SetInt(LeftHandedKey, value ? 1 : 0);
+        }
+
+        // Name above each assembled molecule, or the element above a lone atom.
+        public bool NameLabels
+        {
+            get => GetInt(NameLabelsKey, 1) == 1;
+            set => SetInt(NameLabelsKey, value ? 1 : 0);
         }
 
         // New Lab plays the guided intro; until chosen, only users who have not finished it get it.

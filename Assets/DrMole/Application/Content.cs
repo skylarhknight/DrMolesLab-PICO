@@ -63,6 +63,72 @@ namespace DrMole.Application
         public string For(GuideStep step) => _captions.TryGetValue(step, out var text) ? text : "";
     }
 
+    // F10 objective kinds; each completes only from a committed application event (CONTRACTS experiment library).
+    public enum ObjectiveKind
+    {
+        Build,   // a workspace model is recognized as the compound
+        Sample,  // a sample of the compound exists (optionally in a given phase)
+        Compare, // samples of every listed compound exist at once
+        Lens,    // the Why Lens is used while a sample of the compound exists
+        Save,    // a discovery is saved
+    }
+
+    public sealed class ExperimentObjective
+    {
+        public const int HintLevels = 3;
+
+        public string Id { get; }
+        public ObjectiveKind Kind { get; }
+        public IReadOnlyList<string> Compounds { get; }
+        // Sample objectives only: the sample must be in this phase (heating water to vapor).
+        public Phase? Phase { get; }
+        public string Text { get; }
+        // Progressive help: each level is more detailed than the last.
+        public IReadOnlyList<string> Hints { get; }
+
+        public ExperimentObjective(string id, ObjectiveKind kind, IReadOnlyList<string> compounds, Phase? phase,
+            string text, IReadOnlyList<string> hints)
+        {
+            Id = id;
+            Kind = kind;
+            Compounds = compounds ?? new string[0];
+            Phase = phase;
+            Text = text;
+            Hints = hints ?? new string[0];
+        }
+    }
+
+    // F10 guided investigation. Prerequisites suggest an order; they never lock an experiment or the sandbox.
+    public sealed class Experiment
+    {
+        public string Id { get; }
+        public string Title { get; }
+        public string Question { get; }
+        public IReadOnlyList<string> Prerequisites { get; }
+        public bool Challenge { get; }
+        public IReadOnlyList<ExperimentObjective> Objectives { get; }
+        public string Explanation { get; }
+        public IReadOnlyList<string> SourceRefs { get; }
+        public ReviewState ReviewState { get; }
+        public Verification Verification { get; }
+
+        public Experiment(string id, string title, string question, IReadOnlyList<string> prerequisites, bool challenge,
+            IReadOnlyList<ExperimentObjective> objectives, string explanation, IReadOnlyList<string> sourceRefs,
+            ReviewState reviewState, Verification verification = null)
+        {
+            Id = id;
+            Title = title;
+            Question = question;
+            Prerequisites = prerequisites ?? new string[0];
+            Challenge = challenge;
+            Objectives = objectives;
+            Explanation = explanation;
+            SourceRefs = sourceRefs ?? new string[0];
+            ReviewState = reviewState;
+            Verification = verification;
+        }
+    }
+
     // Read-only bundle loaded once at boot.
     public sealed class LabContent
     {
@@ -71,16 +137,25 @@ namespace DrMole.Application
         public IReadOnlyList<BehaviorProfile> Profiles { get; }
         public CaptionSet Captions { get; }
         public IReadOnlyList<ReferenceElement> PeriodicTable { get; }
+        public IReadOnlyList<Experiment> Experiments { get; }
 
         public LabContent(IReadOnlyList<ElementCard> elements, CompoundCatalog catalog,
             IReadOnlyList<BehaviorProfile> profiles, CaptionSet captions,
-            IReadOnlyList<ReferenceElement> periodicTable = null)
+            IReadOnlyList<ReferenceElement> periodicTable = null, IReadOnlyList<Experiment> experiments = null)
         {
             PeriodicTable = periodicTable ?? new ReferenceElement[0];
+            Experiments = experiments ?? new Experiment[0];
             Elements = elements;
             Catalog = catalog;
             Profiles = profiles;
             Captions = captions;
+        }
+
+        public Experiment FindExperiment(string id)
+        {
+            foreach (var e in Experiments)
+                if (e.Id == id) return e;
+            return null;
         }
 
         public ElementCard Card(Element element)
@@ -105,6 +180,8 @@ namespace DrMole.Application
                 if (c.ReviewState == ReviewState.Draft) drafts.Add("compound:" + c.Id);
             foreach (var p in Profiles)
                 if (p.ReviewState == ReviewState.Draft) drafts.Add("profile:" + p.Id);
+            foreach (var e in Experiments)
+                if (e.ReviewState == ReviewState.Draft) drafts.Add("experiment:" + e.Id);
             return drafts;
         }
     }

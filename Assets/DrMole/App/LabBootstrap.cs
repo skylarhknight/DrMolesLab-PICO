@@ -45,6 +45,7 @@ namespace DrMole.App
         Transform _frame;
         Toolkit _kit;
         ToolkitPanel _toolkitPanel;
+        ExperimentLibrary _library;
         HandMenu _menu;
         DiscoveryCabinet _cabinet;
         TitleScreen _title;
@@ -59,11 +60,14 @@ namespace DrMole.App
 
         // Test hook: where the lab session is saved (app-private storage when null).
         public static string SessionDirectoryOverride;
+        // Test hook: where discoveries and progress are saved (app-private storage when null).
+        public static string DiscoveryDirectoryOverride;
         const float AutosaveInterval = 10f;
 
         public TargetRuntime Runtime { get; private set; }
         public LabContext Context => _ctx;
         public TitleScreen Title => _title;
+        public ExperimentLibrary Library => _library;
         public LabSettings Settings => _settings;
         public bool InLab => _inLab;
 
@@ -114,13 +118,15 @@ namespace DrMole.App
             var editor = new GraphEditor();
             var gate = new PreviewGate(editor);
             var samples = new SampleService(content.Catalog, content.Profiles, policy);
-            var discoveries = new DiscoveryService(FileDiscoveryStore.Default(), content.Catalog, content.Profiles, policy);
+            var store = DiscoveryDirectoryOverride != null ? new FileDiscoveryStore(DiscoveryDirectoryOverride) : FileDiscoveryStore.Default();
+            var discoveries = new DiscoveryService(store, content.Catalog, content.Profiles, policy);
             discoveries.Open();
             var guide = new GuideFlow(editor, samples, content.Catalog, "water", discoveries, "ethanol", "dimethyl-ether");
 
             var labRoot = new GameObject("[DrMole] Lab").transform;
             _ctx = new LabContext(content, editor, gate, samples, guide, _tracking, theme, labRoot);
             _ctx.Discoveries = discoveries;
+            _ctx.Experiments = new ExperimentRunner(editor, samples, content, discoveries);
             _session = SessionDirectoryOverride != null
                 ? new FileLabSessionStore(SessionDirectoryOverride)
                 : FileLabSessionStore.Default();
@@ -135,7 +141,11 @@ namespace DrMole.App
             StartCoroutine(Autosave());
         }
 
-        void OnDestroy() => _ctx?.Guide.Dispose();
+        void OnDestroy()
+        {
+            _ctx?.Guide.Dispose();
+            _ctx?.Experiments?.Dispose();
+        }
 
         // Headsets suspend or kill apps without a clean quit, so the session is also saved on pause and focus loss.
         void OnApplicationPause(bool paused)
@@ -249,6 +259,8 @@ namespace DrMole.App
             foreach (var tool in _kit.All) tool.SetVisible(false);
 
             _toolkitPanel = ToolkitPanel.Create(_ctx, _kit);
+            _library = ExperimentLibrary.Create(_ctx, _kit);
+            _library.StartRequested += StartExperiment;
             _menu = BuildHandMenu(stand, discoveries);
             // Menu button for runtimes without hand joints or controllers; the guide panel is always at hand.
             _menu.AddToggle(_guide.transform, new Vector3(0.19f, -0.105f, -0.005f));
@@ -256,19 +268,22 @@ namespace DrMole.App
             _pausable.Add(_ctx.Workspace.gameObject);
             _pausable.Add(GuideCue.Create(_ctx, _menu).gameObject);
             _ctx.Guide.GuidanceStepChanged += TakeOutForStep;
+            _ctx.Guide.GuidanceStepChanged += EndExperimentOutsideSandbox;
+            _ctx.Experiments.Changed += TakeOutForObjective;
 
-            ApplyHandedness();
-            _settings.Changed += ApplyHandedness;
+            ApplySettings();
+            _settings.Changed += ApplySettings;
             _savedLab = DescribeSavedLab();
             _title = TitleScreen.Create(_ctx, _settings, () => _savedLab);
             _title.NewLabChosen += NewLab;
             _title.LoadLabChosen += () => LoadLab();
         }
 
-        void ApplyHandedness()
+        void ApplySettings()
         {
             _menu.LeftHanded = _settings.LeftHanded;
             _kit.Mirrored = _settings.LeftHanded;
+            _ctx.Workspace.ShowNames = _settings.NameLabels;
         }
 
         ToolBody Tool(GameObject root, ToolId id, string title, string blurb, Vector3 slot, Vector3 grip, float gripWidth,
@@ -296,6 +311,46 @@ namespace DrMole.App
             }
         }
 
+        // F10: experiments run in free play. Starting one from the introduction skips the rest of it; the
+        // workspace and samples stay, so work already done counts.
+        public void StartExperiment(string id)
+        {
+            if (_ctx.Guide.Step != GuideStep.Sandbox) _ctx.Guide.Skip();
+            _guide.SetStatus("");
+            if (!_ctx.Experiments.Start(id)) _guide.SetStatus("That experiment is not available.");
+            Debug.Log($"[DrMole] Experiment {id}: objective {_ctx.Experiments.ObjectiveIndex} complete={_ctx.Experiments.IsComplete}");
+        }
+
+        // Replaying the intro or returning to the start screen ends a running experiment.
+        void EndExperimentOutsideSandbox(GuideStep step)
+        {
+            if (step != GuideStep.Sandbox) _ctx.Experiments.Quit();
+        }
+
+        // Each objective's tools appear when it becomes current, as the introduction's steps do.
+        void TakeOutForObjective()
+        {
+            var objective = _ctx.Experiments.IsRunning ? _ctx.Experiments.Objective : null;
+            if (objective == null) return;
+            switch (objective.Kind)
+            {
+                case ObjectiveKind.Build:
+                    _kit.Ensure(ToolId.PeriodicTable);
+                    _kit.Ensure(ToolId.Cradle);
+                    break;
+                case ObjectiveKind.Sample:
+                    _kit.Ensure(ToolId.MatterMaker);
+                    if (objective.Phase != null) _kit.Ensure(ToolId.ThermalChamber);
+                    break;
+                case ObjectiveKind.Compare: _kit.Ensure(ToolId.ComparisonStand); break;
+                case ObjectiveKind.Lens:
+                    _kit.Ensure(ToolId.ThermalChamber);
+                    _kit.Ensure(ToolId.WhyLens);
+                    break;
+                case ObjectiveKind.Save: _kit.Ensure(ToolId.DiscoveryCabinet); break;
+            }
+        }
+
         // Palm-up menu: lab actions, the Toolkit and the optional workbench.
         HandMenu BuildHandMenu(ComparisonStand stand, DiscoveryCabinet discoveries)
         {
@@ -304,6 +359,15 @@ namespace DrMole.App
             bool Ready() => guide.Step != GuideStep.PlaceBench;
             menu.Add("Confirm bench", _bench.ConfirmPlacement, () => _bench.IsOn && _bench.CanConfirm);
             menu.Add("Toolkit", _toolkitPanel.Open, () => Ready() && !_toolkitPanel.IsOpen);
+            var experiments = _ctx.Experiments;
+            menu.Add("Experiments", _library.Open, () => Ready() && !_library.IsOpen);
+            menu.Add("Hint", experiments.RequestHint,
+                () => experiments.IsRunning && experiments.HintLevel < ExperimentObjective.HintLevels);
+            menu.Add("End experiment", () =>
+            {
+                experiments.Quit();
+                _guide.SetStatus("");
+            }, () => experiments.Current != null);
             menu.Add("Workbench on", () => SetWorkbench(true), () => Ready() && !_bench.IsOn);
             menu.Add("Workbench off", () => SetWorkbench(false), () => _bench.IsOn);
             menu.Add("Undo", () => _guide.Edit(new GraphCommand.Undo()), Ready);

@@ -58,8 +58,67 @@ namespace DrMole.Content
                 captions[step] = cap.text;
             }
 
+            var experiments = ToExperiments(file.experiments ?? new ExperimentDto[0], compounds);
+
             var table = periodicTableJson == null ? null : ParsePeriodicTable(periodicTableJson);
-            return new LabContent(elements, new CompoundCatalog(compounds), profiles, new CaptionSet(captions), table);
+            return new LabContent(elements, new CompoundCatalog(compounds), profiles, new CaptionSet(captions), table,
+                experiments);
+        }
+
+        // F10: IDs are stable and unique, every compound and prerequisite exists, and each objective has its
+        // three hint levels. Explanations cite sources like any other teaching claim.
+        static List<Experiment> ToExperiments(ExperimentDto[] dtos, List<CompoundDefinition> compounds)
+        {
+            var ids = new HashSet<string>();
+            foreach (var e in dtos)
+                if (string.IsNullOrEmpty(e.id) || !ids.Add(e.id))
+                    throw new ContentException($"Experiment id '{e.id}' is missing or duplicated.");
+
+            var experiments = new List<Experiment>();
+            foreach (var e in dtos)
+            {
+                foreach (var pre in e.prerequisites ?? new string[0])
+                    if (!ids.Contains(pre) || pre == e.id)
+                        throw new ContentException($"Experiment {e.id}: unknown prerequisite '{pre}'.");
+                if (e.objectives == null || e.objectives.Length == 0)
+                    throw new ContentException($"Experiment {e.id} has no objectives.");
+                if (e.sourceRefs == null || e.sourceRefs.Length == 0)
+                    throw new ContentException($"Experiment {e.id} has no source references.");
+
+                var objectiveIds = new HashSet<string>();
+                var objectives = new List<ExperimentObjective>();
+                foreach (var o in e.objectives)
+                {
+                    if (string.IsNullOrEmpty(o.id) || !objectiveIds.Add(o.id))
+                        throw new ContentException($"Experiment {e.id}: objective id '{o.id}' is missing or duplicated.");
+                    if (!Enum.TryParse(o.kind, out ObjectiveKind kind))
+                        throw new ContentException($"Experiment {e.id} objective {o.id}: unknown kind '{o.kind}'.");
+                    var listed = o.compounds ?? new string[0];
+                    if (kind != ObjectiveKind.Save && listed.Length == 0)
+                        throw new ContentException($"Experiment {e.id} objective {o.id} names no compound.");
+                    foreach (var id in listed)
+                        if (compounds.Find(c => c.Id == id) == null)
+                            throw new ContentException($"Experiment {e.id} objective {o.id}: unknown compound '{id}'.");
+                    Phase? phase = null;
+                    if (!string.IsNullOrEmpty(o.phase))
+                    {
+                        if (kind != ObjectiveKind.Sample || !Enum.TryParse(o.phase, out Phase parsed))
+                            throw new ContentException($"Experiment {e.id} objective {o.id}: invalid phase '{o.phase}'.");
+                        phase = parsed;
+                    }
+                    if (string.IsNullOrEmpty(o.text))
+                        throw new ContentException($"Experiment {e.id} objective {o.id} has no text.");
+                    if (o.hints == null || o.hints.Length != ExperimentObjective.HintLevels)
+                        throw new ContentException(
+                            $"Experiment {e.id} objective {o.id} needs {ExperimentObjective.HintLevels} hints.");
+                    objectives.Add(new ExperimentObjective(o.id, kind, listed, phase, o.text, o.hints));
+                }
+
+                var state = ParseReview(e.reviewState, e.id);
+                experiments.Add(new Experiment(e.id, e.title, e.question, e.prerequisites, e.challenge, objectives,
+                    e.explanation, e.sourceRefs, state, Verification(state, e.verifiedBy, e.verifiedUtc, e.id)));
+            }
+            return experiments;
         }
 
         public static List<ReferenceElement> ParsePeriodicTable(string json)
@@ -200,6 +259,7 @@ namespace DrMole.Content
             public CompoundDto[] compounds;
             public ProfileDto[] profiles;
             public CaptionDto[] captions;
+            public ExperimentDto[] experiments;
         }
 
         [Serializable] class TableFile
@@ -242,6 +302,20 @@ namespace DrMole.Content
         }
 
         [Serializable] class CaptionDto { public string step, text; }
+
+        [Serializable] class ObjectiveDto
+        {
+            public string id, kind, phase, text;
+            public string[] compounds, hints;
+        }
+
+        [Serializable] class ExperimentDto
+        {
+            public string id, title, question, explanation, reviewState, verifiedBy, verifiedUtc;
+            public bool challenge;
+            public string[] prerequisites, sourceRefs;
+            public ObjectiveDto[] objectives;
+        }
 #pragma warning restore 0649
     }
 }

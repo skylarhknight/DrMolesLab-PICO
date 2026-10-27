@@ -130,6 +130,7 @@ namespace DrMole.Presentation
             var spawn = _disc.position + _disc.up * -0.05f + Vector3.up * 0.12f;
             _copy = InspectionCopy.Create(_ctx, water, spawn, transform.rotation);
             _ctx.Guide.NotifyLensInspected();
+            _ctx.Experiments?.NotifyLensInspected();
         }
 
         void ReturnCopy()
@@ -176,7 +177,7 @@ namespace DrMole.Presentation
             }
             foreach (var bond in compound.Graph.Bonds)
             {
-                var cyl = Shapes.Primitive(PrimitiveType.Cylinder, "Bond", go.transform, Vector3.zero, Vector3.one, ctx.Theme.bond).transform;
+                var cyl = Shapes.Primitive(PrimitiveType.Cylinder, "Bond", go.transform, Vector3.zero, Vector3.one, ctx.Theme.Connection).transform;
                 Shapes.Span(cyl, go.transform.TransformPoint(Local(bond.AtomA)), go.transform.TransformPoint(Local(bond.AtomB)), 0.006f);
             }
             var bubble = Shapes.Primitive(PrimitiveType.Sphere, "Bubble", go.transform, Vector3.zero, Vector3.one * 0.2f, ctx.Theme.glass, keepCollider: true);

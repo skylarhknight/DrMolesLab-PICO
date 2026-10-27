@@ -54,6 +54,8 @@ namespace DrMole.Platform.Common
             if (dto == null || dto.entries == null) return new StoreRead(StoreStatus.Corrupt, detail: "No entries.");
 
             var file = new DiscoveryFile { SchemaVersion = dto.schemaVersion, IntroCompleted = dto.introCompleted };
+            foreach (var id in dto.completedExperiments ?? new string[0])
+                if (!string.IsNullOrEmpty(id) && !file.CompletedExperiments.Contains(id)) file.CompletedExperiments.Add(id);
             foreach (var e in dto.entries)
             {
                 // A structurally unreadable entry marks the whole file corrupt; DiscoveryService validates content on load.
@@ -134,6 +136,7 @@ namespace DrMole.Platform.Common
             {
                 schemaVersion = DiscoveryFile.CurrentSchemaVersion,
                 introCompleted = file.IntroCompleted,
+                completedExperiments = file.CompletedExperiments.ToArray(),
                 entries = new EntryDto[file.Entries.Count],
             };
             for (int i = 0; i < file.Entries.Count; i++) dto.entries[i] = ToDto(file.Entries[i]);
@@ -224,6 +227,8 @@ namespace DrMole.Platform.Common
         {
             public int schemaVersion;
             public bool introCompleted;
+            // Schema 3 (F10). Absent in older files: none completed.
+            public string[] completedExperiments;
             public EntryDto[] entries;
         }
 

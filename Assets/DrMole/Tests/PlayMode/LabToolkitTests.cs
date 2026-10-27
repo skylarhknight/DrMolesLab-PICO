@@ -19,7 +19,7 @@ namespace DrMole.Tests
     public class LabToolkitTests
     {
         const string ScenePath = "Assets/Scenes/LabMain.unity";
-        static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey };
+        static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey };
 
         SimulatedSurface _savedSurface;
         int[] _savedPrefs;
@@ -40,8 +40,10 @@ namespace DrMole.Tests
             PlayerPrefs.SetInt(LabSettings.WorkbenchKey, 0);
             PlayerPrefs.SetInt(LabSettings.LeftHandedKey, 0);
             PlayerPrefs.SetInt(LabSettings.IntroKey, 1);
+            PlayerPrefs.SetInt(LabSettings.NameLabelsKey, 0);
             _sessionDir = Path.Combine(Path.GetTempPath(), "drmole-labsession-" + System.Guid.NewGuid().ToString("N"));
             LabBootstrap.SessionDirectoryOverride = _sessionDir;
+            LabBootstrap.DiscoveryDirectoryOverride = _sessionDir;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
             for (int i = 0; i < 120 && (_lab == null || _lab.Title == null || !_lab.Title.IsOpen); i++)
             {
@@ -65,6 +67,7 @@ namespace DrMole.Tests
         {
             SimulatedSurfaceSource.EditorMode = _savedSurface;
             LabBootstrap.SessionDirectoryOverride = null;
+            LabBootstrap.DiscoveryDirectoryOverride = null;
             for (int i = 0; i < Prefs.Length; i++)
             {
                 if (_savedPrefs[i] < 0) PlayerPrefs.DeleteKey(Prefs[i]);
@@ -158,6 +161,77 @@ namespace DrMole.Tests
             Assert.AreEqual(1, ctx.Editor.Current.FindBond(bond).Order);
         }
 
+        // F10: palm menu Experiments opens the library; a card starts an experiment, its objective drives the
+        // guide panel, completion marks the card, and ending it returns to the open sandbox.
+        [UnityTest]
+        public IEnumerator ExperimentLibrary_StartCompleteAndEnd()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            var runner = ctx.Experiments;
+            yield return Menu("Experiments");
+            yield return Frames(2);
+            Assert.IsTrue(_lab.Library.IsOpen);
+            Assert.IsNotNull(Button("Start challenge-acetone"), "One card per experiment");
+
+            Button("Start bond-order-gases").Press();
+            yield return Frames(2);
+            Assert.IsFalse(_lab.Library.IsOpen, "Starting closes the library");
+            Assert.AreEqual(GuideStep.Sandbox, ctx.Guide.Step, "Starting from the intro skips it");
+            Assert.IsTrue(runner.IsRunning);
+            Assert.IsTrue(_kit.IsOut(ToolId.Cradle), "Build objectives bring out the cradle");
+            var caption = GuideCaption();
+            StringAssert.Contains("Double and triple bonds", caption.text);
+            StringAssert.Contains("step 1 of 2", caption.text);
+
+            yield return Menu("Hint");
+            yield return Frames(1);
+            StringAssert.Contains("Hint 1 of 3", caption.text);
+
+            var a = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision).CreatedIds[0];
+            var b = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision).CreatedIds[0];
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(a, b), ctx.Editor.Current.Revision).Ok);
+            var bond = ctx.Editor.Current.FindBondBetween(a, b).Id;
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.SetBondOrder(bond, 2), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            StringAssert.Contains("step 2 of 2", caption.text);
+            Assert.AreEqual(0, runner.HintLevel, "Hints reset for the next objective");
+
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("nitrogen").Graph), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            Assert.IsTrue(runner.IsComplete);
+            StringAssert.Contains("done!", caption.text);
+            Assert.IsTrue(ctx.Discoveries.IsExperimentCompleted("bond-order-gases"), "Saved to progress");
+
+            yield return Menu("Experiments");
+            yield return Frames(2);
+            Assert.AreEqual("Replay", Button("Start bond-order-gases").Text);
+            Assert.IsTrue(GameObject.Find("Card bond-order-gases").transform.Find("Done Mark").gameObject.activeSelf);
+            Button("Library Close").Press();
+
+            yield return Menu("End experiment");
+            yield return Frames(2);
+            Assert.IsNull(runner.Current);
+            StringAssert.Contains("Free play", caption.text);
+            Assert.AreEqual(2, ctx.Editor.Current.Components().Count, "Ending keeps the lab as it is");
+        }
+
+        // Opens the palm menu with its Menu button (as on runtimes without hand joints) and presses an entry.
+        IEnumerator Menu(string label)
+        {
+            // Each button ignores presses within its cooldown, as a quick double tap would be.
+            yield return new WaitForSecondsRealtime(0.6f);
+            Button("Menu Toggle").Press();
+            yield return Frames(2);
+            var entry = Button("Menu " + label);
+            Assert.IsNotNull(entry, label + " shown on the palm menu");
+            entry.Press();
+            yield return Frames(1);
+        }
+
+        static TMPro.TextMeshPro GuideCaption() =>
+            GameObject.Find("Guide Panel").transform.Find("Face/Caption").GetComponent<TMPro.TextMeshPro>();
+
         [UnityTest]
         public IEnumerator SodiumChloride_IonicLinkAndCharges()
         {
@@ -170,15 +244,54 @@ namespace DrMole.Tests
             yield return Frames(2);
             var bond = ctx.Editor.Current.FindBondBetween(na, cl).Id;
             Assert.AreEqual(0, ctx.Workspace.DrawnOrder(bond), "Ionic link: dots, not a stick");
-            var labels = Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None);
+            // Whole-molecule labels: the ion charges stay in the atom data, but a connected unit shows no
+            // per-atom text (EXPERIENCE "Change bond").
             bool naPlus = false, clMinus = false;
-            foreach (var t in labels)
-            {
-                if (t.text == "Na<sup>+</sup>") naPlus = true;
-                if (t.text == "Cl<sup>\u2212</sup>") clMinus = true;
-            }
-            Assert.IsTrue(naPlus && clMinus, "Ion charges shown");
+            foreach (var model in ctx.Workspace.Models)
+                foreach (var atom in model.Atoms)
+                {
+                    var symbol = atom.transform.Find("Symbol").GetComponent<TMPro.TextMeshPro>();
+                    Assert.IsFalse(symbol.gameObject.activeSelf, "No per-atom text on a connected unit");
+                    if (symbol.text == "Na<sup>+</sup>") naPlus = true;
+                    if (symbol.text == "Cl<sup>\u2212</sup>") clMinus = true;
+                }
+            Assert.IsTrue(naPlus && clMinus, "Ion charges kept on the atoms");
             Assert.AreEqual("sodium-chloride", ctx.Content.Catalog.Recognize(ctx.Editor.Current.ComponentOf(na)).Compound?.Id);
+        }
+
+        [UnityTest]
+        public IEnumerator NameLabels_ShowCompoundAndLoneElement()
+        {
+            yield return BootToTitle(SimulatedSurface.Denied);
+            Button("Title Settings").Press();
+            Button("Settings Name labels").Press();
+            Assert.IsTrue(_lab.Settings.NameLabels);
+            Assert.AreEqual("On", Button("Settings Name labels").Text);
+            Button("Settings Back").Press();
+            _lab.NewLab();
+            yield return null;
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            var na = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Na), ctx.Editor.Current.Revision).CreatedIds[0];
+            var cl = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Cl), ctx.Editor.Current.Revision).CreatedIds[0];
+            ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision);
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(na, cl), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+
+            string salt = ctx.Content.Catalog.Recognize(ctx.Editor.Current.ComponentOf(na)).Compound.DisplayName;
+            var tags = new System.Collections.Generic.List<string>();
+            foreach (var model in ctx.Workspace.Models)
+            {
+                if (model.NameTag == null) continue;
+                Assert.IsTrue(model.NameTag.gameObject.activeSelf, "Tag shown while the setting is on");
+                Assert.Greater(model.NameTag.transform.position.y, model.Centroid().y, "Tag sits above the model");
+                tags.Add(model.NameTag.text);
+            }
+            CollectionAssert.AreEquivalent(new[] { salt + " · ClNa", "O · Oxygen" }, tags);
+
+            _lab.Settings.NameLabels = false;
+            foreach (var model in ctx.Workspace.Models)
+                Assert.IsFalse(model.NameTag.gameObject.activeSelf, "Tags hidden when the setting is off");
         }
 
         [UnityTest]

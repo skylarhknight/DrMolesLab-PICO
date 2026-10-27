@@ -5,7 +5,7 @@ using DrMole.Domain;
 namespace DrMole.Application
 {
     // F08 Discovery Cabinet records (docs/CONTRACTS <persistence_v1>). Plain data only: no engine
-    // objects, no SDK handles. Atom poses are meters relative to the bench (lab root), re-placed each launch.
+    // objects, no SDK handles. Atom poses are meters relative to the workspace frame, re-placed each launch.
     public enum SampleStation { Chamber, StandA, StandB }
 
     public sealed class AtomRecord
@@ -18,6 +18,8 @@ namespace DrMole.Application
     public sealed class BondRecord
     {
         public string Id, A, B;
+        // CHEM07 (schema 2). Schema 1 files have no order: single bond.
+        public int Order = 1;
     }
 
     public sealed class ModelRecord
@@ -46,7 +48,8 @@ namespace DrMole.Application
 
     public sealed class DiscoveryFile
     {
-        public const int CurrentSchemaVersion = 1;
+        // 2: bond orders (CHEM07) and the CHEM08 elements. Schema 1 files read as single bonds.
+        public const int CurrentSchemaVersion = 2;
 
         public int SchemaVersion = CurrentSchemaVersion;
         public bool IntroCompleted;
@@ -337,7 +340,7 @@ namespace DrMole.Application
             var atoms = new List<Atom>();
             foreach (var a in model.Atoms) atoms.Add(new Atom(a.Id, a.Element));
             var bonds = new List<Bond>();
-            foreach (var b in model.Bonds) bonds.Add(new Bond(b.Id, b.A, b.B));
+            foreach (var b in model.Bonds) bonds.Add(new Bond(b.Id, b.A, b.B, b.Order));
             return new ModelSnapshot(atoms, bonds);
         }
 
@@ -349,7 +352,7 @@ namespace DrMole.Application
                 (double x, double y, double z) p = pose != null ? pose(a.Id) : (0d, 0d, 0d);
                 record.Atoms.Add(new AtomRecord { Id = a.Id, Element = a.Element, X = p.x, Y = p.y, Z = p.z });
             }
-            foreach (var b in graph.Bonds) record.Bonds.Add(new BondRecord { Id = b.Id, A = b.AtomA, B = b.AtomB });
+            foreach (var b in graph.Bonds) record.Bonds.Add(new BondRecord { Id = b.Id, A = b.AtomA, B = b.AtomB, Order = b.Order });
             return record;
         }
 

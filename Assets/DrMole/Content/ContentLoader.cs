@@ -98,7 +98,8 @@ namespace DrMole.Content
                 positions[a.id] = new Vec3(a.x, a.y, a.z);
             }
             var bonds = new List<Bond>();
-            foreach (var b in c.bonds ?? new BondDto[0]) bonds.Add(new Bond(b.id, b.a, b.b));
+            // A missing order (JsonUtility reads 0) is a single bond, as in schema 1 content.
+            foreach (var b in c.bonds ?? new BondDto[0]) bonds.Add(new Bond(b.id, b.a, b.b, b.order == 0 ? 1 : b.order));
 
             var graph = new MolecularGraph(atoms, bonds);
             if (graph.IsEmpty) throw new ContentException($"Compound {c.id} has no atoms.");
@@ -111,8 +112,17 @@ namespace DrMole.Content
             if (c.sourceRefs == null || c.sourceRefs.Length == 0)
                 throw new ContentException($"Compound {c.id} has no source references.");
 
+            // CHEM08: ionic formula units have no molecular geometry. Their layout is an authored arrangement,
+            // marked "illustration"; molecules need a sourced conformer in real units.
+            bool illustration = c.conformerUnit == Conformer.IllustrationUnit;
+            if (graph.HasMetal != illustration)
+                throw new ContentException(graph.HasMetal
+                    ? $"Compound {c.id} is an ionic formula unit; its layout unit must be '{Conformer.IllustrationUnit}'."
+                    : $"Compound {c.id} is a molecule; it needs a sourced conformer, not an illustration.");
+            var conformer = new Conformer(c.conformerUnit, positions);
+
             var state = ParseReview(c.reviewState, c.id);
-            return new CompoundDefinition(c.id, c.displayName, graph, new Conformer(c.conformerUnit, positions),
+            return new CompoundDefinition(c.id, c.displayName, graph, conformer,
                 string.IsNullOrEmpty(c.behaviorProfileId) ? null : c.behaviorProfileId, c.sourceRefs, state,
                 Verification(state, c.verifiedBy, c.verifiedUtc, c.id));
         }
@@ -132,6 +142,15 @@ namespace DrMole.Content
                 if (kind != FactKind.Illustration) RequireSource(f.sourceRef, $"profile {p.id} fact {f.key}");
                 double? value = string.IsNullOrEmpty(f.unit) ? (double?)null : f.value;
                 facts.Add(new Fact(f.key, kind, value, f.unit, f.text, f.conditions, f.sourceRef));
+            }
+
+            // CHEM09: a reference profile is solid below its melting point, so the phase it shows comes only from
+            // sourced transitions. A melting point needs a phase change above it (boiling or sublimation).
+            if (p.kind == BehaviorProfile.ReferencePhaseKind)
+            {
+                var melting = facts.Find(f => f.Key == "melting-point");
+                if (melting?.Value != null && melting.Value.Value >= p.transitionTemperatureK)
+                    throw new ContentException($"Profile {p.id}: melting point must be below its boiling point.");
             }
 
             var state = ParseReview(p.reviewState, p.id);
@@ -164,7 +183,7 @@ namespace DrMole.Content
         static Element ParseElement(string symbol)
         {
             if (Enum.TryParse(symbol, out Element element)) return element;
-            throw new ContentException($"Element '{symbol}' is not in the active set.");
+            throw new ContentException($"Element '{symbol}' is not in the buildable set.");
         }
 
         static string RequireSource(string sourceRef, string what)
@@ -199,7 +218,7 @@ namespace DrMole.Content
 
         [Serializable] class ElementDto { public string symbol, name, sourceRef; public int atomicNumber; public double atomicMass; }
         [Serializable] class AtomDto { public string id, element; public double x, y, z; }
-        [Serializable] class BondDto { public string id, a, b; }
+        [Serializable] class BondDto { public string id, a, b; public int order; }
 
         [Serializable] class CompoundDto
         {

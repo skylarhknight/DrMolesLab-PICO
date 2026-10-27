@@ -30,6 +30,14 @@ namespace DrMole.Domain
             public RemoveBond(string bondId) { BondId = bondId; }
         }
 
+        // CHEM07: makes a covalent bond single, double or triple. Ionic links keep their charge order.
+        public sealed class SetBondOrder : GraphCommand
+        {
+            public string BondId { get; }
+            public int Order { get; }
+            public SetBondOrder(string bondId, int order) { BondId = bondId; Order = order; }
+        }
+
         // Loads an in-app preset; not an arbitrary-file import.
         public sealed class AddModel : GraphCommand
         {
@@ -88,6 +96,9 @@ namespace DrMole.Domain
         public WorkspaceSnapshot Current { get; private set; } = WorkspaceSnapshot.Empty;
         public bool CanUndo => _history.Count > 0;
 
+        // A new or loaded lab starts without the previous lab's undo steps.
+        public void ForgetHistory() => _history.Clear();
+
         public event Action<int> WorkspaceChanged;
 
         public EditResult Apply(GraphCommand command, int expectedRevision)
@@ -143,7 +154,11 @@ namespace DrMole.Domain
                 {
                     var error = CheckBond(ws, addBond.AtomA, addBond.AtomB, out var detail);
                     if (error != ErrorCode.None) return EditResult.Fail(error, detail, ws);
-                    var bond = new Bond(NewBondId(), addBond.AtomA, addBond.AtomB);
+                    // CHEM08: an ionic link carries every electron both ions can still transfer (Mg + O -> 2).
+                    int order = ws.IsIonic(new Bond("probe", addBond.AtomA, addBond.AtomB))
+                        ? Math.Min(ws.FreeConnections(addBond.AtomA), ws.FreeConnections(addBond.AtomB))
+                        : 1;
+                    var bond = new Bond(NewBondId(), addBond.AtomA, addBond.AtomB, order);
                     var bonds = new List<Bond>(ws.Bonds) { bond };
                     return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds), new[] { bond.Id });
                 }
@@ -153,6 +168,18 @@ namespace DrMole.Domain
                         return EditResult.Fail(ErrorCode.NotFound, $"Bond {removeBond.BondId} not found.", ws);
                     var bonds = new List<Bond>();
                     foreach (var b in ws.Bonds) if (b.Id != removeBond.BondId) bonds.Add(b);
+                    return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds));
+                }
+                case GraphCommand.SetBondOrder setOrder:
+                {
+                    var existing = ws.FindBond(setOrder.BondId);
+                    if (existing == null)
+                        return EditResult.Fail(ErrorCode.NotFound, $"Bond {setOrder.BondId} not found.", ws);
+                    var error = CheckOrder(ws, existing, setOrder.Order, out var detail);
+                    if (error != ErrorCode.None) return EditResult.Fail(error, detail, ws);
+                    var bonds = new List<Bond>();
+                    foreach (var b in ws.Bonds)
+                        bonds.Add(b.Id == existing.Id ? new Bond(b.Id, b.AtomA, b.AtomB, setOrder.Order) : b);
                     return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds));
                 }
                 case GraphCommand.AddModel addModel:
@@ -218,12 +245,50 @@ namespace DrMole.Domain
                 detail = "These atoms are already connected.";
                 return ErrorCode.InvalidGraph;
             }
+            if (!ConnectionRules.CanLink(graph.FindAtom(a).Element, graph.FindAtom(b).Element))
+            {
+                detail = "These elements do not link in this lab's rules.";
+                return ErrorCode.InvalidGraph;
+            }
             if (graph.FreeConnections(a) < 1 || graph.FreeConnections(b) < 1)
             {
                 detail = "No free connection site in this model's rules.";
                 return ErrorCode.InvalidGraph;
             }
             return ErrorCode.None;
+        }
+
+        static ErrorCode CheckOrder(MolecularGraph graph, Bond bond, int order, out string detail)
+        {
+            detail = null;
+            if (graph.IsIonic(bond))
+            {
+                detail = "An ionic link's charge is set by its ions.";
+                return ErrorCode.UnsupportedOperation;
+            }
+            if (order < 1 || order > ConnectionRules.MaxBondOrder)
+            {
+                detail = "Bonds are single, double or triple.";
+                return ErrorCode.InvalidGraph;
+            }
+            int extra = order - bond.Order;
+            if (graph.FreeConnections(bond.AtomA) < extra || graph.FreeConnections(bond.AtomB) < extra)
+            {
+                detail = "No free connection site for another bond here.";
+                return ErrorCode.InvalidGraph;
+            }
+            return ErrorCode.None;
+        }
+
+        // The next order a pinch gives this bond: up while both atoms have room, then back to single.
+        // Returns 0 when the bond cannot change (ionic, missing, or a single bond with no room to grow).
+        public static int NextBondOrder(MolecularGraph graph, string bondId)
+        {
+            var bond = graph.FindBond(bondId);
+            if (bond == null || graph.IsIonic(bond)) return 0;
+            for (int order = bond.Order + 1; order <= ConnectionRules.MaxBondOrder; order++)
+                if (CheckOrder(graph, bond, order, out _) == ErrorCode.None) return order;
+            return bond.Order == 1 ? 0 : 1;
         }
 
         // Full structural validation for presets and restored graphs.
@@ -248,14 +313,19 @@ namespace DrMole.Domain
                     detail = $"Duplicate bond id {bond.Id}.";
                     return ErrorCode.InvalidGraph;
                 }
-                if (bond.Order != 1)
+                if (bond.Order < 1 || bond.Order > ConnectionRules.MaxBondOrder)
                 {
-                    detail = "Only single bonds are supported.";
+                    detail = "Bonds are single, double or triple.";
                     return ErrorCode.InvalidGraph;
                 }
                 if (!ids.Contains(bond.AtomA) || !ids.Contains(bond.AtomB))
                 {
                     detail = $"Bond {bond.Id} has a missing endpoint.";
+                    return ErrorCode.InvalidGraph;
+                }
+                if (!ConnectionRules.CanLink(graph.FindAtom(bond.AtomA).Element, graph.FindAtom(bond.AtomB).Element))
+                {
+                    detail = $"Bond {bond.Id} links elements this lab does not link.";
                     return ErrorCode.InvalidGraph;
                 }
                 if (bond.AtomA == bond.AtomB)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DrMole.Application;
 using DrMole.Content;
 using DrMole.Domain;
@@ -89,7 +90,7 @@ namespace DrMole.Tests
             var content = ContentLoader.LoadBundled();
             Assert.IsNotNull(content.Catalog.Find("water"));
             Assert.IsNotNull(content.Profile("water-liquid-vapor"));
-            Assert.AreEqual(3, content.Elements.Count);
+            Assert.AreEqual(System.Enum.GetValues(typeof(Element)).Length, content.Elements.Count);
             CollectionAssert.IsEmpty(content.DraftEntries(), "Release builds require Verified content.");
         }
 
@@ -158,8 +159,86 @@ namespace DrMole.Tests
                 Assert.AreEqual(card.AtomicNumber, e.AtomicNumber, e.Symbol);
                 Assert.AreEqual(card.AtomicMass, e.AtomicMass, 1e-6, e.Symbol);
             }
-            Assert.AreEqual(3, buildable);
+            Assert.AreEqual(System.Enum.GetValues(typeof(Element)).Length, buildable);
         }
+
+        // CHEM06 catalog: [id, Tboil K (source), bond length angstrom (CCCBDB), liquid at 25 °C].
+        static readonly object[][] Chem06 =
+        {
+            new object[] { "ammonia", 239.80, 1.012, false },
+            new object[] { "phosphine", 185.40, 1.421, false },
+            new object[] { "hydrogen-sulfide", 212.87, 1.336, false },
+            new object[] { "hydrogen-selenide", 231.85, 1.460, false },
+            new object[] { "hydrogen-fluoride", 292.7, 0.917, false },
+            new object[] { "hydrogen-chloride", 188.10, 1.275, false },
+            new object[] { "hydrogen-bromide", 206.77, 1.414, false },
+            new object[] { "hydrogen-iodide", 238.05, 1.609, false },
+            new object[] { "silane", 161.15, 1.480, false },
+            new object[] { "boron-trifluoride", 173.25, 1.307, false },
+            new object[] { "bromine", 331.95, 2.281, true },
+            new object[] { "carbon-tetrachloride", 349.8, 1.767, true },
+        };
+
+        [Test]
+        public void BundledChem06Compounds_MatchSourcesAndPhaseAtReference()
+        {
+            var content = ContentLoader.LoadBundled();
+            foreach (var row in Chem06)
+            {
+                var id = (string)row[0];
+                var compound = content.Catalog.Find(id);
+                Assert.IsNotNull(compound, id);
+                Assert.AreEqual(ReviewState.Verified, compound.ReviewState, id);
+                foreach (var bond in compound.Graph.Bonds)
+                {
+                    var a = compound.Conformer.Positions[bond.AtomA];
+                    var b = compound.Conformer.Positions[bond.AtomB];
+                    double r = System.Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) + (a.Z - b.Z) * (a.Z - b.Z));
+                    Assert.AreEqual((double)row[2], r, 0.0015, id + " bond length");
+                }
+                var profile = content.Profile(compound.BehaviorProfileId);
+                Assert.AreEqual((double)row[1], profile.TransitionTemperatureK, 1e-6, id + " Tboil");
+                Assert.Less(profile.FindFact("melting-point").Value.Value, 298.15, id + " not solid at 25 °C");
+                var phase = profile.Evaluate(profile.Presets["room"]).Phase;
+                Assert.AreEqual((bool)row[3] ? Phase.Liquid : Phase.Vapor, phase, id);
+            }
+        }
+
+        [Test]
+        public void BundledCatalog_RecognizesEachCompoundFromItsOwnGraph()
+        {
+            var content = ContentLoader.LoadBundled();
+            foreach (var compound in content.Catalog.Compounds)
+            {
+                var model = new ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds);
+                var recognition = content.Catalog.Recognize(model);
+                Assert.AreEqual(RecognitionStatus.Recognized, recognition.Status, compound.Id);
+                Assert.AreEqual(compound.Id, recognition.Compound.Id, compound.Id + " matches no other entry first");
+            }
+        }
+
+        [Test]
+        public void ReferenceProfile_SolidBelowMeltingPoint()
+        {
+            // CHEM09: a reference substance whose sourced melting point is above 25 °C is shown as a solid.
+            var content = ContentLoader.Parse(ReferenceProfileJson(meltingK: 386.85, transitionK: 457.6));
+            var profile = content.Profile("p");
+            Assert.AreEqual(Phase.Solid, profile.Evaluate(new Conditions(298.15, 101325)).Phase);
+            Assert.AreEqual(Phase.Vapor, profile.Evaluate(new Conditions(500, 101325)).Phase);
+        }
+
+        [Test]
+        public void ReferenceProfile_MeltingAboveBoiling_Rejected()
+        {
+            Assert.Throws<ContentException>(() => ContentLoader.Parse(ReferenceProfileJson(meltingK: 400, transitionK: 350)));
+        }
+
+        static string ReferenceProfileJson(double meltingK, double transitionK) =>
+            "{\"schemaVersion\":1,\"elements\":[],\"compounds\":[],\"captions\":[],\"profiles\":[{\"id\":\"p\",\"version\":1," +
+            "\"kind\":\"reference-phase\",\"minTemperatureK\":298.15,\"maxTemperatureK\":298.15,\"pressurePa\":101325," +
+            $"\"transitionTemperatureK\":{transitionK},\"presets\":[{{\"id\":\"room\",\"temperatureK\":298.15,\"pressurePa\":101325}}]," +
+            $"\"facts\":[{{\"key\":\"melting-point\",\"kind\":\"Measured\",\"value\":{meltingK},\"unit\":\"K\",\"sourceRef\":\"S1\"}}]," +
+            "\"reviewState\":\"Draft\"}]}";
 
         [Test]
         public void PeriodicTable_DuplicateCellRejected()
@@ -198,6 +277,26 @@ namespace DrMole.Tests
 
             flow.NotifyLensInspected();
             Assert.AreEqual(GuideStep.Sandbox, flow.Step);
+            flow.Dispose();
+        }
+
+        [Test]
+        public void Begin_StartsIntroOrFreePlay_AndSuspendWaits()
+        {
+            var editor = new GraphEditor();
+            var flow = new GuideFlow(editor, TestGraphs.Samples(), new CompoundCatalog(new[] { TestGraphs.WaterCompound() }), "water");
+            var steps = new List<GuideStep>();
+            flow.GuidanceStepChanged += steps.Add;
+
+            flow.Begin(intro: true);
+            Assert.AreEqual(GuideStep.TakeAtom, flow.Step);
+            flow.Suspend();
+            Assert.AreEqual(GuideStep.PlaceBench, flow.Step, "Start screen: the lab waits");
+            flow.Begin(intro: false);
+            Assert.AreEqual(GuideStep.Sandbox, flow.Step);
+            flow.Replay();
+            Assert.AreEqual(GuideStep.TakeAtom, flow.Step, "Replay after Begin skips placement");
+            CollectionAssert.AreEqual(new[] { GuideStep.TakeAtom, GuideStep.PlaceBench, GuideStep.Sandbox, GuideStep.TakeAtom }, steps);
             flow.Dispose();
         }
 

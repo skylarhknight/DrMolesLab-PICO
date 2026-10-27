@@ -32,9 +32,9 @@ namespace DrMole.Presentation
         bool _samplesChanged;
         bool _restoring;
 
-        public static DiscoveryCabinet Create(LabContext ctx, Transform bench, Vector3 localPos, MatterMaker maker, ComparisonStand stand)
+        public static DiscoveryCabinet Create(LabContext ctx, Transform parent, MatterMaker maker, ComparisonStand stand)
         {
-            var go = Shapes.Empty("Discovery Cabinet", bench, localPos);
+            var go = Shapes.Empty("Discovery Cabinet", parent);
             var cabinet = go.AddComponent<DiscoveryCabinet>();
             cabinet._ctx = ctx;
             cabinet._maker = maker;
@@ -128,6 +128,9 @@ namespace DrMole.Presentation
             return true;
         }
 
+        // Lab session autosave: the current experiment in discovery form.
+        public DiscoveryRecord Capture() => BuildRecord();
+
         DiscoveryRecord BuildRecord()
         {
             var ws = _ctx.Editor.Current;
@@ -136,7 +139,7 @@ namespace DrMole.Presentation
                 CreatedUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture),
                 Workspace = DiscoveryService.ToRecord(ws, id =>
                 {
-                    var p = _ctx.Workspace.BenchPose(id);
+                    var p = _ctx.Workspace.FramePose(id);
                     return (p.x, p.y, p.z);
                 }),
             };
@@ -168,7 +171,8 @@ namespace DrMole.Presentation
         static string Observe(SampleSnapshot sample, CompoundDefinition compound, BehaviorProfile profile)
         {
             string phase = sample.BehaviorState.Phase == Phase.Liquid ? "liquid"
-                : sample.BehaviorState.Phase == Phase.Boiling ? "boiling" : "gas";
+                : sample.BehaviorState.Phase == Phase.Boiling ? "boiling"
+                : sample.BehaviorState.Phase == Phase.Solid ? "solid" : "gas";
             string fact = profile?.FindFact(profile.Adjustable ? "molecules-intact" : "normal-boiling-point")?.Text ?? "";
             return $"{compound.DisplayName} at {sample.Conditions.TemperatureC:0.0} °C: {phase}. {fact}";
         }
@@ -224,10 +228,19 @@ namespace DrMole.Presentation
             return false;
         }
 
-        // Validated session transaction: samples are rebuilt first, then the workspace is replaced in one
-        // revision; if either fails, the current bench stays as it was.
         void Restore(DiscoveryRecord entry)
         {
+            if (TryRestore(entry, out var detail))
+                Say($"Opened: {entry.Title}.\n<size=80%>{entry.Observation}</size>");
+            else
+                Say("Could not open this discovery: " + detail);
+        }
+
+        // Validated session transaction: samples are rebuilt first, then the workspace is replaced in one
+        // revision; if either fails, the current bench stays as it was. Also used by Load Lab.
+        public bool TryRestore(DiscoveryRecord entry, out string detail)
+        {
+            detail = null;
             _ctx.Gate.InvalidateSpace();
             _restoring = true;
             var made = new List<(SampleStation station, string id)>();
@@ -241,8 +254,9 @@ namespace DrMole.Presentation
                         created = _ctx.Samples.SetTemperature(created.Sample.Id, record.TemperatureK);
                     if (!created.Ok)
                     {
-                        Abort(made, created.Detail);
-                        return;
+                        Abort(made);
+                        detail = created.Detail;
+                        return false;
                     }
                     made.Add((record.Station, created.Sample.Id));
                 }
@@ -251,12 +265,13 @@ namespace DrMole.Presentation
                 var restored = _ctx.Editor.Apply(new GraphCommand.Restore(graph), _ctx.Editor.Current.Revision);
                 if (!restored.Ok)
                 {
-                    Abort(made, restored.Detail);
-                    return;
+                    Abort(made);
+                    detail = restored.Detail;
+                    return false;
                 }
-                var bench = transform.parent;
+                var frame = _ctx.Toolkit.Frame;
                 foreach (var atom in entry.Workspace.Atoms)
-                    _ctx.Workspace.SetPose(restored.IdMap[atom.Id], bench.TransformPoint(new Vector3((float)atom.X, (float)atom.Y, (float)atom.Z)));
+                    _ctx.Workspace.SetPose(restored.IdMap[atom.Id], frame.TransformPoint(new Vector3((float)atom.X, (float)atom.Y, (float)atom.Z)));
 
                 string chamber = null, standA = null, standB = null;
                 foreach (var (station, id) in made)
@@ -265,6 +280,9 @@ namespace DrMole.Presentation
                     else if (station == SampleStation.StandA) standA = id;
                     else standB = id;
                 }
+                // Restored samples need their stations out.
+                if (chamber != null) _ctx.Toolkit.Ensure(ToolId.ThermalChamber);
+                if (standA != null || standB != null) _ctx.Toolkit.Ensure(ToolId.ComparisonStand);
                 _maker.Adopt(chamber);
                 _stand.Adopt(0, standA);
                 _stand.Adopt(1, standB);
@@ -274,13 +292,31 @@ namespace DrMole.Presentation
                 _restoring = false;
             }
             MarkClean();
-            Say($"Opened: {entry.Title}.\n<size=80%>{entry.Observation}</size>");
+            return true;
         }
 
-        void Abort(List<(SampleStation station, string id)> made, string detail)
+        // Start screen: an empty lab with no samples and nothing unsaved.
+        public void Clear()
+        {
+            _restoring = true;
+            try
+            {
+                _maker.Adopt(null);
+                _stand.Adopt(0, null);
+                _stand.Adopt(1, null);
+                foreach (var sample in new List<SampleSnapshot>(_ctx.Samples.Samples)) _ctx.Samples.Remove(sample.Id);
+            }
+            finally
+            {
+                _restoring = false;
+            }
+            _prompt.SetActive(false);
+            MarkClean();
+        }
+
+        void Abort(List<(SampleStation station, string id)> made)
         {
             foreach (var (_, id) in made) _ctx.Samples.Remove(id);
-            Say("Could not open this discovery: " + detail);
         }
 
         // ---------- Cards ----------
@@ -381,7 +417,7 @@ namespace DrMole.Presentation
             if (pulled) Pulled?.Invoke(this);
         }
 
-        // Cards follow the cabinet when the bench moves or mirrors, and never stay lost.
+        // Cards follow the cabinet when it is carried, and never stay lost.
         void LateUpdate()
         {
             if (!_grab.isSelected) Snap();

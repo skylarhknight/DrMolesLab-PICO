@@ -125,4 +125,28 @@ namespace DrMole.Application
 
         static float Clamp(float value, float limit) => value < -limit ? -limit : value > limit ? limit : value;
     }
+
+    // Decides whether a released tool comes to rest on a work surface (bench top or detected table).
+    // The tool's base point must lie over the rectangle, Inset inside its edges, and within the
+    // height band around the surface; otherwise the tool keeps floating where it was let go.
+    public static class SurfaceSnap
+    {
+        public const float Inset = 0.03f;
+        public const float MaxBelow = 0.05f;
+        public const float MaxAbove = 0.25f;
+
+        public static bool TryRest(SurfacePlane surface, float baseX, float baseY, float baseZ, out float restY)
+        {
+            restY = surface.CenterY;
+            if (!surface.FacesUp) return false;
+            float dy = baseY - surface.CenterY;
+            if (dy < -MaxBelow || dy > MaxAbove) return false;
+            float dx = baseX - surface.CenterX, dz = baseZ - surface.CenterZ;
+            float u = dx * surface.AxisX + dz * surface.AxisZ;
+            float v = dx * -surface.AxisZ + dz * surface.AxisX;
+            float limitU = Math.Max(0f, surface.HalfWidth - Inset);
+            float limitV = Math.Max(0f, surface.HalfDepth - Inset);
+            return Math.Abs(u) <= limitU && Math.Abs(v) <= limitV;
+        }
+    }
 }

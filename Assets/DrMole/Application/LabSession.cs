@@ -1,0 +1,32 @@
+using System.Collections.Generic;
+
+namespace DrMole.Application
+{
+    // Where a tool was in the lab: meters and yaw (degrees) relative to the workspace frame.
+    public sealed class ToolPlacementRecord
+    {
+        public string Tool;
+        public double X, Y, Z, Yaw;
+    }
+
+    // The auto-saved lab that Load Lab resumes (docs/CONTRACTS <persistence_v1>): the experiment in the
+    // same shape as a discovery (validated the same way) plus which tools were out and where.
+    public sealed class LabSessionRecord
+    {
+        // 2: bond orders in the saved workspace (same change as DiscoveryFile schema 2).
+        public const int CurrentSchemaVersion = 2;
+        public const string ExperimentId = "session";
+
+        public string SavedUtc;
+        public DiscoveryRecord Experiment = new DiscoveryRecord { Id = ExperimentId };
+        public List<ToolPlacementRecord> Tools = new List<ToolPlacementRecord>();
+    }
+
+    // StorageAdapter for the lab session: one slot, replaced atomically on every save.
+    public interface ILabSessionStore
+    {
+        bool Exists { get; }
+        StoreStatus Read(out LabSessionRecord session, out string detail);
+        bool Write(LabSessionRecord session, out string detail);
+    }
+}

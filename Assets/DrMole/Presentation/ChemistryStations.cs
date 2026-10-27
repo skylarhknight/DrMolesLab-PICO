@@ -29,10 +29,12 @@ namespace DrMole.Presentation
         // The sample this station made; other stations' samples are never touched here.
         public string SampleId { get; private set; }
         public event Action<string> SampleMade;
+        // Appended after a sample is made, e.g. where to find the chamber when it is put away.
+        public Func<string> AfterMakeHint { get; set; }
 
-        public static MatterMaker Create(LabContext ctx, Transform bench, Vector3 localPos)
+        public static MatterMaker Create(LabContext ctx, Transform parent)
         {
-            var go = Shapes.Empty("Matter Maker", bench, localPos);
+            var go = Shapes.Empty("Matter Maker", parent);
             var maker = go.AddComponent<MatterMaker>();
             maker._ctx = ctx;
             var pad = Shapes.Primitive(PrimitiveType.Cylinder, "Pad", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.14f, 0.005f, 0.14f), ctx.Theme.enamel, keepCollider: true);
@@ -78,7 +80,7 @@ namespace DrMole.Presentation
                 var profile = _ctx.Content.Profile(recognition.Compound.BehaviorProfileId);
                 if (profile != null && !profile.Adjustable)
                 {
-                    Say($"{recognition.Compound.DisplayName} is a comparison structure: its sample is made at the comparison stand.");
+                    Say(ReferenceSummary(recognition.Compound, profile));
                     return;
                 }
             }
@@ -94,7 +96,41 @@ namespace DrMole.Presentation
             // One chamber: the new sample replaces this station's older one. The model stays editable on the pad.
             Adopt(result.Sample.Id);
             var compound = _ctx.Content.Catalog.Find(result.Sample.CompoundId);
-            Say($"Made a {compound.DisplayName.ToLowerInvariant()} sample from your model.\n<size=70%>A model-to-sample step, not real synthesis.</size>");
+            var hint = AfterMakeHint?.Invoke();
+            Say($"Made a {compound.DisplayName.ToLowerInvariant()} sample from your model." +
+                (string.IsNullOrEmpty(hint) ? "" : " " + hint) +
+                "\n<size=70%>A model-to-sample step, not real synthesis.</size>");
+        }
+
+        // Reference-phase compounds are identified with their sourced phase at the reference condition.
+        static string ReferenceSummary(CompoundDefinition compound, BehaviorProfile profile)
+        {
+            var text = $"You built {compound.DisplayName.ToLowerInvariant()}.";
+            Phase phase = Phase.Vapor;
+            foreach (var conditions in profile.Presets.Values)
+            {
+                phase = profile.Evaluate(conditions).Phase;
+                text += $" At {conditions.TemperatureC:0} °C and {conditions.PressurePa / 1000:0.###} kPa it is a {PhaseName(phase)}.";
+                break;
+            }
+            // The fact that decides the phase: melting point for solids (CHEM09), else boiling or sublimation point.
+            var fact = phase == Phase.Solid ? profile.FindFact("melting-point")
+                : profile.FindFact("normal-boiling-point") ?? profile.FindFact("sublimation-point");
+            if (fact != null) text += $"\n<size=70%>{fact.Text} Source {fact.SourceRef}. The chamber heats water only.</size>";
+            if (compound.Conformer.IsIllustration)
+                text += "\n<size=70%>Ionic solid: ions in a lattice, not separate molecules. This model is one formula unit.</size>";
+            return text;
+        }
+
+        public static string PhaseName(Phase phase)
+        {
+            switch (phase)
+            {
+                case Phase.Solid: return "solid";
+                case Phase.Liquid: return "liquid";
+                case Phase.Boiling: return "boiling liquid";
+                default: return "gas";
+            }
         }
 
         // Takes ownership of a sample (newly made or restored from a discovery) and shows it in the chamber.
@@ -125,9 +161,9 @@ namespace DrMole.Presentation
         public Vector3 Center => transform.position + transform.up * (Height / 2f);
         public SampleSnapshot Sample => _ctx.Samples.Find(_sampleId);
 
-        public static ThermalChamber Create(LabContext ctx, Transform bench, Vector3 localPos, Vector3 dialLocalPos)
+        public static ThermalChamber Create(LabContext ctx, Transform parent)
         {
-            var go = Shapes.Empty("Thermal Chamber", bench, localPos);
+            var go = Shapes.Empty("Thermal Chamber", parent);
             var chamber = go.AddComponent<ThermalChamber>();
             chamber._ctx = ctx;
             Shapes.Primitive(PrimitiveType.Cylinder, "Base", go.transform, new Vector3(0, 0.006f, 0), new Vector3(Radius * 2.4f, 0.006f, Radius * 2.4f), ctx.Theme.trim);
@@ -140,7 +176,8 @@ namespace DrMole.Presentation
             chamber.Field = MoleculeField.Create(ctx, go.transform, chamber);
             chamber._readout = Shapes.Label("Readout", go.transform, new Vector3(0, Height + 0.07f, 0), "", 0.085f, 0.24f);
 
-            var dialGo = Shapes.Empty("Dial Mount", bench, dialLocalPos);
+            // The dial travels with the chamber, in front of it.
+            var dialGo = Shapes.Empty("Dial Mount", go.transform, new Vector3(0, 0.07f, -0.13f));
             chamber._dial = TemperatureDial.Create(ctx, dialGo.transform);
             chamber._dial.ValueChanged += chamber.OnDial;
 

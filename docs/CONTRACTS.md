@@ -25,9 +25,11 @@ Conditions        { temperatureK, pressurePa }
 SampleSnapshot    { id, compoundId, model, conditions, behaviorState, profileVersion }
 DiscoveryEntry    { schemaVersion, entryId, createdUtc, catalogVersion, modelSnapshots[],
                     sampleSnapshots[], observationKey, benchLocalPoses[] }
+                    (benchLocalPoses keeps its name; since 2026-10-25 poses are relative to the
+                    workspace frame, which is placed with the old bench pose formula)
 ```
 
-Current implementation: `element` is H/C/O and `order` is 1. These are schema/rule-set
+Current implementation: `element` is H/C/O (CHEM01) plus the CHEM06 nonmetals N, F, Si, P, S, Cl, Se, Br, I, B, appended to the enum so saved numbers keep their meaning, and `order` is 1. These are schema/rule-set
 constraints of existing code, not the release catalog ceiling. F02/F03/F07/F11 require explicit
 versioned extensions for selected elements, bond orders, charge and stereochemical identity.
 Preserve CHEM01 for legacy models; never reinterpret existing saves under new rules silently.
@@ -58,7 +60,7 @@ contracts; current operations below are not an exhaustive ceiling on supported f
 
 <mutation_rules>
 GraphEditor rejects self-bonds, duplicate bonds, missing endpoints, and edits beyond the
-model's verified rule set. Existing H/C/O graphs retain CHEM01's restricted connection rules. RemoveAtom also removes incident bonds in the same transaction.
+model's verified rule set. Existing H/C/O graphs retain CHEM01's restricted connection rules; CHEM06 adds limits only for new elements. RemoveAtom also removes incident bonds in the same transaction.
 Incomplete models are allowed; structural validity is separate from catalog recognition.
 Joining preserves existing IDs. Cutting splits connectivity without destroying atoms.
 AddModel loads an in-app preset, validates its graph, and remaps IDs to avoid collisions;
@@ -138,10 +140,19 @@ INTEGRATIONS; user-facing recovery is defined in EXPERIENCE.
 </platform_contracts>
 
 <persistence_v1>
-Schema v1 (`DiscoveryFile`): `schemaVersion`, `introCompleted`, `entries[]` of `{ id, createdUtc, title,
-observation, workspace{atoms[{id, element, x, y, z}], bonds[{id, a, b}]}, samples[{station (Chamber|StandA|StandB),
+Schema v2 (`DiscoveryFile`, 2026-10-26): `schemaVersion`, `introCompleted`, `entries[]` of `{ id, createdUtc, title,
+observation, workspace{atoms[{id, element, x, y, z}], bonds[{id, a, b, order}]}, samples[{station (Chamber|StandA|StandB),
 compoundId, profileId, profileVersion, temperatureK, pressurePa, model}], sourceRefs[] }`. Positions are meters
-relative to the bench; each sample keeps its own model snapshot.
+relative to the bench; each sample keeps its own model snapshot. v2 adds bond `order` (CHEM07; ionic
+links carry the charge transferred, CHEM08) and the CHEM07/08 elements. v1 files read with every bond single;
+a file newer than v2 reports NewerVersion and is never overwritten.
+
+Lab session (`lab-session.json`, `LabSessionRecord` schema v2, same bond `order` change, F12 subset): `schemaVersion`, `savedUtc`,
+`experiment` (one entry in the discovery shape above, id `session`, validated the same way before Load Lab
+restores it) and `tools[{tool (ToolId name), x, y, z, yaw}]` relative to the workspace frame. One slot,
+auto-saved every 10 s while a lab runs, on pause/focus loss/quit and on Main menu; a write whose content
+(ignoring `savedUtc`) matches the last one is skipped. Same atomic replace and `.bak` as discoveries.
+Settings live in PlayerPrefs (`drmole.workbench`, `drmole.lefthanded`, `drmole.intro`, `drmole.volume`).
 Store versioned JSON in app-private persistent storage via the storage adapter
 [A01](SOURCES.xml). Use serializable data records compatible with the actual runtime;
 do not serialize engine objects or assume framework-specific dictionary/polymorphism support.

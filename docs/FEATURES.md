@@ -23,9 +23,9 @@ CONTRACTS; the requirements below must not be read as already implemented.
 
 | ID | Feature | Complete release behavior |
 | --- | --- | --- |
-| F01 | XR laboratory | Reachable, adjustable MR bench and a finished immersive VR laboratory. Manual placement is always available; supported surface detection, occlusion and remembered placement enhance MR with explicit recovery. PICO's existing table/digital-bench chooser remains usable. |
-| F02 | Periodic table | All 118 elements have readable sourced reference cards, search/filter and contextual explanations. Buildable elements have dispensers and verified construction rules; expand beyond the current H/C/O set as the catalog requires. Reference-only status describes actual capability, not a permanent product cap. |
-| F03 | Model construction | Join, detach, move, inspect, undo/redo, reset, load presets and compare structures with clear previews and one-handed alternatives. Extend the current single-bond model through explicit verified rule sets for catalog content; preserve existing graph and save semantics. |
+| F01 | XR laboratory | Free-floating workspace by default with an optional, adjustable MR workbench (palm-menu toggle), plus a finished immersive VR laboratory. Tools come from a Toolkit, are free-placed, and rest on the bench or detected table when released over it. Manual placement is always available; supported surface detection, occlusion and remembered placement enhance MR with explicit recovery. PICO's existing table/digital-bench chooser remains usable when the bench is on. |
+| F02 | Periodic table | All 118 elements have readable sourced reference cards, search/filter and contextual explanations. Buildable elements have dispensers and verified construction rules: 21 elements (CHEM06 nonmetals, Ge/As/Te, and Li/Na/K/Mg/Al as ions under CHEM08); expand further as the catalog requires. Reference-only status describes actual capability, not a permanent product cap. |
+| F03 | Model construction | Join, detach, move, inspect, undo/redo, reset, load presets and compare structures with clear previews and one-handed alternatives. Double and triple bonds (CHEM07: pinch a bond on a docked model) and ionic links (CHEM08) are explicit verified rule sets; extend further the same way and preserve existing graph and save semantics. |
 | F04 | Matter Maker | Generate independent samples for every supported catalog experiment from recognized models on the pad. Communicate readiness, supported conditions and failure recovery. Explain model-to-sample generation, not real synthesis. |
 | F05 | Conditions chamber | Temperature and pressure exploration with verified operating envelopes and explicit apparatus assumptions, covering solid/liquid/gas behavior where the authored profile supports it. Water is the introduction; additional substances have meaningful controls and reversible demonstrations. |
 | F06 | Why Lens | Comfortable stereo inspection, dock/pluck/return, molecular motion, structure and clearly distinguished intermolecular interactions. Layered polarity/electron explanations are available for verified content; legends explain scale and abstraction. |
@@ -39,7 +39,7 @@ CONTRACTS; the requirements below must not be read as already implemented.
 | F14 | Audio and feedback | Spatial action feedback, ambience, character voice and supported controller haptics; independent volume controls, mute and captions. Required information remains available without audio or haptics. |
 | F15 | Accessibility and settings | Seated/standing use, handedness, one-handed operation, reach/height controls, text/caption sizing, non-color cues, reduced motion, audio settings and discoverable help. Hands complete every essential flow; controllers are a fully usable alternate input path. |
 | F16 | Session reliability | Clean startup, loading, pause/resume, mode transitions, focus/recenter/tracking recovery, save migration, low-storage handling and safe exit. Failures preserve committed work and give actionable recovery. |
-| F17 | Spatial integration | Surface-aware MR placement, supported depth occlusion and persistent placement with permissions, reset/forget and stale-room recovery. Capability absence uses manual placement and readable rendering; no vendor service becomes a shared startup dependency. |
+| F17 | Spatial integration | Surface-aware MR placement (bench and tool resting on detected tables), supported depth occlusion and persistent placement of the bench and tool layout with permissions, reset/forget and stale-room recovery. Capability absence uses manual placement and readable rendering; no vendor service becomes a shared startup dependency. |
 | F18 | Release and support | Tested PICO and Quest packages, target-specific performance/comfort evidence, signed install/update paths, credits/licenses, privacy/help information, accurate distribution metadata and a reproducible release checklist. |
 </features>
 
@@ -70,6 +70,30 @@ CHEM05: Keep intramolecular bonds visually distinct from intermolecular attracti
 present an incomplete structure as an explosion trigger. All property values, geometry,
 units, conditions, and teaching claims require provenance and verification against reliable
 sources (CONTRACTS `<content_verification>`).
+
+CHEM06: Covalent-nonmetal rule set (2026-10-25). Adds N, P, B = 3; S, Se = 2; F, Cl, Br, I = 1;
+Si = 4 connections to the CHEM01 neutral, explicit-hydrogen, single-bond model, from the bonds
+needed to complete an octet and electron-deficient BF3 [S21]. H/C/O limits are unchanged, so
+CHEM01 graphs and saves read identically. Expanded octets (PCl5, SF6), multiple bonds, charge and
+other elements stay outside it. The catalog adds one hydride or halide per new element plus
+bromine and carbon tetrachloride, each with a reference-phase profile at 25 °C and 101325 Pa.
+
+CHEM07: Multiple bonds (2026-10-26). A covalent bond has order 1, 2 or 3 and uses that many of each
+atom's CHEM01/06 connections, so H and halogens stay single. Recognition matches bond order as part of
+labeled connectivity. Charge, formal-charge species (CO, SO2), aromaticity/resonance claims and expanded
+octets stay outside it. Ge, As, Te join with their groups' limits (4, 3, 2).
+
+CHEM08: Ionic formula units (2026-10-26). Li, Na, K give 1 electron, Mg 2, Al 3, and link only to
+anion formers (H as hydride, F, Cl, Br, I; O, S, Se, Te; N). A metal link is ionic; its order is the
+charge transferred, set automatically on joining (Mg + O gives 2) and not changed by a pinch. Metal-metal
+links and metals with C, Si, Ge, B, P or As are not modeled. Ionic solids have no molecules: a catalog
+entry is one formula unit whose connectivity is forced by the charges, recognized like any graph, with an
+authored layout marked `illustration` instead of a measured conformer, and labeled as such.
+
+CHEM09: Solid reference phase (2026-10-26). A reference-phase profile is solid when its sourced melting
+point is above the reference temperature; otherwise liquid or gas by its boiling or sublimation point.
+The melting point must lie below that transition (loader-enforced). Solids are reference-only; the
+chamber still heats water only.
 </chemistry_invariants>
 
 <scope_boundary>

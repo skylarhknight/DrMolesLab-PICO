@@ -16,7 +16,11 @@ namespace DrMole.Domain
     // Geometry for display. Positions are keyed by catalog atom id; Unit is explicit (e.g. "angstrom").
     public sealed class Conformer
     {
+        // CHEM08: ionic formula units carry an authored arrangement in angstrom-like units, not a measured geometry.
+        public const string IllustrationUnit = "illustration";
+
         public string Unit { get; }
+        public bool IsIllustration => Unit == IllustrationUnit;
         public IReadOnlyDictionary<string, Vec3> Positions { get; }
 
         public Conformer(string unit, IDictionary<string, Vec3> positions)
@@ -76,7 +80,8 @@ namespace DrMole.Domain
         }
     }
 
-    // CHEM02: recognition by labeled connectivity, never formula alone.
+    // CHEM02: recognition by labeled connectivity (elements, bonds and bond orders), never formula alone.
+    // CHEM08 ionic formula units are matched the same way: every catalog ionic unit has one connectivity.
     public sealed class CompoundCatalog
     {
         readonly List<CompoundDefinition> _compounds;
@@ -154,9 +159,10 @@ namespace DrMole.Domain
         {
             foreach (var pair in map)
             {
-                bool bondedFrom = from.FindBondBetween(a, pair.Key) != null;
-                bool bondedTo = to.FindBondBetween(b, pair.Value) != null;
-                if (bondedFrom != bondedTo) return false;
+                // CHEM07: bond order is part of the labeled connectivity (0 = not bonded).
+                int orderFrom = from.FindBondBetween(a, pair.Key)?.Order ?? 0;
+                int orderTo = to.FindBondBetween(b, pair.Value)?.Order ?? 0;
+                if (orderFrom != orderTo) return false;
             }
             return true;
         }

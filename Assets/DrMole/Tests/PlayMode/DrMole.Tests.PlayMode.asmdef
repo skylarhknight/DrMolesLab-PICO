@@ -1,0 +1,17 @@
+{
+    "name": "DrMole.Tests.PlayMode",
+    "rootNamespace": "DrMole.Tests",
+    "references": [
+        "DrMole.Domain",
+        "DrMole.Application",
+        "DrMole.Interaction",
+        "DrMole.Content",
+        "DrMole.Presentation",
+        "DrMole.App",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.TextMeshPro"
+    ],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

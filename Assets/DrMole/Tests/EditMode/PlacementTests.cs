@@ -81,4 +81,58 @@ namespace DrMole.Tests
             Assert.AreEqual("near", pick.Plane.Id);
         }
     }
+
+    // Tools released over a work surface rest on it; elsewhere they float.
+    public class SurfaceSnapTests
+    {
+        // 0.9 x 0.5 m bench top at y 0.75 centered on the origin, width along +X.
+        static SurfacePlane Top(float axisX = 1f, float axisZ = 0f, bool facesUp = true) =>
+            new SurfacePlane("bench", 0f, 0.75f, 0f, axisX, axisZ, 0.45f, 0.25f, facesUp, SurfaceKind.Other);
+
+        [Test]
+        public void OverSurface_RestsOnTop()
+        {
+            Assert.IsTrue(SurfaceSnap.TryRest(Top(), 0.1f, 0.9f, -0.1f, out var y));
+            Assert.AreEqual(0.75f, y, 1e-5f);
+        }
+
+        [Test]
+        public void OutsideRectangle_Floats()
+        {
+            Assert.IsFalse(SurfaceSnap.TryRest(Top(), 0.6f, 0.8f, 0f, out _));
+            Assert.IsFalse(SurfaceSnap.TryRest(Top(), 0f, 0.8f, 0.3f, out _));
+        }
+
+        [Test]
+        public void InsetEdge_Floats()
+        {
+            float edge = 0.45f - SurfaceSnap.Inset;
+            Assert.IsTrue(SurfaceSnap.TryRest(Top(), edge - 0.001f, 0.8f, 0f, out _));
+            Assert.IsFalse(SurfaceSnap.TryRest(Top(), edge + 0.001f, 0.8f, 0f, out _));
+        }
+
+        [Test]
+        public void HeightBand()
+        {
+            Assert.IsTrue(SurfaceSnap.TryRest(Top(), 0f, 0.75f + SurfaceSnap.MaxAbove - 0.001f, 0f, out _));
+            Assert.IsFalse(SurfaceSnap.TryRest(Top(), 0f, 0.75f + SurfaceSnap.MaxAbove + 0.01f, 0f, out _), "held high above floats");
+            Assert.IsTrue(SurfaceSnap.TryRest(Top(), 0f, 0.75f - SurfaceSnap.MaxBelow + 0.001f, 0f, out _));
+            Assert.IsFalse(SurfaceSnap.TryRest(Top(), 0f, 0.6f, 0f, out _), "under the surface floats");
+        }
+
+        [Test]
+        public void RotatedSurface_UsesItsAxes()
+        {
+            // Width now runs along +Z: a point 0.4 m along Z is inside, 0.4 m along X is not.
+            var turned = Top(0f, 1f);
+            Assert.IsTrue(SurfaceSnap.TryRest(turned, 0f, 0.8f, 0.4f, out _));
+            Assert.IsFalse(SurfaceSnap.TryRest(turned, 0.4f, 0.8f, 0f, out _));
+        }
+
+        [Test]
+        public void DownwardSurface_Floats()
+        {
+            Assert.IsFalse(SurfaceSnap.TryRest(Top(facesUp: false), 0f, 0.8f, 0f, out _));
+        }
+    }
 }

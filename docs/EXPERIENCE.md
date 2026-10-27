@@ -8,10 +8,17 @@ vendor-specific gesture. Preserve the same interaction vocabulary on PICO and Qu
 </summary>
 
 <layout>
-Foreground: periodic table with active element dispensers and construction cradle. Center: model/workspace.
-Side within easy reach: sample chamber and dockable lens. Back: compact reference table
-and discovery shelf. Mirror the arrangement for handedness; allow bench height/orientation
-adjustment. Page reference content rather than surrounding the user with targets.
+The workspace is free-floating by default: a workspace frame in front of the user at working
+height, the guide panel, and only the tools in use. Tools (periodic table, construction cradle,
+Matter Maker, thermal chamber, Why Lens, comparison stand, Discovery Cabinet, recovery tray, guide)
+come from the Toolkit on the palm menu, one of each; during the introduction each step's tool
+appears at its default slot (foreground: periodic table and cradle; center: workspace; side:
+chamber and lens; back: discovery shelf). Every tool is carried by its grip bar, stays upright,
+faces the user when let go and can float anywhere. The workbench is optional (palm menu, remembered):
+released over a confirmed digital bench or detected table, a tool rests on the surface and rides
+along when the bench moves; lifted away it floats again. Turning the bench on or off moves nothing.
+Handedness mirrors the default slots and menu hand. Page reference content rather than surrounding
+the user with targets.
 
 Use detected bounds only when available; keep targets comfortably sized. Manual placement
 is a first-class path, not an error screen. With passthrough active, keep targets above the
@@ -27,14 +34,15 @@ locomotion must respect system boundaries and reduced-motion settings.
 
 | Intent | Action and commitment | Feedback/recovery |
 | --- | --- | --- |
-| Take atom | Grab a buildable periodic-table tile and pull (currently H/C/O); the atom appears in the hand only while pulled; dispense once per completed take. | Socket replenishes; cancel returns the preview without duplicating atoms. |
+| Take atom | Pinch (or grab) a buildable periodic-table tile and pull, up close or along the hand ray; the atom appears in the hand only while pulled; dispense once per completed take. | Socket replenishes; cancel returns the preview without duplicating atoms. |
 | Inspect element | Point a ray at any periodic-table tile or bring a fingertip near it. | Tooltip card; hides shortly after the hand leaves. Non-buildable elements say "Reference only". |
 | Explain object | Ray hover or fingertip within ~6 cm of a station (ray only on work surfaces: cradle, Matter Maker pad). | Tooltip with name, how to use it, and live status; results flash briefly. Keep persistent text for essential conditions, safety/recovery and accessibility when needed; avoid visual clutter. |
-| Lab actions | Turn the menu palm (left by default, right when sides are swapped) toward the face; controllers press the menu button or turn the controller palm side up; the bench-corner Menu button opens it with any input (runtimes without hand joints, e.g. PICO Emulator). | Preserve Undo, Reset, Undock, Load comparison, Save discovery, Skip/Replay intro, Move bench and Swap sides. Add Redo, experiment library, collection, mode, settings and help in legible groups rather than an overcrowded palm panel. Entries that do not apply are hidden. |
+| Lab actions | Turn the menu palm (left by default, right when sides are swapped) toward the face; controllers press the menu button or turn the controller palm side up; the bench-corner Menu button opens it with any input (runtimes without hand joints, e.g. PICO Emulator). | Preserve Toolkit, Workbench on/off, Undo, Reset, Undock, Load comparison, Save discovery, Skip/Replay intro, Move bench, Swap hands and Main menu. Add Redo, experiment library, collection, mode, settings and help in legible groups rather than an overcrowded palm panel. Entries that do not apply are hidden. |
 | Make sample | Rest a model on the Matter Maker pad for 0.75 s. | Made once per edit; incomplete models only update the tooltip; other failures flash. |
-| Join | Bring valid connection sites together; release to commit the preview. | Magnetism plus ghost bond; no bonding from incidental contact. |
-| Move | One-hand grab moves the connected model as a unit. | Topology never changes from movement alone. |
-| Detach | Dock-and-pull baseline. Optional two-hand separation only when one bond is unambiguously targeted. | Preview highlights the exact bond; retreat cancels. No force measurement claim. |
+| Join | Bring valid connection sites together; release to commit the preview. | Dashed cyan ghost connector while a valid join is in range; release grows the solid connector with a soft spatial tone. No bonding from incidental contact. |
+| Move | One-hand grab moves the connected model as a unit. | A cyan outline identifies the entire held component without replacing element colors. Topology never changes from movement alone. |
+| Change bond | Dock a model on the cradle and pinch a bond: single → double → triple → single, skipping orders either atom has no room for (CHEM07). Ionic links (metal to nonmetal, CHEM08) are set by their charges and do not change. | Double and triple bonds draw as two or three parallel sticks; ionic links as a dotted line, and linked ions show their charge (Na⁺, Mg²⁺, Cl⁻, O²⁻). The same forming beat as a join plays. Undo restores the previous order. |
+| Detach | Dock-and-pull baseline. Optional two-hand separation only when one bond is unambiguously targeted. | The exact connector turns red and gently pulses beyond the pull threshold; retreat cancels. Successful release splits/recoils the connector with a short pop. No force or bond-energy measurement claim. |
 | Control conditions | Grab/turn large constrained temperature/pressure controls where the profile supports them. | Visible units, setting, affected sample, supported range and apparatus assumptions; reset to reference conditions. |
 | Inspect sample | Move or dock lens; pinch highlighted representative molecule. | Enlarged copy stays tethered and read-only; return removes the copy. |
 | Save/open | Palm menu Save discovery puts a specimen card in the cabinet; take a saved card to restore. | Clear save confirmation; restoring offers to preserve unsaved work. |
@@ -92,6 +100,10 @@ animation mark successful actions; effects never obscure a target or imply hand 
 </visual_direction>
 
 <complete_journey>
+Implemented start screen (2026-10-25): "Dr. Mole's Lab" with New Lab (intro per Settings; asks before
+replacing a saved lab), Load Lab (shown only when an auto-saved lab exists, with its time) and Settings
+(workbench, menu hand, guided intro, sound volume). Palm menu Main menu saves the lab and returns here.
+
 First launch: introduce Dr. Mole, establish readable text/captions and comfortable reach,
 choose MR or VR, explain only the permissions needed for that mode, then enter the replayable
 five-minute introduction. Do not front-load a wall of settings or permission prompts.
@@ -121,3 +133,21 @@ stable docked alternative to palm interaction. Keep confirmation prompts for mea
 of work, contextual help for ordinary actions, and recovery messages readable until resolved.
 Verify these requirements through T6, T8 and T11-T14, not screenshots alone.
 </polish_acceptance>
+
+<molecule_feedback>
+F03 interaction feedback (2026-10-25): valid join previews use separated cyan dashes. A held
+connected component has a camera-facing cyan outline; dock-and-pull selection marks that
+component too. Stretching beyond the existing 6 cm detach threshold changes the selected
+connector to red with a subtle thickness pulse; retreat below 3 cm cancels. Release commits
+through PreviewGate, then a successful join grows the connector over 0.24 s with a soft tone;
+a successful detach splits and retracts two connector halves over 0.32 s with a short pop.
+The distances are gesture tuning values, not physical bond-strength measurements.
+
+Effects are cosmetic, shared across supported elements/compounds and both target adapters.
+Rejected, stale, cancelled or tracking-interrupted edits must not emit success effects or
+sounds. Never change atom inventory, sample identity or chemistry from animation timing.
+Preserve the dock-and-pull workflow; this feedback does not add force-driven bond breaking.
+Use a bounded effect/audio pool and existing shipped shaders. Sounds respect the normal
+Unity listener mute/volume state. Device stereo visibility, levels and comfort remain T2/T6
+checks on both PICO and Quest.
+</molecule_feedback>

@@ -25,6 +25,9 @@ namespace DrMole.Presentation
         float _palmUpSince = -1f;
         float _palmDownSince = -1f;
         bool _palmOpen;
+        // After an action the palm must turn away before it opens the menu again, so a menu that pops
+        // back under a still-raised palm cannot catch the next press meant for the panel it opened.
+        bool _palmRearm;
         bool _controllerOpen;
         bool _toggleOpen;
         Transform _toggle;
@@ -59,6 +62,7 @@ namespace DrMole.Presentation
                 Debug.Log("[DrMole] Hand menu: " + label);
                 action();
                 Close();
+                _palmRearm = true;
             };
             _entries.Add(new Entry { Button = button, Visible = visible });
         }
@@ -137,6 +141,7 @@ namespace DrMole.Presentation
                     _nextLog = Time.unscaledTime + LogInterval;
                     Debug.Log($"[DrMole] Hand menu palm: not found ({HandPoses.Describe()})");
                 }
+                _palmRearm = false;
                 Hide();
                 return;
             }
@@ -147,7 +152,12 @@ namespace DrMole.Presentation
                 _nextLog = now + LogInterval;
                 Debug.Log($"[DrMole] Hand menu palm: {HandPoses.Describe()} {(left ? "left" : "right")} dot={dot:0.00} open={_palmOpen}");
             }
-            if (!_palmOpen)
+            if (!_palmOpen && _palmRearm)
+            {
+                if (dot < CloseDot) _palmRearm = false;
+                _palmUpSince = -1f;
+            }
+            else if (!_palmOpen)
             {
                 if (dot > OpenDot)
                 {

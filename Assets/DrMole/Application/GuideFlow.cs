@@ -60,6 +60,16 @@ namespace DrMole.Application
             MoveTo(_discoveries != null && _discoveries.IntroCompleted ? GuideStep.Sandbox : GuideStep.TakeAtom);
         }
 
+        // Start screen New Lab / Load Lab: the introduction from its first step, or free play.
+        public void Begin(bool intro)
+        {
+            _benchPlaced = true;
+            MoveTo(intro ? GuideStep.TakeAtom : GuideStep.Sandbox);
+        }
+
+        // Back to the start screen: the lab waits (PlaceBench) until it is begun again.
+        public void Suspend() => MoveTo(GuideStep.PlaceBench);
+
         public void NotifyLensInspected()
         {
             if (Step == GuideStep.InspectLens) MoveTo(_comparisonIds.Length > 0 ? GuideStep.Compare : AfterCompare);

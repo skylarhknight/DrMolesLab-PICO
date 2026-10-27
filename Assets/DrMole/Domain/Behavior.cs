@@ -50,7 +50,8 @@ namespace DrMole.Domain
         }
     }
 
-    public enum Phase { Liquid, Boiling, Vapor }
+    // Append only: discovery entries store the numeric value.
+    public enum Phase { Liquid, Boiling, Vapor, Solid }
 
     public sealed class BehaviorState
     {
@@ -82,6 +83,8 @@ namespace DrMole.Domain
         public double PressurePa { get; }
         public double TransitionTemperatureK { get; }
         public double TransitionBandK { get; }
+        // Reference-phase only (CHEM09): the sourced melting point, or NaN when the profile has none.
+        public double MeltingTemperatureK { get; }
         public IReadOnlyDictionary<string, Conditions> Presets { get; }
         public IReadOnlyList<Fact> Facts { get; }
         public IReadOnlyList<string> SourceRefs { get; }
@@ -108,6 +111,7 @@ namespace DrMole.Domain
             TransitionBandK = transitionBandK;
             Presets = new Dictionary<string, Conditions>(presets);
             Facts = facts ?? Array.Empty<Fact>();
+            MeltingTemperatureK = FindFact("melting-point")?.Value ?? double.NaN;
             SourceRefs = sourceRefs ?? Array.Empty<string>();
             ReviewState = reviewState;
             Verification = verification;
@@ -126,7 +130,12 @@ namespace DrMole.Domain
         {
             double t = c.TemperatureK;
             if (Kind == ReferencePhaseKind)
+            {
+                // CHEM09: solid below the sourced melting point. Sublimers (CO2) have no melting point at 1 atm.
+                if (!double.IsNaN(MeltingTemperatureK) && t < MeltingTemperatureK)
+                    return new BehaviorState(Phase.Solid, evaporating: false);
                 return new BehaviorState(t < TransitionTemperatureK ? Phase.Liquid : Phase.Vapor, evaporating: false);
+            }
             if (t < TransitionTemperatureK - TransitionBandK) return new BehaviorState(Phase.Liquid, evaporating: true);
             if (t > TransitionTemperatureK + TransitionBandK) return new BehaviorState(Phase.Vapor, evaporating: false);
             return new BehaviorState(Phase.Boiling, evaporating: true);

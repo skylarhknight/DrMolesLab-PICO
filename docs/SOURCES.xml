@@ -91,7 +91,7 @@
   </source>
   <source id="S18" checked="2026-10-20" url="https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV">
     <title>PubChem periodic table</title>
-    <use>Element cards: H 1 / 1.0080, C 6 / 12.011, O 8 / 15.999 (atomic number / atomic mass).</use>
+    <use>Element cards and periodic-table.json: H 1 / 1.0080, C 6 / 12.011, O 8 / 15.999 (atomic number / atomic mass); CHEM06 element cards copy their periodic-table.json rows.</use>
   </source>
   <source id="S19" checked="2026-10-22" url="https://cccbdb.nist.gov/exp2x.asp?casno=64175">
     <title>NIST CCCBDB: ethanol experimental geometry</title>
@@ -100,5 +100,285 @@
   <source id="S20" checked="2026-10-22" url="https://cccbdb.nist.gov/exp2x.asp?casno=115106">
     <title>NIST CCCBDB: dimethyl ether experimental geometry</title>
     <use>r_s internal coordinates (Niide and Hayashi 2003): r(C-O) 1.411, r(C-H) 1.085/1.099 Å, C-O-C 111.2°, H-C-O 107.12/111.01°, H-C-H 109.21/108.03°. The page's Cartesian block is approximate (C-H 1.096 Å, C-O-C 111.7°); the app conformer is rebuilt from the internal coordinates. Dimethyl ether conformer.</use>
+  </source>
+  <source id="S21" checked="2026-10-25" url="https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures">
+    <title>OpenStax Chemistry 2e: Lewis symbols and structures</title>
+    <use>CHEM06 connection limits: bonds needed to complete an octet (group 14 four, group 15 three, group 16 two, group 17 one single bond); BF3 has three B-F single bonds and an electron-deficient boron. Expanded octets (PCl5, SF6) exist for period 3+ elements and are outside the rule set.</use>
+  </source>
+  <source id="S22" checked="2026-10-25" url="https://pubchem.ncbi.nlm.nih.gov/compound/222#section=Boiling-Point">
+    <title>PubChem (HSDB): ammonia phase change data</title>
+    <use>CAS 7664-41-7. Boiling point: -33.35 °C at 760 mm Hg (HSDB, Merck Index); melting point: -77.7 °C (HSDB, Merck Index). Ammonia reference profile.</use>
+  </source>
+  <source id="S23" checked="2026-10-25" url="https://pubchem.ncbi.nlm.nih.gov/compound/24404#section=Boiling-Point">
+    <title>PubChem (HSDB): phosphine phase change data</title>
+    <use>CAS 7803-51-2. Boiling point: -87.75 °C (HSDB, CRC Handbook 95th ed.); melting point: -133.8 °C (HSDB, CRC Handbook 95th ed.). Phosphine reference profile.</use>
+  </source>
+  <source id="S24" checked="2026-10-25" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7783064&amp;Mask=4">
+    <title>NIST WebBook: hydrogen sulfide phase change data</title>
+    <use>CAS 7783-06-4. Boiling point: Tboil 212.87 K, TRC uncertainty 0.07 K (Goodwin 1983); melting point: Tfus 190.85 K, TRC uncertainty 1.5 K (Beckmann and Waentig 1910). Hydrogen sulfide reference profile.</use>
+  </source>
+  <source id="S25" checked="2026-10-25" url="https://pubchem.ncbi.nlm.nih.gov/compound/533#section=Boiling-Point">
+    <title>PubChem (HSDB): hydrogen selenide phase change data</title>
+    <use>CAS 7783-07-5. Boiling point: -41.3 °C (HSDB, Merck Index); melting point: -65.73 °C (HSDB, Merck Index). Hydrogen selenide reference profile.</use>
+  </source>
+  <source id="S26" checked="2026-10-25" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664393&amp;Mask=4">
+    <title>NIST WebBook: hydrogen fluoride phase change data</title>
+    <use>CAS 7664-39-3. Boiling point: Tboil 292.7 K, TRC uncertainty 0.25 K (Streng 1971); melting point: Tfus 190 K, TRC uncertainty 0.2 K (Streng 1971). Hydrogen fluoride reference profile.</use>
+  </source>
+  <source id="S27" checked="2026-10-25" url="https://pubchem.ncbi.nlm.nih.gov/compound/313#section=Boiling-Point">
+    <title>PubChem (HSDB): hydrogen chloride phase change data</title>
+    <use>CAS 7647-01-0. Boiling point: -85.05 °C at 760 mm Hg (HSDB, Merck Index); melting point: -114.22 °C (HSDB, Merck Index). Hydrogen chloride reference profile.</use>
+  </source>
+  <source id="S28" checked="2026-10-25" url="https://pubchem.ncbi.nlm.nih.gov/compound/260#section=Boiling-Point">
+    <title>PubChem (HSDB): hydrogen bromide phase change data</title>
+    <use>CAS 10035-10-6. Boiling point: -66.38 °C (HSDB, CRC Handbook 99th ed.); melting point: -86.80 °C (HSDB, CRC Handbook 99th ed.). Hydrogen bromide reference profile.</use>
+  </source>
+  <source id="S29" checked="2026-10-25" url="https://pubchem.ncbi.nlm.nih.gov/compound/24841#section=Boiling-Point">
+    <title>PubChem (HSDB): hydrogen iodide phase change data</title>
+    <use>CAS 10034-85-2. Boiling point: -35.1 °C at 760 mm Hg (HSDB, Merck Index); melting point: -50.8 °C (HSDB, Merck Index). Hydrogen iodide reference profile.</use>
+  </source>
+  <source id="S30" checked="2026-10-25" url="https://pubchem.ncbi.nlm.nih.gov/compound/23953#section=Boiling-Point">
+    <title>PubChem (HSDB): silane phase change data</title>
+    <use>CAS 7803-62-5. Boiling point: -112 °C (HSDB, Merck Index); melting point: -185 °C (HSDB, Merck Index). Silane reference profile.</use>
+  </source>
+  <source id="S31" checked="2026-10-25" url="https://pubchem.ncbi.nlm.nih.gov/compound/6356#section=Boiling-Point">
+    <title>PubChem (HSDB): boron trifluoride phase change data</title>
+    <use>CAS 7637-07-2. Boiling point: -99.9 °C (HSDB, CRC Handbook 91st ed.); melting point: -126.8 °C (HSDB, CRC Handbook 91st ed.). Boron trifluoride reference profile.</use>
+  </source>
+  <source id="S32" checked="2026-10-25" url="https://pubchem.ncbi.nlm.nih.gov/compound/24408#section=Boiling-Point">
+    <title>PubChem (HSDB): bromine phase change data</title>
+    <use>CAS 7726-95-6. Boiling point: 58.8 °C (HSDB, CRC Handbook 94th ed.); melting point: -7.2 °C (HSDB, CRC Handbook 94th ed.). Bromine reference profile.</use>
+  </source>
+  <source id="S33" checked="2026-10-25" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C56235&amp;Mask=4">
+    <title>NIST WebBook: carbon tetrachloride phase change data</title>
+    <use>CAS 56-23-5. Boiling point: Tboil 349.8 ± 0.3 K, NIST average of 82 of 89 values; melting point: Tfus 250.3 ± 0.3 K, NIST average of 31 of 37 values. Carbon tetrachloride reference profile.</use>
+  </source>
+  <source id="S34" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=7664417">
+    <title>NIST CCCBDB: ammonia experimental geometry</title>
+    <use>r(N-H)=1.012 Å, H-N-H=106.67° (Herzberg 1966). Cartesians used as given. Ammonia conformer.</use>
+  </source>
+  <source id="S35" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=7803512">
+    <title>NIST CCCBDB: phosphine experimental geometry</title>
+    <use>r(P-H)=1.421 Å, H-P-H=93.3° (Herzberg 1966). Cartesians used as given. Phosphine conformer.</use>
+  </source>
+  <source id="S36" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=7783064">
+    <title>NIST CCCBDB: hydrogen sulfide experimental geometry</title>
+    <use>r(S-H)=1.336 Å, H-S-H=92.11° (Cook et al. 1975). Cartesians used as given. Hydrogen sulfide conformer.</use>
+  </source>
+  <source id="S37" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=7783075">
+    <title>NIST CCCBDB: hydrogen selenide experimental geometry</title>
+    <use>r0(Se-H)=1.460 Å, H-Se-H=90.9° (Kuchitsu 1998). Cartesians used as given. Hydrogen selenide conformer.</use>
+  </source>
+  <source id="S38" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=7664393">
+    <title>NIST CCCBDB: hydrogen fluoride experimental geometry</title>
+    <use>re(H-F)=0.917 Å (NIST diatomic). Cartesians used as given. Hydrogen fluoride conformer.</use>
+  </source>
+  <source id="S39" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=7647010">
+    <title>NIST CCCBDB: hydrogen chloride experimental geometry</title>
+    <use>re(H-Cl)=1.275 Å (NIST diatomic, 1H 35Cl). Cartesians used as given. Hydrogen chloride conformer.</use>
+  </source>
+  <source id="S40" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=10035106">
+    <title>NIST CCCBDB: hydrogen bromide experimental geometry</title>
+    <use>re(H-Br)=1.414 Å (NIST diatomic). Cartesians used as given. Hydrogen bromide conformer.</use>
+  </source>
+  <source id="S41" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=10034852">
+    <title>NIST CCCBDB: hydrogen iodide experimental geometry</title>
+    <use>re(H-I)=1.609 Å (NIST diatomic). Cartesians used as given. Hydrogen iodide conformer.</use>
+  </source>
+  <source id="S42" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=7803625">
+    <title>NIST CCCBDB: silane experimental geometry</title>
+    <use>r(Si-H)=1.480 Å (Boyd 1955), tetrahedral 109.47° by symmetry. Cartesians used as given. Silane conformer.</use>
+  </source>
+  <source id="S43" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=7637072">
+    <title>NIST CCCBDB: boron trifluoride experimental geometry</title>
+    <use>re(B-F)=1.307 Å, F-B-F=120° (Kuchitsu 1998). Cartesians used as given. Boron trifluoride conformer.</use>
+  </source>
+  <source id="S44" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=7726956">
+    <title>NIST CCCBDB: bromine experimental geometry</title>
+    <use>re(Br-Br)=2.281 Å (NIST WebBook). Cartesians used as given. Bromine conformer.</use>
+  </source>
+  <source id="S45" checked="2026-10-25" url="https://cccbdb.nist.gov/exp2x.asp?casno=56235">
+    <title>NIST CCCBDB: carbon tetrachloride experimental geometry</title>
+    <use>r(C-Cl)=1.767 ± 0.003 Å (Kuchitsu 1998), tetrahedral by symmetry. Cartesians used as given. Carbon tetrachloride conformer.</use>
+  </source>
+  <source id="S46" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/23969#section=Boiling-Point">
+    <title>PubChem (HSDB): arsine phase change data</title>
+    <use>CAS 7784-42-1. Boiling point: -62.5 °C (HSDB); melting point: -116 °C (HSDB). Arsine reference profile.</use>
+  </source>
+  <source id="S47" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=7784421">
+    <title>NIST CCCBDB: arsine experimental geometry</title>
+    <use>re(As-H)=1.511 Å, H-As-H=92.083° (Hellwege 1976). Cartesians used as given. Arsine conformer.</use>
+  </source>
+  <source id="S48" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/297#section=Boiling-Point">
+    <title>PubChem (HSDB): methane phase change data</title>
+    <use>CAS 74-82-8. Boiling point: -161.50 °C (HSDB); melting point: -182.566 °C (HSDB). Methane reference profile.</use>
+  </source>
+  <source id="S49" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=74828">
+    <title>NIST CCCBDB: methane experimental geometry</title>
+    <use>re(C-H)=1.087 Å (1979Hir), H-C-H=109.471°. Cartesians used as given. Methane conformer.</use>
+  </source>
+  <source id="S50" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/887#section=Boiling-Point">
+    <title>PubChem (HSDB): methanol phase change data</title>
+    <use>CAS 67-56-1. Boiling point: 64.7 °C at 760 mm Hg (HSDB); melting point: -97.8 °C (HSDB). Methanol reference profile.</use>
+  </source>
+  <source id="S51" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=67561">
+    <title>NIST CCCBDB: methanol experimental geometry</title>
+    <use>r(C-O)=1.427 Å, r(O-H)=0.956 Å, r(C-H)=1.096 Å, C-O-H=108.87° (Venkateswarlu and Gordy 1955). Cartesians used as given. Methanol conformer.</use>
+  </source>
+  <source id="S52" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/784#section=Boiling-Point">
+    <title>PubChem (HSDB): hydrogen peroxide phase change data</title>
+    <use>CAS 7722-84-1. Boiling point: 150.2 °C (HSDB); melting point: -0.43 °C (HSDB). Hydrogen peroxide reference profile.</use>
+  </source>
+  <source id="S53" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=7722841">
+    <title>NIST CCCBDB: hydrogen peroxide experimental geometry</title>
+    <use>r(O-O)=1.475 Å, r(O-H)=0.950 Å, H-O-O=94.8°, dihedral 119.8° (Redington et al. 1962). Cartesians used as given. Hydrogen peroxide conformer.</use>
+  </source>
+  <source id="S54" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/9321#section=Boiling-Point">
+    <title>PubChem (HSDB): hydrazine phase change data</title>
+    <use>CAS 302-01-2. Boiling point: 113.55 °C (HSDB); melting point: 1.54 °C (HSDB). Hydrazine reference profile.</use>
+  </source>
+  <source id="S55" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=302012">
+    <title>NIST CCCBDB: hydrazine experimental geometry</title>
+    <use>r(N-N)=1.446 Å, r(N-H)=1.016 Å, H-N-H=106° (Tsunekawa et al. 1974); single N-N bond in this lab. Cartesians used as given. Hydrazine conformer.</use>
+  </source>
+  <source id="S56" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/6212#section=Boiling-Point">
+    <title>PubChem (HSDB): chloroform phase change data</title>
+    <use>CAS 67-66-3. Boiling point: 61.12 °C (HSDB); melting point: -63.47 °C (HSDB). Chloroform reference profile.</use>
+  </source>
+  <source id="S57" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=67663">
+    <title>NIST CCCBDB: chloroform experimental geometry</title>
+    <use>r(C-H)=1.073 Å, r(C-Cl)=1.762 Å, Cl-C-Cl=110.92°, H-C-Cl=107.98° (Wolfe 1956). Cartesians derived from these with C3v symmetry (the page's Cartesian table gives 1.767 Å and does not match them). Chloroform conformer.</use>
+  </source>
+  <source id="S58" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/6329#section=Boiling-Point">
+    <title>PubChem (HSDB): methylamine phase change data</title>
+    <use>CAS 74-89-5. Boiling point: -6.4 °C (HSDB); melting point: -93.42 °C (HSDB). Methylamine reference profile.</use>
+  </source>
+  <source id="S59" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=74895">
+    <title>NIST CCCBDB: methylamine experimental geometry</title>
+    <use>r(C-N)=1.471 Å, r(N-H)=1.018 Å, r(C-H)=1.093 Å, H-N-H=105.8°, H-N-C=111°, H-C-H=108.4° (Kuchitsu 1998); Cartesians derived from these with Cs symmetry, local C3v methyl, staggered. Cartesians derived from the internal coordinates as stated. Methylamine conformer.</use>
+  </source>
+  <source id="S60" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/5462309#section=Boiling-Point">
+    <title>PubChem (HSDB): white phosphorus phase change data</title>
+    <use>CAS 12185-10-3. Boiling point: 280 °C (HSDB); melting point: 44.1 °C (HSDB). White phosphorus reference profile.</use>
+  </source>
+  <source id="S61" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=12185103">
+    <title>NIST CCCBDB: white phosphorus experimental geometry</title>
+    <use>r(P-P)=2.210 Å, P-P-P=60° (Maxwell and Hendricks 1935). Cartesians used as given. White phosphorus conformer.</use>
+  </source>
+  <source id="S62" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/5362487#section=Boiling-Point">
+    <title>PubChem (HSDB): sulfur (s8) phase change data</title>
+    <use>CAS 10544-50-0. Boiling point: 444.61 °C (HSDB); melting point: 115.21 °C (monoclinic; rhombic sulfur turns monoclinic at 95.3 °C) (HSDB). Sulfur (S8) reference profile.</use>
+  </source>
+  <source id="S63" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=10544500">
+    <title>NIST CCCBDB: sulfur (s8) experimental geometry</title>
+    <use>r(S-S)=2.059 Å, S-S-S=107.9°, dihedral 98.9° (Coppens et al. 1972); Cartesians derived as a D4d crown ring. Cartesians derived from the internal coordinates as stated. Sulfur (S8) conformer.</use>
+  </source>
+  <source id="S64" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/807#section=Boiling-Point">
+    <title>PubChem (HSDB): iodine phase change data</title>
+    <use>CAS 7553-56-2. Boiling point: 184.4 °C (HSDB); melting point: 113.7 °C (HSDB). Iodine reference profile.</use>
+  </source>
+  <source id="S65" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=7553562">
+    <title>NIST CCCBDB: iodine experimental geometry</title>
+    <use>re(I-I)=2.665 Å (Gurvich). Cartesians used as given. Iodine conformer.</use>
+  </source>
+  <source id="S66" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/977#section=Boiling-Point">
+    <title>PubChem (HSDB): oxygen phase change data</title>
+    <use>CAS 7782-44-7. Boiling point: -182.96 °C (HSDB); melting point: -218.4 °C (HSDB). Oxygen reference profile.</use>
+  </source>
+  <source id="S67" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=7782447">
+    <title>NIST CCCBDB: oxygen experimental geometry</title>
+    <use>re(O=O)=1.208 Å (Huber and Herzberg 1979). Cartesians used as given. Oxygen conformer.</use>
+  </source>
+  <source id="S68" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/947#section=Boiling-Point">
+    <title>PubChem (HSDB): nitrogen phase change data</title>
+    <use>CAS 7727-37-9. Boiling point: -195.79 °C (77.36 K) (HSDB); melting point: -210.01 °C (63.14 K) (HSDB). Nitrogen reference profile.</use>
+  </source>
+  <source id="S69" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=7727379">
+    <title>NIST CCCBDB: nitrogen experimental geometry</title>
+    <use>re(N≡N)=1.098 Å (Huber and Herzberg 1979). Cartesians used as given. Nitrogen conformer.</use>
+  </source>
+  <source id="S70" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/280#section=Boiling-Point">
+    <title>PubChem (HSDB): carbon dioxide phase change data</title>
+    <use>CAS 124-38-9. Sublimation point: -78.464 °C (sublimes) (HSDB); no melting point at 1 atm. Carbon dioxide reference profile.</use>
+  </source>
+  <source id="S71" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=124389">
+    <title>NIST CCCBDB: carbon dioxide experimental geometry</title>
+    <use>r(C=O)=1.162 Å, O=C=O=180° (Herzberg 1966). Cartesians used as given. Carbon dioxide conformer.</use>
+  </source>
+  <source id="S72" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/6325#section=Boiling-Point">
+    <title>PubChem (HSDB): ethene phase change data</title>
+    <use>CAS 74-85-1. Boiling point: -103.8 °C (HSDB); melting point: -169.18 °C (HSDB). Ethene reference profile.</use>
+  </source>
+  <source id="S73" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=74851">
+    <title>NIST CCCBDB: ethene experimental geometry</title>
+    <use>r(C=C)=1.339 Å, r(C-H)=1.086 Å, H-C-H=117.6° (Herzberg 1966). Cartesians used as given. Ethene conformer.</use>
+  </source>
+  <source id="S74" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/6326#section=Boiling-Point">
+    <title>PubChem (HSDB): acetylene phase change data</title>
+    <use>CAS 74-86-2. Sublimation point: -84.7 °C (sublimation point) (HSDB); no melting point at 1 atm. Acetylene reference profile.</use>
+  </source>
+  <source id="S75" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=74862">
+    <title>NIST CCCBDB: acetylene experimental geometry</title>
+    <use>r(C≡C)=1.203 Å, r(C-H)=1.063 Å (Kuchitsu 1998), linear. Cartesians used as given. Acetylene conformer.</use>
+  </source>
+  <source id="S76" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/712#section=Boiling-Point">
+    <title>PubChem (HSDB): formaldehyde phase change data</title>
+    <use>CAS 50-00-0. Boiling point: -19.5 °C (HSDB); melting point: -92 °C (HSDB). Formaldehyde reference profile.</use>
+  </source>
+  <source id="S77" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=50000">
+    <title>NIST CCCBDB: formaldehyde experimental geometry</title>
+    <use>r(C=O)=1.205 Å, r(C-H)=1.111 Å, H-C-H=116.133° (Gurvich). Cartesians used as given. Formaldehyde conformer.</use>
+  </source>
+  <source id="S78" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/768#section=Boiling-Point">
+    <title>PubChem (HSDB): hydrogen cyanide phase change data</title>
+    <use>CAS 74-90-8. Boiling point: 25.63 °C (HSDB); melting point: -13.28 °C (HSDB). Hydrogen cyanide reference profile.</use>
+  </source>
+  <source id="S79" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=74908">
+    <title>NIST CCCBDB: hydrogen cyanide experimental geometry</title>
+    <use>r(C-H)=1.064 Å, r(C≡N)=1.156 Å, linear (Herzberg 1966). Cartesians used as given. Hydrogen cyanide conformer.</use>
+  </source>
+  <source id="S80" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/284#section=Boiling-Point">
+    <title>PubChem (HSDB): formic acid phase change data</title>
+    <use>CAS 64-18-6. Boiling point: 101 °C (HSDB); melting point: 8.3 °C (HSDB). Formic acid reference profile.</use>
+  </source>
+  <source id="S81" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=64186">
+    <title>NIST CCCBDB: formic acid experimental geometry</title>
+    <use>r(C=O)=1.202 Å, r(C-O)=1.343 Å, r(C-H)=1.097 Å, r(O-H)=0.972 Å (Herzberg 1966). Cartesians used as given. Formic acid conformer.</use>
+  </source>
+  <source id="S82" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/180#section=Boiling-Point">
+    <title>PubChem (HSDB): acetone phase change data</title>
+    <use>CAS 67-64-1. Boiling point: 56.08 °C (HSDB); melting point: -94.9 °C (HSDB). Acetone reference profile.</use>
+  </source>
+  <source id="S83" checked="2026-10-26" url="https://cccbdb.nist.gov/exp2x.asp?casno=67641">
+    <title>NIST CCCBDB: acetone experimental geometry</title>
+    <use>r(C=O)=1.214 Å, r(C-C)=1.520 Å, r(C-H)=1.103 Å, C-C-C=116°, C-C-O=122°, H-C-C=110.5° (Kuchitsu 1998); Cartesians derived with C2v symmetry, local C3v methyls, one C-H eclipsing C=O. Cartesians derived from the internal coordinates as stated. Acetone conformer.</use>
+  </source>
+  <source id="S84" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/5234#section=Boiling-Point">
+    <title>PubChem (HSDB): sodium chloride phase change data</title>
+    <use>CAS 7647-14-5. Boiling point: 1465 °C (HSDB); melting point: 800.7 °C (HSDB). Sodium chloride reference profile.</use>
+  </source>
+  <source id="S85" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/4873#section=Boiling-Point">
+    <title>PubChem (HSDB): potassium chloride phase change data</title>
+    <use>CAS 7447-40-7. Sublimation point: sublimes 1500 °C (HSDB); melting point: 771 °C (HSDB). Potassium chloride reference profile.</use>
+  </source>
+  <source id="S86" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/224478#section=Boiling-Point">
+    <title>PubChem (HSDB): lithium fluoride phase change data</title>
+    <use>CAS 7789-24-4. Boiling point: 1673 °C (HSDB); melting point: 848.2 °C (HSDB). Lithium fluoride reference profile.</use>
+  </source>
+  <source id="S87" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/253877#section=Boiling-Point">
+    <title>PubChem (HSDB): potassium bromide phase change data</title>
+    <use>CAS 7758-02-3. Boiling point: 1435 °C (HSDB); melting point: 730 °C (HSDB). Potassium bromide reference profile.</use>
+  </source>
+  <source id="S88" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/14792#section=Boiling-Point">
+    <title>PubChem (HSDB): magnesium oxide phase change data</title>
+    <use>CAS 1309-48-4. Boiling point: 3,600 °C (HSDB); melting point: 2825 °C (HSDB). Magnesium oxide reference profile.</use>
+  </source>
+  <source id="S89" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/5360315#section=Boiling-Point">
+    <title>PubChem (HSDB): magnesium chloride phase change data</title>
+    <use>CAS 7786-30-3. Boiling point: 1,412 °C (HSDB); melting point: 712 °C (rapid heating) (HSDB). Magnesium chloride reference profile.</use>
+  </source>
+  <source id="S90" checked="2026-10-26" url="https://pubchem.ncbi.nlm.nih.gov/compound/14798#section=Boiling-Point">
+    <title>PubChem (HSDB): sodium hydroxide phase change data</title>
+    <use>CAS 1310-73-2. Boiling point: 1388 °C (HSDB); melting point: 323 °C (HSDB). Sodium hydroxide reference profile.</use>
   </source>
 </sources>

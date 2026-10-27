@@ -9,8 +9,8 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace DrMole.Presentation
 {
-    // F02: the full periodic table is the atom source. H, C and O tiles are grabbable (grab and pull to
-    // take an atom); every other element is dimmed and reference-only. Hovering any tile shows its card.
+    // F02: the full periodic table is the atom source. Tiles of buildable elements (CHEM01/CHEM06) are grabbable
+    // (grab and pull to take an atom); every other element is dimmed and reference-only. Hovering any tile shows its card.
     public sealed class PeriodicTable : MonoBehaviour
     {
         public const float Pitch = 0.025f;
@@ -24,9 +24,9 @@ namespace DrMole.Presentation
         Transform _board;
         readonly Dictionary<int, ReferenceElement> _cells = new Dictionary<int, ReferenceElement>();
 
-        public static PeriodicTable Create(LabContext ctx, Transform bench, Vector3 localPos)
+        public static PeriodicTable Create(LabContext ctx, Transform parent)
         {
-            var go = Shapes.Empty("Periodic Table", bench, localPos);
+            var go = Shapes.Empty("Periodic Table", parent);
             var table = go.AddComponent<PeriodicTable>();
             table._ctx = ctx;
             // The board leans back like a lectern; local +Y runs up the table, -Z faces the user.
@@ -161,8 +161,17 @@ namespace DrMole.Presentation
             return card == null
                 ? element.ToString()
                 : $"<b>{card.Element}</b>  {card.Name}\nAtomic number {card.AtomicNumber}\nAtomic mass {card.AtomicMass:0.###}\n" +
-                  $"In this lab: {ConnectionRules.MaxConnections(element)} connection(s)\n" +
-                  $"<size=70%>Grab and pull to take one. Single bonds, neutral models only. Source {card.SourceRef}</size>";
+                  $"{RuleLine(element)}\n" +
+                  $"<size=70%>Pinch and pull to take one. Source {card.SourceRef}</size>";
+        }
+
+        // CHEM06/07: covalent connections (a double bond uses two). CHEM08: metals give electrons as ions.
+        static string RuleLine(Element element)
+        {
+            int n = ConnectionRules.MaxConnections(element);
+            if (ConnectionRules.IsMetal(element))
+                return $"In this lab: gives {n} electron{(n == 1 ? "" : "s")} as a {n}+ ion; links to nonmetals are ionic";
+            return $"In this lab: {n} connection{(n == 1 ? "" : "s")}" + (n > 1 ? "; a double or triple bond uses 2 or 3" : "");
         }
 
         void BuildDispenser()
@@ -177,15 +186,18 @@ namespace DrMole.Presentation
             _dispenser.movementType = XRBaseInteractable.MovementType.Instantaneous;
             _dispenser.throwOnDetach = false;
             _dispenser.retainTransformParent = true;
-            _dispenser.selectEntered.AddListener(_ =>
+            _dispenser.selectEntered.AddListener(args =>
             {
+                Debug.Log($"[DrMole] Tile {_element} taken by {args.interactorObject.transform.name}");
                 _grabTime = _ctx.Tracking.Now;
                 ShowAtom(true);
             });
             _dispenser.selectExited.AddListener(_ => OnReleased());
             go.SetActive(true);
             _atomRenderer = go.GetComponent<Renderer>();
-            _symbol = Shapes.Label("Symbol", go.transform, new Vector3(0, 0, -0.55f), _element.ToString(), 4f, 1f).gameObject;
+            var symbol = Shapes.Label("Symbol", go.transform, new Vector3(0, 0, -0.55f), _element.ToString(), 4f, 1f);
+            symbol.color = LabTheme.SymbolColor(_element);
+            _symbol = symbol.gameObject;
             ShowAtom(false);
             Tooltip.Add(go, () => _dispenser.isSelected ? null : CardText(_ctx, _element));
         }
@@ -210,6 +222,7 @@ namespace DrMole.Presentation
                 var result = _ctx.Editor.Apply(new GraphCommand.AddAtom(_element), ws.Revision);
                 if (result.Ok) _ctx.Workspace.SetPose(result.CreatedIds[0], pos);
             }
+            Debug.Log($"[DrMole] Tile {_element} released, atom added={taken}");
             // Socket replenishes; a cancelled take returns the preview without duplicating atoms.
             _returnPending = true;
         }

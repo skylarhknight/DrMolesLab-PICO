@@ -84,8 +84,9 @@ MR, VR and controller paths must not falsely claim hands or passthrough complian
 Target flow: Boot → CapabilityCheck → Mode/ComfortSetup → Placement → Home/Resume →
 GuidedExperiment or Sandbox → DiscoveryCollection. First use includes the replayable intro;
 returning users can resume or explore directly. Pause, settings, help and recovery are available
-throughout. This extends the existing Boot/Placement/Guided/Sandbox flow; it is not implemented
-evidence. MR/VR transitions preserve application state and cancel transient spatial previews.
+throughout. Implemented today: Boot → start screen (New Lab / Load Lab / Settings) → Guided
+(`GuideFlow.Begin(true)`) or Sandbox; Main menu returns to the start screen (`GuideFlow.Suspend`).
+The rest of the target flow is not implemented evidence. MR/VR transitions preserve application state and cancel transient spatial previews.
 
 Input adapter → shared intent preview → GraphEditor validation → atomic commit → feedback.
 Disconnected components remain in the workspace. Samples retain independent model snapshots;

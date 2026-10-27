@@ -241,8 +241,70 @@ namespace DrMole.Tests
         public void NewerSchema_NotParsed()
         {
             Directory.CreateDirectory(_dir);
-            File.WriteAllText(Path.Combine(_dir, "discoveries.json"), "{\"schemaVersion\":2,\"entries\":[]}");
+            File.WriteAllText(Path.Combine(_dir, "discoveries.json"), "{\"schemaVersion\":3,\"entries\":[]}");
             Assert.AreEqual(StoreStatus.NewerVersion, new FileDiscoveryStore(_dir).Read().Status);
+        }
+    }
+
+    public class FileLabSessionStoreTests
+    {
+        string _dir;
+
+        [SetUp] public void SetUp() => _dir = Path.Combine(Path.GetTempPath(), "drmole-session-" + System.Guid.NewGuid().ToString("N"));
+        [TearDown] public void TearDown() { if (Directory.Exists(_dir)) Directory.Delete(_dir, true); }
+
+        static LabSessionRecord Fixture(string saved = "2026-10-25T12:00:00Z")
+        {
+            var session = new LabSessionRecord { SavedUtc = saved };
+            session.Experiment.Workspace.Atoms.Add(new AtomRecord { Id = "a1", Element = Element.N, X = 0.1, Y = 0.05, Z = -0.2 });
+            session.Tools.Add(new ToolPlacementRecord { Tool = "MatterMaker", X = 0.3, Y = 0.1, Z = -0.05, Yaw = 20 });
+            return session;
+        }
+
+        [Test]
+        public void WriteRead_RoundTripsExperimentAndTools()
+        {
+            var store = new FileLabSessionStore(_dir);
+            Assert.IsFalse(store.Exists);
+            Assert.AreEqual(StoreStatus.Missing, store.Read(out _, out _));
+            Assert.IsTrue(store.Write(Fixture(), out var detail), detail);
+            Assert.IsTrue(store.Exists);
+
+            Assert.AreEqual(StoreStatus.Ok, store.Read(out var read, out detail), detail);
+            Assert.AreEqual("2026-10-25T12:00:00Z", read.SavedUtc);
+            Assert.AreEqual(Element.N, read.Experiment.Workspace.Atoms[0].Element);
+            Assert.AreEqual(-0.2, read.Experiment.Workspace.Atoms[0].Z, 1e-9);
+            Assert.AreEqual("MatterMaker", read.Tools[0].Tool);
+            Assert.AreEqual(20, read.Tools[0].Yaw, 1e-9);
+        }
+
+        [Test]
+        public void UnchangedLab_IsNotRewritten()
+        {
+            var store = new FileLabSessionStore(_dir);
+            store.Write(Fixture("2026-10-25T12:00:00Z"), out _);
+            store.Write(Fixture("2026-10-25T12:00:10Z"), out _);
+            store.Read(out var read, out _);
+            Assert.AreEqual("2026-10-25T12:00:00Z", read.SavedUtc, "Same lab, only a newer time: kept as is");
+
+            var moved = Fixture("2026-10-25T12:00:20Z");
+            moved.Tools[0].X = 0.4;
+            store.Write(moved, out _);
+            store.Read(out read, out _);
+            Assert.AreEqual(0.4, read.Tools[0].X, 1e-9);
+            Assert.IsTrue(File.Exists(Path.Combine(_dir, "lab-session.json.bak")));
+        }
+
+        [Test]
+        public void BadFiles_ReadCorruptOrNewer()
+        {
+            Directory.CreateDirectory(_dir);
+            var path = Path.Combine(_dir, "lab-session.json");
+            var store = new FileLabSessionStore(_dir);
+            File.WriteAllText(path, "{\"schemaVersion\":3}");
+            Assert.AreEqual(StoreStatus.NewerVersion, store.Read(out _, out _));
+            File.WriteAllText(path, "{\"schemaVersion\":1,\"tools\":[");
+            Assert.AreEqual(StoreStatus.Corrupt, store.Read(out _, out _));
         }
     }
 

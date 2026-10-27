@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using DrMole.Application;
 using TMPro;
@@ -5,8 +6,8 @@ using UnityEngine;
 
 namespace DrMole.Presentation
 {
-    // F01 placement chooser. Looks for a reachable real table; the user confirms it or overrides to the
-    // digital bench at any time. No table, unsupported or denied detection falls back to the digital
+    // F01 placement chooser for the optional workbench. Turning the bench on looks for a reachable real
+    // table; the user confirms it or overrides to the digital bench at any time. No table, unsupported or denied detection falls back to the digital
     // bench without asking again (EXPERIENCE <failure_and_comfort>). Without passthrough the user cannot
     // see the table, so the search waits; a recenter invalidates any placement made in the old space.
     public sealed class BenchPlacement : MonoBehaviour
@@ -28,13 +29,15 @@ namespace DrMole.Presentation
         Transform[] _edges;
         Coroutine _scanning;
         bool _hasCandidate;
+        SurfacePlane _candidate;
         bool _paused;
         bool _resumeScan;
         int _spaceRevision;
 
         public static BenchPlacement Create(LabContext ctx, BenchController bench, ISurfaceSource source, Transform head)
         {
-            var placement = bench.gameObject.AddComponent<BenchPlacement>();
+            // On its own object so recenters are noticed while the bench is off.
+            var placement = Shapes.Empty("Bench Placement", ctx.LabRoot).AddComponent<BenchPlacement>();
             placement._ctx = ctx;
             placement._bench = bench;
             placement._source = source;
@@ -72,9 +75,29 @@ namespace DrMole.Presentation
             _outline.SetActive(false);
         }
 
+        // The reference space changed (recenter); raised whether or not the bench is on.
+        public event Action SpaceChanged;
+
+        // Workbench on: show the bench and look for a table. Off: stop looking and hide it.
+        public void SetEnabled(bool on)
+        {
+            if (on == _bench.IsOn) return;
+            if (on)
+            {
+                _bench.Show();
+                Begin();
+                return;
+            }
+            StopScan();
+            _resumeScan = false;
+            _panel.SetActive(false);
+            _bench.Hide();
+        }
+
         // Starts (or restarts) the table search with the bench previewed in front of the user.
         public void Begin()
         {
+            if (!_bench.IsOn) return;
             if (_paused)
             {
                 _resumeScan = true;
@@ -134,6 +157,7 @@ namespace DrMole.Presentation
         void ShowCandidate(SurfacePick pick)
         {
             var plane = pick.Plane;
+            _candidate = plane;
             _bench.PreviewOnSurface(new Vector3(pick.BenchX, plane.CenterY, pick.BenchZ));
             ShowOutline(plane);
             if (!_hasCandidate)
@@ -177,7 +201,7 @@ namespace DrMole.Presentation
         {
             if (!_hasCandidate || _paused) return;
             StopScan();
-            _bench.CommitTable();
+            _bench.CommitTable(_candidate);
             Debug.Log($"[DrMole] Surface: bench on table at {_bench.transform.position}");
         }
 
@@ -248,7 +272,9 @@ namespace DrMole.Presentation
         void OnSpaceChanged()
         {
             _ctx.Gate.InvalidateSpace();
-            Debug.Log($"[DrMole] Surface: reference space changed (revision {_spaceRevision}); bench mode={_bench.Mode}");
+            Debug.Log($"[DrMole] Surface: reference space changed (revision {_spaceRevision}); bench on={_bench.IsOn} mode={_bench.Mode}");
+            SpaceChanged?.Invoke();
+            if (!_bench.IsOn) return;
             if (_bench.Mode == BenchMode.Digital)
             {
                 _bench.UseDigital();

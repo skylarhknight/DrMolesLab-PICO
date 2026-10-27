@@ -1,0 +1,116 @@
+using System;
+using System.IO;
+using System.Text;
+using DrMole.Application;
+using UnityEngine;
+
+namespace DrMole.Platform.Common
+{
+    // The auto-saved lab session as versioned JSON next to the discoveries (app-private storage). Same
+    // atomic replace and last-known-good backup as FileDiscoveryStore; unchanged saves are skipped.
+    public sealed class FileLabSessionStore : ILabSessionStore
+    {
+        const string FileName = "lab-session.json";
+
+        readonly string _path;
+        string _lastWritten;
+
+        public FileLabSessionStore(string directory)
+        {
+            _path = Path.Combine(directory, FileName);
+        }
+
+        public static FileLabSessionStore Default() => new FileLabSessionStore(UnityEngine.Application.persistentDataPath);
+
+        public bool Exists
+        {
+            get
+            {
+                try { return File.Exists(_path); }
+                catch (Exception) { return false; }
+            }
+        }
+
+        public StoreStatus Read(out LabSessionRecord session, out string detail)
+        {
+            session = null;
+            detail = null;
+            string text;
+            try
+            {
+                if (!File.Exists(_path)) return StoreStatus.Missing;
+                text = File.ReadAllText(_path, Encoding.UTF8);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                detail = e.Message;
+                return StoreStatus.Failed;
+            }
+
+            SessionDto dto;
+            try
+            {
+                dto = JsonUtility.FromJson<SessionDto>(text);
+            }
+            catch (ArgumentException e)
+            {
+                detail = e.Message;
+                return StoreStatus.Corrupt;
+            }
+            if (dto == null || dto.schemaVersion < 1) return StoreStatus.Corrupt;
+            if (dto.schemaVersion > LabSessionRecord.CurrentSchemaVersion) return StoreStatus.NewerVersion;
+
+            var experiment = FileDiscoveryStore.FromDto(dto.experiment);
+            if (experiment == null) return StoreStatus.Corrupt;
+            session = new LabSessionRecord { SavedUtc = dto.savedUtc, Experiment = experiment };
+            foreach (var t in dto.tools ?? new ToolDto[0])
+            {
+                if (t == null || string.IsNullOrEmpty(t.tool)) return StoreStatus.Corrupt;
+                session.Tools.Add(new ToolPlacementRecord { Tool = t.tool, X = t.x, Y = t.y, Z = t.z, Yaw = t.yaw });
+            }
+            return StoreStatus.Ok;
+        }
+
+        public bool Write(LabSessionRecord session, out string detail)
+        {
+            detail = null;
+            var dto = new SessionDto
+            {
+                schemaVersion = LabSessionRecord.CurrentSchemaVersion,
+                savedUtc = session.SavedUtc,
+                experiment = FileDiscoveryStore.ToDto(session.Experiment),
+                tools = new ToolDto[session.Tools.Count],
+            };
+            for (int i = 0; i < dto.tools.Length; i++)
+            {
+                var t = session.Tools[i];
+                dto.tools[i] = new ToolDto { tool = t.Tool, x = t.X, y = t.Y, z = t.Z, yaw = t.Yaw };
+            }
+            // Compared without the timestamp so an idle lab is not rewritten every autosave.
+            var stamp = dto.savedUtc;
+            dto.savedUtc = null;
+            var content = JsonUtility.ToJson(dto);
+            if (content == _lastWritten && Exists) return true;
+            dto.savedUtc = stamp;
+            if (!FileDiscoveryStore.WriteAtomically(_path, JsonUtility.ToJson(dto, prettyPrint: true), out detail))
+            {
+                Debug.LogWarning("[DrMole] Lab session save failed: " + detail);
+                return false;
+            }
+            _lastWritten = content;
+            return true;
+        }
+
+#pragma warning disable 0649 // Assigned by JsonUtility.
+        [Serializable] class SessionDto
+        {
+            public int schemaVersion;
+            public string savedUtc;
+            public FileDiscoveryStore.EntryDto experiment;
+            public ToolDto[] tools;
+        }
+
+        [Serializable] class ToolDto { public string tool; public double x, y, z, yaw; }
+#pragma warning restore 0649
+    }
+}

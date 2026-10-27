@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using DrMole.Application;
 using DrMole.Content;
 using DrMole.Domain;
@@ -41,11 +42,30 @@ namespace DrMole.App
         GuidePanel _guide;
         BenchController _bench;
         BenchPlacement _placement;
-        readonly List<GameObject> _stations = new List<GameObject>();
+        Transform _frame;
+        Toolkit _kit;
+        ToolkitPanel _toolkitPanel;
+        HandMenu _menu;
+        DiscoveryCabinet _cabinet;
+        TitleScreen _title;
+        readonly LabSettings _settings = new LabSettings();
+        ILabSessionStore _session;
+        string _savedLab;
+        // A lab is running (New Lab or Load Lab chosen); false while the start screen is up.
+        bool _inLab;
+        // Hidden while passthrough is missing; tools are paused through the toolkit.
+        readonly List<GameObject> _pausable = new List<GameObject>();
         bool _paused;
+
+        // Test hook: where the lab session is saved (app-private storage when null).
+        public static string SessionDirectoryOverride;
+        const float AutosaveInterval = 10f;
 
         public TargetRuntime Runtime { get; private set; }
         public LabContext Context => _ctx;
+        public TitleScreen Title => _title;
+        public LabSettings Settings => _settings;
+        public bool InLab => _inLab;
 
         public static TargetRuntime DetectRuntime()
         {
@@ -101,16 +121,34 @@ namespace DrMole.App
             var labRoot = new GameObject("[DrMole] Lab").transform;
             _ctx = new LabContext(content, editor, gate, samples, guide, _tracking, theme, labRoot);
             _ctx.Discoveries = discoveries;
+            _session = SessionDirectoryOverride != null
+                ? new FileLabSessionStore(SessionDirectoryOverride)
+                : FileLabSessionStore.Default();
+            _settings.Apply();
 
             ConfigureCamera();
             Tooltip.Init(theme);
             BuildLab(content);
             _passthrough = CreatePassthrough();
-            StartCoroutine(PlaceBenchWhenTracked());
+            StartCoroutine(StartWhenTracked());
             StartCoroutine(MonitorCapabilities());
+            StartCoroutine(Autosave());
         }
 
         void OnDestroy() => _ctx?.Guide.Dispose();
+
+        // Headsets suspend or kill apps without a clean quit, so the session is also saved on pause and focus loss.
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveSession();
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) SaveSession();
+        }
+
+        void OnApplicationQuit() => SaveSession();
 
         ISurfaceSource CreateSurfaceSource()
         {
@@ -148,64 +186,156 @@ namespace DrMole.App
             cam.backgroundColor = new Color(0, 0, 0, 0);
         }
 
+        // The lab starts free-floating: a workspace frame in front of the user, the guide panel, and tools
+        // that the guide or the Toolkit takes out. The workbench is optional (palm menu).
         void BuildLab(LabContent content)
         {
             var head = Camera.main != null ? Camera.main.transform : null;
+            var root = _ctx.LabRoot;
+            _frame = Shapes.Empty("Workspace Frame", root).transform;
+            _kit = new Toolkit(_ctx, _frame);
+            _ctx.Toolkit = _kit;
             _bench = BenchController.Create(_ctx, head);
+            _kit.Bench = _bench;
             _placement = BenchPlacement.Create(_ctx, _bench, CreateSurfaceSource(), head);
-            var bench = _bench.transform;
+            _placement.SpaceChanged += OnSpaceChanged;
+            _ctx.Workspace = WorkspacePresenter.Create(_ctx, _frame);
 
-            _ctx.Workspace = WorkspacePresenter.Create(_ctx, bench);
-            _ctx.Tray = RecoveryTray.Create(_ctx, bench, new Vector3(-0.33f, 0, 0.15f));
-            var table = PeriodicTable.Create(_ctx, bench, new Vector3(-0.25f, 0.005f, -0.2f));
-            var maker = MatterMaker.Create(_ctx, bench, new Vector3(0.12f, 0, 0.02f));
-            var chamber = ThermalChamber.Create(_ctx, bench, new Vector3(0.29f, 0, 0.15f), new Vector3(0.29f, 0.07f, -0.07f));
-            var lens = WhyLens.Create(_ctx, bench, new Vector3(0.41f, 0, 0.0f), chamber);
-            maker.SampleMade += chamber.Show;
-            var stand = ComparisonStand.Create(_ctx, bench, new Vector3(-0.07f, 0, 0.17f));
-            var discoveries = DiscoveryCabinet.Create(_ctx, bench, new Vector3(-0.36f, 0.1f, 0.22f), maker, stand);
-
+            // Built at the lab origin, then stored; default slots are the old bench layout, relative to the frame.
             bool drafts = content.DraftEntries().Count > 0;
             string badge = drafts ? "<color=#FFB000>DEV: unverified content</color>" : "Content: source-verified";
-            _guide = GuidePanel.Create(_ctx, bench, new Vector3(0, 0.26f, 0.24f), badge);
-            var menu = BuildHandMenu(stand, discoveries);
+            _guide = GuidePanel.Create(_ctx, root, badge);
+            Tool(_guide.gameObject, ToolId.Guide, "Guide", "Dr. Mole's tips and lab status.",
+                new Vector3(0, 0.26f, 0.24f), new Vector3(-0.06f, -0.105f, 0f), 0.25f, snaps: false);
 
-            _stations.Add(_ctx.Workspace.gameObject);
-            _stations.Add(table.gameObject);
-            _stations.Add(maker.gameObject);
-            _stations.Add(chamber.gameObject);
-            _stations.Add(lens.gameObject);
-            _stations.Add(stand.gameObject);
-            _stations.Add(discoveries.gameObject);
-            _stations.Add(menu.gameObject);
-            _stations.Add(GuideCue.Create(_ctx, bench, menu).gameObject);
+            var table = PeriodicTable.Create(_ctx, root);
+            Tool(table.gameObject, ToolId.PeriodicTable, "Periodic table", "Pinch a bright tile and pull to take an atom.",
+                new Vector3(-0.25f, 0.005f, -0.2f), new Vector3(0, 0.004f, -0.012f), 0.3f);
+
+            var cradle = _ctx.Workspace.CreateCradle(root);
+            var cradleTool = Tool(cradle, ToolId.Cradle, "Construction cradle", "Dock a model to pull atoms off it.",
+                new Vector3(0, 0, -0.12f), new Vector3(0, 0.006f, -0.075f), 0.1f);
+            cradleTool.Stowing += () => { if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock(); };
+
+            var maker = MatterMaker.Create(_ctx, root);
+            Tool(maker.gameObject, ToolId.MatterMaker, "Matter Maker", "Rest a model on the pad to make a sample.",
+                new Vector3(0.12f, 0, 0.02f), new Vector3(0, 0.004f, -0.09f), 0.12f);
+
+            var chamber = ThermalChamber.Create(_ctx, root);
+            Tool(chamber.gameObject, ToolId.ThermalChamber, "Thermal chamber", "Heat or cool a sample with the dial.",
+                new Vector3(0.29f, 0, 0.15f), new Vector3(0, 0.006f, -0.085f), 0.12f);
+            maker.SampleMade += chamber.Show;
+            maker.AfterMakeHint = () => _kit.IsOut(ToolId.ThermalChamber) ? null : "Take out the thermal chamber from the Toolkit to heat it.";
+
+            var lens = WhyLens.Create(_ctx, root, chamber);
+            var lensTool = Tool(lens.Dock.gameObject, ToolId.WhyLens, "Why Lens", "Hold near the chamber to see molecules.",
+                new Vector3(0.41f, 0, 0f), new Vector3(0, 0.004f, -0.04f), 0.1f);
+            lensTool.AddCompanion(lens.gameObject);
+            lensTool.Stowing += lens.Stow;
+
+            var stand = ComparisonStand.Create(_ctx, root);
+            Tool(stand.gameObject, ToolId.ComparisonStand, "Comparison stand", "Same atoms, different structure.",
+                new Vector3(-0.07f, 0, 0.17f), new Vector3(0, 0.004f, -0.055f), 0.26f);
+
+            var discoveries = DiscoveryCabinet.Create(_ctx, root, maker, stand);
+            _cabinet = discoveries;
+            Tool(discoveries.gameObject, ToolId.DiscoveryCabinet, "Discovery Cabinet", "Saved experiments as cards.",
+                new Vector3(-0.36f, 0.1f, 0.22f), new Vector3(0, 0.004f, -0.03f), 0.16f);
+
+            _ctx.Tray = RecoveryTray.Create(_ctx, root);
+            Tool(_ctx.Tray.gameObject, ToolId.RecoveryTray, "Recovery tray", "Lost atoms come back here.",
+                new Vector3(-0.33f, 0, 0.15f), new Vector3(0, 0.004f, -0.07f), 0.15f);
+
+            foreach (var tool in _kit.All) tool.SetVisible(false);
+
+            _toolkitPanel = ToolkitPanel.Create(_ctx, _kit);
+            _menu = BuildHandMenu(stand, discoveries);
+            // Menu button for runtimes without hand joints or controllers; the guide panel is always at hand.
+            _menu.AddToggle(_guide.transform, new Vector3(0.19f, -0.105f, -0.005f));
+            _menu.gameObject.SetActive(false);
+            _pausable.Add(_ctx.Workspace.gameObject);
+            _pausable.Add(GuideCue.Create(_ctx, _menu).gameObject);
+            _ctx.Guide.GuidanceStepChanged += TakeOutForStep;
+
+            ApplyHandedness();
+            _settings.Changed += ApplyHandedness;
+            _savedLab = DescribeSavedLab();
+            _title = TitleScreen.Create(_ctx, _settings, () => _savedLab);
+            _title.NewLabChosen += NewLab;
+            _title.LoadLabChosen += () => LoadLab();
         }
 
-        // Palm-up menu replaces the buttons that used to sit on the bench and its stations.
+        void ApplyHandedness()
+        {
+            _menu.LeftHanded = _settings.LeftHanded;
+            _kit.Mirrored = _settings.LeftHanded;
+        }
+
+        ToolBody Tool(GameObject root, ToolId id, string title, string blurb, Vector3 slot, Vector3 grip, float gripWidth,
+            bool snaps = true) =>
+            ToolBody.Attach(_ctx, _kit, root, id, title, blurb, slot, grip, gripWidth, snaps);
+
+        // During the introduction each step's tool appears when that step starts; sandbox spawns nothing.
+        void TakeOutForStep(GuideStep step)
+        {
+            switch (step)
+            {
+                case GuideStep.TakeAtom:
+                    _kit.Ensure(ToolId.PeriodicTable);
+                    _kit.Ensure(ToolId.Cradle);
+                    break;
+                case GuideStep.BuildWater: _kit.Ensure(ToolId.Cradle); break;
+                case GuideStep.MakeSample: _kit.Ensure(ToolId.MatterMaker); break;
+                case GuideStep.ChangeTemperature: _kit.Ensure(ToolId.ThermalChamber); break;
+                case GuideStep.InspectLens:
+                    _kit.Ensure(ToolId.ThermalChamber);
+                    _kit.Ensure(ToolId.WhyLens);
+                    break;
+                case GuideStep.Compare: _kit.Ensure(ToolId.ComparisonStand); break;
+                case GuideStep.SaveDiscovery: _kit.Ensure(ToolId.DiscoveryCabinet); break;
+            }
+        }
+
+        // Palm-up menu: lab actions, the Toolkit and the optional workbench.
         HandMenu BuildHandMenu(ComparisonStand stand, DiscoveryCabinet discoveries)
         {
             var guide = _ctx.Guide;
             var menu = HandMenu.Create(_ctx);
-            bool Placed() => guide.Step != GuideStep.PlaceBench;
-            menu.Add("Confirm bench", _bench.ConfirmPlacement, () => _bench.CanConfirm);
-            menu.Add("Undo", () => _guide.Edit(new GraphCommand.Undo()), Placed);
-            menu.Add("Reset", () => _guide.Edit(new GraphCommand.Reset()), Placed);
+            bool Ready() => guide.Step != GuideStep.PlaceBench;
+            menu.Add("Confirm bench", _bench.ConfirmPlacement, () => _bench.IsOn && _bench.CanConfirm);
+            menu.Add("Toolkit", _toolkitPanel.Open, () => Ready() && !_toolkitPanel.IsOpen);
+            menu.Add("Workbench on", () => SetWorkbench(true), () => Ready() && !_bench.IsOn);
+            menu.Add("Workbench off", () => SetWorkbench(false), () => _bench.IsOn);
+            menu.Add("Undo", () => _guide.Edit(new GraphCommand.Undo()), Ready);
+            menu.Add("Reset", () => _guide.Edit(new GraphCommand.Reset()), Ready);
             menu.Add("Undock", _ctx.Workspace.Undock, () => _ctx.Workspace.HasDocked);
-            menu.Add("Load comparison", stand.Load, Placed);
-            menu.Add("Save discovery", discoveries.RequestSave, Placed);
-            menu.Add("Skip intro", guide.Skip, () => Placed() && guide.Step != GuideStep.Sandbox);
-            menu.Add("Replay intro", guide.Replay, () => guide.Step == GuideStep.Sandbox);
-            menu.Add("Move bench", _bench.RequestMove, () => _bench.CanMove);
-            menu.Add("Swap sides", () =>
+            menu.Add("Load comparison", () =>
             {
-                _bench.Mirror();
-                menu.LeftHanded = _bench.Mirrored;
-            }, Placed);
-            menu.AddToggle(_bench.transform, new Vector3(BenchController.Width / 2f - 0.05f, 0.03f, -BenchController.Depth / 2f + 0.02f));
+                _kit.Ensure(ToolId.ComparisonStand);
+                stand.Load();
+            }, Ready);
+            menu.Add("Save discovery", () =>
+            {
+                _kit.Ensure(ToolId.DiscoveryCabinet);
+                discoveries.RequestSave();
+            }, Ready);
+            menu.Add("Skip intro", guide.Skip, () => Ready() && guide.Step != GuideStep.Sandbox);
+            menu.Add("Replay intro", guide.Replay, () => guide.Step == GuideStep.Sandbox);
+            menu.Add("Move bench", _bench.RequestMove, () => _bench.IsOn && _bench.CanMove);
+            menu.Add("Swap hands", () => _settings.LeftHanded = !_settings.LeftHanded, Ready);
+            menu.Add("Main menu", ReturnToTitle, Ready);
             return menu;
         }
 
-        IEnumerator PlaceBenchWhenTracked()
+        // Palm menu "Workbench on/off"; remembered for the next launch.
+        public void SetWorkbench(bool on)
+        {
+            if (!on) _kit.LiftOffBench();
+            _placement.SetEnabled(on);
+            _settings.Workbench = on;
+        }
+
+        IEnumerator StartWhenTracked()
         {
             // Head pose is often zero for the first frames of an XR session.
             for (int i = 0; i < 60; i++)
@@ -214,10 +344,166 @@ namespace DrMole.App
                 if (cam != null && cam.transform.position.sqrMagnitude > 0.01f) break;
                 yield return null;
             }
-            _placement.Begin();
+            PlaceFrame(out var position, out var rotation);
+            _frame.SetPositionAndRotation(position, rotation);
+            _title.Open();
             var head = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-            Debug.Log($"[DrMole] Lab ready. Runtime={Runtime} camera={(Camera.main != null ? Camera.main.name : "none")} " +
-                      $"head={head} bench={_bench.transform.position} hands={_tracking.Hands.Availability}");
+            Debug.Log($"[DrMole] Start screen. Runtime={Runtime} camera={(Camera.main != null ? Camera.main.name : "none")} " +
+                      $"head={head} savedLab={_savedLab != null} hands={_tracking.Hands.Availability}");
+        }
+
+        // Start screen New Lab: an empty lab in front of the user, with the intro when Settings say so.
+        public void NewLab()
+        {
+            ClearLab();
+            BeginLab();
+            _kit.Ensure(ToolId.Guide);
+            _ctx.Guide.Begin(_settings.Intro(_ctx.Discoveries.IntroCompleted));
+            Debug.Log($"[DrMole] New lab. step={_ctx.Guide.Step} workbench={_bench.IsOn}");
+        }
+
+        // Start screen Load Lab: the auto-saved session (experiment and tool layout) in free play. A session
+        // that cannot be read or no longer matches the content leaves the start screen up with the reason.
+        public bool LoadLab()
+        {
+            var status = _session.Read(out var session, out var detail);
+            if (status != StoreStatus.Ok)
+            {
+                _title.SetMessage(status == StoreStatus.Missing ? "There is no saved lab yet."
+                    : status == StoreStatus.NewerVersion ? "Your saved lab comes from a newer version of Dr. Mole's Lab."
+                    : "Your saved lab could not be read. " + detail);
+                return false;
+            }
+            session.Experiment.Id = LabSessionRecord.ExperimentId;
+            bool hasExperiment = session.Experiment.Workspace.Atoms.Count > 0 || session.Experiment.Samples.Count > 0;
+            if (hasExperiment)
+            {
+                var check = _ctx.Discoveries.Validate(session.Experiment);
+                if (!check.Ok)
+                {
+                    _title.SetMessage("Your saved lab could not be opened: " + check.Detail);
+                    return false;
+                }
+            }
+
+            ClearLab();
+            BeginLab();
+            foreach (var placed in session.Tools)
+                if (System.Enum.TryParse(placed.Tool, out ToolId id))
+                    _kit.Place(id, new Vector3((float)placed.X, (float)placed.Y, (float)placed.Z), (float)placed.Yaw);
+            _kit.Ensure(ToolId.Guide);
+            _ctx.Guide.Begin(intro: false);
+            if (hasExperiment && !_cabinet.TryRestore(session.Experiment, out detail))
+                _guide.SetStatus("Some of your saved lab could not be restored: " + detail);
+            _ctx.Editor.ForgetHistory();
+            Debug.Log($"[DrMole] Loaded lab saved {session.SavedUtc}: {session.Tools.Count} tools, " +
+                      $"{session.Experiment.Workspace.Atoms.Count} atoms, {session.Experiment.Samples.Count} samples");
+            return true;
+        }
+
+        // Palm menu Main menu: the lab is saved, cleared and the start screen opens.
+        public void ReturnToTitle()
+        {
+            SaveSession();
+            ClearLab();
+            _inLab = false;
+            _ctx.Guide.Suspend();
+            _menu.Close();
+            _menu.gameObject.SetActive(false);
+            _title.Open();
+        }
+
+        void BeginLab()
+        {
+            _title.Close();
+            // The lab is laid out in front of wherever the user is now.
+            PlaceFrame(out var position, out var rotation);
+            _frame.SetPositionAndRotation(position, rotation);
+            _inLab = true;
+            _menu.gameObject.SetActive(!_paused);
+            if (_settings.Workbench) _placement.SetEnabled(true);
+        }
+
+        // Empty workspace, no samples, every tool stored and the workbench off (its setting is kept).
+        void ClearLab()
+        {
+            _toolkitPanel.Close();
+            if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock();
+            if (!_ctx.Editor.Current.IsEmpty) _ctx.Editor.Apply(new GraphCommand.Reset(), _ctx.Editor.Current.Revision);
+            _ctx.Editor.ForgetHistory();
+            _cabinet.Clear();
+            _kit.LiftOffBench();
+            _placement.SetEnabled(false);
+            _kit.StowAll();
+            _guide.SetStatus("");
+        }
+
+        // Auto-save of the running lab for Load Lab: the experiment (as a discovery record) and tool layout.
+        public void SaveSession()
+        {
+            if (!_inLab || _session == null) return;
+            var session = new LabSessionRecord { SavedUtc = System.DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) };
+            session.Experiment = _cabinet.Capture();
+            session.Experiment.Id = LabSessionRecord.ExperimentId;
+            session.Experiment.CreatedUtc = null;
+            float frameYaw = _frame.eulerAngles.y;
+            foreach (var tool in _kit.All)
+            {
+                if (!_kit.IsOut(tool.Id)) continue;
+                var local = _frame.InverseTransformPoint(tool.transform.position);
+                session.Tools.Add(new ToolPlacementRecord
+                {
+                    Tool = tool.Id.ToString(), X = local.x, Y = local.y, Z = local.z,
+                    Yaw = Mathf.DeltaAngle(frameYaw, tool.transform.eulerAngles.y),
+                });
+            }
+            if (_session.Write(session, out _)) _savedLab = Describe(session.SavedUtc);
+        }
+
+        IEnumerator Autosave()
+        {
+            var wait = new WaitForSeconds(AutosaveInterval);
+            while (true)
+            {
+                yield return wait;
+                SaveSession();
+            }
+        }
+
+        string DescribeSavedLab()
+        {
+            if (!_session.Exists) return null;
+            return _session.Read(out var session, out _) == StoreStatus.Ok ? Describe(session.SavedUtc) : "Saved lab";
+        }
+
+        static string Describe(string savedUtc)
+        {
+            if (!System.DateTime.TryParse(savedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var saved))
+                return "Saved lab";
+            return "Saved " + saved.ToLocalTime().ToString("MMM d, HH:mm", CultureInfo.InvariantCulture);
+        }
+
+        // Seated-or-standing working height: a little below the chest, within arm's reach, facing the user.
+        static void PlaceFrame(out Vector3 position, out Quaternion rotation)
+        {
+            position = Vector3.zero;
+            rotation = Quaternion.identity;
+            var head = Camera.main != null ? Camera.main.transform : null;
+            if (head == null) return;
+            var forward = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+            if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;
+            forward.Normalize();
+            position = head.position + forward * 0.5f + Vector3.down * 0.38f;
+            rotation = Quaternion.LookRotation(forward, Vector3.up);
+        }
+
+        // Recenter: the lab follows so it is in front of the user again.
+        void OnSpaceChanged()
+        {
+            if (_title.IsOpen) _title.PlaceInFront();
+            PlaceFrame(out var position, out var rotation);
+            _kit.Shift(position - _frame.position);
+            _frame.rotation = rotation;
         }
 
         IEnumerator MonitorCapabilities()
@@ -228,7 +514,10 @@ namespace DrMole.App
             while (true)
             {
                 if (++tick == 10 && Camera.main != null)
-                    Debug.Log($"[DrMole] 10s check: head={Camera.main.transform.position} bench={_bench.transform.position}");
+                {
+                    Debug.Log($"[DrMole] 10s check: head={Camera.main.transform.position} frame={_frame.position} workbench={_bench.IsOn}");
+                    Debug.Log("[DrMole] Input: " + InputProbe.Describe());
+                }
                 var messages = new List<string>();
                 if (Runtime != TargetRuntime.None)
                 {
@@ -253,7 +542,10 @@ namespace DrMole.App
             _paused = paused;
             if (paused) _ctx.Gate.InvalidateSpace();
             _placement.SetPaused(paused);
-            foreach (var station in _stations) station.SetActive(!paused);
+            _kit.SetPaused(paused);
+            if (paused) _toolkitPanel.Close();
+            foreach (var go in _pausable) go.SetActive(!paused);
+            _menu.gameObject.SetActive(!paused && _inLab);
         }
     }
 }

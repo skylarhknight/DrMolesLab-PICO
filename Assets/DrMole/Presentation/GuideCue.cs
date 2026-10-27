@@ -14,7 +14,8 @@ namespace DrMole.Presentation
         const float DemoSeconds = 2.4f;
 
         LabContext _ctx;
-        Transform _bench;
+        GuideStep _step;
+        float _nextResolve;
         readonly Dictionary<GuideStep, string> _targets = new Dictionary<GuideStep, string>
         {
             [GuideStep.TakeAtom] = "Periodic Table",
@@ -35,12 +36,11 @@ namespace DrMole.Presentation
         TextMeshPro _label;
         bool _menuStep;
 
-        public static GuideCue Create(LabContext ctx, Transform bench, HandMenu menu)
+        public static GuideCue Create(LabContext ctx, HandMenu menu)
         {
             var go = Shapes.Empty("Guide Cue", ctx.LabRoot);
             var cue = go.AddComponent<GuideCue>();
             cue._ctx = ctx;
-            cue._bench = bench;
             cue._menu = menu;
             cue._ring = Shapes.Primitive(PrimitiveType.Cylinder, "Ring", go.transform, Vector3.zero, new Vector3(0.12f, 0.001f, 0.12f), ctx.Theme.hover).transform;
             cue._marker = Shapes.Empty("Marker", go.transform).transform;
@@ -50,9 +50,6 @@ namespace DrMole.Presentation
             cue._label.alignment = TextAlignmentOptions.Center;
             cue._ghost = Shapes.Primitive(PrimitiveType.Sphere, "Ghost Atom", go.transform, Vector3.zero,
                 Vector3.one * LabMetrics.AtomRadius(DrMole.Domain.Element.H) * 2f, ctx.Theme.ghostBond).transform;
-            cue._cabinet = FindDeep(bench, "Tile H");
-            cue._cradle = bench.Find("Construction Cradle");
-
             ctx.Guide.GuidanceStepChanged += cue.Show;
             cue.Show(ctx.Guide.Step);
             return cue;
@@ -65,16 +62,38 @@ namespace DrMole.Presentation
 
         void Show(GuideStep step)
         {
-            _target = _targets.TryGetValue(step, out var name) ? FindDeep(_bench, name) : null;
+            _step = step;
             _menuStep = step == GuideStep.Compare || step == GuideStep.SaveDiscovery;
+            Resolve();
+        }
+
+        // Tools come and go (toolkit, guide spawning), so targets are looked up again while missing.
+        void Resolve()
+        {
+            _target = _targets.TryGetValue(_step, out var name) ? FindOut(name) : null;
+            if (_cabinet == null || !_cabinet.gameObject.activeInHierarchy) _cabinet = FindOut("Tile H");
+            if (_cradle == null || !_cradle.gameObject.activeInHierarchy) _cradle = FindOut("Construction Cradle");
             bool on = _target != null;
             _ring.gameObject.SetActive(on);
             _marker.gameObject.SetActive(on);
-            _ghost.gameObject.SetActive(step == GuideStep.TakeAtom && _cabinet != null && _cradle != null);
+            _ghost.gameObject.SetActive(_step == GuideStep.TakeAtom && _cabinet != null && _cradle != null);
+        }
+
+        Transform FindOut(string name)
+        {
+            var found = FindDeep(_ctx.LabRoot, name);
+            return found != null && found.gameObject.activeInHierarchy ? found : null;
         }
 
         void LateUpdate()
         {
+            bool missing = (_target == null && _targets.ContainsKey(_step)) || (_target != null && !_target.gameObject.activeInHierarchy)
+                           || (_step == GuideStep.TakeAtom && !_ghost.gameObject.activeSelf);
+            if (missing && Time.unscaledTime >= _nextResolve)
+            {
+                _nextResolve = Time.unscaledTime + 0.5f;
+                Resolve();
+            }
             float t = Time.time;
             var palm = Vector3.zero;
             bool atHand = _menuStep && !_menu.IsOpen && HandPoses.TryGetPalm(!_menu.LeftHanded, out palm, out _);
@@ -91,9 +110,9 @@ namespace DrMole.Presentation
                 _ring.gameObject.SetActive(true);
                 _marker.gameObject.SetActive(true);
                 float pulse = 1f + 0.12f * Mathf.Sin(t * 4f);
-                _ring.SetPositionAndRotation(_target.position + _bench.up * 0.003f, _bench.rotation);
+                _ring.SetPositionAndRotation(_target.position + Vector3.up * 0.003f, Quaternion.identity);
                 _ring.localScale = new Vector3(0.14f * pulse, 0.001f, 0.14f * pulse);
-                _marker.position = _target.position + _bench.up * (0.17f + 0.01f * Mathf.Sin(t * 3f));
+                _marker.position = _target.position + Vector3.up * (0.17f + 0.01f * Mathf.Sin(t * 3f));
                 Face(_marker);
             }
             else if (_marker.gameObject.activeSelf)
@@ -105,9 +124,9 @@ namespace DrMole.Presentation
             {
                 // Lift off the H tile, travel to the cradle, then restart; illustrative only.
                 float k = Mathf.Repeat(t, DemoSeconds) / DemoSeconds;
-                var from = _cabinet.position + _bench.up * 0.06f;
+                var from = _cabinet.position + Vector3.up * 0.06f;
                 var to = _cradle.position;
-                _ghost.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, k)) + _bench.up * (0.06f * Mathf.Sin(k * Mathf.PI));
+                _ghost.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, k)) + Vector3.up * (0.06f * Mathf.Sin(k * Mathf.PI));
             }
         }
 

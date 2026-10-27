@@ -1,5 +1,5 @@
 using System;
-using DrMole.Domain;
+using DrMole.Application;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -8,9 +8,10 @@ namespace DrMole.Presentation
 {
     public enum BenchMode { Scanning, OnTable, Digital }
 
-    // F01: the bench sits on a detected real table when one is in reach (OnTable); otherwise it is a
-    // free-standing digital bench whose height and position follow a grab handle (Digital). Either way
-    // it turns to face the user. BenchPlacement chooses the mode.
+    // F01: the optional workbench. It sits on a detected real table when one is in reach (OnTable); otherwise
+    // it is a free-standing digital bench whose height and position follow a grab handle (Digital). Either
+    // way it turns to face the user. BenchPlacement chooses the mode. Tools released over a confirmed bench
+    // rest on it (TryRest) and ride along when it moves; the lab works without it.
     public sealed class BenchController : MonoBehaviour
     {
         public const float Width = 0.9f;
@@ -31,12 +32,10 @@ namespace DrMole.Presentation
         GameObject _legs;
         Transform[] _legParts;
         bool _snapPending;
+        SurfacePlane? _table;
 
-        // Bench parts that stay put when the layout mirrors for handedness.
-        static readonly string[] FixedParts = { "Top", "Front Trim", "Legs", "Guide Panel", "Workspace", "Placement Panel" };
-
-        public bool Mirrored { get; private set; }
         public BenchMode Mode { get; private set; }
+        public bool IsOn => gameObject.activeSelf;
 
         // Move bench was chosen (hand menu); BenchPlacement decides between rescanning and the handle.
         public event Action MoveRequested;
@@ -87,7 +86,7 @@ namespace DrMole.Presentation
                 new Vector2(0.09f, 0.04f), "Confirm", ctx.Theme);
             controller._confirm.Pressed += controller.Confirm;
 
-            controller.EnterScanning();
+            controller.Hide();
             return controller;
         }
 
@@ -136,8 +135,9 @@ namespace DrMole.Presentation
             SnapHandle();
         }
 
-        public void CommitTable()
+        public void CommitTable(SurfacePlane table)
         {
+            _table = table;
             Mode = BenchMode.OnTable;
             SetControls(handle: false, confirm: false, move: true);
             _ctx.Guide.NotifyBenchPlaced();
@@ -146,6 +146,7 @@ namespace DrMole.Presentation
 
         public void UseDigital()
         {
+            _table = null;
             Mode = BenchMode.Digital;
             PlaceInFrontOfUser();
             SetDigitalLook(true);
@@ -225,19 +226,34 @@ namespace DrMole.Presentation
             _canMove = move;
         }
 
-        // Mirrors station positions across the bench center line for left/right handedness
-        // (docs/EXPERIENCE <layout>). Atoms in the workspace keep their poses.
-        public void Mirror()
+        // Workbench off: the bench, its handle and Confirm disappear; nothing else moves.
+        public void Hide()
         {
-            Mirrored = !Mirrored;
-            foreach (Transform child in transform)
+            Mode = BenchMode.Scanning;
+            _table = null;
+            SetControls(handle: false, confirm: false, move: false);
+            gameObject.SetActive(false);
+        }
+
+        public void Show() => gameObject.SetActive(true);
+
+        // Where a released tool comes to rest: the detected table's extent, or the digital bench top.
+        // Nothing rests while the bench is off, being placed or being moved.
+        public bool TryRest(Vector3 basePoint, out float restY)
+        {
+            restY = 0f;
+            if (!IsOn || !_canMove || Mode == BenchMode.Scanning) return false;
+            SurfacePlane surface;
+            if (Mode == BenchMode.OnTable && _table.HasValue) surface = _table.Value;
+            else
             {
-                if (System.Array.IndexOf(FixedParts, child.name) >= 0) continue;
-                var p = child.localPosition;
-                child.localPosition = new Vector3(-p.x, p.y, p.z);
+                var p = transform.position;
+                var right = transform.right;
+                surface = new SurfacePlane("bench", p.x, p.y, p.z, right.x, right.z, Width / 2f, Depth / 2f, true, SurfaceKind.Other);
             }
-            _handleLocal.x = -_handleLocal.x;
-            SnapHandle();
+            if (!SurfaceSnap.TryRest(surface, basePoint.x, basePoint.y, basePoint.z, out var top)) return false;
+            restY = Mode == BenchMode.OnTable ? top + SurfaceClearance : top;
+            return true;
         }
 
         void Confirm()

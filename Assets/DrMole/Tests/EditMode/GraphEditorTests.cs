@@ -166,5 +166,51 @@ namespace DrMole.Tests
         {
             Assert.AreEqual("H2O", TestGraphs.BuildWater(_editor).Formula());
         }
+
+        [Test]
+        public void ElementValues_StableForSaves()
+        {
+            // Discovery saves store the enum number; CHEM01 members must keep theirs.
+            Assert.AreEqual(0, (int)Element.H);
+            Assert.AreEqual(1, (int)Element.C);
+            Assert.AreEqual(2, (int)Element.O);
+        }
+
+        [Test]
+        public void Chem06_ConnectionLimits()
+        {
+            Assert.AreEqual(1, ConnectionRules.MaxConnections(Element.H));
+            Assert.AreEqual(4, ConnectionRules.MaxConnections(Element.C));
+            Assert.AreEqual(2, ConnectionRules.MaxConnections(Element.O));
+            Assert.AreEqual(4, ConnectionRules.MaxConnections(Element.Si));
+            foreach (var e in new[] { Element.N, Element.P, Element.B }) Assert.AreEqual(3, ConnectionRules.MaxConnections(e), e.ToString());
+            foreach (var e in new[] { Element.S, Element.Se }) Assert.AreEqual(2, ConnectionRules.MaxConnections(e), e.ToString());
+            foreach (var e in new[] { Element.F, Element.Cl, Element.Br, Element.I }) Assert.AreEqual(1, ConnectionRules.MaxConnections(e), e.ToString());
+            foreach (Element e in System.Enum.GetValues(typeof(Element))) Assert.DoesNotThrow(() => ConnectionRules.MaxConnections(e));
+        }
+
+        [Test]
+        public void Ammonia_FourthHydrogenRejected()
+        {
+            var ids = TestGraphs.AddAtoms(_editor, Element.N, Element.H, Element.H, Element.H, Element.H);
+            for (int i = 1; i <= 3; i++) Assert.IsTrue(TestGraphs.Bond(_editor, ids[0], ids[i]).Ok);
+            Assert.IsFalse(TestGraphs.Bond(_editor, ids[0], ids[4]).Ok);
+            Assert.AreEqual("H3N", _editor.Current.ComponentOf(ids[0]).Formula());
+        }
+
+        [Test]
+        public void Formula_HillOrder()
+        {
+            var ccl = TestGraphs.AddAtoms(_editor, Element.Cl, Element.C, Element.Cl, Element.H, Element.Br);
+            TestGraphs.Bond(_editor, ccl[1], ccl[0]);
+            TestGraphs.Bond(_editor, ccl[1], ccl[2]);
+            TestGraphs.Bond(_editor, ccl[1], ccl[3]);
+            TestGraphs.Bond(_editor, ccl[1], ccl[4]);
+            Assert.AreEqual("CHBrCl2", _editor.Current.ComponentOf(ccl[1]).Formula());
+
+            var hcl = TestGraphs.AddAtoms(_editor, Element.H, Element.Cl);
+            TestGraphs.Bond(_editor, hcl[0], hcl[1]);
+            Assert.AreEqual("ClH", _editor.Current.ComponentOf(hcl[0]).Formula());
+        }
     }
 }

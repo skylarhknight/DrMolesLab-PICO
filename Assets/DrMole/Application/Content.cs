@@ -22,7 +22,7 @@ namespace DrMole.Application
         }
     }
 
-    // Reference-only periodic table entry. Buildable atoms stay limited to Element (CHEM01).
+    // Periodic table entry. Only symbols in Element are buildable (CHEM01/CHEM06); the rest are reference-only.
     public sealed class ReferenceElement
     {
         public int AtomicNumber { get; }

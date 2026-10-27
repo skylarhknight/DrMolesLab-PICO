@@ -3,13 +3,20 @@ using System.Collections.Generic;
 
 namespace DrMole.Domain
 {
-    // F02 active set only. Broader elements are reference-only and never enter a graph.
-    public enum Element { H, C, O }
+    // F02 buildable set. Other elements are reference-only and never enter a graph.
+    // Saves store the numeric value: append new members, never reorder.
+    public enum Element { H, C, O, N, F, Si, P, S, Cl, Se, Br, I, B, Ge, As, Te, Li, Na, K, Mg, Al }
 
     public static class ConnectionRules
     {
-        // CHEM01: working limits for neutral, single-bonded H/C/O models only.
-        // Not a universal valence or stability rule.
+        public const int MaxBondOrder = 3;
+
+        // CHEM01: working limits for neutral, single-bonded H/C/O models.
+        // CHEM06 adds covalent nonmetals under the same neutral model: bonds needed to complete an octet
+        // (group 14: 4, 15: 3, 16: 2, 17: 1) and electron-deficient boron (3) [S21]. Ge/As/Te follow their
+        // groups. CHEM07: a bond of order n uses n connections at each end.
+        // CHEM08: metals form ionic links only; their limit is the ion charge (Li/Na/K +1, Mg +2, Al +3).
+        // Expanded octets (PCl5, SF6) are outside these rule sets. Not a universal valence or stability rule.
         public static int MaxConnections(Element element)
         {
             switch (element)
@@ -17,8 +24,60 @@ namespace DrMole.Domain
                 case Element.H: return 1;
                 case Element.C: return 4;
                 case Element.O: return 2;
+                case Element.Si:
+                case Element.Ge: return 4;
+                case Element.N:
+                case Element.P:
+                case Element.As:
+                case Element.B: return 3;
+                case Element.S:
+                case Element.Se:
+                case Element.Te: return 2;
+                case Element.F:
+                case Element.Cl:
+                case Element.Br:
+                case Element.I: return 1;
+                case Element.Li:
+                case Element.Na:
+                case Element.K: return 1;
+                case Element.Mg: return 2;
+                case Element.Al: return 3;
                 default: throw new ArgumentOutOfRangeException(nameof(element));
             }
+        }
+
+        public static bool IsMetal(Element element) =>
+            element == Element.Li || element == Element.Na || element == Element.K
+            || element == Element.Mg || element == Element.Al;
+
+        // CHEM08: elements that take electrons from a metal as anions (hydride, halides, oxide group, nitride).
+        public static bool FormsAnion(Element element)
+        {
+            switch (element)
+            {
+                case Element.H:
+                case Element.F:
+                case Element.Cl:
+                case Element.Br:
+                case Element.I:
+                case Element.O:
+                case Element.S:
+                case Element.Se:
+                case Element.Te:
+                case Element.N: return true;
+                default: return false;
+            }
+        }
+
+        // A link touching a metal is ionic. Metal-metal links and metals with non-anion elements are not modeled.
+        public static bool IsIonicPair(Element a, Element b) => IsMetal(a) != IsMetal(b);
+
+        public static bool CanLink(Element a, Element b)
+        {
+            if (IsMetal(a) && IsMetal(b)) return false;
+            if (IsMetal(a)) return FormsAnion(b);
+            if (IsMetal(b)) return FormsAnion(a);
+            return true;
         }
     }
 
@@ -104,6 +163,34 @@ namespace DrMole.Domain
             return degree;
         }
 
+        public bool IsIonic(Bond bond)
+        {
+            var a = FindAtom(bond.AtomA);
+            var b = FindAtom(bond.AtomB);
+            return a != null && b != null && ConnectionRules.IsIonicPair(a.Element, b.Element);
+        }
+
+        // Ion charge from ionic links: positive on metals, negative on anions; 0 when the atom has none.
+        public int IonCharge(string atomId)
+        {
+            var atom = FindAtom(atomId);
+            if (atom == null) return 0;
+            int transferred = 0;
+            foreach (var bond in Bonds)
+                if (bond.Touches(atomId) && IsIonic(bond)) transferred += bond.Order;
+            return ConnectionRules.IsMetal(atom.Element) ? transferred : -transferred;
+        }
+
+        public bool HasMetal
+        {
+            get
+            {
+                foreach (var atom in Atoms)
+                    if (ConnectionRules.IsMetal(atom.Element)) return true;
+                return false;
+            }
+        }
+
         public int FreeConnections(string atomId)
         {
             var atom = FindAtom(atomId);
@@ -175,16 +262,23 @@ namespace DrMole.Domain
 
         public string Formula()
         {
-            // Hill order: C, H, then alphabetical; without C, alphabetical.
-            int c = 0, h = 0, o = 0;
+            // Hill order: C, H, then alphabetical; without C, everything alphabetical.
+            var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
             foreach (var atom in Atoms)
             {
-                if (atom.Element == Element.C) c++;
-                else if (atom.Element == Element.H) h++;
-                else o++;
+                var symbol = atom.Element.ToString();
+                counts.TryGetValue(symbol, out var n);
+                counts[symbol] = n + 1;
             }
-            string Part(string symbol, int count) => count == 0 ? "" : count == 1 ? symbol : symbol + count;
-            return c > 0 ? Part("C", c) + Part("H", h) + Part("O", o) : Part("H", h) + Part("O", o);
+            string Part(string symbol) =>
+                !counts.TryGetValue(symbol, out var n) ? "" : n == 1 ? symbol : symbol + n;
+
+            var formula = new System.Text.StringBuilder();
+            bool hill = counts.ContainsKey("C");
+            if (hill) formula.Append(Part("C")).Append(Part("H"));
+            foreach (var symbol in counts.Keys)
+                if (!hill || (symbol != "C" && symbol != "H")) formula.Append(Part(symbol));
+            return formula.ToString();
         }
     }
 

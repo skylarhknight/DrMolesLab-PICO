@@ -13,9 +13,8 @@ namespace DrMole.Presentation
         const string Preset = "room";
         static readonly string[] CompoundIds = { "ethanol", "dimethyl-ether" };
         static readonly string[] SlotNames = { "A", "B" };
-        // Where each prepared model appears, relative to the bench: low, so the stand, vials and guide panel stay
-        // in view. A sits in front of the recovery tray, left of the stand; B rests on the Matter Maker pad.
-        static readonly Vector3[] ModelSpots = { new Vector3(-0.3f, 0.09f, 0.04f), new Vector3(0.13f, 0.09f, 0.03f) };
+        // Where each prepared model appears, relative to the stand: in front of it, A left and B right.
+        static readonly Vector3[] ModelSpots = { new Vector3(-0.11f, 0.1f, -0.13f), new Vector3(0.11f, 0.1f, -0.13f) };
 
         LabContext _ctx;
         Tooltip _tip;
@@ -27,9 +26,9 @@ namespace DrMole.Presentation
 
         public IReadOnlyList<string> SampleIds => _sampleIds;
 
-        public static ComparisonStand Create(LabContext ctx, Transform bench, Vector3 localPos)
+        public static ComparisonStand Create(LabContext ctx, Transform parent)
         {
-            var go = Shapes.Empty("Comparison Stand", bench, localPos);
+            var go = Shapes.Empty("Comparison Stand", parent);
             var stand = go.AddComponent<ComparisonStand>();
             stand._ctx = ctx;
             var bed = Shapes.Primitive(PrimitiveType.Cube, "Base", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.3f, 0.01f, 0.09f), ctx.Theme.enamel, keepCollider: true);
@@ -50,12 +49,9 @@ namespace DrMole.Presentation
         {
             if (FindModel(0) != null || FindModel(1) != null)
             {
-                Say("The comparison models are already on the bench.");
+                Say("The comparison models are already out.");
                 return;
             }
-            var bench = transform.parent;
-            // The stand sits left of center unless the layout is mirrored for handedness; spots follow it.
-            float side = transform.localPosition.x > 0f ? -1f : 1f;
             for (int i = 0; i < 2; i++)
             {
                 var compound = _ctx.Content.Catalog.Find(CompoundIds[i]);
@@ -70,9 +66,8 @@ namespace DrMole.Presentation
                     Say(result.Detail);
                     return;
                 }
-                var spot = new Vector3(ModelSpots[i].x * side, ModelSpots[i].y, ModelSpots[i].z);
-                foreach (var pair in LayOut(compound, spot))
-                    _ctx.Workspace.SetPose(result.IdMap[pair.Key], bench.TransformPoint(pair.Value));
+                foreach (var pair in LayOut(compound, ModelSpots[i]))
+                    _ctx.Workspace.SetPose(result.IdMap[pair.Key], transform.TransformPoint(pair.Value));
                 _anchors[i] = result.IdMap[compound.Graph.Atoms[0].Id];
             }
             for (int i = 0; i < 2; i++)
@@ -150,7 +145,7 @@ namespace DrMole.Presentation
             }
         }
 
-        // Conformer positions (display scale) with the longest heavy-atom axis along the bench, centered on spot.
+        // Conformer positions (display scale) with the longest heavy-atom axis along the stand, centered on spot.
         static Dictionary<string, Vector3> LayOut(CompoundDefinition compound, Vector3 spot)
         {
             var raw = new Dictionary<string, Vector3>();
@@ -200,6 +195,7 @@ namespace DrMole.Presentation
         System.Random _random = new System.Random(11);
         string _compoundId;
         bool _liquid;
+        bool _solid;
 
         public static ReferenceVial Create(LabContext ctx, Transform parent, Vector3 localPos, string slot)
         {
@@ -228,13 +224,14 @@ namespace DrMole.Presentation
                 return;
             }
             if (_compoundId != compound.Id) Rebuild(compound);
+            _solid = sample.BehaviorState.Phase == Phase.Solid;
             _liquid = sample.BehaviorState.Phase == Phase.Liquid;
             _fill.gameObject.SetActive(_liquid);
             _molecules.gameObject.SetActive(true);
 
             var c = sample.Conditions;
             var boiling = profile?.FindFact("normal-boiling-point");
-            string phase = _liquid ? "Liquid" : "Gas";
+            string phase = _solid ? "Solid" : _liquid ? "Liquid" : "Gas";
             string why = boiling != null ? $"Boils at {boiling.Value - 273.15:0} °C" : "";
             _label.text = $"<b>{compound.DisplayName}</b>: {phase}";
             _details = $"<b>{compound.DisplayName}</b>\n{Condensed(compound.Id)}\n{sample.Model.Formula()} · {Inventory(sample.Model)}\n" +
@@ -274,6 +271,17 @@ namespace DrMole.Presentation
         {
             if (_compoundId == null || !_molecules.gameObject.activeSelf) return;
             float dt = Time.deltaTime;
+            if (_solid)
+            {
+                // Solid (CHEM09): particles held in a packed, ordered stack, only vibrating in place. Illustrative.
+                for (int i = 0; i < _views.Count; i++)
+                {
+                    int col = i % 3, row = i / 3;
+                    var home = new Vector3((col - 1) * 0.008f, 0.008f + row * 0.008f, (row % 2) * 0.004f);
+                    _views[i].localPosition = home + new Vector3(Rand(), Rand(), Rand()) * 0.0004f;
+                }
+                return;
+            }
             // Liquid: molecules stay packed in the fill. Gas: far apart, filling the vial. Motion is illustrative.
             float top = _liquid ? 0.026f : Height - 0.008f;
             float speed = _liquid ? 0.006f : 0.03f;
@@ -311,16 +319,22 @@ namespace DrMole.Presentation
             }
         }
 
+        // Counts in Hill order (C, H, then alphabetical), e.g. "2 C, 6 H, 1 O".
         static string Inventory(ModelSnapshot model)
         {
-            int c = 0, h = 0, o = 0;
+            var counts = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
             foreach (var a in model.Atoms)
             {
-                if (a.Element == Element.C) c++;
-                else if (a.Element == Element.H) h++;
-                else o++;
+                var symbol = a.Element.ToString();
+                counts.TryGetValue(symbol, out var n);
+                counts[symbol] = n + 1;
             }
-            return $"{c} C, {h} H, {o} O";
+            var parts = new List<string>();
+            foreach (var symbol in new[] { "C", "H" })
+                if (counts.TryGetValue(symbol, out var n)) parts.Add($"{n} {symbol}");
+            foreach (var pair in counts)
+                if (pair.Key != "C" && pair.Key != "H") parts.Add($"{pair.Value} {pair.Key}");
+            return string.Join(", ", parts);
         }
     }
 }

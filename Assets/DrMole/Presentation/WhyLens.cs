@@ -26,9 +26,9 @@ namespace DrMole.Presentation
         bool _redockPending;
         bool _docked;
 
-        public static WhyLens Create(LabContext ctx, Transform bench, Vector3 dockLocalPos, ThermalChamber chamber)
+        public static WhyLens Create(LabContext ctx, Transform parent, ThermalChamber chamber)
         {
-            var dock = Shapes.Empty("Lens Dock", bench, dockLocalPos).transform;
+            var dock = Shapes.Empty("Lens Dock", parent).transform;
             var stand = Shapes.Primitive(PrimitiveType.Cube, "Dock Stand", dock, new Vector3(0, 0.005f, 0), new Vector3(0.1f, 0.01f, 0.06f), ctx.Theme.enamel, keepCollider: true);
             Tooltip.Add(stand, "<b>Why Lens</b>\nGrab the lens and hold it near the chamber to see the molecules.");
 
@@ -76,7 +76,12 @@ namespace DrMole.Presentation
             return lens;
         }
 
-        bool NearChamber => Vector3.Distance(_disc.position, _chamber.Center) < RevealRange;
+        public Transform Dock => _dock;
+
+        // Putting the lens away: any inspection copy goes back and the lens returns to its dock.
+        public void Stow() => Redock(force: true);
+
+        bool NearChamber => _chamber.isActiveAndEnabled && Vector3.Distance(_disc.position, _chamber.Center) < RevealRange;
 
         void Update()
         {
@@ -85,7 +90,7 @@ namespace DrMole.Presentation
                 _redockPending = false;
                 Redock(force: false);
             }
-            // A docked lens follows its dock when the bench moves or mirrors.
+            // A docked lens follows its dock when the dock is carried or rests on a moving bench.
             if (_docked && !_grab.isSelected) SnapToDock();
 
             // The representative can only be plucked while the lens is revealing it.

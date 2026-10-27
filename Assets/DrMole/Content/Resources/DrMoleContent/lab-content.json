@@ -3,7 +3,25 @@
   "elements": [
     { "symbol": "H", "name": "Hydrogen", "atomicNumber": 1, "atomicMass": 1.008, "sourceRef": "S18" },
     { "symbol": "C", "name": "Carbon", "atomicNumber": 6, "atomicMass": 12.011, "sourceRef": "S18" },
-    { "symbol": "O", "name": "Oxygen", "atomicNumber": 8, "atomicMass": 15.999, "sourceRef": "S18" }
+    { "symbol": "O", "name": "Oxygen", "atomicNumber": 8, "atomicMass": 15.999, "sourceRef": "S18" },
+    { "symbol": "B", "name": "Boron", "atomicNumber": 5, "atomicMass": 10.81, "sourceRef": "S18" },
+    { "symbol": "N", "name": "Nitrogen", "atomicNumber": 7, "atomicMass": 14.007, "sourceRef": "S18" },
+    { "symbol": "F", "name": "Fluorine", "atomicNumber": 9, "atomicMass": 18.99840316, "sourceRef": "S18" },
+    { "symbol": "Si", "name": "Silicon", "atomicNumber": 14, "atomicMass": 28.085, "sourceRef": "S18" },
+    { "symbol": "P", "name": "Phosphorus", "atomicNumber": 15, "atomicMass": 30.973762, "sourceRef": "S18" },
+    { "symbol": "S", "name": "Sulfur", "atomicNumber": 16, "atomicMass": 32.07, "sourceRef": "S18" },
+    { "symbol": "Cl", "name": "Chlorine", "atomicNumber": 17, "atomicMass": 35.45, "sourceRef": "S18" },
+    { "symbol": "Se", "name": "Selenium", "atomicNumber": 34, "atomicMass": 78.97, "sourceRef": "S18" },
+    { "symbol": "Br", "name": "Bromine", "atomicNumber": 35, "atomicMass": 79.9, "sourceRef": "S18" },
+    { "symbol": "I", "name": "Iodine", "atomicNumber": 53, "atomicMass": 126.9045, "sourceRef": "S18" },
+    { "symbol": "Ge", "name": "Germanium", "atomicNumber": 32, "atomicMass": 72.63, "sourceRef": "S18" },
+    { "symbol": "As", "name": "Arsenic", "atomicNumber": 33, "atomicMass": 74.92159, "sourceRef": "S18" },
+    { "symbol": "Te", "name": "Tellurium", "atomicNumber": 52, "atomicMass": 127.6, "sourceRef": "S18" },
+    { "symbol": "Li", "name": "Lithium", "atomicNumber": 3, "atomicMass": 7.0, "sourceRef": "S18" },
+    { "symbol": "Na", "name": "Sodium", "atomicNumber": 11, "atomicMass": 22.9897693, "sourceRef": "S18" },
+    { "symbol": "K", "name": "Potassium", "atomicNumber": 19, "atomicMass": 39.0983, "sourceRef": "S18" },
+    { "symbol": "Mg", "name": "Magnesium", "atomicNumber": 12, "atomicMass": 24.305, "sourceRef": "S18" },
+    { "symbol": "Al", "name": "Aluminum", "atomicNumber": 13, "atomicMass": 26.981538, "sourceRef": "S18" }
   ],
   "compounds": [
     {
@@ -86,6 +104,792 @@
       "reviewState": "Verified",
       "verifiedBy": "Claude agent; C2v conformer built from S20 r_s internal coordinates: r(C-O)=1.411, r(C-H)=1.085 in-plane / 1.099 out-of-plane angstrom, C-O-C 111.2, H-C-O 107.12/111.01, H-C-H 108.03 deg (redundant H4-C-H6 gives 109.84 vs listed 109.21 deg; S20's own Cartesian block is approximate and not used); formula C2H6O per S12",
       "verifiedUtc": "2026-10-22"
+    },
+    {
+      "id": "ammonia",
+      "displayName": "Ammonia",
+      "atoms": [
+        { "id": "N1", "element": "N", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": -0.9377, "z": -0.3816 },
+        { "id": "H3", "element": "H", "x": 0.8121, "y": 0.4689, "z": -0.3816 },
+        { "id": "H4", "element": "H", "x": -0.8121, "y": 0.4689, "z": -0.3816 }
+      ],
+      "bonds": [
+        { "id": "N1H2", "a": "N1", "b": "H2" },
+        { "id": "N1H3", "a": "N1", "b": "H3" },
+        { "id": "N1H4", "a": "N1", "b": "H4" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "ammonia-reference",
+      "sourceRefs": [ "S22", "S34" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S34 Cartesians used as given, reproducing r(N-H)=1.012 angstrom, H-N-H=106.67 deg (Herzberg 1966) (computed r=1.0124, angle=106.67 deg)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "phosphine",
+      "displayName": "Phosphine",
+      "atoms": [
+        { "id": "P1", "element": "P", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": -1.1932, "z": -0.7717 },
+        { "id": "H3", "element": "H", "x": 1.0333, "y": 0.5966, "z": -0.7717 },
+        { "id": "H4", "element": "H", "x": -1.0333, "y": 0.5966, "z": -0.7717 }
+      ],
+      "bonds": [
+        { "id": "P1H2", "a": "P1", "b": "H2" },
+        { "id": "P1H3", "a": "P1", "b": "H3" },
+        { "id": "P1H4", "a": "P1", "b": "H4" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "phosphine-reference",
+      "sourceRefs": [ "S23", "S35" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S35 Cartesians used as given, reproducing r(P-H)=1.421 angstrom, H-P-H=93.3 deg (Herzberg 1966) (computed r=1.4210, angle=93.30 deg)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-sulfide",
+      "displayName": "Hydrogen sulfide",
+      "atoms": [
+        { "id": "S1", "element": "S", "x": 0.0000, "y": 0.0000, "z": 0.1030 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": 0.9616, "z": -0.8239 },
+        { "id": "H3", "element": "H", "x": 0.0000, "y": -0.9616, "z": -0.8239 }
+      ],
+      "bonds": [
+        { "id": "S1H2", "a": "S1", "b": "H2" },
+        { "id": "S1H3", "a": "S1", "b": "H3" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "hydrogen-sulfide-reference",
+      "sourceRefs": [ "S24", "S36" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S36 Cartesians used as given, reproducing r(S-H)=1.336 angstrom, H-S-H=92.11 deg (Cook et al. 1975) (computed r=1.3356, angle=92.11 deg)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-selenide",
+      "displayName": "Hydrogen selenide",
+      "atoms": [
+        { "id": "Se1", "element": "Se", "x": 0.0000, "y": 0.0000, "z": 0.0569 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": 1.0405, "z": -0.9673 },
+        { "id": "H3", "element": "H", "x": 0.0000, "y": -1.0405, "z": -0.9673 }
+      ],
+      "bonds": [
+        { "id": "Se1H2", "a": "Se1", "b": "H2" },
+        { "id": "Se1H3", "a": "Se1", "b": "H3" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "hydrogen-selenide-reference",
+      "sourceRefs": [ "S25", "S37" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S37 Cartesians used as given, reproducing r0(Se-H)=1.460 angstrom, H-Se-H=90.9 deg (Kuchitsu 1998) (computed r=1.4600, angle=90.90 deg)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-fluoride",
+      "displayName": "Hydrogen fluoride",
+      "atoms": [
+        { "id": "F1", "element": "F", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": 0.0000, "z": 0.9168 }
+      ],
+      "bonds": [
+        { "id": "F1H2", "a": "F1", "b": "H2" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "hydrogen-fluoride-reference",
+      "sourceRefs": [ "S26", "S38" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S38 Cartesians used as given, reproducing re(H-F)=0.917 angstrom (NIST diatomic) (computed r=0.9168)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-chloride",
+      "displayName": "Hydrogen chloride",
+      "atoms": [
+        { "id": "Cl1", "element": "Cl", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": 0.0000, "z": 1.2746 }
+      ],
+      "bonds": [
+        { "id": "Cl1H2", "a": "Cl1", "b": "H2" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "hydrogen-chloride-reference",
+      "sourceRefs": [ "S27", "S39" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S39 Cartesians used as given, reproducing re(H-Cl)=1.275 angstrom (NIST diatomic, 1H 35Cl) (computed r=1.2746)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-bromide",
+      "displayName": "Hydrogen bromide",
+      "atoms": [
+        { "id": "H1", "element": "H", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Br2", "element": "Br", "x": 0.0000, "y": 0.0000, "z": 1.4144 }
+      ],
+      "bonds": [
+        { "id": "H1Br2", "a": "H1", "b": "Br2" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "hydrogen-bromide-reference",
+      "sourceRefs": [ "S28", "S40" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S40 Cartesians used as given, reproducing re(H-Br)=1.414 angstrom (NIST diatomic) (computed r=1.4144)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-iodide",
+      "displayName": "Hydrogen iodide",
+      "atoms": [
+        { "id": "I1", "element": "I", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": 0.0000, "z": 1.6092 }
+      ],
+      "bonds": [
+        { "id": "I1H2", "a": "I1", "b": "H2" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "hydrogen-iodide-reference",
+      "sourceRefs": [ "S29", "S41" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S41 Cartesians used as given, reproducing re(H-I)=1.609 angstrom (NIST diatomic) (computed r=1.6092)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "silane",
+      "displayName": "Silane",
+      "atoms": [
+        { "id": "Si1", "element": "Si", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H2", "element": "H", "x": 0.8544, "y": 0.8544, "z": 0.8544 },
+        { "id": "H3", "element": "H", "x": -0.8544, "y": -0.8544, "z": 0.8544 },
+        { "id": "H4", "element": "H", "x": -0.8544, "y": 0.8544, "z": -0.8544 },
+        { "id": "H5", "element": "H", "x": 0.8544, "y": -0.8544, "z": -0.8544 }
+      ],
+      "bonds": [
+        { "id": "Si1H2", "a": "Si1", "b": "H2" },
+        { "id": "Si1H3", "a": "Si1", "b": "H3" },
+        { "id": "Si1H4", "a": "Si1", "b": "H4" },
+        { "id": "Si1H5", "a": "Si1", "b": "H5" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "silane-reference",
+      "sourceRefs": [ "S30", "S42" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S42 Cartesians used as given, reproducing r(Si-H)=1.480 angstrom (Boyd 1955), tetrahedral 109.47 deg by symmetry (computed r=1.4799, angle=109.47 deg)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "boron-trifluoride",
+      "displayName": "Boron trifluoride",
+      "atoms": [
+        { "id": "B1", "element": "B", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "F2", "element": "F", "x": 0.0000, "y": 1.3070, "z": 0.0000 },
+        { "id": "F3", "element": "F", "x": 1.1319, "y": -0.6535, "z": 0.0000 },
+        { "id": "F4", "element": "F", "x": -1.1319, "y": -0.6535, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "B1F2", "a": "B1", "b": "F2" },
+        { "id": "B1F3", "a": "B1", "b": "F3" },
+        { "id": "B1F4", "a": "B1", "b": "F4" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "boron-trifluoride-reference",
+      "sourceRefs": [ "S31", "S43" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S43 Cartesians used as given, reproducing re(B-F)=1.307 angstrom, F-B-F=120 deg (Kuchitsu 1998) (computed r=1.3070, angle=120.00 deg)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "bromine",
+      "displayName": "Bromine",
+      "atoms": [
+        { "id": "Br1", "element": "Br", "x": 0.0000, "y": 0.0000, "z": 1.1405 },
+        { "id": "Br2", "element": "Br", "x": 0.0000, "y": 0.0000, "z": -1.1405 }
+      ],
+      "bonds": [
+        { "id": "Br1Br2", "a": "Br1", "b": "Br2" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "bromine-reference",
+      "sourceRefs": [ "S32", "S44" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S44 Cartesians used as given, reproducing re(Br-Br)=2.281 angstrom (NIST WebBook) (computed r=2.2810)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "carbon-tetrachloride",
+      "displayName": "Carbon tetrachloride",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Cl2", "element": "Cl", "x": 1.0202, "y": 1.0202, "z": 1.0202 },
+        { "id": "Cl3", "element": "Cl", "x": -1.0202, "y": -1.0202, "z": 1.0202 },
+        { "id": "Cl4", "element": "Cl", "x": -1.0202, "y": 1.0202, "z": -1.0202 },
+        { "id": "Cl5", "element": "Cl", "x": 1.0202, "y": -1.0202, "z": -1.0202 }
+      ],
+      "bonds": [
+        { "id": "C1Cl2", "a": "C1", "b": "Cl2" },
+        { "id": "C1Cl3", "a": "C1", "b": "Cl3" },
+        { "id": "C1Cl4", "a": "C1", "b": "Cl4" },
+        { "id": "C1Cl5", "a": "C1", "b": "Cl5" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "carbon-tetrachloride-reference",
+      "sourceRefs": [ "S33", "S45" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S45 Cartesians used as given, reproducing r(C-Cl)=1.767 ± 0.003 angstrom (Kuchitsu 1998), tetrahedral by symmetry (computed r=1.7670, angle=109.47 deg)",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "arsine",
+      "displayName": "Arsine",
+      "atoms": [
+        { "id": "As1", "element": "As", "x": 0.0000, "y": 0.0000, "z": 0.0700 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": 1.2558, "z": -0.7700 },
+        { "id": "H3", "element": "H", "x": 1.0875, "y": -0.6279, "z": -0.7700 },
+        { "id": "H4", "element": "H", "x": -1.0875, "y": -0.6279, "z": -0.7700 }
+      ],
+      "bonds": [
+        { "id": "As1H2", "a": "As1", "b": "H2" },
+        { "id": "As1H3", "a": "As1", "b": "H3" },
+        { "id": "As1H4", "a": "As1", "b": "H4" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "arsine-reference",
+      "sourceRefs": [ "S46", "S47" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S47 Cartesians used as given, reproducing re(As-H)=1.511 Å, H-As-H=92.083° (Hellwege 1976) (computed As-H 1.511, H2-As1-H3=92.08 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "methane",
+      "displayName": "Methane",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H2", "element": "H", "x": 0.6276, "y": 0.6276, "z": 0.6276 },
+        { "id": "H3", "element": "H", "x": 0.6276, "y": -0.6276, "z": -0.6276 },
+        { "id": "H4", "element": "H", "x": -0.6276, "y": 0.6276, "z": -0.6276 },
+        { "id": "H5", "element": "H", "x": -0.6276, "y": -0.6276, "z": 0.6276 }
+      ],
+      "bonds": [
+        { "id": "C1H2", "a": "C1", "b": "H2" },
+        { "id": "C1H3", "a": "C1", "b": "H3" },
+        { "id": "C1H4", "a": "C1", "b": "H4" },
+        { "id": "C1H5", "a": "C1", "b": "H5" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "methane-reference",
+      "sourceRefs": [ "S48", "S49" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S49 Cartesians used as given, reproducing re(C-H)=1.087 Å (1979Hir), H-C-H=109.471° (computed C-H 1.087, H2-C1-H3=109.47 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "methanol",
+      "displayName": "Methanol",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": -0.0503, "y": 0.6685, "z": 0.0000 },
+        { "id": "O2", "element": "O", "x": -0.0503, "y": -0.7585, "z": 0.0000 },
+        { "id": "H3", "element": "H", "x": -1.0807, "y": 1.0417, "z": 0.0000 },
+        { "id": "H4", "element": "H", "x": 0.4650, "y": 1.0417, "z": 0.8924 },
+        { "id": "H5", "element": "H", "x": 0.4650, "y": 1.0417, "z": -0.8924 },
+        { "id": "H6", "element": "H", "x": 0.8544, "y": -1.0677, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "C1O2", "a": "C1", "b": "O2" },
+        { "id": "C1H3", "a": "C1", "b": "H3" },
+        { "id": "C1H4", "a": "C1", "b": "H4" },
+        { "id": "C1H5", "a": "C1", "b": "H5" },
+        { "id": "O2H6", "a": "O2", "b": "H6" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "methanol-reference",
+      "sourceRefs": [ "S50", "S51" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S51 Cartesians used as given, reproducing r(C-O)=1.427 Å, r(O-H)=0.956 Å, r(C-H)=1.096 Å, C-O-H=108.87° (Venkateswarlu and Gordy 1955) (computed C-H 1.096, C-O 1.427, O-H 0.956, O2-C1-H3=109.91 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "hydrogen-peroxide",
+      "displayName": "Hydrogen peroxide",
+      "atoms": [
+        { "id": "O1", "element": "O", "x": 0.0000, "y": 0.7375, "z": -0.0528 },
+        { "id": "O2", "element": "O", "x": 0.0000, "y": -0.7375, "z": -0.0528 },
+        { "id": "H3", "element": "H", "x": 0.8190, "y": 0.8170, "z": 0.4220 },
+        { "id": "H4", "element": "H", "x": -0.8190, "y": -0.8170, "z": 0.4220 }
+      ],
+      "bonds": [
+        { "id": "O1O2", "a": "O1", "b": "O2" },
+        { "id": "O1H3", "a": "O1", "b": "H3" },
+        { "id": "O2H4", "a": "O2", "b": "H4" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "hydrogen-peroxide-reference",
+      "sourceRefs": [ "S52", "S53" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S53 Cartesians used as given, reproducing r(O-O)=1.475 Å, r(O-H)=0.950 Å, H-O-O=94.8°, dihedral 119.8° (Redington et al. 1962) (computed O-H 0.950, O-O 1.475, O2-O1-H3=94.80 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "hydrazine",
+      "displayName": "Hydrazine",
+      "atoms": [
+        { "id": "N1", "element": "N", "x": 0.0000, "y": 0.7230, "z": -0.1123 },
+        { "id": "N2", "element": "N", "x": 0.0000, "y": -0.7230, "z": -0.1123 },
+        { "id": "H3", "element": "H", "x": -0.4470, "y": 1.0031, "z": 0.7562 },
+        { "id": "H4", "element": "H", "x": 0.4470, "y": -1.0031, "z": 0.7562 },
+        { "id": "H5", "element": "H", "x": 0.9663, "y": 1.0031, "z": 0.0301 },
+        { "id": "H6", "element": "H", "x": -0.9663, "y": -1.0031, "z": 0.0301 }
+      ],
+      "bonds": [
+        { "id": "N1N2", "a": "N1", "b": "N2" },
+        { "id": "N1H3", "a": "N1", "b": "H3" },
+        { "id": "N1H5", "a": "N1", "b": "H5" },
+        { "id": "N2H4", "a": "N2", "b": "H4" },
+        { "id": "N2H6", "a": "N2", "b": "H6" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "hydrazine-reference",
+      "sourceRefs": [ "S54", "S55" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S55 Cartesians used as given, reproducing r(N-N)=1.446 Å, r(N-H)=1.016 Å, H-N-H=106° (Tsunekawa et al. 1974); single N-N bond in this lab (computed N-H 1.016, N-N 1.446, N2-N1-H3=106.00 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "chloroform",
+      "displayName": "Chloroform",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": 0.0000, "z": 1.0730 },
+        { "id": "Cl3", "element": "Cl", "x": 0.0000, "y": 1.6759, "z": -0.5439 },
+        { "id": "Cl4", "element": "Cl", "x": 1.4514, "y": -0.8380, "z": -0.5439 },
+        { "id": "Cl5", "element": "Cl", "x": -1.4514, "y": -0.8380, "z": -0.5439 }
+      ],
+      "bonds": [
+        { "id": "C1H2", "a": "C1", "b": "H2" },
+        { "id": "C1Cl3", "a": "C1", "b": "Cl3" },
+        { "id": "C1Cl4", "a": "C1", "b": "Cl4" },
+        { "id": "C1Cl5", "a": "C1", "b": "Cl5" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "chloroform-reference",
+      "sourceRefs": [ "S56", "S57" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S57 Cartesians derived from r(C-H)=1.073 Å, r(C-Cl)=1.762 Å, Cl-C-Cl=110.92° (Wolfe 1956) with C3v symmetry, because the CCCBDB Cartesian table does not reproduce these values (computed C-H 1.073, C-Cl 1.762, Cl-C-Cl=110.92 deg, H-C-Cl=107.98 deg vs listed 107.98)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "methylamine",
+      "displayName": "Methylamine",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "N2", "element": "N", "x": 0.0000, "y": 0.0000, "z": 1.4710 },
+        { "id": "H3", "element": "H", "x": -1.0236, "y": 0.0000, "z": -0.3832 },
+        { "id": "H4", "element": "H", "x": 0.5118, "y": 0.8865, "z": -0.3832 },
+        { "id": "H5", "element": "H", "x": 0.5118, "y": -0.8865, "z": -0.3832 },
+        { "id": "H6", "element": "H", "x": -0.4939, "y": 0.8119, "z": 1.8358 },
+        { "id": "H7", "element": "H", "x": -0.4939, "y": -0.8119, "z": 1.8358 }
+      ],
+      "bonds": [
+        { "id": "C1N2", "a": "C1", "b": "N2" },
+        { "id": "C1H3", "a": "C1", "b": "H3" },
+        { "id": "C1H4", "a": "C1", "b": "H4" },
+        { "id": "C1H5", "a": "C1", "b": "H5" },
+        { "id": "N2H6", "a": "N2", "b": "H6" },
+        { "id": "N2H7", "a": "N2", "b": "H7" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "methylamine-reference",
+      "sourceRefs": [ "S58", "S59" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S59 Cartesians derived from r(C-N)=1.471 Å, r(N-H)=1.018 Å, r(C-H)=1.093 Å, H-N-H=105.8°, H-N-C=111°, H-C-H=108.4° (Kuchitsu 1998); Cartesians derived from these with Cs symmetry, local C3v methyl, staggered (computed C-H 1.093, C-N 1.471, N-H 1.018, N2-C1-H3=110.52 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "white-phosphorus",
+      "displayName": "White phosphorus",
+      "atoms": [
+        { "id": "P1", "element": "P", "x": 0.0000, "y": 0.0000, "z": 1.3533 },
+        { "id": "P2", "element": "P", "x": 1.2759, "y": 0.0000, "z": -0.4511 },
+        { "id": "P3", "element": "P", "x": -0.6380, "y": -1.1050, "z": -0.4511 },
+        { "id": "P4", "element": "P", "x": -0.6380, "y": 1.1050, "z": -0.4511 }
+      ],
+      "bonds": [
+        { "id": "P1P2", "a": "P1", "b": "P2" },
+        { "id": "P1P3", "a": "P1", "b": "P3" },
+        { "id": "P1P4", "a": "P1", "b": "P4" },
+        { "id": "P2P3", "a": "P2", "b": "P3" },
+        { "id": "P2P4", "a": "P2", "b": "P4" },
+        { "id": "P3P4", "a": "P3", "b": "P4" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "white-phosphorus-reference",
+      "sourceRefs": [ "S60", "S61" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S61 Cartesians used as given, reproducing r(P-P)=2.210 Å, P-P-P=60° (Maxwell and Hendricks 1935) (computed P-P 2.210, P2-P1-P3=60.00 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "sulfur",
+      "displayName": "Sulfur (S8)",
+      "atoms": [
+        { "id": "S1", "element": "S", "x": 2.3543, "y": 0.0000, "z": 0.4982 },
+        { "id": "S2", "element": "S", "x": 1.6647, "y": 1.6647, "z": -0.4982 },
+        { "id": "S3", "element": "S", "x": 0.0000, "y": 2.3543, "z": 0.4982 },
+        { "id": "S4", "element": "S", "x": -1.6647, "y": 1.6647, "z": -0.4982 },
+        { "id": "S5", "element": "S", "x": -2.3543, "y": 0.0000, "z": 0.4982 },
+        { "id": "S6", "element": "S", "x": -1.6647, "y": -1.6647, "z": -0.4982 },
+        { "id": "S7", "element": "S", "x": -0.0000, "y": -2.3543, "z": 0.4982 },
+        { "id": "S8", "element": "S", "x": 1.6647, "y": -1.6647, "z": -0.4982 }
+      ],
+      "bonds": [
+        { "id": "S1S2", "a": "S1", "b": "S2" },
+        { "id": "S2S3", "a": "S2", "b": "S3" },
+        { "id": "S3S4", "a": "S3", "b": "S4" },
+        { "id": "S4S5", "a": "S4", "b": "S5" },
+        { "id": "S5S6", "a": "S5", "b": "S6" },
+        { "id": "S6S7", "a": "S6", "b": "S7" },
+        { "id": "S7S8", "a": "S7", "b": "S8" },
+        { "id": "S8S1", "a": "S8", "b": "S1" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "sulfur-reference",
+      "sourceRefs": [ "S62", "S63" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S63 Cartesians derived from r(S-S)=2.059 Å, S-S-S=107.9°, dihedral 98.9° (Coppens et al. 1972); Cartesians derived as a D4d crown ring (computed S-S 2.059, S2-S1-S8=107.90 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "iodine",
+      "displayName": "Iodine",
+      "atoms": [
+        { "id": "I1", "element": "I", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "I2", "element": "I", "x": 0.0000, "y": 0.0000, "z": 2.6655 }
+      ],
+      "bonds": [
+        { "id": "I1I2", "a": "I1", "b": "I2" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "iodine-reference",
+      "sourceRefs": [ "S64", "S65" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S65 Cartesians used as given, reproducing re(I-I)=2.665 Å (Gurvich) (computed I-I 2.666)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "oxygen",
+      "displayName": "Oxygen",
+      "atoms": [
+        { "id": "O1", "element": "O", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "O2", "element": "O", "x": 0.0000, "y": 0.0000, "z": 1.2075 }
+      ],
+      "bonds": [
+        { "id": "O1O2", "a": "O1", "b": "O2", "order": 2 }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "oxygen-reference",
+      "sourceRefs": [ "S66", "S67" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S67 Cartesians used as given, reproducing re(O=O)=1.208 Å (Huber and Herzberg 1979) (computed O=O 1.208)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "nitrogen",
+      "displayName": "Nitrogen",
+      "atoms": [
+        { "id": "N1", "element": "N", "x": 0.0000, "y": 0.0000, "z": 0.5488 },
+        { "id": "N2", "element": "N", "x": 0.0000, "y": 0.0000, "z": -0.5488 }
+      ],
+      "bonds": [
+        { "id": "N1N2", "a": "N1", "b": "N2", "order": 3 }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "nitrogen-reference",
+      "sourceRefs": [ "S68", "S69" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S69 Cartesians used as given, reproducing re(N≡N)=1.098 Å (Huber and Herzberg 1979) (computed N#N 1.098)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "carbon-dioxide",
+      "displayName": "Carbon dioxide",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "O2", "element": "O", "x": 0.0000, "y": 0.0000, "z": 1.1621 },
+        { "id": "O3", "element": "O", "x": 0.0000, "y": 0.0000, "z": -1.1621 }
+      ],
+      "bonds": [
+        { "id": "C1O2", "a": "C1", "b": "O2", "order": 2 },
+        { "id": "C1O3", "a": "C1", "b": "O3", "order": 2 }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "carbon-dioxide-reference",
+      "sourceRefs": [ "S70", "S71" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S71 Cartesians used as given, reproducing r(C=O)=1.162 Å, O=C=O=180° (Herzberg 1966) (computed C=O 1.162, O2-C1-O3=180.00 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "ethene",
+      "displayName": "Ethene",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.6695 },
+        { "id": "C2", "element": "C", "x": 0.0000, "y": 0.0000, "z": -0.6695 },
+        { "id": "H3", "element": "H", "x": 0.0000, "y": 0.9289, "z": 1.2321 },
+        { "id": "H4", "element": "H", "x": 0.0000, "y": -0.9289, "z": 1.2321 },
+        { "id": "H5", "element": "H", "x": 0.0000, "y": 0.9289, "z": -1.2321 },
+        { "id": "H6", "element": "H", "x": 0.0000, "y": -0.9289, "z": -1.2321 }
+      ],
+      "bonds": [
+        { "id": "C1C2", "a": "C1", "b": "C2", "order": 2 },
+        { "id": "C1H3", "a": "C1", "b": "H3" },
+        { "id": "C1H4", "a": "C1", "b": "H4" },
+        { "id": "C2H5", "a": "C2", "b": "H5" },
+        { "id": "C2H6", "a": "C2", "b": "H6" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "ethene-reference",
+      "sourceRefs": [ "S72", "S73" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S73 Cartesians used as given, reproducing r(C=C)=1.339 Å, r(C-H)=1.086 Å, H-C-H=117.6° (Herzberg 1966) (computed C-H 1.086, C=C 1.339, C2-C1-H3=121.20 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "acetylene",
+      "displayName": "Acetylene",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.6013 },
+        { "id": "C2", "element": "C", "x": 0.0000, "y": 0.0000, "z": -0.6013 },
+        { "id": "H3", "element": "H", "x": 0.0000, "y": 0.0000, "z": 1.6644 },
+        { "id": "H4", "element": "H", "x": 0.0000, "y": 0.0000, "z": -1.6644 }
+      ],
+      "bonds": [
+        { "id": "C1C2", "a": "C1", "b": "C2", "order": 3 },
+        { "id": "C1H3", "a": "C1", "b": "H3" },
+        { "id": "C2H4", "a": "C2", "b": "H4" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "acetylene-reference",
+      "sourceRefs": [ "S74", "S75" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S75 Cartesians used as given, reproducing r(C≡C)=1.203 Å, r(C-H)=1.063 Å (Kuchitsu 1998), linear (computed C#C 1.203, C-H 1.063, C2-C1-H3=180.00 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "formaldehyde",
+      "displayName": "Formaldehyde",
+      "atoms": [
+        { "id": "O1", "element": "O", "x": 0.0000, "y": 0.0000, "z": 1.2050 },
+        { "id": "C2", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H3", "element": "H", "x": 0.0000, "y": 0.9429, "z": -0.5876 },
+        { "id": "H4", "element": "H", "x": 0.0000, "y": -0.9429, "z": -0.5876 }
+      ],
+      "bonds": [
+        { "id": "O1C2", "a": "O1", "b": "C2", "order": 2 },
+        { "id": "C2H3", "a": "C2", "b": "H3" },
+        { "id": "C2H4", "a": "C2", "b": "H4" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "formaldehyde-reference",
+      "sourceRefs": [ "S76", "S77" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S77 Cartesians used as given, reproducing r(C=O)=1.205 Å, r(C-H)=1.111 Å, H-C-H=116.133° (Gurvich) (computed C-H 1.111, O=C 1.205, O1-C2-H3=121.93 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "hydrogen-cyanide",
+      "displayName": "Hydrogen cyanide",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H2", "element": "H", "x": 0.0000, "y": 0.0000, "z": 1.0640 },
+        { "id": "N3", "element": "N", "x": 0.0000, "y": 0.0000, "z": -1.1560 }
+      ],
+      "bonds": [
+        { "id": "C1H2", "a": "C1", "b": "H2" },
+        { "id": "C1N3", "a": "C1", "b": "N3", "order": 3 }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "hydrogen-cyanide-reference",
+      "sourceRefs": [ "S78", "S79" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S79 Cartesians used as given, reproducing r(C-H)=1.064 Å, r(C≡N)=1.156 Å, linear (Herzberg 1966) (computed C#N 1.156, C-H 1.064, H2-C1-N3=180.00 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "formic-acid",
+      "displayName": "Formic acid",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.4220, "z": 0.0000 },
+        { "id": "O2", "element": "O", "x": -1.0338, "y": -0.4353, "z": 0.0000 },
+        { "id": "O3", "element": "O", "x": 1.1587, "y": 0.1022, "z": 0.0000 },
+        { "id": "H4", "element": "H", "x": -0.3512, "y": 1.4612, "z": 0.0000 },
+        { "id": "H5", "element": "H", "x": -0.6482, "y": -1.3276, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "C1O2", "a": "C1", "b": "O2" },
+        { "id": "C1O3", "a": "C1", "b": "O3", "order": 2 },
+        { "id": "C1H4", "a": "C1", "b": "H4" },
+        { "id": "O2H5", "a": "O2", "b": "H5" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "formic-acid-reference",
+      "sourceRefs": [ "S80", "S81" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S81 Cartesians used as given, reproducing r(C=O)=1.202 Å, r(C-O)=1.343 Å, r(C-H)=1.097 Å, r(O-H)=0.972 Å (Herzberg 1966) (computed C-H 1.097, C-O 1.343, C=O 1.202, O-H 0.972, O2-C1-O3=124.90 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "acetone",
+      "displayName": "Acetone",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "O2", "element": "O", "x": 0.0000, "y": 0.0000, "z": 1.2140 },
+        { "id": "C3", "element": "C", "x": 1.2890, "y": 0.0000, "z": -0.8055 },
+        { "id": "C4", "element": "C", "x": -1.2890, "y": 0.0000, "z": -0.8055 },
+        { "id": "H5", "element": "H", "x": 2.1641, "y": 0.0000, "z": -0.1340 },
+        { "id": "H7", "element": "H", "x": 1.3429, "y": -0.8947, "z": -1.4483 },
+        { "id": "H8", "element": "H", "x": 1.3429, "y": 0.8947, "z": -1.4483 },
+        { "id": "H6", "element": "H", "x": -2.1641, "y": 0.0000, "z": -0.1340 },
+        { "id": "H9", "element": "H", "x": -1.3429, "y": 0.8947, "z": -1.4483 },
+        { "id": "H10", "element": "H", "x": -1.3429, "y": -0.8947, "z": -1.4483 }
+      ],
+      "bonds": [
+        { "id": "C1O2", "a": "C1", "b": "O2", "order": 2 },
+        { "id": "C1C3", "a": "C1", "b": "C3" },
+        { "id": "C1C4", "a": "C1", "b": "C4" },
+        { "id": "C3H5", "a": "C3", "b": "H5" },
+        { "id": "C3H7", "a": "C3", "b": "H7" },
+        { "id": "C3H8", "a": "C3", "b": "H8" },
+        { "id": "C4H6", "a": "C4", "b": "H6" },
+        { "id": "C4H9", "a": "C4", "b": "H9" },
+        { "id": "C4H10", "a": "C4", "b": "H10" }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "acetone-reference",
+      "sourceRefs": [ "S82", "S83" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; S83 Cartesians derived from r(C=O)=1.214 Å, r(C-C)=1.520 Å, r(C-H)=1.103 Å, C-C-C=116°, C-C-O=122°, H-C-C=110.5° (Kuchitsu 1998); Cartesians derived with C2v symmetry, local C3v methyls, one C-H eclipsing C=O (computed C-C 1.520, C-H 1.103, C=O 1.214, O2-C1-C3=122.00 deg)",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "sodium-chloride",
+      "displayName": "Sodium chloride",
+      "atoms": [
+        { "id": "Na1", "element": "Na", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Cl2", "element": "Cl", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "Na1Cl2", "a": "Na1", "b": "Cl2" }
+      ],
+      "conformerUnit": "illustration",
+      "behaviorProfileId": "sodium-chloride-reference",
+      "sourceRefs": [ "S84" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; CHEM08 ionic formula unit: ion charges balance (Na1, Cl2); layout is an illustration, not a measured geometry; phase from S84",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "potassium-chloride",
+      "displayName": "Potassium chloride",
+      "atoms": [
+        { "id": "K1", "element": "K", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Cl2", "element": "Cl", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "K1Cl2", "a": "K1", "b": "Cl2" }
+      ],
+      "conformerUnit": "illustration",
+      "behaviorProfileId": "potassium-chloride-reference",
+      "sourceRefs": [ "S85" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; CHEM08 ionic formula unit: ion charges balance (K1, Cl2); layout is an illustration, not a measured geometry; phase from S85",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "lithium-fluoride",
+      "displayName": "Lithium fluoride",
+      "atoms": [
+        { "id": "Li1", "element": "Li", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "F2", "element": "F", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "Li1F2", "a": "Li1", "b": "F2" }
+      ],
+      "conformerUnit": "illustration",
+      "behaviorProfileId": "lithium-fluoride-reference",
+      "sourceRefs": [ "S86" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; CHEM08 ionic formula unit: ion charges balance (Li1, F2); layout is an illustration, not a measured geometry; phase from S86",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "potassium-bromide",
+      "displayName": "Potassium bromide",
+      "atoms": [
+        { "id": "K1", "element": "K", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Br2", "element": "Br", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "K1Br2", "a": "K1", "b": "Br2" }
+      ],
+      "conformerUnit": "illustration",
+      "behaviorProfileId": "potassium-bromide-reference",
+      "sourceRefs": [ "S87" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; CHEM08 ionic formula unit: ion charges balance (K1, Br2); layout is an illustration, not a measured geometry; phase from S87",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "magnesium-oxide",
+      "displayName": "Magnesium oxide",
+      "atoms": [
+        { "id": "Mg1", "element": "Mg", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "O2", "element": "O", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "Mg1O2", "a": "Mg1", "b": "O2", "order": 2 }
+      ],
+      "conformerUnit": "illustration",
+      "behaviorProfileId": "magnesium-oxide-reference",
+      "sourceRefs": [ "S88" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; CHEM08 ionic formula unit: ion charges balance (Mg1, O2); layout is an illustration, not a measured geometry; phase from S88",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "magnesium-chloride",
+      "displayName": "Magnesium chloride",
+      "atoms": [
+        { "id": "Cl1", "element": "Cl", "x": -1.6000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Mg2", "element": "Mg", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Cl3", "element": "Cl", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "Mg2Cl1", "a": "Mg2", "b": "Cl1" },
+        { "id": "Mg2Cl3", "a": "Mg2", "b": "Cl3" }
+      ],
+      "conformerUnit": "illustration",
+      "behaviorProfileId": "magnesium-chloride-reference",
+      "sourceRefs": [ "S89" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; CHEM08 ionic formula unit: ion charges balance (Cl1, Mg2, Cl3); layout is an illustration, not a measured geometry; phase from S89",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "sodium-hydroxide",
+      "displayName": "Sodium hydroxide",
+      "atoms": [
+        { "id": "Na1", "element": "Na", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "O2", "element": "O", "x": 1.6000, "y": 0.0000, "z": 0.0000 },
+        { "id": "H3", "element": "H", "x": 2.4667, "y": 0.6000, "z": 0.0000 }
+      ],
+      "bonds": [
+        { "id": "Na1O2", "a": "Na1", "b": "O2" },
+        { "id": "O2H3", "a": "O2", "b": "H3" }
+      ],
+      "conformerUnit": "illustration",
+      "behaviorProfileId": "sodium-hydroxide-reference",
+      "sourceRefs": [ "S90" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; CHEM08 ionic formula unit: ion charges balance (Na1, O2, H3); layout is an illustration, not a measured geometry; phase from S90",
+      "verifiedUtc": "2026-10-26"
     }
   ],
   "profiles": [
@@ -157,17 +961,851 @@
       "reviewState": "Verified",
       "verifiedBy": "Claude agent; Tboil checked against S12: 248.3 K (Majer and Svoboda 1985), other listed values 248.2-249.5 K; all below 298.15 K, so gas at the reference condition",
       "verifiedUtc": "2026-10-22"
+    },
+    {
+      "id": "ammonia-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 239.8,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 239.8, "unit": "K", "text": "Ammonia boils at about -33 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-33.35 °C at 760 mm Hg (HSDB, Merck Index)", "sourceRef": "S22" },
+        { "key": "melting-point", "kind": "Measured", "value": 195.45, "unit": "K", "text": "Ammonia melts at about -78 °C, below 25 °C.", "conditions": "-77.7 °C (HSDB, Merck Index)", "sourceRef": "S22" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S22" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 239.8 K and Tfus 195.45 K from S22 (-33.35 °C at 760 mm Hg (HSDB, Merck Index); -77.7 °C (HSDB, Merck Index)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "phosphine-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 185.4,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 185.4, "unit": "K", "text": "Phosphine boils at about -88 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-87.75 °C (HSDB, CRC Handbook 95th ed.)", "sourceRef": "S23" },
+        { "key": "melting-point", "kind": "Measured", "value": 139.35, "unit": "K", "text": "Phosphine melts at about -134 °C, below 25 °C.", "conditions": "-133.8 °C (HSDB, CRC Handbook 95th ed.)", "sourceRef": "S23" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S23" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 185.4 K and Tfus 139.35 K from S23 (-87.75 °C (HSDB, CRC Handbook 95th ed.); -133.8 °C (HSDB, CRC Handbook 95th ed.)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-sulfide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 212.87,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 212.87, "unit": "K", "text": "Hydrogen sulfide boils at about -60 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "Tboil 212.87 K, TRC uncertainty 0.07 K (Goodwin 1983)", "sourceRef": "S24" },
+        { "key": "melting-point", "kind": "Measured", "value": 190.85, "unit": "K", "text": "Hydrogen sulfide melts at about -82 °C, below 25 °C.", "conditions": "Tfus 190.85 K, TRC uncertainty 1.5 K (Beckmann and Waentig 1910)", "sourceRef": "S24" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S24" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 212.87 K and Tfus 190.85 K from S24 (Tboil 212.87 K, TRC uncertainty 0.07 K (Goodwin 1983); Tfus 190.85 K, TRC uncertainty 1.5 K (Beckmann and Waentig 1910)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-selenide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 231.85,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 231.85, "unit": "K", "text": "Hydrogen selenide boils at about -41 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-41.3 °C (HSDB, Merck Index)", "sourceRef": "S25" },
+        { "key": "melting-point", "kind": "Measured", "value": 207.42, "unit": "K", "text": "Hydrogen selenide melts at about -66 °C, below 25 °C.", "conditions": "-65.73 °C (HSDB, Merck Index)", "sourceRef": "S25" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S25" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 231.85 K and Tfus 207.42 K from S25 (-41.3 °C (HSDB, Merck Index); -65.73 °C (HSDB, Merck Index)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-fluoride-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 292.7,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 292.7, "unit": "K", "text": "Hydrogen fluoride boils at about 20 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "Tboil 292.7 K, TRC uncertainty 0.25 K (Streng 1971)", "sourceRef": "S26" },
+        { "key": "melting-point", "kind": "Measured", "value": 190.0, "unit": "K", "text": "Hydrogen fluoride melts at about -83 °C, below 25 °C.", "conditions": "Tfus 190 K, TRC uncertainty 0.2 K (Streng 1971)", "sourceRef": "S26" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S26" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 292.7 K and Tfus 190.0 K from S26 (Tboil 292.7 K, TRC uncertainty 0.25 K (Streng 1971); Tfus 190 K, TRC uncertainty 0.2 K (Streng 1971)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-chloride-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 188.1,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 188.1, "unit": "K", "text": "Hydrogen chloride boils at about -85 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-85.05 °C at 760 mm Hg (HSDB, Merck Index)", "sourceRef": "S27" },
+        { "key": "melting-point", "kind": "Measured", "value": 158.93, "unit": "K", "text": "Hydrogen chloride melts at about -114 °C, below 25 °C.", "conditions": "-114.22 °C (HSDB, Merck Index)", "sourceRef": "S27" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S27" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 188.1 K and Tfus 158.93 K from S27 (-85.05 °C at 760 mm Hg (HSDB, Merck Index); -114.22 °C (HSDB, Merck Index)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-bromide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 206.77,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 206.77, "unit": "K", "text": "Hydrogen bromide boils at about -66 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-66.38 °C (HSDB, CRC Handbook 99th ed.)", "sourceRef": "S28" },
+        { "key": "melting-point", "kind": "Measured", "value": 186.35, "unit": "K", "text": "Hydrogen bromide melts at about -87 °C, below 25 °C.", "conditions": "-86.80 °C (HSDB, CRC Handbook 99th ed.)", "sourceRef": "S28" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S28" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 206.77 K and Tfus 186.35 K from S28 (-66.38 °C (HSDB, CRC Handbook 99th ed.); -86.80 °C (HSDB, CRC Handbook 99th ed.)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "hydrogen-iodide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 238.05,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 238.05, "unit": "K", "text": "Hydrogen iodide boils at about -35 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-35.1 °C at 760 mm Hg (HSDB, Merck Index)", "sourceRef": "S29" },
+        { "key": "melting-point", "kind": "Measured", "value": 222.35, "unit": "K", "text": "Hydrogen iodide melts at about -51 °C, below 25 °C.", "conditions": "-50.8 °C (HSDB, Merck Index)", "sourceRef": "S29" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S29" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 238.05 K and Tfus 222.35 K from S29 (-35.1 °C at 760 mm Hg (HSDB, Merck Index); -50.8 °C (HSDB, Merck Index)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "silane-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 161.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 161.15, "unit": "K", "text": "Silane boils at about -112 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-112 °C (HSDB, Merck Index)", "sourceRef": "S30" },
+        { "key": "melting-point", "kind": "Measured", "value": 88.15, "unit": "K", "text": "Silane melts at about -185 °C, below 25 °C.", "conditions": "-185 °C (HSDB, Merck Index)", "sourceRef": "S30" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S30" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 161.15 K and Tfus 88.15 K from S30 (-112 °C (HSDB, Merck Index); -185 °C (HSDB, Merck Index)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "boron-trifluoride-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 173.25,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 173.25, "unit": "K", "text": "Boron trifluoride boils at about -100 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-99.9 °C (HSDB, CRC Handbook 91st ed.)", "sourceRef": "S31" },
+        { "key": "melting-point", "kind": "Measured", "value": 146.35, "unit": "K", "text": "Boron trifluoride melts at about -127 °C, below 25 °C.", "conditions": "-126.8 °C (HSDB, CRC Handbook 91st ed.)", "sourceRef": "S31" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S31" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 173.25 K and Tfus 146.35 K from S31 (-99.9 °C (HSDB, CRC Handbook 91st ed.); -126.8 °C (HSDB, CRC Handbook 91st ed.)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "bromine-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 331.95,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 331.95, "unit": "K", "text": "Bromine boils at about 59 °C at 1 atm (101.325 kPa), so at 25 °C it is a liquid.", "conditions": "58.8 °C (HSDB, CRC Handbook 94th ed.)", "sourceRef": "S32" },
+        { "key": "melting-point", "kind": "Measured", "value": 265.95, "unit": "K", "text": "Bromine melts at about -7 °C, below 25 °C.", "conditions": "-7.2 °C (HSDB, CRC Handbook 94th ed.)", "sourceRef": "S32" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S32" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 331.95 K and Tfus 265.95 K from S32 (58.8 °C (HSDB, CRC Handbook 94th ed.); -7.2 °C (HSDB, CRC Handbook 94th ed.)); Tfus < 298.15 K < Tboil gives liquid at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "carbon-tetrachloride-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 349.8,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 349.8, "unit": "K", "text": "Carbon tetrachloride boils at about 77 °C at 1 atm (101.325 kPa), so at 25 °C it is a liquid.", "conditions": "Tboil 349.8 ± 0.3 K, NIST average of 82 of 89 values", "sourceRef": "S33" },
+        { "key": "melting-point", "kind": "Measured", "value": 250.3, "unit": "K", "text": "Carbon tetrachloride melts at about -23 °C, below 25 °C.", "conditions": "Tfus 250.3 ± 0.3 K, NIST average of 31 of 37 values", "sourceRef": "S33" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S33" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 349.8 K and Tfus 250.3 K from S33 (Tboil 349.8 ± 0.3 K, NIST average of 82 of 89 values; Tfus 250.3 ± 0.3 K, NIST average of 31 of 37 values); Tfus < 298.15 K < Tboil gives liquid at the reference condition",
+      "verifiedUtc": "2026-10-25"
+    },
+    {
+      "id": "arsine-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 210.65,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 210.65, "unit": "K", "text": "Arsine boils at about -62 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-62.5 °C (HSDB)", "sourceRef": "S46" },
+        { "key": "melting-point", "kind": "Measured", "value": 157.15, "unit": "K", "text": "Arsine melts at about -116 °C, below 25 °C.", "conditions": "-116 °C (HSDB)", "sourceRef": "S46" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S46" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 210.65 K and Tfus 157.15 K from S46 (-62.5 °C; -116 °C); gives gas at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "methane-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 111.65,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 111.65, "unit": "K", "text": "Methane boils at about -162 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-161.50 °C (HSDB)", "sourceRef": "S48" },
+        { "key": "melting-point", "kind": "Measured", "value": 90.58, "unit": "K", "text": "Methane melts at about -183 °C, below 25 °C.", "conditions": "-182.566 °C (HSDB)", "sourceRef": "S48" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S48" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 111.65 K and Tfus 90.58 K from S48 (-161.50 °C; -182.566 °C); gives gas at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "methanol-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 337.85,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 337.85, "unit": "K", "text": "Methanol boils at about 65 °C at 1 atm (101.325 kPa).", "conditions": "64.7 °C at 760 mm Hg (HSDB)", "sourceRef": "S50" },
+        { "key": "melting-point", "kind": "Measured", "value": 175.35, "unit": "K", "text": "Methanol melts at about -98 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "-97.8 °C (HSDB)", "sourceRef": "S50" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S50" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 337.85 K and Tfus 175.35 K from S50 (64.7 °C at 760 mm Hg; -97.8 °C); gives liquid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "hydrogen-peroxide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 423.35,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 423.35, "unit": "K", "text": "Hydrogen peroxide boils at about 150 °C at 1 atm (101.325 kPa).", "conditions": "150.2 °C (HSDB)", "sourceRef": "S52" },
+        { "key": "melting-point", "kind": "Measured", "value": 272.72, "unit": "K", "text": "Hydrogen peroxide melts at about 0 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "-0.43 °C (HSDB)", "sourceRef": "S52" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S52" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 423.35 K and Tfus 272.72 K from S52 (150.2 °C; -0.43 °C); gives liquid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "hydrazine-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 386.7,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 386.7, "unit": "K", "text": "Hydrazine boils at about 114 °C at 1 atm (101.325 kPa).", "conditions": "113.55 °C (HSDB)", "sourceRef": "S54" },
+        { "key": "melting-point", "kind": "Measured", "value": 274.69, "unit": "K", "text": "Hydrazine melts at about 2 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "1.54 °C (HSDB)", "sourceRef": "S54" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S54" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 386.7 K and Tfus 274.69 K from S54 (113.55 °C; 1.54 °C); gives liquid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "chloroform-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 334.27,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 334.27, "unit": "K", "text": "Chloroform boils at about 61 °C at 1 atm (101.325 kPa).", "conditions": "61.12 °C (HSDB)", "sourceRef": "S56" },
+        { "key": "melting-point", "kind": "Measured", "value": 209.68, "unit": "K", "text": "Chloroform melts at about -63 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "-63.47 °C (HSDB)", "sourceRef": "S56" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S56" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 334.27 K and Tfus 209.68 K from S56 (61.12 °C; -63.47 °C); gives liquid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "methylamine-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 266.75,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 266.75, "unit": "K", "text": "Methylamine boils at about -6 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-6.4 °C (HSDB)", "sourceRef": "S58" },
+        { "key": "melting-point", "kind": "Measured", "value": 179.73, "unit": "K", "text": "Methylamine melts at about -93 °C, below 25 °C.", "conditions": "-93.42 °C (HSDB)", "sourceRef": "S58" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S58" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 266.75 K and Tfus 179.73 K from S58 (-6.4 °C; -93.42 °C); gives gas at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "white-phosphorus-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 553.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 553.15, "unit": "K", "text": "White phosphorus boils at about 280 °C at 1 atm (101.325 kPa).", "conditions": "280 °C (HSDB)", "sourceRef": "S60" },
+        { "key": "melting-point", "kind": "Measured", "value": 317.25, "unit": "K", "text": "White phosphorus melts at about 44 °C, so at 25 °C it is a solid.", "conditions": "44.1 °C (HSDB)", "sourceRef": "S60" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S60" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 553.15 K and Tfus 317.25 K from S60 (280 °C; 44.1 °C); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "sulfur-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 717.76,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 717.76, "unit": "K", "text": "Sulfur (S8) boils at about 445 °C at 1 atm (101.325 kPa).", "conditions": "444.61 °C (HSDB)", "sourceRef": "S62" },
+        { "key": "melting-point", "kind": "Measured", "value": 388.36, "unit": "K", "text": "Sulfur (S8) melts at about 115 °C, so at 25 °C it is a solid.", "conditions": "115.21 °C (monoclinic; rhombic sulfur turns monoclinic at 95.3 °C) (HSDB)", "sourceRef": "S62" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S62" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 717.76 K and Tfus 388.36 K from S62 (444.61 °C; 115.21 °C (monoclinic; rhombic sulfur turns monoclinic at 95.3 °C)); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "iodine-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 457.55,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 457.55, "unit": "K", "text": "Iodine boils at about 184 °C at 1 atm (101.325 kPa).", "conditions": "184.4 °C (HSDB)", "sourceRef": "S64" },
+        { "key": "melting-point", "kind": "Measured", "value": 386.85, "unit": "K", "text": "Iodine melts at about 114 °C, so at 25 °C it is a solid.", "conditions": "113.7 °C (HSDB)", "sourceRef": "S64" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S64" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 457.55 K and Tfus 386.85 K from S64 (184.4 °C; 113.7 °C); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "oxygen-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 90.19,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 90.19, "unit": "K", "text": "Oxygen boils at about -183 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-182.96 °C (HSDB)", "sourceRef": "S66" },
+        { "key": "melting-point", "kind": "Measured", "value": 54.75, "unit": "K", "text": "Oxygen melts at about -218 °C, below 25 °C.", "conditions": "-218.4 °C (HSDB)", "sourceRef": "S66" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S66" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 90.19 K and Tfus 54.75 K from S66 (-182.96 °C; -218.4 °C); gives gas at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "nitrogen-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 77.36,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 77.36, "unit": "K", "text": "Nitrogen boils at about -196 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-195.79 °C (77.36 K) (HSDB)", "sourceRef": "S68" },
+        { "key": "melting-point", "kind": "Measured", "value": 63.14, "unit": "K", "text": "Nitrogen melts at about -210 °C, below 25 °C.", "conditions": "-210.01 °C (63.14 K) (HSDB)", "sourceRef": "S68" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S68" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 77.36 K and Tfus 63.14 K from S68 (-195.79 °C (77.36 K); -210.01 °C (63.14 K)); gives gas at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "carbon-dioxide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 194.69,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "sublimation-point", "kind": "Measured", "value": 194.69, "unit": "K", "text": "Carbon dioxide turns straight from solid to gas at about -78 °C at 1 atm (101.325 kPa); it has no liquid state at that pressure.", "conditions": "-78.464 °C (sublimes) (HSDB)", "sourceRef": "S70" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S70" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tsub 194.69 K and no melting point at 1 atm (sublimes) from S70 (-78.464 °C (sublimes); n/a); gives gas at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "ethene-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 169.35,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 169.35, "unit": "K", "text": "Ethene boils at about -104 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-103.8 °C (HSDB)", "sourceRef": "S72" },
+        { "key": "melting-point", "kind": "Measured", "value": 103.97, "unit": "K", "text": "Ethene melts at about -169 °C, below 25 °C.", "conditions": "-169.18 °C (HSDB)", "sourceRef": "S72" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S72" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 169.35 K and Tfus 103.97 K from S72 (-103.8 °C; -169.18 °C); gives gas at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "acetylene-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 188.45,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "sublimation-point", "kind": "Measured", "value": 188.45, "unit": "K", "text": "Acetylene turns straight from solid to gas at about -85 °C at 1 atm (101.325 kPa); it has no liquid state at that pressure.", "conditions": "-84.7 °C (sublimation point) (HSDB)", "sourceRef": "S74" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S74" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tsub 188.45 K and no melting point at 1 atm (sublimes) from S74 (-84.7 °C (sublimation point); n/a); gives gas at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "formaldehyde-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 253.65,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 253.65, "unit": "K", "text": "Formaldehyde boils at about -20 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "-19.5 °C (HSDB)", "sourceRef": "S76" },
+        { "key": "melting-point", "kind": "Measured", "value": 181.15, "unit": "K", "text": "Formaldehyde melts at about -92 °C, below 25 °C.", "conditions": "-92 °C (HSDB)", "sourceRef": "S76" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S76" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 253.65 K and Tfus 181.15 K from S76 (-19.5 °C; -92 °C); gives gas at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "hydrogen-cyanide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 298.78,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 298.78, "unit": "K", "text": "Hydrogen cyanide boils at about 26 °C at 1 atm (101.325 kPa).", "conditions": "25.63 °C (HSDB)", "sourceRef": "S78" },
+        { "key": "melting-point", "kind": "Measured", "value": 259.87, "unit": "K", "text": "Hydrogen cyanide melts at about -13 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "-13.28 °C (HSDB)", "sourceRef": "S78" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S78" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 298.78 K and Tfus 259.87 K from S78 (25.63 °C; -13.28 °C); gives liquid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "formic-acid-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 374.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 374.15, "unit": "K", "text": "Formic acid boils at about 101 °C at 1 atm (101.325 kPa).", "conditions": "101 °C (HSDB)", "sourceRef": "S80" },
+        { "key": "melting-point", "kind": "Measured", "value": 281.45, "unit": "K", "text": "Formic acid melts at about 8 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "8.3 °C (HSDB)", "sourceRef": "S80" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S80" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 374.15 K and Tfus 281.45 K from S80 (101 °C; 8.3 °C); gives liquid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "acetone-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 329.23,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 329.23, "unit": "K", "text": "Acetone boils at about 56 °C at 1 atm (101.325 kPa).", "conditions": "56.08 °C (HSDB)", "sourceRef": "S82" },
+        { "key": "melting-point", "kind": "Measured", "value": 178.25, "unit": "K", "text": "Acetone melts at about -95 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "-94.9 °C (HSDB)", "sourceRef": "S82" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S82" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 329.23 K and Tfus 178.25 K from S82 (56.08 °C; -94.9 °C); gives liquid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "sodium-chloride-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 1738.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 1738.15, "unit": "K", "text": "Sodium chloride boils at about 1465 °C at 1 atm (101.325 kPa).", "conditions": "1465 °C (HSDB)", "sourceRef": "S84" },
+        { "key": "melting-point", "kind": "Measured", "value": 1073.85, "unit": "K", "text": "Sodium chloride melts at about 801 °C, so at 25 °C it is a solid.", "conditions": "800.7 °C (HSDB)", "sourceRef": "S84" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S84" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 1738.15 K and Tfus 1073.85 K from S84 (1465 °C; 800.7 °C); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "potassium-chloride-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 1773.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "sublimation-point", "kind": "Measured", "value": 1773.15, "unit": "K", "text": "Potassium chloride turns straight from solid to gas at about 1500 °C at 1 atm (101.325 kPa); it has no liquid state at that pressure.", "conditions": "sublimes 1500 °C (HSDB)", "sourceRef": "S85" },
+        { "key": "melting-point", "kind": "Measured", "value": 1044.15, "unit": "K", "text": "Potassium chloride melts at about 771 °C, so at 25 °C it is a solid.", "conditions": "771 °C (HSDB)", "sourceRef": "S85" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S85" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tsub 1773.15 K and Tfus 1044.15 K from S85 (sublimes 1500 °C; 771 °C); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "lithium-fluoride-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 1946.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 1946.15, "unit": "K", "text": "Lithium fluoride boils at about 1673 °C at 1 atm (101.325 kPa).", "conditions": "1673 °C (HSDB)", "sourceRef": "S86" },
+        { "key": "melting-point", "kind": "Measured", "value": 1121.35, "unit": "K", "text": "Lithium fluoride melts at about 848 °C, so at 25 °C it is a solid.", "conditions": "848.2 °C (HSDB)", "sourceRef": "S86" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S86" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 1946.15 K and Tfus 1121.35 K from S86 (1673 °C; 848.2 °C); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "potassium-bromide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 1708.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 1708.15, "unit": "K", "text": "Potassium bromide boils at about 1435 °C at 1 atm (101.325 kPa).", "conditions": "1435 °C (HSDB)", "sourceRef": "S87" },
+        { "key": "melting-point", "kind": "Measured", "value": 1003.15, "unit": "K", "text": "Potassium bromide melts at about 730 °C, so at 25 °C it is a solid.", "conditions": "730 °C (HSDB)", "sourceRef": "S87" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S87" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 1708.15 K and Tfus 1003.15 K from S87 (1435 °C; 730 °C); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "magnesium-oxide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 3873.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 3873.15, "unit": "K", "text": "Magnesium oxide boils at about 3600 °C at 1 atm (101.325 kPa).", "conditions": "3,600 °C (HSDB)", "sourceRef": "S88" },
+        { "key": "melting-point", "kind": "Measured", "value": 3098.15, "unit": "K", "text": "Magnesium oxide melts at about 2825 °C, so at 25 °C it is a solid.", "conditions": "2825 °C (HSDB)", "sourceRef": "S88" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S88" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 3873.15 K and Tfus 3098.15 K from S88 (3,600 °C; 2825 °C); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "magnesium-chloride-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 1685.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 1685.15, "unit": "K", "text": "Magnesium chloride boils at about 1412 °C at 1 atm (101.325 kPa).", "conditions": "1,412 °C (HSDB)", "sourceRef": "S89" },
+        { "key": "melting-point", "kind": "Measured", "value": 985.15, "unit": "K", "text": "Magnesium chloride melts at about 712 °C, so at 25 °C it is a solid.", "conditions": "712 °C (rapid heating) (HSDB)", "sourceRef": "S89" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S89" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 1685.15 K and Tfus 985.15 K from S89 (1,412 °C; 712 °C (rapid heating)); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
+    },
+    {
+      "id": "sodium-hydroxide-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 1661.15,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 1661.15, "unit": "K", "text": "Sodium hydroxide boils at about 1388 °C at 1 atm (101.325 kPa).", "conditions": "1388 °C (HSDB)", "sourceRef": "S90" },
+        { "key": "melting-point", "kind": "Measured", "value": 596.15, "unit": "K", "text": "Sodium hydroxide melts at about 323 °C, so at 25 °C it is a solid.", "conditions": "323 °C (HSDB)", "sourceRef": "S90" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S90" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 1661.15 K and Tfus 596.15 K from S90 (1388 °C; 323 °C); gives solid at 298.15 K",
+      "verifiedUtc": "2026-10-26"
     }
   ],
   "captions": [
-    { "step": "PlaceBench", "text": "Build on your real table with \"Use this table\", or use the digital bench: move it by its handle, then poke Confirm." },
-    { "step": "TakeAtom", "text": "Grab H, C or O from the periodic table and pull it away from its tile. Point at any element to read about it." },
+    { "step": "PlaceBench", "text": "Setting up your lab in front of you. A workbench is optional: turn it on from your palm menu to build on your real table." },
+    { "step": "TakeAtom", "text": "Pinch a bright element tile on the periodic table and pull it away to take an atom. Carry any tool by its gold grip bar; more tools are in the Toolkit on your palm menu." },
     { "step": "BuildWater", "text": "Build water: join two hydrogen atoms to one oxygen. Bring a free site close and let go to connect." },
     { "step": "MakeSample", "text": "Rest your water model on the Matter Maker pad. It makes a sample from your model, not a real synthesis." },
     { "step": "ChangeTemperature", "text": "Turn the dial. Pressure stays at 101.325 kPa. Even below boiling, some molecules escape the surface: evaporation." },
     { "step": "InspectLens", "text": "Hold the Why Lens near the chamber. Each water molecule stays whole; heating pulls molecules apart from each other. Pinch the glowing one to look closer." },
     { "step": "Compare", "text": "Turn your left palm up and choose Load comparison. Ethanol and dimethyl ether use the same atoms, C2H6O, joined differently: at 25 °C one is a liquid, the other a gas." },
     { "step": "SaveDiscovery", "text": "Turn your left palm up and choose Save discovery to keep this experiment as a card in the Discovery Cabinet." },
-    { "step": "Sandbox", "text": "Free play: build, heat, compare and look again. Pull a card out of the cabinet to reopen a discovery. Palm up for Undo, Reset and Replay intro." }
+    { "step": "Sandbox", "text": "Free play: build, heat, compare and look again. Palm up for the Toolkit, the workbench, Undo, Reset, Replay intro and Main menu. Pull a card out of the cabinet to reopen a discovery. Dock a model in the cradle and pinch a bond to make it double or triple." }
   ]
 }

@@ -16,15 +16,11 @@ namespace DrMole.Platform.Common
         const string FileName = "discoveries.json";
 
         readonly string _path;
-        readonly string _temp;
-        readonly string _backup;
         readonly string _corrupt;
 
         public FileDiscoveryStore(string directory)
         {
             _path = Path.Combine(directory, FileName);
-            _temp = _path + ".tmp";
-            _backup = _path + ".bak";
             _corrupt = Path.Combine(directory, "discoveries.corrupt.json");
         }
 
@@ -70,40 +66,47 @@ namespace DrMole.Platform.Common
 
         public bool Write(DiscoveryFile file, out string detail)
         {
+            if (WriteAtomically(_path, JsonUtility.ToJson(ToDto(file), prettyPrint: true), out detail)) return true;
+            Debug.LogWarning("[DrMole] Discovery save failed: " + detail);
+            return false;
+        }
+
+        // Temp file, flushed, then swapped in; the previous file is kept as `<path>.bak`.
+        internal static bool WriteAtomically(string path, string json, out string detail)
+        {
             detail = null;
+            var temp = path + ".tmp";
             try
             {
-                var json = JsonUtility.ToJson(ToDto(file), prettyPrint: true);
-                Directory.CreateDirectory(Path.GetDirectoryName(_path) ?? ".");
-                using (var stream = new FileStream(_temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ".");
+                using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
                     var bytes = Encoding.UTF8.GetBytes(json);
                     stream.Write(bytes, 0, bytes.Length);
                     stream.Flush(true);
                 }
-                if (File.Exists(_path))
+                if (File.Exists(path))
                 {
                     try
                     {
-                        File.Replace(_temp, _path, _backup);
+                        File.Replace(temp, path, path + ".bak");
                     }
                     catch (PlatformNotSupportedException)
                     {
-                        File.Copy(_path, _backup, overwrite: true);
-                        File.Delete(_path);
-                        File.Move(_temp, _path);
+                        File.Copy(path, path + ".bak", overwrite: true);
+                        File.Delete(path);
+                        File.Move(temp, path);
                     }
                 }
                 else
                 {
-                    File.Move(_temp, _path);
+                    File.Move(temp, path);
                 }
                 return true;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 detail = e.Message;
-                Debug.LogWarning("[DrMole] Discovery save failed: " + e.Message);
                 return false;
             }
         }
@@ -133,27 +136,28 @@ namespace DrMole.Platform.Common
                 introCompleted = file.IntroCompleted,
                 entries = new EntryDto[file.Entries.Count],
             };
-            for (int i = 0; i < file.Entries.Count; i++)
+            for (int i = 0; i < file.Entries.Count; i++) dto.entries[i] = ToDto(file.Entries[i]);
+            return dto;
+        }
+
+        internal static EntryDto ToDto(DiscoveryRecord e)
+        {
+            var samples = new SampleDto[e.Samples.Count];
+            for (int s = 0; s < samples.Length; s++)
             {
-                var e = file.Entries[i];
-                var samples = new SampleDto[e.Samples.Count];
-                for (int s = 0; s < samples.Length; s++)
+                var r = e.Samples[s];
+                samples[s] = new SampleDto
                 {
-                    var r = e.Samples[s];
-                    samples[s] = new SampleDto
-                    {
-                        station = r.Station.ToString(), compoundId = r.CompoundId, profileId = r.ProfileId,
-                        profileVersion = r.ProfileVersion, temperatureK = r.TemperatureK, pressurePa = r.PressurePa,
-                        model = ToDto(r.Model),
-                    };
-                }
-                dto.entries[i] = new EntryDto
-                {
-                    id = e.Id, createdUtc = e.CreatedUtc, title = e.Title, observation = e.Observation,
-                    workspace = ToDto(e.Workspace), samples = samples, sourceRefs = e.SourceRefs.ToArray(),
+                    station = r.Station.ToString(), compoundId = r.CompoundId, profileId = r.ProfileId,
+                    profileVersion = r.ProfileVersion, temperatureK = r.TemperatureK, pressurePa = r.PressurePa,
+                    model = ToDto(r.Model),
                 };
             }
-            return dto;
+            return new EntryDto
+            {
+                id = e.Id, createdUtc = e.CreatedUtc, title = e.Title, observation = e.Observation,
+                workspace = ToDto(e.Workspace), samples = samples, sourceRefs = e.SourceRefs.ToArray(),
+            };
         }
 
         static ModelDto ToDto(ModelRecord model)
@@ -167,12 +171,12 @@ namespace DrMole.Platform.Common
             for (int i = 0; i < dto.bonds.Length; i++)
             {
                 var b = model.Bonds[i];
-                dto.bonds[i] = new BondDto { id = b.Id, a = b.A, b = b.B };
+                dto.bonds[i] = new BondDto { id = b.Id, a = b.A, b = b.B, order = b.Order };
             }
             return dto;
         }
 
-        static DiscoveryRecord FromDto(EntryDto e)
+        internal static DiscoveryRecord FromDto(EntryDto e)
         {
             if (e == null) return null;
             var entry = new DiscoveryRecord
@@ -208,7 +212,7 @@ namespace DrMole.Platform.Common
             foreach (var b in m.bonds ?? new BondDto[0])
             {
                 if (b == null) return null;
-                model.Bonds.Add(new BondRecord { Id = b.id, A = b.a, B = b.b });
+                model.Bonds.Add(new BondRecord { Id = b.id, A = b.a, B = b.b, Order = b.order == 0 ? 1 : b.order });
             }
             return model;
         }
@@ -223,7 +227,7 @@ namespace DrMole.Platform.Common
             public EntryDto[] entries;
         }
 
-        [Serializable] class EntryDto
+        [Serializable] internal class EntryDto
         {
             public string id, createdUtc, title, observation;
             public ModelDto workspace;
@@ -231,7 +235,7 @@ namespace DrMole.Platform.Common
             public string[] sourceRefs;
         }
 
-        [Serializable] class SampleDto
+        [Serializable] internal class SampleDto
         {
             public string station, compoundId, profileId;
             public int profileVersion;
@@ -239,14 +243,15 @@ namespace DrMole.Platform.Common
             public ModelDto model;
         }
 
-        [Serializable] class ModelDto
+        [Serializable] internal class ModelDto
         {
             public AtomDto[] atoms;
             public BondDto[] bonds;
         }
 
-        [Serializable] class AtomDto { public string id, element; public double x, y, z; }
-        [Serializable] class BondDto { public string id, a, b; }
+        [Serializable] internal class AtomDto { public string id, element; public double x, y, z; }
+        // order 0 (absent in schema 1 files) reads as a single bond.
+        [Serializable] internal class BondDto { public string id, a, b; public int order; }
 #pragma warning restore 0649
     }
 }

@@ -114,6 +114,43 @@ namespace DrMole.Editor
         }
     }
 
+    // Meta's OVRGradleGeneration (callbackOrder 99999) patches the manifest of every Android build, so
+    // PICO APKs carried the Quest launcher category, com.oculus.* metadata and the Horizon OS SDK tag.
+    // Runs after it and removes those entries from PICO builds only; Quest builds keep them.
+    public sealed class MetaManifestStrip : IPostGenerateGradleAndroidProject
+    {
+        const string AndroidNs = "http://schemas.android.com/apk/res/android";
+        const string HorizonNs = "http://schemas.horizonos/sdk";
+
+        public int callbackOrder => 100000;
+
+        public void OnPostGenerateGradleAndroidProject(string path)
+        {
+            if (BuildTargets.IsQuestBuild()) return;
+            var manifestPath = Path.Combine(path, "src", "main", "AndroidManifest.xml");
+            if (!File.Exists(manifestPath)) return;
+            var doc = new System.Xml.XmlDocument();
+            doc.Load(manifestPath);
+            var removed = new System.Collections.Generic.List<string>();
+            var doomed = new System.Collections.Generic.List<System.Xml.XmlElement>();
+            foreach (System.Xml.XmlElement e in doc.GetElementsByTagName("*"))
+            {
+                string name = e.GetAttribute("name", AndroidNs);
+                if (e.NamespaceURI == HorizonNs
+                    || (e.Name == "category" && name.StartsWith("com.oculus."))
+                    || (e.Name == "meta-data" && name.StartsWith("com.oculus.")))
+                {
+                    doomed.Add(e);
+                    removed.Add(e.NamespaceURI == HorizonNs ? e.LocalName : name);
+                }
+            }
+            foreach (var e in doomed) e.ParentNode.RemoveChild(e);
+            doc.DocumentElement.RemoveAttribute("xmlns:horizonos");
+            doc.Save(manifestPath);
+            Debug.Log("[DrMole] Removed Meta manifest entries from PICO build: " + string.Join(", ", removed));
+        }
+    }
+
     // Unity adds microphone/Bluetooth permissions when any compiled SDK code references Microphone,
     // and network access for SDK networking code. The lab uses neither (docs/INTEGRATIONS: microphone
     // is not a baseline requirement), so each permission is replaced with a tools:node="remove" marker,

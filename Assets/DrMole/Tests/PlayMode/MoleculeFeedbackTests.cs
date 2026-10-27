@@ -346,7 +346,7 @@ namespace DrMole.Tests
             _editor.Apply(new GraphCommand.AddBond(_a, second), _editor.Current.Revision);
             yield return new WaitForSecondsRealtime(0.6f);
             var model = Model(_a);
-            Assert.That(model.NameTag.text, Does.Contain("H2O"));
+            Assert.That(model.NameTag.text, Is.EqualTo("Dihydrogen Oxide · H2O"));
             Assert.IsTrue(model.NameTag.gameObject.activeSelf);
             Assert.That(Atom(_a).GetComponent<Renderer>().sharedMaterial.shader.name, Is.EqualTo("DrMole/MoleculeSurface"));
             Assert.IsTrue(Atom(_a).GetComponent<Renderer>().sharedMaterial.shader.isSupported);

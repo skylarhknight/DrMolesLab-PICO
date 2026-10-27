@@ -68,6 +68,10 @@ public static class ProjectBuilder
         bool prevPicoLoader = HasLoader(settings, PicoLoader);
         bool prevOpenXRLoader = HasLoader(settings, OpenXRLoader);
         bool prevPlaneDetection = PicoPlaneDetection;
+        // Signing comes from env vars per build; keep the keystore path and alias out of ProjectSettings.asset.
+        bool prevCustomKeystore = PlayerSettings.Android.useCustomKeystore;
+        string prevKeystore = KeystoreSetting("AndroidKeystoreName");
+        string prevKeyAlias = KeystoreSetting("AndroidKeyaliasName");
 
         try
         {
@@ -113,6 +117,11 @@ public static class ProjectBuilder
             PlayerSettings.Android.targetSdkVersion = prevTargetSdk;
             DrMole.Editor.QuestXRSetup.ResetMetaManifest();
             PicoPlaneDetection = prevPlaneDetection;
+            PlayerSettings.Android.useCustomKeystore = prevCustomKeystore;
+            KeystoreSetting("AndroidKeystoreName", prevKeystore);
+            KeystoreSetting("AndroidKeyaliasName", prevKeyAlias);
+            PlayerSettings.Android.keystorePass = "";
+            PlayerSettings.Android.keyaliasPass = "";
             EditorUtility.SetDirty(XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(group));
             AssetDatabase.SaveAssets();
         }
@@ -126,6 +135,17 @@ public static class ProjectBuilder
             ByteDance.PICO.XR.PXR_ProjectSetting.GetProjectConfig().planeDetection = value;
             ByteDance.PICO.XR.PXR_ProjectSetting.SaveAssets();
         }
+    }
+
+    // Read/write the serialized field: the PlayerSettings.Android setter turns "" into "{inproject}: ".
+    static string KeystoreSetting(string field, string value = null)
+    {
+        var so = new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
+        var property = so.FindProperty(field);
+        if (value == null) return property.stringValue;
+        property.stringValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return value;
     }
 
     static void ApplySigning()

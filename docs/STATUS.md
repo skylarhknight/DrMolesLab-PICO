@@ -273,5 +273,30 @@ per-atom ion text (that correction re-ran only MoleculeFeedbackTests). Fixed the
 stay on the atoms with no per-atom text shown (EXPERIENCE "Change bond"); PlayMode 22/22
 (`artifacts/tests/nacl-fix-playmode.xml`). Not run: Unity render capture of the panels, physical PICO/Quest poke/readability/reach and comfort checks.
 
+2026-10-27 | F12 molecule names instead of “Building” (user request) |
+Workspace labels use recognized compound names and formulae, with the requested display alias
+“Dihydrogen Oxide · H2O” for water. Unrecognized structures show only their formula, without a
+“Building” placeholder or guessing identity from formula alone. Changed `WorkspacePresenter.cs`,
+the existing water-label assertion in `MoleculeFeedbackTests.cs`, and EXPERIENCE.
+Passed: diff checks. Not run: `unity test . --mode PlayMode --filter DrMole.Tests.MoleculeFeedbackTests --output artifacts/tests/molecule-name-labels.xml --timeout 120 --json`
+was blocked because the project is open in Unity (PID 33260). Headset builds/device checks not run
+for this text-only change; the running Editor was left open.
+
+2026-10-27 | Release build cleanup: Meta manifest leak in PICO APKs |
+Release keystores created by the user outside the repo (`~/keys/`, aliases `drmole-pico`, `drmole-quest`; passwords
+in an untracked env file, not yet filled in). An Editor session had added a Quest-only `Assets/Plugins/Android/AndroidManifest.xml`
+and set custom manifest, GameActivity entry, a custom keystore path and OpenXR loader/Oculus Touch on Android and Standalone;
+all reverted (kept `companyName`). Found that every PICO APK since at least 2026-10-25 carried Meta entries
+(`com.oculus.intent.category.VR`, `com.oculus.*` metadata, `uses-horizonos-sdk`) because Meta's `OVRGradleGeneration`
+(callbackOrder 99999) patches every Android build. New `MetaManifestStrip` in `BuildChecks.cs` (callbackOrder 100000,
+PICO only) removes them. Both targets build with targetSdk 34 (committed `AndroidTargetSdkVersion: 34`), not Auto/36
+as INTEGRATIONS said. PICO and Quest release builds: OK, `artifacts/{pico,quest}/release/dr-mole.apk`, still signed with
+Unity's debug key (signing waits for passwords). PICO manifest has 0 oculus/horizonos entries, Quest keeps 13.
+PlayMode 22/22 (`artifacts/tests/release-build-playmode.xml`), which also covers the molecule-name label change above.
+Not run: device launch of the stripped PICO APK.
+Signed (same day): passwords filled; PICO and Quest release APKs signed with the user keystores, `apksigner` Verifies (v2),
+evidence in `artifacts/{pico,quest}/release-signed/verification.md`. `ProjectBuilder` now restores the keystore path, alias
+and custom-keystore flag after each build (before, `ApplySigning` saved the path and alias into ProjectSettings.asset).
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

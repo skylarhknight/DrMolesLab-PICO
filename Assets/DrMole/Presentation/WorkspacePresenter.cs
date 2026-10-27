@@ -633,8 +633,12 @@ namespace DrMole.Presentation
                 name = element + " · " + (_ctx.Content.Card(element)?.Name ?? element.ToString());
             }
             else if (recognition.Status == RecognitionStatus.Recognized)
-                name = recognition.Compound.DisplayName + " · " + component.Formula();
-            else name = component.Formula() + " · Building";
+            {
+                var compoundName = recognition.Compound.Id == "water"
+                    ? "Dihydrogen Oxide" : recognition.Compound.DisplayName;
+                name = compoundName + " · " + component.Formula();
+            }
+            else name = component.Formula();
             // Author TMP at normal point sizes then scale into meters; sub-point fonts lose SDF detail.
             var tag = Shapes.Label("Name Tag", model.transform, Vector3.zero, name, 16f, 32f);
             tag.rectTransform.sizeDelta = new Vector2(32f, 5f);

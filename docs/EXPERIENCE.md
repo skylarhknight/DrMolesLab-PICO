@@ -110,7 +110,7 @@ animation mark successful actions; effects never obscure a target or imply hand 
 <complete_journey>
 Implemented start screen (2026-10-25): "Dr. Mole's Lab" with New Lab (intro per Settings; asks before
 replacing a saved lab), Load Lab (shown only when an auto-saved lab exists, with its time) and Settings
-(workbench, menu hand, guided intro, name labels, sound volume). Name labels default on for new preferences, retain saved choices, and float name/formula above recognized models or symbol/name above a lone atom. Partial models show their formula with “Building”, without claiming recognition. Turning name labels off hides structure labels; only standalone atoms fall back to a symbol. Palm menu Main menu saves the lab and returns here.
+(workbench, menu hand, guided intro, name labels, sound volume). Name labels default on for new preferences, retain saved choices, and float name/formula above recognized models or symbol/name above a lone atom. Recognized structures show their compound name (water uses “Dihydrogen Oxide · H2O”). Unrecognized structures show only their formula; no “Building” placeholder or guessed compound name. Turning name labels off hides structure labels; only standalone atoms fall back to a symbol. Palm menu Main menu saves the lab and returns here.
 
 First launch: introduce Dr. Mole, establish readable text/captions and comfortable reach,
 choose MR or VR, explain only the permissions needed for that mode, then enter the replayable

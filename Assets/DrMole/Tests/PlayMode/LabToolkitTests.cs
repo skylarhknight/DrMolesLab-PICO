@@ -216,6 +216,50 @@ namespace DrMole.Tests
             Assert.AreEqual(2, ctx.Editor.Current.Components().Count, "Ending keeps the lab as it is");
         }
 
+        [UnityTest]
+        public IEnumerator ReactionStation_LoadReactAndUndo()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            var runner = ctx.Experiments;
+            yield return Menu("Experiments");
+            yield return Frames(2);
+            Button("Start make-water").Press();
+            yield return Frames(2);
+            Assert.IsTrue(runner.IsRunning);
+
+            // Hand-built hydrogen, left outside the tray.
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("hydrogen").Graph), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            var caption = GuideCaption();
+            StringAssert.Contains("step 2 of 2", caption.text);
+            Assert.IsTrue(_kit.IsOut(ToolId.ReactionStation), "React objectives bring out the reaction station");
+
+            Button("Reaction Run").Press();
+            yield return Frames(2);
+            Assert.AreEqual(1, ctx.Editor.Current.Components().Count, "React with an empty tray changes nothing");
+
+            yield return new WaitForSecondsRealtime(0.6f);
+            Button("Reaction Load").Press();
+            yield return Frames(3);
+            Assert.AreEqual(4, ctx.Editor.Current.Components().Count, "Loads 2 H2 + O2 into the tray");
+
+            yield return new WaitForSecondsRealtime(0.6f);
+            Button("Reaction Run").Press();
+            yield return Frames(3);
+            var names = new System.Collections.Generic.List<string>();
+            foreach (var model in ctx.Editor.Current.Components())
+                names.Add(ctx.Content.Catalog.Recognize(model).Compound?.Id);
+            names.Sort();
+            CollectionAssert.AreEqual(new[] { "hydrogen", "water", "water" }, names, "Tray reactants became water; the outside H2 stayed");
+            Assert.IsTrue(runner.IsComplete);
+            Assert.IsTrue(ctx.Discoveries.IsExperimentCompleted("make-water"));
+
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.Undo(), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            Assert.AreEqual(4, ctx.Editor.Current.Components().Count, "One Undo restores the reactants");
+        }
+
         // Opens the palm menu with its Menu button (as on runtimes without hand joints) and presses an entry.
         IEnumerator Menu(string label)
         {

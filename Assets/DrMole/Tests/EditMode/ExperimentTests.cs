@@ -57,7 +57,7 @@ namespace DrMole.Tests
         [Test]
         public void BundledLessons_LoadVerifiedWithThreeHintsEach()
         {
-            Assert.AreEqual(8, _content.Experiments.Count);
+            Assert.AreEqual(10, _content.Experiments.Count);
             foreach (var e in _content.Experiments)
             {
                 Assert.AreEqual(ReviewState.Verified, e.ReviewState, e.Id);

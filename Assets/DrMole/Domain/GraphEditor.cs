@@ -45,6 +45,19 @@ namespace DrMole.Domain
             public AddModel(MolecularGraph model) { Model = model; }
         }
 
+        // F11: removes reactant atoms and adds product models in one revision, so one Undo restores the
+        // reactants. All-or-nothing: an unknown atom or invalid product leaves the workspace unchanged.
+        public sealed class Replace : GraphCommand
+        {
+            public IReadOnlyList<string> RemoveAtomIds { get; }
+            public IReadOnlyList<MolecularGraph> AddModels { get; }
+            public Replace(IReadOnlyList<string> removeAtomIds, IReadOnlyList<MolecularGraph> addModels)
+            {
+                RemoveAtomIds = removeAtomIds ?? Array.Empty<string>();
+                AddModels = addModels ?? Array.Empty<MolecularGraph>();
+            }
+        }
+
         // Replaces the whole workspace with a validated saved graph in one revision (discovery restore).
         public sealed class Restore : GraphCommand
         {
@@ -66,20 +79,25 @@ namespace DrMole.Domain
         public IReadOnlyList<string> CreatedIds { get; }
         // AddModel/Restore only: source atom id -> new workspace atom id.
         public IReadOnlyDictionary<string, string> IdMap { get; }
+        // Replace only: one source atom id -> new workspace atom id map per added model, in order.
+        public IReadOnlyList<IReadOnlyDictionary<string, string>> IdMaps { get; }
 
         EditResult(ErrorCode error, string detail, WorkspaceSnapshot workspace,
-            IReadOnlyList<string> created, IReadOnlyDictionary<string, string> idMap)
+            IReadOnlyList<string> created, IReadOnlyDictionary<string, string> idMap,
+            IReadOnlyList<IReadOnlyDictionary<string, string>> idMaps = null)
         {
             Error = error;
             Detail = detail;
             Workspace = workspace;
             CreatedIds = created ?? Array.Empty<string>();
             IdMap = idMap ?? new Dictionary<string, string>();
+            IdMaps = idMaps ?? Array.Empty<IReadOnlyDictionary<string, string>>();
         }
 
         public static EditResult Success(WorkspaceSnapshot workspace, IReadOnlyList<string> created = null,
-            IReadOnlyDictionary<string, string> idMap = null) =>
-            new EditResult(ErrorCode.None, null, workspace, created, idMap);
+            IReadOnlyDictionary<string, string> idMap = null,
+            IReadOnlyList<IReadOnlyDictionary<string, string>> idMaps = null) =>
+            new EditResult(ErrorCode.None, null, workspace, created, idMap, idMaps);
 
         public static EditResult Fail(ErrorCode error, string detail, WorkspaceSnapshot unchanged) =>
             new EditResult(error, detail, unchanged, null, null);
@@ -186,6 +204,8 @@ namespace DrMole.Domain
                     if (addModel.Model == null || addModel.Model.IsEmpty)
                         return EditResult.Fail(ErrorCode.InvalidGraph, "Preset model is empty.", ws);
                     return EvaluateMerge(ws, ws, addModel.Model, next);
+                case GraphCommand.Replace replace:
+                    return EvaluateReplace(ws, replace, next);
                 case GraphCommand.Restore restore:
                     if (restore.Workspace == null)
                         return EditResult.Fail(ErrorCode.InvalidGraph, "Nothing to restore.", ws);
@@ -203,6 +223,46 @@ namespace DrMole.Domain
                 default:
                     return EditResult.Fail(ErrorCode.UnsupportedOperation, $"Unknown command {command.GetType().Name}.", ws);
             }
+        }
+
+        EditResult EvaluateReplace(WorkspaceSnapshot ws, GraphCommand.Replace replace, int next)
+        {
+            var remove = new HashSet<string>();
+            foreach (var id in replace.RemoveAtomIds)
+            {
+                if (ws.FindAtom(id) == null)
+                    return EditResult.Fail(ErrorCode.NotFound, $"Atom {id} not found.", ws);
+                remove.Add(id);
+            }
+            foreach (var model in replace.AddModels)
+            {
+                if (model == null || model.IsEmpty)
+                    return EditResult.Fail(ErrorCode.InvalidGraph, "Product model is empty.", ws);
+                var error = ValidateGraph(model, out var detail);
+                if (error != ErrorCode.None) return EditResult.Fail(error, detail, ws);
+            }
+
+            var atoms = new List<Atom>();
+            foreach (var a in ws.Atoms) if (!remove.Contains(a.Id)) atoms.Add(a);
+            var bonds = new List<Bond>();
+            foreach (var b in ws.Bonds) if (!remove.Contains(b.AtomA) && !remove.Contains(b.AtomB)) bonds.Add(b);
+            var created = new List<string>();
+            var maps = new List<IReadOnlyDictionary<string, string>>();
+            foreach (var model in replace.AddModels)
+            {
+                var map = new Dictionary<string, string>();
+                foreach (var atom in model.Atoms)
+                {
+                    var id = NewAtomId();
+                    map[atom.Id] = id;
+                    atoms.Add(new Atom(id, atom.Element));
+                    created.Add(id);
+                }
+                foreach (var bond in model.Bonds)
+                    bonds.Add(new Bond(NewBondId(), map[bond.AtomA], map[bond.AtomB], bond.Order));
+                maps.Add(map);
+            }
+            return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds), created, null, maps);
         }
 
         // Validates model and adds it to the base graph with fresh ids; failure leaves ws unchanged.

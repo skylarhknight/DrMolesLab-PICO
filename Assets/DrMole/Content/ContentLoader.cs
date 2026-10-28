@@ -58,16 +58,19 @@ namespace DrMole.Content
                 captions[step] = cap.text;
             }
 
-            var experiments = ToExperiments(file.experiments ?? new ExperimentDto[0], compounds);
+            var catalog = new CompoundCatalog(compounds);
+            var reactions = ToReactions(file.reactions ?? new ReactionDto[0], catalog);
+            var experiments = ToExperiments(file.experiments ?? new ExperimentDto[0], compounds, reactions);
 
             var table = periodicTableJson == null ? null : ParsePeriodicTable(periodicTableJson);
-            return new LabContent(elements, new CompoundCatalog(compounds), profiles, new CaptionSet(captions), table,
-                experiments);
+            return new LabContent(elements, catalog, profiles, new CaptionSet(captions), table,
+                experiments, reactions);
         }
 
         // F10: IDs are stable and unique, every compound and prerequisite exists, and each objective has its
         // three hint levels. Explanations cite sources like any other teaching claim.
-        static List<Experiment> ToExperiments(ExperimentDto[] dtos, List<CompoundDefinition> compounds)
+        static List<Experiment> ToExperiments(ExperimentDto[] dtos, List<CompoundDefinition> compounds,
+            List<Reaction> reactions)
         {
             var ids = new HashSet<string>();
             foreach (var e in dtos)
@@ -94,7 +97,16 @@ namespace DrMole.Content
                     if (!Enum.TryParse(o.kind, out ObjectiveKind kind))
                         throw new ContentException($"Experiment {e.id} objective {o.id}: unknown kind '{o.kind}'.");
                     var listed = o.compounds ?? new string[0];
-                    if (kind != ObjectiveKind.Save && listed.Length == 0)
+                    string reaction = null;
+                    if (kind == ObjectiveKind.React)
+                    {
+                        if (reactions.Find(r => r.Id == o.reaction) == null)
+                            throw new ContentException($"Experiment {e.id} objective {o.id}: unknown reaction '{o.reaction}'.");
+                        reaction = o.reaction;
+                    }
+                    else if (!string.IsNullOrEmpty(o.reaction))
+                        throw new ContentException($"Experiment {e.id} objective {o.id}: only React objectives name a reaction.");
+                    if (kind != ObjectiveKind.Save && kind != ObjectiveKind.React && listed.Length == 0)
                         throw new ContentException($"Experiment {e.id} objective {o.id} names no compound.");
                     foreach (var id in listed)
                         if (compounds.Find(c => c.Id == id) == null)
@@ -111,7 +123,7 @@ namespace DrMole.Content
                     if (o.hints == null || o.hints.Length != ExperimentObjective.HintLevels)
                         throw new ContentException(
                             $"Experiment {e.id} objective {o.id} needs {ExperimentObjective.HintLevels} hints.");
-                    objectives.Add(new ExperimentObjective(o.id, kind, listed, phase, o.text, o.hints));
+                    objectives.Add(new ExperimentObjective(o.id, kind, listed, phase, o.text, o.hints, reaction));
                 }
 
                 var state = ParseReview(e.reviewState, e.id);
@@ -119,6 +131,48 @@ namespace DrMole.Content
                     e.explanation, e.sourceRefs, state, Verification(state, e.verifiedBy, e.verifiedUtc, e.id)));
             }
             return experiments;
+        }
+
+        // F11: every reaction names known compounds with positive counts, cites sources, and conserves
+        // atoms of each element and total ion charge (FEATURES "Chemical change").
+        static List<Reaction> ToReactions(ReactionDto[] dtos, CompoundCatalog catalog)
+        {
+            var ids = new HashSet<string>();
+            var reactions = new List<Reaction>();
+            foreach (var r in dtos)
+            {
+                if (string.IsNullOrEmpty(r.id) || !ids.Add(r.id))
+                    throw new ContentException($"Reaction id '{r.id}' is missing or duplicated.");
+                if (string.IsNullOrEmpty(r.title))
+                    throw new ContentException($"Reaction {r.id} has no title.");
+                if (r.sourceRefs == null || r.sourceRefs.Length == 0)
+                    throw new ContentException($"Reaction {r.id} has no source references.");
+                var reactants = ToTerms(r.reactants, r.id, "reactants", catalog);
+                var products = ToTerms(r.products, r.id, "products", catalog);
+                var state = ParseReview(r.reviewState, r.id);
+                var reaction = new Reaction(r.id, r.title, reactants, products, r.explanation, r.sourceRefs, state,
+                    Verification(state, r.verifiedBy, r.verifiedUtc, r.id));
+                if (!ReactionLedger.Balanced(reaction, catalog, out var detail))
+                    throw new ContentException($"Reaction {r.id} is not balanced: {detail}");
+                reactions.Add(reaction);
+            }
+            return reactions;
+        }
+
+        static List<ReactionTerm> ToTerms(TermDto[] dtos, string reactionId, string side, CompoundCatalog catalog)
+        {
+            if (dtos == null || dtos.Length == 0)
+                throw new ContentException($"Reaction {reactionId} has no {side}.");
+            var terms = new List<ReactionTerm>();
+            foreach (var t in dtos)
+            {
+                if (catalog.Find(t.compound) == null)
+                    throw new ContentException($"Reaction {reactionId}: unknown compound '{t.compound}'.");
+                if (t.count < 1)
+                    throw new ContentException($"Reaction {reactionId}: {t.compound} count must be at least 1.");
+                terms.Add(new ReactionTerm(t.compound, t.count));
+            }
+            return terms;
         }
 
         public static List<ReferenceElement> ParsePeriodicTable(string json)
@@ -260,6 +314,7 @@ namespace DrMole.Content
             public ProfileDto[] profiles;
             public CaptionDto[] captions;
             public ExperimentDto[] experiments;
+            public ReactionDto[] reactions;
         }
 
         [Serializable] class TableFile
@@ -305,7 +360,7 @@ namespace DrMole.Content
 
         [Serializable] class ObjectiveDto
         {
-            public string id, kind, phase, text;
+            public string id, kind, phase, reaction, text;
             public string[] compounds, hints;
         }
 
@@ -315,6 +370,14 @@ namespace DrMole.Content
             public bool challenge;
             public string[] prerequisites, sourceRefs;
             public ObjectiveDto[] objectives;
+        }
+        [Serializable] class TermDto { public string compound; public int count; }
+
+        [Serializable] class ReactionDto
+        {
+            public string id, title, explanation, reviewState, verifiedBy, verifiedUtc;
+            public TermDto[] reactants, products;
+            public string[] sourceRefs;
         }
 #pragma warning restore 0649
     }

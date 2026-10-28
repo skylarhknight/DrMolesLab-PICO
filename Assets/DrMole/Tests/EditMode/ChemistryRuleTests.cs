@@ -249,12 +249,13 @@ namespace DrMole.Tests
                 if (ionic) continue;
                 Assert.AreEqual("angstrom", compound.Conformer.Unit, compound.Id);
                 // Every bond is a plausible covalent length; a misplaced atom or swapped id would fail this.
+                // H-H (0.741 Å, S91) is the shortest covalent bond.
                 foreach (var bond in compound.Graph.Bonds)
                 {
                     var a = compound.Conformer.Positions[bond.AtomA];
                     var b = compound.Conformer.Positions[bond.AtomB];
                     double r = System.Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) + (a.Z - b.Z) * (a.Z - b.Z));
-                    Assert.That(r, Is.InRange(0.9, 2.8), $"{compound.Id} {bond.Id}");
+                    Assert.That(r, Is.InRange(0.7, 2.8), $"{compound.Id} {bond.Id}");
                 }
             }
         }
@@ -268,6 +269,7 @@ namespace DrMole.Tests
         [TestCase("acetone", "C1", "O2", 1.214)]
         [TestCase("methylamine", "C1", "N2", 1.471)]
         [TestCase("sulfur", "S1", "S2", 2.059)]
+        [TestCase("hydrogen", "H1", "H2", 0.741)]
         public void Conformer_MatchesSourcedBondLength(string compoundId, string a, string b, double expected)
         {
             var p = _content.Catalog.Find(compoundId).Conformer.Positions;

@@ -71,6 +71,7 @@ namespace DrMole.Application
         Compare, // samples of every listed compound exist at once
         Lens,    // the Why Lens is used while a sample of the compound exists
         Save,    // a discovery is saved
+        React,   // the objective's reaction is run at the reaction station
     }
 
     public sealed class ExperimentObjective
@@ -82,17 +83,20 @@ namespace DrMole.Application
         public IReadOnlyList<string> Compounds { get; }
         // Sample objectives only: the sample must be in this phase (heating water to vapor).
         public Phase? Phase { get; }
+        // React objectives only: the reaction that must be run.
+        public string Reaction { get; }
         public string Text { get; }
         // Progressive help: each level is more detailed than the last.
         public IReadOnlyList<string> Hints { get; }
 
         public ExperimentObjective(string id, ObjectiveKind kind, IReadOnlyList<string> compounds, Phase? phase,
-            string text, IReadOnlyList<string> hints)
+            string text, IReadOnlyList<string> hints, string reaction = null)
         {
             Id = id;
             Kind = kind;
             Compounds = compounds ?? new string[0];
             Phase = phase;
+            Reaction = reaction;
             Text = text;
             Hints = hints ?? new string[0];
         }
@@ -129,6 +133,44 @@ namespace DrMole.Application
         }
     }
 
+    public sealed class ReactionTerm
+    {
+        public string CompoundId { get; }
+        public int Count { get; }
+        public ReactionTerm(string compoundId, int count)
+        {
+            CompoundId = compoundId;
+            Count = count;
+        }
+    }
+
+    // F11 authored transformation: explicit reactant and product compounds with counts. The loader proves
+    // that atoms of each element and total ion charge are the same on both sides.
+    public sealed class Reaction
+    {
+        public string Id { get; }
+        public string Title { get; }
+        public IReadOnlyList<ReactionTerm> Reactants { get; }
+        public IReadOnlyList<ReactionTerm> Products { get; }
+        public string Explanation { get; }
+        public IReadOnlyList<string> SourceRefs { get; }
+        public ReviewState ReviewState { get; }
+        public Verification Verification { get; }
+
+        public Reaction(string id, string title, IReadOnlyList<ReactionTerm> reactants, IReadOnlyList<ReactionTerm> products,
+            string explanation, IReadOnlyList<string> sourceRefs, ReviewState reviewState, Verification verification = null)
+        {
+            Id = id;
+            Title = title;
+            Reactants = reactants;
+            Products = products;
+            Explanation = explanation;
+            SourceRefs = sourceRefs ?? new string[0];
+            ReviewState = reviewState;
+            Verification = verification;
+        }
+    }
+
     // Read-only bundle loaded once at boot.
     public sealed class LabContent
     {
@@ -138,13 +180,16 @@ namespace DrMole.Application
         public CaptionSet Captions { get; }
         public IReadOnlyList<ReferenceElement> PeriodicTable { get; }
         public IReadOnlyList<Experiment> Experiments { get; }
+        public IReadOnlyList<Reaction> Reactions { get; }
 
         public LabContent(IReadOnlyList<ElementCard> elements, CompoundCatalog catalog,
             IReadOnlyList<BehaviorProfile> profiles, CaptionSet captions,
-            IReadOnlyList<ReferenceElement> periodicTable = null, IReadOnlyList<Experiment> experiments = null)
+            IReadOnlyList<ReferenceElement> periodicTable = null, IReadOnlyList<Experiment> experiments = null,
+            IReadOnlyList<Reaction> reactions = null)
         {
             PeriodicTable = periodicTable ?? new ReferenceElement[0];
             Experiments = experiments ?? new Experiment[0];
+            Reactions = reactions ?? new Reaction[0];
             Elements = elements;
             Catalog = catalog;
             Profiles = profiles;
@@ -155,6 +200,13 @@ namespace DrMole.Application
         {
             foreach (var e in Experiments)
                 if (e.Id == id) return e;
+            return null;
+        }
+
+        public Reaction FindReaction(string id)
+        {
+            foreach (var r in Reactions)
+                if (r.Id == id) return r;
             return null;
         }
 
@@ -182,6 +234,8 @@ namespace DrMole.Application
                 if (p.ReviewState == ReviewState.Draft) drafts.Add("profile:" + p.Id);
             foreach (var e in Experiments)
                 if (e.ReviewState == ReviewState.Draft) drafts.Add("experiment:" + e.Id);
+            foreach (var r in Reactions)
+                if (r.ReviewState == ReviewState.Draft) drafts.Add("reaction:" + r.Id);
             return drafts;
         }
     }

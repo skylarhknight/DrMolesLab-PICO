@@ -34,6 +34,7 @@ namespace DrMole.Presentation
             [ObjectiveKind.Compare] = "Comparison Stand",
             [ObjectiveKind.Lens] = "Lens Dock",
             [ObjectiveKind.Save] = "Discovery Cabinet",
+            [ObjectiveKind.React] = "Reaction Station",
         };
         Transform _target;
         Transform _ring;

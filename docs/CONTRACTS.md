@@ -176,7 +176,7 @@ Required design/implementation work, not claims about available methods or a mig
 | Area | Required contract and acceptance |
 | --- | --- |
 | Expanded chemistry | Version each rule set, graph identity and behavior profile. Specify supported elements/bond orders/charge/stereochemistry and recognition equivalence; legacy H/C/O fixtures must retain their meaning. Every shipped definition passes content verification. |
-| Conditions and reactions | Add pressure control with explicit envelopes and apparatus constraints. Reactions use authored reactant/product mappings, atom/charge conservation and separate identities/events; do not mutate an old sample by editing its source model. Unsupported operations preserve state. |
+| Conditions and reactions | Add pressure control with explicit envelopes and apparatus constraints. Reactions use authored reactant/product mappings, atom/charge conservation and separate identities/events; do not mutate an old sample by editing its source model. Unsupported operations preserve state. Authored reactions first slice implemented 2026-10-28 (see below); pressure not started. |
 | Experiment library | Stable experiment/objective IDs, prerequisites, permitted controls, verified claims, hint/replay state and completion from committed events. Progress must not lock sandbox access. Implemented first slice 2026-10-27 (see below). |
 | Collection | Page/search/rename/delete discoveries without a six-entry ceiling. Confirm deletion, never silently replace entries, report resource limits, and preserve existing entries during migration. |
 | Session/settings/progress | Versioned settings, lesson progress and recoverable workspace/session snapshots distinct from named discoveries. Save atomically, define checkpoint/resume semantics and test interruption and low-storage failures. |
@@ -196,6 +196,18 @@ workspace and samples on Start, so satisfied state objectives pass at once; Lens
 events. Prerequisites only suggest an order. Completion calls `DiscoveryService.MarkExperimentCompleted`; a
 refused or failed write is reported (`ProgressProblem`) and the card stays unmarked. A running experiment is not
 part of `lab-session.json`: Load Lab, Replay intro and Main menu end it.
+
+F11 first slice (2026-10-28). Content: `lab-content.json` `reactions[]` of `{ id, title, reactants[{ compound,
+count }], products[{ compound, count }], explanation, sourceRefs[], reviewState, verifiedBy, verifiedUtc }`.
+`ContentLoader` rejects missing/duplicate IDs, unknown compounds, counts below 1, empty sides, no sourceRefs,
+and any reaction whose atoms of each element or total ion charge differ between sides (`ReactionLedger.Balanced`,
+counted from the catalog graphs). Draft reactions appear in `DraftEntries()` as `reaction:<id>`.
+`GraphCommand.Replace(removeAtomIds, addModels)` removes atoms and adds product graphs in one revision
+(all-or-nothing, so one Undo restores the reactants; `EditResult.IdMaps` gives one id map per product).
+`ReactionService` (`Assets/DrMole/Application/Reactions.cs`) matches exactly each reactant's count among
+recognized candidate models (extras untouched), applies one Replace and raises `ReactionRun`; a shortfall
+changes nothing and names what is missing. Samples are independent and never edited. Objective kind React
+(`reaction` field, required and only on React) completes only on a run of that reaction while it is current.
 
 Update concrete types, serialization schema, errors, migrations and fixtures with each feature.
 Load v1 saves without silent data loss; unsupported newer schemas remain protected. Storage

@@ -13,6 +13,7 @@ namespace DrMole.Application
         readonly SampleService _samples;
         readonly LabContent _content;
         readonly DiscoveryService _discoveries;
+        readonly ReactionService _reactions;
 
         public Experiment Current { get; private set; }
         public int ObjectiveIndex { get; private set; }
@@ -33,15 +34,18 @@ namespace DrMole.Application
         public event Action Changed;
         public event Action<string> ExperimentCompleted;
 
-        public ExperimentRunner(GraphEditor editor, SampleService samples, LabContent content, DiscoveryService discoveries = null)
+        public ExperimentRunner(GraphEditor editor, SampleService samples, LabContent content, DiscoveryService discoveries = null,
+            ReactionService reactions = null)
         {
             _editor = editor;
             _samples = samples;
             _content = content;
             _discoveries = discoveries;
+            _reactions = reactions;
             _editor.WorkspaceChanged += OnWorkspaceChanged;
             _samples.SampleChanged += OnSampleChanged;
             if (_discoveries != null) _discoveries.DiscoverySaved += OnDiscoverySaved;
+            if (_reactions != null) _reactions.ReactionRun += OnReactionRun;
         }
 
         public void Dispose()
@@ -49,6 +53,7 @@ namespace DrMole.Application
             _editor.WorkspaceChanged -= OnWorkspaceChanged;
             _samples.SampleChanged -= OnSampleChanged;
             if (_discoveries != null) _discoveries.DiscoverySaved -= OnDiscoverySaved;
+            if (_reactions != null) _reactions.ReactionRun -= OnReactionRun;
         }
 
         public bool IsCompleted(string id) => _discoveries != null && _discoveries.IsExperimentCompleted(id);
@@ -108,6 +113,12 @@ namespace DrMole.Application
             if (IsRunning && Objective.Kind == ObjectiveKind.Save) Next();
         }
 
+        // The products' workspace change arrives first and must not skip past this objective.
+        void OnReactionRun(string reactionId)
+        {
+            if (IsRunning && Objective.Kind == ObjectiveKind.React && Objective.Reaction == reactionId) Next();
+        }
+
         void Next()
         {
             ObjectiveIndex++;
@@ -116,8 +127,8 @@ namespace DrMole.Application
             Changed?.Invoke();
         }
 
-        // Moves past every objective the lab already satisfies. Lens and Save need their event to happen
-        // while they are current, so an old save or an earlier look does not count.
+        // Moves past every objective the lab already satisfies. Lens, Save and React need their event to
+        // happen while they are current, so an old save, an earlier look or an earlier run does not count.
         bool AdvanceWhileMet()
         {
             bool moved = false;

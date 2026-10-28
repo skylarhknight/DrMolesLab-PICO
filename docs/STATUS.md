@@ -39,7 +39,7 @@ States below summarize existing records, not a fresh code/build/device verificat
 | S0-S2 foundation | Existing placement, construction, water, chamber and lens | T0-T3/T6/T7/T9 | IN_PROGRESS: prior unit/build/emulator evidence; all headset gates NOT_RUN |
 | S3 comparison/collection/guidance | Existing F07-F09 plus 2026-10-24 palm menu/tooltips/table | T4/T5/T6/T9 | IN_PROGRESS: latest recorded EditMode 82/82 and PICO release emulator run; Quest regression after UI changes NOT_RUN |
 | R1 full journey and interaction | F01/F03/F08-F10/F12/F15/F16; home/library/resume/settings, collection paging, accessible hands/controllers | T2/T5/T6/T8/T11/T12 | IN_PROGRESS: F10 library first slice 2026-10-27 (EditMode/PlayMode/builds; device NOT_RUN); other new requirements NOT_STARTED |
-| R2 chemistry and experiments | Complete FEATURES content families; F02-F07/F10/F11; versioned rules, catalog, pressure, overlays, chirality, reactions | T1/T3/T4/T10/T12 | NOT_STARTED for expanded scope; existing three-compound content remains recorded below |
+| R2 chemistry and experiments | Complete FEATURES content families; F02-F07/F10/F11; versioned rules, catalog, pressure, overlays, chirality, reactions | T1/T3/T4/T10/T12 | IN_PROGRESS: F11 authored reactions first slice 2026-10-28 (EditMode/PlayMode/signed builds; device NOT_RUN); pressure, overlays, chirality NOT_STARTED |
 | R3 modes and spatial integration | MR/VR, scene transitions, supported occlusion/anchors and fallbacks; F01/F17 | T0/T2/T6/T9/T14 | NOT_STARTED for new VR/anchor/occlusion requirements; PICO placement already implemented, device-unverified |
 | R4 presentation and polish | Finished lab/Dr. Mole assets, animation, lighting, audio, captions, accessibility; F09/F13-F15 | T6/T7/T8/T11/T14 | IN_PROGRESS in existing UI work; full polish acceptance NOT_RUN |
 | R5 release qualification | Full catalog/journey, migration, performance, comfort, signed updates, distribution/support; F18 | All applicable T0-T14, separately by target/device | NOT_STARTED; signing, device validation and release-route blockers remain |
@@ -297,6 +297,22 @@ Not run: device launch of the stripped PICO APK.
 Signed (same day): passwords filled; PICO and Quest release APKs signed with the user keystores, `apksigner` Verifies (v2),
 evidence in `artifacts/{pico,quest}/release-signed/verification.md`. `ProjectBuilder` now restores the keystore path, alias
 and custom-keystore flag after each build (before, `ApplySigning` saved the path and alias into ProjectSettings.asset).
+
+2026-10-28 | F11 Authored transformations: first slice | IMPLEMENTED, device-unverified (user request) |
+Hydrogen (H2) added: CCCBDB re 0.741 Å (S91); bp -252.8 °C and mp -259.18 °C from the DOE PAC values on PubChem
+(S92; that record's HSDB entries list the two transposed, not used). Four Verified reactions: 2 H2 + O2 -> 2 H2O
+(S94), N2 + 3 H2 -> 2 NH3 and CH4 + 2 O2 -> CO2 + 2 H2O (S93), NaOH + HCl -> NaCl + H2O (S95). `reactions[]`
+schema with loader-proven atom and charge balance; `GraphCommand.Replace` (one revision, one Undo);
+`ReactionService`; objective kind React; lessons make-water and boil-or-react (10 lessons total); new Toolkit
+tool `ReactionStation` (tray, equation picker, atom ledger, Load reactants, React, virtual-demonstration footer).
+Station text uses only glyphs in the font's static atlas (`<sub>` for subscripts, "—›" for the arrow, • and □
+markers): in a batch capture, dynamic-fallback glyphs (→, ◄, ►) dropped out after more text was rendered. The
+existing ion-charge labels still use the dynamic U+2212 minus; unverified on device. Bond-length sanity test
+floor lowered 0.9 -> 0.7 Å for H-H. Render check by batch-mode camera capture (station before/after methane
+combustion): board above model height, buttons unobstructed, text legible; three products sit close but apart.
+Passed: EditMode 172/172 (`artifacts/tests/f11-editmode.xml`), PlayMode 23/23 (`artifacts/tests/f11-playmode.xml`;
+new ReactionStation_LoadReactAndUndo), signed PICO and Quest release builds (`artifacts/{pico,quest}/f11/verification.md`).
+Not run: headset reach/readability of the station, poke accuracy of ‹ › buttons.
 
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

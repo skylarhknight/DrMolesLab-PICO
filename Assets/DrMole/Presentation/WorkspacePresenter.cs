@@ -305,6 +305,15 @@ namespace DrMole.Presentation
             return best;
         }
 
+        // Every model whose center is within radius (reaction tray).
+        public List<ModelView> ModelsNear(Vector3 worldPos, float radius)
+        {
+            var near = new List<ModelView>();
+            foreach (var m in _models)
+                if (Vector3.Distance(m.Centroid(), worldPos) < radius) near.Add(m);
+            return near;
+        }
+
         void OnWorkspaceChanged(int revision) => _dirty = true;
 
         void OnTrackingLost()

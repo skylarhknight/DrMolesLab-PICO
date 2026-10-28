@@ -46,6 +46,7 @@ namespace DrMole.App
         Toolkit _kit;
         ToolkitPanel _toolkitPanel;
         ExperimentLibrary _library;
+        ReactionStation _reactionStation;
         HandMenu _menu;
         DiscoveryCabinet _cabinet;
         TitleScreen _title;
@@ -126,7 +127,8 @@ namespace DrMole.App
             var labRoot = new GameObject("[DrMole] Lab").transform;
             _ctx = new LabContext(content, editor, gate, samples, guide, _tracking, theme, labRoot);
             _ctx.Discoveries = discoveries;
-            _ctx.Experiments = new ExperimentRunner(editor, samples, content, discoveries);
+            _ctx.Reactions = new ReactionService(editor, content);
+            _ctx.Experiments = new ExperimentRunner(editor, samples, content, discoveries, _ctx.Reactions);
             _session = SessionDirectoryOverride != null
                 ? new FileLabSessionStore(SessionDirectoryOverride)
                 : FileLabSessionStore.Default();
@@ -247,6 +249,10 @@ namespace DrMole.App
             Tool(stand.gameObject, ToolId.ComparisonStand, "Comparison stand", "Same atoms, different structure.",
                 new Vector3(-0.07f, 0, 0.17f), new Vector3(0, 0.004f, -0.055f), 0.26f);
 
+            _reactionStation = ReactionStation.Create(_ctx, root);
+            Tool(_reactionStation.gameObject, ToolId.ReactionStation, "Reaction station", "Turn molecules into new ones; atoms are counted.",
+                new Vector3(0.3f, 0, -0.2f), new Vector3(0, 0.004f, -0.105f), 0.2f);
+
             var discoveries = DiscoveryCabinet.Create(_ctx, root, maker, stand);
             _cabinet = discoveries;
             Tool(discoveries.gameObject, ToolId.DiscoveryCabinet, "Discovery Cabinet", "Saved experiments as cards.",
@@ -348,6 +354,10 @@ namespace DrMole.App
                     _kit.Ensure(ToolId.WhyLens);
                     break;
                 case ObjectiveKind.Save: _kit.Ensure(ToolId.DiscoveryCabinet); break;
+                case ObjectiveKind.React:
+                    _kit.Ensure(ToolId.ReactionStation);
+                    _reactionStation.Select(objective.Reaction);
+                    break;
             }
         }
 

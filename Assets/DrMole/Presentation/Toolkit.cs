@@ -7,7 +7,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace DrMole.Presentation
 {
-    public enum ToolId { Guide, PeriodicTable, Cradle, MatterMaker, ThermalChamber, WhyLens, ComparisonStand, DiscoveryCabinet, RecoveryTray }
+    public enum ToolId { Guide, PeriodicTable, Cradle, MatterMaker, ThermalChamber, WhyLens, ComparisonStand, DiscoveryCabinet, RecoveryTray, ReactionStation }
 
     // A lab tool that can be taken out, carried by its grip bar and set down anywhere. Released over a
     // confirmed workbench it rests on the surface and rides along with the bench; elsewhere it floats.

@@ -122,7 +122,7 @@ from actual committed actions, an explanation and a save/replay path. Optional c
 not lock tools or punish exploration. Contextual hints become more detailed when requested.
 
 Implemented experiment library (F10 first slice, 2026-10-27): palm menu Experiments opens a movable
-panel of eight cards (title, question, Start/Replay, and a status line: Done with a round marker, In progress,
+panel with one card per experiment, ten as of F11 (title, question, Start/Replay, and a status line: Done with a round marker, In progress,
 Challenge, or "Suggested after" a prerequisite). Every card starts; nothing is locked. Starting from the
 introduction skips the rest of it and keeps the lab as it is. The guide panel shows the title, step count and
 current objective; palm menu Hint reveals three levels of help one at a time, reset for each objective. The
@@ -133,6 +133,16 @@ End experiment returns to free play without touching models or samples. Lessons:
 (O2, N2), carbon's multiple bonds (ethene, acetylene), same atoms/different structure (ethanol and dimethyl
 ether, then save), ionic and covalent (NaCl, HCl), hydrogen partners (CH4, NH3, H2O), hydrogen and the
 halogens (HF, HCl), water up close (sample, boil, lens, save) and the acetone challenge.
+
+Implemented reaction station (F11 first slice, 2026-10-28; Toolkit "Reaction station"): a tray in front of
+a board. The board shows the selected equation (‹ › pick among 2 H2 + O2, N2 + 3 H2, CH4 + 2 O2 and
+NaOH + HCl), an atom ledger (each element before and after, total charge, "same") and which reactants are in
+the tray (filled dot or empty box plus "1 of 2"). Recognized models resting in the tray count, hand-built or
+put out by Load reactants, which adds only the missing ones. React swaps them for new product models in the
+tray and explains the change; Undo restores the reactants. Missing reactants are named and nothing changes.
+The board always says it is a virtual demonstration, not instructions for real chemistry. The board sits
+above model height so models never cover its buttons. Lessons: From gases to water (build H2, then react
+hydrogen + oxygen) and Boiling vs reacting (sample water, boil it: same molecules; burn methane: new ones).
 
 Return visit: offer resume, library or free exploration; preserve settings and progress.
 The cabinet pages/searches the complete collection beyond its six visible cards. Rename,

@@ -1,0 +1,230 @@
+using System.Collections.Generic;
+using DrMole.Application;
+using DrMole.Domain;
+using TMPro;
+using UnityEngine;
+
+namespace DrMole.Presentation
+{
+    // F11: authored reactions on the bench. Recognized models resting in the tray are the reactants, whether
+    // built by hand or put out with Load reactants. React swaps them for new product models in one graph edit
+    // (one Undo), and the ledger shows atoms of each element and total charge on both sides. Presence in the
+    // tray is shown with filled/empty markers and counts, never color alone.
+    public sealed class ReactionStation : MonoBehaviour
+    {
+        const float TrayRadius = 0.2f;
+        const float LedgerSeconds = 0.25f;
+        const string Footer = "Virtual demonstration. Not instructions for real chemistry.";
+        // Tray center (above the pad) and where loaded reactants and products appear, station-local: up to two
+        // per row, front row first. The board sits above model height so models never cover its buttons.
+        static readonly Vector3 TrayCenter = new Vector3(0, 0.07f, -0.03f);
+        const float SpotY = 0.07f, SpotX = 0.125f, FrontZ = -0.08f, BackZ = 0.03f;
+
+        LabContext _ctx;
+        Tooltip _tip;
+        TextMeshPro _equation;
+        TextMeshPro _ledger;
+        TextMeshPro _status;
+        IReadOnlyList<Reaction> _reactions;
+        int _index;
+        string _statusText = "Rest reactants in the tray, or press Load reactants.";
+        float _nextLedger;
+
+        public Reaction Selected => _reactions.Count > 0 ? _reactions[_index] : null;
+
+        public static ReactionStation Create(LabContext ctx, Transform parent)
+        {
+            var go = Shapes.Empty("Reaction Station", parent);
+            var station = go.AddComponent<ReactionStation>();
+            station._ctx = ctx;
+            station._reactions = ctx.Content.Reactions;
+
+            var tray = Shapes.Primitive(PrimitiveType.Cube, "Tray", go.transform, new Vector3(0, 0.005f, -0.03f),
+                new Vector3(0.46f, 0.01f, 0.22f), ctx.Theme.enamel, keepCollider: true);
+            Shapes.Primitive(PrimitiveType.Cube, "Tray Rim", go.transform, new Vector3(0, 0.002f, -0.03f),
+                new Vector3(0.475f, 0.004f, 0.235f), ctx.Theme.trim);
+            station._tip = Tooltip.Add(tray, () => "<b>Reaction station</b>\n" + station._statusText).HoverOnly();
+
+            const float boardZ = 0.1f, face = boardZ - 0.006f;
+            Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0.26f, boardZ),
+                new Vector3(0.42f, 0.22f, 0.01f), ctx.Theme.trim);
+            Shapes.Primitive(PrimitiveType.Cube, "Post", go.transform, new Vector3(0, 0.075f, boardZ + 0.004f),
+                new Vector3(0.02f, 0.15f, 0.01f), ctx.Theme.trim);
+
+            station._equation = Shapes.Label("Equation", go.transform, new Vector3(0, 0.345f, face), "", 0.11f, 0.3f);
+            var footer = Shapes.Label("Footer", go.transform, new Vector3(0, 0.318f, face), Footer, 0.055f, 0.36f);
+            footer.fontStyle = FontStyles.Italic;
+            station._ledger = Shapes.Label("Ledger", go.transform, new Vector3(-0.1f, 0.25f, face), "", 0.075f, 0.18f,
+                TextAlignmentOptions.TopLeft);
+            station._ledger.rectTransform.sizeDelta = new Vector2(0.18f, 0.1f);
+            station._status = Shapes.Label("Status", go.transform, new Vector3(0.105f, 0.25f, face), "", 0.07f, 0.18f,
+                TextAlignmentOptions.TopLeft);
+            station._status.rectTransform.sizeDelta = new Vector2(0.18f, 0.1f);
+
+            // Glyphs from the font's static atlas only: dynamic fallback glyphs can drop out of the atlas.
+            var size = new Vector2(0.034f, 0.028f);
+            var prev = PokeButton.Create("Reaction Prev", go.transform, new Vector3(-0.18f, 0.345f, face - 0.004f), size, "<b>\u2039</b>", ctx.Theme);
+            prev.Pressed += () => station.Step(-1);
+            var next = PokeButton.Create("Reaction Next", go.transform, new Vector3(0.18f, 0.345f, face - 0.004f), size, "<b>\u203a</b>", ctx.Theme);
+            next.Pressed += () => station.Step(1);
+            var load = PokeButton.Create("Reaction Load", go.transform, new Vector3(-0.08f, 0.175f, face - 0.004f),
+                new Vector2(0.12f, 0.03f), "Load reactants", ctx.Theme);
+            load.Pressed += station.LoadReactants;
+            var react = PokeButton.Create("Reaction Run", go.transform, new Vector3(0.08f, 0.175f, face - 0.004f),
+                new Vector2(0.12f, 0.03f), "React", ctx.Theme);
+            react.Pressed += station.React;
+
+            station.Refresh();
+            return station;
+        }
+
+        void Update()
+        {
+            // Models move without a graph edit (grabs), so the tray is re-read on a short timer.
+            if (Time.unscaledTime < _nextLedger) return;
+            _nextLedger = Time.unscaledTime + LedgerSeconds;
+            RefreshLedger();
+        }
+
+        public void Select(string reactionId)
+        {
+            for (int i = 0; i < _reactions.Count; i++)
+                if (_reactions[i].Id == reactionId && i != _index)
+                {
+                    _index = i;
+                    Say("Rest reactants in the tray, or press Load reactants.");
+                    Refresh();
+                }
+        }
+
+        void Step(int delta)
+        {
+            if (_reactions.Count == 0) return;
+            _index = (_index + delta + _reactions.Count) % _reactions.Count;
+            Say("Rest reactants in the tray, or press Load reactants.");
+            Refresh();
+        }
+
+        // Recognized or not: every connected model whose center rests over the tray.
+        List<ModelSnapshot> Candidates()
+        {
+            var ws = _ctx.Editor.Current;
+            var models = new List<ModelSnapshot>();
+            foreach (var view in _ctx.Workspace.ModelsNear(transform.TransformPoint(TrayCenter), TrayRadius))
+            {
+                var model = view.Atoms.Count > 0 ? ws.ComponentOf(view.Atoms[0].AtomId) : null;
+                if (model != null) models.Add(model);
+            }
+            return models;
+        }
+
+        // Puts out only the reactants the tray is still missing, as prepared editable models.
+        public void LoadReactants()
+        {
+            var reaction = Selected;
+            if (reaction == null) return;
+            if (_ctx.Reactions.Match(reaction, Candidates(), out _, out var missing))
+            {
+                Say("All reactants are in the tray. Press React.");
+                return;
+            }
+            var compounds = new List<CompoundDefinition>();
+            foreach (var pair in missing)
+            {
+                var compound = _ctx.Content.Catalog.Find(pair.Key);
+                for (int i = 0; i < pair.Value && compound != null; i++) compounds.Add(compound);
+            }
+            for (int i = 0; i < compounds.Count; i++)
+            {
+                var result = _ctx.Editor.Apply(new GraphCommand.AddModel(compounds[i].Graph), _ctx.Editor.Current.Revision);
+                if (!result.Ok)
+                {
+                    Say(result.Detail);
+                    return;
+                }
+                Place(compounds[i], result.IdMap, Spot(i, compounds.Count));
+            }
+            Say("Reactants ready. Press React.");
+        }
+
+        public void React()
+        {
+            var reaction = Selected;
+            if (reaction == null) return;
+            var outcome = _ctx.Reactions.Run(reaction, Candidates());
+            if (!outcome.Ok)
+            {
+                Say(outcome.Detail + " Rest them in the tray or press Load reactants.");
+                return;
+            }
+            for (int i = 0; i < outcome.Products.Count; i++)
+                Place(outcome.Products[i], outcome.IdMaps[i], Spot(i, outcome.Products.Count));
+            Say("<b>New substances.</b> " + reaction.Explanation + " Undo restores the reactants.");
+        }
+
+        // Two per row, front row first; a lone model in a row is centered.
+        static Vector3 Spot(int slot, int count)
+        {
+            int row = slot / 2;
+            bool alone = slot == count - 1 && slot % 2 == 0;
+            float x = alone ? 0f : slot % 2 == 0 ? -SpotX : SpotX;
+            float z = count <= 2 ? (FrontZ + BackZ) / 2f : row == 0 ? FrontZ : BackZ;
+            return new Vector3(x, SpotY, z);
+        }
+
+        void Place(CompoundDefinition compound, IReadOnlyDictionary<string, string> idMap, Vector3 spot)
+        {
+            foreach (var pair in ComparisonStand.LayOut(compound, spot))
+                _ctx.Workspace.SetPose(idMap[pair.Key], transform.TransformPoint(pair.Value));
+        }
+
+        // Shown on the board; a flashed tooltip would cover the tray.
+        void Say(string text)
+        {
+            _statusText = text;
+            _status.text = text;
+        }
+
+        void Refresh()
+        {
+            var reaction = Selected;
+            _equation.text = reaction != null ? "<b>" + ReactionLedger.Equation(reaction, _ctx.Content.Catalog) + "</b>" : "No reactions";
+            _status.text = _statusText;
+            RefreshLedger();
+        }
+
+        void RefreshLedger()
+        {
+            var reaction = Selected;
+            if (reaction == null)
+            {
+                _ledger.text = "";
+                return;
+            }
+            var catalog = _ctx.Content.Catalog;
+            var left = ReactionLedger.Tally(reaction.Reactants, catalog);
+            var right = ReactionLedger.Tally(reaction.Products, catalog);
+            var arrow = ReactionLedger.Arrow;
+            var text = new System.Text.StringBuilder($"<b>Atoms</b>  before {arrow} after\n");
+            foreach (var element in ReactionLedger.Union(left, right))
+                text.Append($"{element}  {left.Count(element)} {arrow} {right.Count(element)}" +
+                            (left.Count(element) == right.Count(element) ? "  same\n" : "\n"));
+            text.Append($"Charge  {left.Charge} {arrow} {right.Charge}" + (left.Charge == right.Charge ? "  same\n" : "\n"));
+            text.Append("<b>In tray</b>\n");
+
+            _ctx.Reactions.Match(reaction, Candidates(), out _, out var missing);
+            foreach (var term in reaction.Reactants)
+            {
+                missing.TryGetValue(term.CompoundId, out var lacking);
+                int have = term.Count - lacking;
+                var compound = catalog.Find(term.CompoundId);
+                var formula = compound != null
+                    ? ReactionLedger.Subscripts(new ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds).Formula())
+                    : term.CompoundId;
+                // Filled dot when present, empty box when missing: shape and words, not color.
+                text.Append(have >= term.Count ? "• " : "□ ").Append($"{formula}  {have} of {term.Count}\n");
+            }
+            _ledger.text = text.ToString();
+        }
+    }
+}

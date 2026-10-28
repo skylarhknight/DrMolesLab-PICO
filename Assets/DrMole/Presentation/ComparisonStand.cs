@@ -146,7 +146,7 @@ namespace DrMole.Presentation
         }
 
         // Conformer positions (display scale) with the longest heavy-atom axis along the stand, centered on spot.
-        static Dictionary<string, Vector3> LayOut(CompoundDefinition compound, Vector3 spot)
+        internal static Dictionary<string, Vector3> LayOut(CompoundDefinition compound, Vector3 spot)
         {
             var raw = new Dictionary<string, Vector3>();
             var center = Vector3.zero;

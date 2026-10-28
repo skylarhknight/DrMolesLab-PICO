@@ -381,4 +381,24 @@
     <title>PubChem (HSDB): sodium hydroxide phase change data</title>
     <use>CAS 1310-73-2. Boiling point: 1388 °C (HSDB); melting point: 323 °C (HSDB). Sodium hydroxide reference profile.</use>
   </source>
+  <source id="S91" checked="2026-10-27" url="https://cccbdb.nist.gov/exp2x.asp?casno=1333740">
+    <title>NIST CCCBDB: hydrogen experimental geometry</title>
+    <use>re(H-H)=0.741 Å (Huber and Herzberg 1979); Cartesians z=0.7414 Å used as given. Hydrogen conformer.</use>
+  </source>
+  <source id="S92" checked="2026-10-27" url="https://pubchem.ncbi.nlm.nih.gov/compound/783#section=Boiling-Point">
+    <title>PubChem: hydrogen phase change data</title>
+    <use>CAS 1333-74-0. Boiling point: -252.8 °C at 760 mmHg; melting point: -259.18 °C (U.S. DOE PAC Chemical Database). ICSC (-253 °C; -259 °C) agrees. The HSDB entries on this record list the two values transposed (bp -259.16 °C, mp -252.762 °C) and are not used. Hydrogen reference profile.</use>
+  </source>
+  <source id="S93" checked="2026-10-27" url="https://openstax.org/books/chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations">
+    <title>OpenStax Chemistry 2e, 4.1 Writing and Balancing Chemical Equations</title>
+    <use>Equations CH4+2O2→CO2+2H2O and N2+3H2→2NH3; a balanced equation has equal numbers of atoms of each element on both sides, consistent with the law of conservation of matter. Reactions methane-combustion, ammonia-synthesis; conservation statements.</use>
+  </source>
+  <source id="S94" checked="2026-10-27" url="https://openstax.org/books/chemistry-2e/pages/18-5-occurrence-preparation-and-compounds-of-hydrogen">
+    <title>OpenStax Chemistry 2e, 18.5 Occurrence, Preparation, and Compounds of Hydrogen</title>
+    <use>Table 18.1: 2H2+O2→2H2O. Reaction hydrogen-oxygen.</use>
+  </source>
+  <source id="S95" checked="2026-10-27" url="https://openstax.org/books/chemistry-2e/pages/4-5-quantitative-chemical-analysis">
+    <title>OpenStax Chemistry 2e, 4.5 Quantitative Chemical Analysis</title>
+    <use>Titration equation HCl(aq)+NaOH(aq)→NaCl(aq)+H2O(l) (acid-base neutralization). Reaction neutralization.</use>
+  </source>
 </sources>

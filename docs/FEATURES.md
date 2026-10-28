@@ -94,6 +94,12 @@ CHEM09: Solid reference phase (2026-10-26). A reference-phase profile is solid w
 point is above the reference temperature; otherwise liquid or gas by its boiling or sublimation point.
 The melting point must lie below that transition (loader-enforced). Solids are reference-only; the
 chamber still heats water only.
+
+CHEM10: Authored reactions (2026-10-28). Hydrogen (H2, S91/S92) joins the catalog. A reaction lists
+reactant and product catalog compounds with counts; the loader proves each element's atom count and the
+total ion charge match on both sides. Running one replaces exactly the matched reactant models with new
+product models in one undoable edit; samples are untouched. Teaching text claims only the balanced
+equation (OpenStax, S93-S95), conservation and identity change: no energy, rate or conditions.
 </chemistry_invariants>
 
 <scope_boundary>

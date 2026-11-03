@@ -236,7 +236,9 @@ Geometry parameters (`geometry-parameters.json`, geometry schema 1, G2 2026-10-3
 listed; a missing order falls back to the next lower one), `associationUnit` (`illustration`), `associationLength`
 and `overlapFactor` (tuning). Parameter version 2 (F06, 2026-11-03) adds required `polarBondDifference` (0.4, a
 positive electronegativity difference from which the Why Lens calls a covalent bond polar) and `polaritySourceRef`
-(C10). Every buildable element needs exactly one row with a positive single-bond radius;
+(C10). Parameter version 3 (2026-11-03) adds required `vanDerWaalsUnit` (`pm`), `vanDerWaalsRadii[{symbol, radius}]` for
+H/N/O/F and `vanDerWaalsSourceRef` (C12), and `hydrogenBondMinAngle` (110 degrees) with `hydrogenBondSourceRef` (C13):
+a hydrogen-bond hint needs H...acceptor below the radius sum and donor-H...acceptor at least that angle. Every buildable element needs exactly one row with a positive single-bond radius;
 anything else fails the content load. Saved poses are only a warm start: geometry is re-solved on load, so saves
 do not record the parameter version.
 

@@ -42,6 +42,8 @@ namespace DrMole.Domain
         public bool Dispersion { get; internal set; }
         public bool DipoleDipole { get; internal set; }
         public List<string> HydrogenBondDonors { get; } = new List<string>();
+        // Donor H -> the N/O/F atom it is bonded to (needed for the donor-H...acceptor angle).
+        public Dictionary<string, string> DonorOf { get; } = new Dictionary<string, string>();
         public List<string> HydrogenBondAcceptors { get; } = new List<string>();
     }
 
@@ -118,12 +120,28 @@ namespace DrMole.Domain
                     if (atom.Element == Element.H)
                     {
                         var n = Covalent(graph, atom.Id);
-                        if (n.Count == 1 && HydrogenBondPartner(graph.FindAtom(n[0]).Element)) result.HydrogenBondDonors.Add(atom.Id);
+                        if (n.Count == 1 && HydrogenBondPartner(graph.FindAtom(n[0]).Element))
+                        {
+                            result.HydrogenBondDonors.Add(atom.Id);
+                            result.DonorOf[atom.Id] = n[0];
+                        }
                     }
                     else if (HydrogenBondPartner(atom.Element) && info.Complete && info.LonePairs > 0)
                         result.HydrogenBondAcceptors.Add(atom.Id);
                 }
             return result;
+        }
+
+        // Geometric hydrogen-bond test for an eligible donor D-H and acceptor A (one shared frame, angstrom): H...A
+        // shorter than the sum of their van der Waals radii [C12] and angle D-H...A at least the minimum [C13].
+        public static bool HydrogenBond(Vec3 donor, Vec3 hydrogen, Vec3 acceptor, Element acceptorElement,
+            GeometryParameters parameters, out double distance, out double angle)
+        {
+            distance = Length(Sub(acceptor, hydrogen));
+            var pose = new Dictionary<string, Vec3> { ["d"] = donor, ["h"] = hydrogen, ["a"] = acceptor };
+            angle = Angle(pose, "d", "h", "a");
+            double limit = parameters.VanDerWaalsRadius(Element.H) + parameters.VanDerWaalsRadius(acceptorElement);
+            return distance < limit && angle >= parameters.HydrogenBondMinAngle;
         }
 
         // C08: hydrogen bonds form between H bonded to N, O or F and a lone pair on N, O or F.

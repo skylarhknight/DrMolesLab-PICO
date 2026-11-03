@@ -453,4 +453,12 @@
     <title>NIST CCCBDB experimental electric dipole moments (exp2x.asp?casno=...)</title>
     <use>Validation only, total dipole in debye: water 1.857, ammonia 1.476, HCl 1.093, methanol 1.672, chloroform 1.040, acetone 2.880, formaldehyde 2.332, phosphine 0.580, hydrogen sulfide 0.977, dimethyl ether 1.302, dichloromethane 1.620, cis-but-2-ene 0.257; 0.000 for CO2, methane, BF3, CCl4, ethene, acetylene, Br2, trans-but-2-ene. InspectionTests compare the Why Lens qualitative polarity with these; values are not shown in the lab.</use>
   </source>
+  <source id="C12" checked="2026-11-03" url="https://en.wikipedia.org/wiki/Van_der_Waals_radius">
+    <title>Bondi, van der Waals Volumes and Radii (J. Phys. Chem. 1964, 68, 441-451; doi:10.1021/j100785a001), as tabulated in the linked article</title>
+    <use>Van der Waals radii: H 1.2, N 1.55, O 1.52, F 1.47 Å (Bondi 1964 compilation). GeometryParameters v3 vanDerWaalsRadii; a Why Lens hydrogen-bond hint needs H...acceptor below the sum (H...O 2.72 Å).</use>
+  </source>
+  <source id="C13" checked="2026-11-03" url="https://doi.org/10.1107/S2059798324005515">
+    <title>Szczygiel, Derewenda, Scheiner, Minor, Derewenda, A structural role for tryptophan in proteins (Acta Cryst. D 2024, 80, 551-562; open access PMC11220837), applying Arunan et al., Definition of the hydrogen bond (IUPAC Recommendations 2011, Pure Appl. Chem. 83, 1637-1641, doi:10.1351/PAC-REC-10-01-02)</title>
+    <use>Contact search with H...O below the sum of van der Waals radii and "a minimum αH of 110° (recommended as a minimum hydrogen-bond angle by IUPAC)". The IUPAC primary text could not be retrieved (publisher and Gold Book refused automated access); the criterion is taken from this open-access application. GeometryParameters v3 hydrogenBondMinAngle 110.</use>
+  </source>
 </sources>

@@ -158,6 +158,7 @@ namespace DrMole.Presentation
         float _progress;
 
         public MoleculeField Field { get; private set; }
+        public string ReadoutText => _readout.text;
         public Vector3 Center => transform.position + transform.up * (Height / 2f);
         public SampleSnapshot Sample => _ctx.Samples.Find(_sampleId);
 
@@ -223,15 +224,17 @@ namespace DrMole.Presentation
                 return;
             }
             _dial.Configure(profile.MinTemperatureK, profile.MaxTemperatureK, sample.Conditions.TemperatureK);
+            var compound = _ctx.Content.Catalog.Find(sample.CompoundId);
+            Field.SetCompound(compound);
             var c = sample.Conditions;
+            var name = compound?.DisplayName ?? sample.CompoundId;
             string state;
             switch (sample.BehaviorState.Phase)
             {
                 case Phase.Liquid: state = "Liquid. Some surface molecules escape: evaporation."; break;
                 case Phase.Boiling: state = "Boiling: liquid and vapor together."; break;
-                default: state = "Water vapor (gas): molecules far apart."; break;
+                default: state = $"{name} vapor (gas): molecules far apart."; break;
             }
-            var name = _ctx.Content.Catalog.Find(sample.CompoundId)?.DisplayName ?? sample.CompoundId;
             _readout.text = $"<b>{name} sample</b>\n{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\n" +
                             $"Pressure fixed at {c.PressurePa / 1000.0:0.000} kPa\n{state}\n" +
                             "<size=65%>Molecules stay intact. Motion sped up, not to scale.</size>";
@@ -349,7 +352,7 @@ namespace DrMole.Presentation
         }
     }
 
-    // Pooled representative water molecules, drawn only through the Why Lens (stencil).
+    // Pooled representative molecules of the chamber's sample compound, drawn only through the Why Lens (stencil).
     // Molecules always stay intact; only their spacing and speed change (CHEM03).
     public sealed class MoleculeField : MonoBehaviour
     {
@@ -373,17 +376,22 @@ namespace DrMole.Presentation
         bool _evaporating;
         float _liquidLevel;
 
+        LabContext _ctx;
+        string _compoundId;
+
         public Transform Representative => _molecules.Count > 0 ? _molecules[0].View : null;
+        // The compound currently drawn (water until a sample of another compound is shown).
+        public string CompoundId => _compoundId;
         public XRSimpleInteractable RepresentativeHandle { get; private set; }
 
         public static MoleculeField Create(LabContext ctx, Transform parent, ThermalChamber chamber)
         {
             var go = Shapes.Empty("Molecule Field", parent, new Vector3(0, 0.012f, 0));
             var field = go.AddComponent<MoleculeField>();
-            var water = ctx.Content.Catalog.Find("water");
+            field._ctx = ctx;
             for (int i = 0; i < Count; i++)
             {
-                var view = BuildMolecule(ctx, go.transform, water, i == 0).transform;
+                var view = Shapes.Empty(i == 0 ? "Representative Molecule" : "Molecule", go.transform).transform;
                 var m = new Molecule { View = view, Spin = field.RandomVector(60f) };
                 m.Position = field.RandomPointIn(0.05f);
                 field._molecules.Add(m);
@@ -397,34 +405,66 @@ namespace DrMole.Presentation
             field.RepresentativeHandle.colliders.Add(collider);
             field.RepresentativeHandle.enabled = false;
             handleGo.SetActive(true);
+            field.SetCompound(ctx.Content.Catalog.Find("water"));
             return field;
         }
 
-        static GameObject BuildMolecule(LabContext ctx, Transform parent, CompoundDefinition water, bool highlight)
+        // Redraws every pooled molecule as the given compound. The molecule containers (and the representative's
+        // grab handle) persist, so listeners registered on RepresentativeHandle stay valid.
+        public void SetCompound(CompoundDefinition compound)
         {
-            var go = Shapes.Empty(highlight ? "Representative Molecule" : "Molecule", parent);
-            const float scale = 0.012f; // meters per angstrom for lens particles; illustrative
-            var positions = new Dictionary<string, Vector3>();
-            foreach (var atom in water.Graph.Atoms)
+            if (compound == null || compound.Id == _compoundId) return;
+            _compoundId = compound.Id;
+            for (int i = 0; i < _molecules.Count; i++)
             {
-                var p = water.Conformer.Positions[atom.Id];
-                var local = new Vector3((float)p.X, (float)p.Y, (float)p.Z) * scale;
-                positions[atom.Id] = local;
-                var mat = highlight && atom.Element == Element.O ? ctx.Theme.revealHighlight
-                    : atom.Element == Element.O ? ctx.Theme.revealO : ctx.Theme.revealH;
-                float r = atom.Element == Element.H ? 0.0035f : 0.0055f;
-                Shapes.Primitive(PrimitiveType.Sphere, atom.Element.ToString(), go.transform, local, Vector3.one * r * 2f, mat);
+                var view = _molecules[i].View;
+                for (int c = view.childCount - 1; c >= 0; c--) Destroy(view.GetChild(c).gameObject);
+                BuildMolecule(_ctx, view, compound, i == 0);
             }
-            foreach (var bond in water.Graph.Bonds)
+        }
+
+        // Fits any molecule in the chamber: about 0.012 m per angstrom, shrunk for larger molecules. Illustrative.
+        const float MaxScale = 0.012f;
+        const float MaxExtent = 0.02f;
+
+        static void BuildMolecule(LabContext ctx, Transform view, CompoundDefinition compound, bool highlight)
+        {
+            var center = Vector3.zero;
+            foreach (var p in compound.Conformer.Positions.Values) center += new Vector3((float)p.X, (float)p.Y, (float)p.Z);
+            center /= Mathf.Max(1, compound.Conformer.Positions.Count);
+            float extent = 0f;
+            foreach (var p in compound.Conformer.Positions.Values)
+                extent = Mathf.Max(extent, (new Vector3((float)p.X, (float)p.Y, (float)p.Z) - center).magnitude);
+            float scale = extent > 0f ? Mathf.Min(MaxScale, MaxExtent / extent) : MaxScale;
+            float size = scale / MaxScale;
+
+            // The representative highlights its first non-hydrogen atom, as water's oxygen was.
+            string marked = compound.Graph.Atoms[0].Id;
+            foreach (var atom in compound.Graph.Atoms)
+                if (atom.Element != Element.H) { marked = atom.Id; break; }
+
+            var positions = new Dictionary<string, Vector3>();
+            foreach (var atom in compound.Graph.Atoms)
             {
-                var cyl = Shapes.Primitive(PrimitiveType.Cylinder, "Bond", go.transform, Vector3.zero, Vector3.one, ctx.Theme.revealBond).transform;
+                var p = compound.Conformer.Positions[atom.Id];
+                var local = (new Vector3((float)p.X, (float)p.Y, (float)p.Z) - center) * scale;
+                positions[atom.Id] = local;
+                var mat = highlight && atom.Id == marked ? ctx.Theme.revealHighlight
+                    : atom.Element == Element.O ? ctx.Theme.revealO
+                    : atom.Element == Element.H ? ctx.Theme.revealH
+                    : ctx.Theme.Reveal("atom " + atom.Element, LabTheme.AtomColor(atom.Element));
+                float r = (atom.Element == Element.H ? 0.0035f : 0.0055f) * size;
+                Shapes.Primitive(PrimitiveType.Sphere, atom.Element.ToString(), view, local, Vector3.one * r * 2f, mat);
+            }
+            foreach (var bond in compound.Graph.Bonds)
+            {
+                var cyl = Shapes.Primitive(PrimitiveType.Cylinder, "Bond", view, Vector3.zero, Vector3.one, ctx.Theme.revealBond).transform;
                 var a = positions[bond.AtomA];
                 var b = positions[bond.AtomB];
                 cyl.localPosition = (a + b) / 2f;
                 cyl.localRotation = Quaternion.FromToRotation(Vector3.up, (b - a).normalized);
-                cyl.localScale = new Vector3(0.002f, (b - a).magnitude / 2f, 0.002f);
+                cyl.localScale = new Vector3(0.002f * size, (b - a).magnitude / 2f, 0.002f * size);
             }
-            return go;
         }
 
         public void SetState(bool visible, float progress, bool evaporating, float liquidLevel)

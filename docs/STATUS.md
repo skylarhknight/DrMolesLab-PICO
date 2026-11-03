@@ -484,5 +484,21 @@ not simulated (test drives `LensInspector.Show`). Not run: PICO/Quest builds, st
 readability at headset resolution. Not done: chamber field stays water-only; hints use display distance, not a modeled
 hydrogen-bond geometry.
 
+2026-11-03 | F05/F06 | IMPLEMENTED (shared tests only): heatable liquids in the chamber, geometric hydrogen-bond hints |
+Chamber: methanol, acetone, chloroform, bromine, carbon tetrachloride, formic acid, hydrogen fluoride and hydrogen
+cyanide profiles become `liquid-vapor` (version 2; 283.15-383.15 K dial, 0.5 K band; existing HSDB boiling/melting
+points; evaporation S16 and intact-molecule S17 claims as for water). Ethanol and dimethyl ether stay fixed references
+for the comparison stand. Discoveries saved with these profiles at version 1 now report a profile-version mismatch.
+`MoleculeField.SetCompound` redraws the pooled molecules from the sample's conformer (scaled to fit), keeping the
+representative's grab handle; the readout names the compound's vapor; plucked copies use the sample compound.
+Hints: `ModelInspection.HydrogenBond` needs H...acceptor below the Bondi van der Waals sum (C12) and donor-H...acceptor
+>= 110 degrees (C13, IUPAC 2011 criterion via an open-access application; primary text not retrievable); geometry
+parameters v3; positions in angstroms in the shared workspace frame; the card shows the best hint's est. distance/angle.
+Passed (CLI, project closed): EditMode `artifacts/tests/chamber-hbond-editmode.xml` 287/287 (new: 8 liquids heatable,
+liquid below / vapor above their sourced boiling point, comparison references unchanged; hydrogen-bond distance, angle and
+missing-radius cases; v3 parameters required and sourced). PlayMode `artifacts/tests/chamber-hbond-playmode.xml` 30/30
+(new: acetone sample draws 10-atom field molecules, readout Liquid then Acetone vapor at 340 K; methanol pair at
+1.9 Å/180 degrees gives a hint and card text, pulled apart gives none). Not run: PICO/Quest builds, device.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

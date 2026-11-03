@@ -27,17 +27,29 @@ namespace DrMole.Domain
         public double OverlapFactor { get; }
         // F06: a covalent bond is treated as polar when the atoms' electronegativity difference reaches this [C10].
         public double PolarBondDifference { get; }
+        // F06 hydrogen-bond hints: smallest donor-H...acceptor angle, degrees [C13].
+        public double HydrogenBondMinAngle { get; }
+
+        // Van der Waals radii (angstrom) for the hydrogen-bond partners H, N, O, F [C12].
+        static readonly Element[] HydrogenBondElements = { Element.H, Element.N, Element.O, Element.F };
+        readonly Dictionary<Element, double> _vanDerWaals;
 
         // Single/double/triple covalent radii; 0 = no listed value for that order.
         readonly Dictionary<Element, (double single, double dbl, double triple)> _radii;
 
         public GeometryParameters(int version, IDictionary<Element, (double single, double dbl, double triple)> radii,
-            double associationLength, double overlapFactor, double polarBondDifference)
+            double associationLength, double overlapFactor, double polarBondDifference,
+            IDictionary<Element, double> vanDerWaals, double hydrogenBondMinAngle)
         {
             if (version < 1) throw new ArgumentException("Geometry parameter version must be positive.");
             if (!(associationLength > 0) || !(overlapFactor > 0))
                 throw new ArgumentException("Association length and overlap factor must be positive.");
             if (!(polarBondDifference > 0)) throw new ArgumentException("Polar bond difference must be positive.");
+            if (!(hydrogenBondMinAngle > 0 && hydrogenBondMinAngle < 180))
+                throw new ArgumentException("Hydrogen-bond angle must lie between 0 and 180 degrees.");
+            _vanDerWaals = new Dictionary<Element, double>(vanDerWaals);
+            foreach (var e in HydrogenBondElements)
+                if (!_vanDerWaals.TryGetValue(e, out var w) || !(w > 0)) throw new ArgumentException($"No van der Waals radius for {e}.");
             _radii = new Dictionary<Element, (double, double, double)>(radii);
             // A missing parameter must not disable a valid edit, so every buildable element needs a single-bond radius.
             foreach (Element e in Enum.GetValues(typeof(Element)))
@@ -49,7 +61,11 @@ namespace DrMole.Domain
             AssociationLength = associationLength;
             OverlapFactor = overlapFactor;
             PolarBondDifference = polarBondDifference;
+            HydrogenBondMinAngle = hydrogenBondMinAngle;
         }
+
+        // NaN for elements without a listed radius.
+        public double VanDerWaalsRadius(Element element) => _vanDerWaals.TryGetValue(element, out var r) ? r : double.NaN;
 
         // Fallback precedence: the order's own radius, else the next lower listed order.
         public double Radius(Element element, int order)

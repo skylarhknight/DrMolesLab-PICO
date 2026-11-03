@@ -184,8 +184,17 @@ namespace DrMole.Tests
             lens.enabled = false; // drive the inspector directly instead of a tracked hand
             var a = ctx.Workspace.Models.First(m => m.Contains(first.CreatedIds[0]));
             var b = ctx.Workspace.Models.First(m => m.Contains(second.CreatedIds[0]));
-            // Bring the second methanol beside the first so a donor H and an acceptor O are in hint range.
-            b.transform.position += a.Centroid() + Vector3.right * 0.25f - b.Centroid();
+            // Place the second methanol's O on the first's O-H line, 1.9 A past the H (display scale): a hydrogen-bond
+            // geometry (H...O below the 2.72 A van der Waals sum, O-H...O 180 degrees).
+            var graph = ctx.Editor.Current;
+            AtomView Find(ModelView m, Element e) => m.Atoms.First(v => graph.FindAtom(v.AtomId).Element == e);
+            var oA = Find(a, Element.O);
+            var hA = a.Atoms.First(v => graph.FindAtom(v.AtomId).Element == Element.H && graph.FindBondBetween(v.AtomId, oA.AtomId) != null);
+            var oB = Find(b, Element.O);
+            var frame = a.transform.parent;
+            Vector3 oLocal = frame.InverseTransformPoint(oA.transform.position), hLocal = frame.InverseTransformPoint(hA.transform.position);
+            var target = frame.TransformPoint(hLocal + (hLocal - oLocal).normalized * 1.9f * LabMetrics.MetersPerAngstrom);
+            b.transform.position += target - oB.transform.position;
             int colliders = a.GetComponentsInChildren<Collider>().Length;
 
             lens.Inspector.Show(a);
@@ -193,6 +202,7 @@ namespace DrMole.Tests
             Assert.AreEqual(2, lens.Inspector.LonePairLobes, "oxygen lone pairs");
             Assert.Greater(lens.Inspector.PolarityArrows, 0);
             Assert.Greater(lens.Inspector.HydrogenBondHints, 0, "O-H donor to the neighbor's O");
+            StringAssert.Contains("est. H···O 1.9 Å, 180°", lens.Inspector.CardText);
             var card = lens.Inspector.CardText;
             StringAssert.Contains("Methanol", card);
             StringAssert.Contains("Polarity: polar", card);
@@ -201,6 +211,11 @@ namespace DrMole.Tests
             StringAssert.Contains("hydrogen bonds", card);
             Assert.AreEqual(colliders, a.GetComponentsInChildren<Collider>().Length, "overlay adds no colliders");
             Assert.IsTrue(a.Grab.enabled || a.Docked, "model stays grabbable");
+
+            // Pulled out of contact: no hint, whatever the screen distance used to allow.
+            b.transform.position += (b.Centroid() - a.Centroid()).normalized * 0.2f;
+            lens.Inspector.Show(a);
+            Assert.AreEqual(0, lens.Inspector.HydrogenBondHints, "beyond the van der Waals contact");
 
             // Unnamed structures are inspected too; open sites leave polarity unestimated.
             var o = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision).CreatedIds[0];
@@ -214,6 +229,37 @@ namespace DrMole.Tests
             lens.Inspector.Show(null);
             Assert.AreEqual("", lens.Inspector.CardText);
             Assert.AreEqual(0, lens.Inspector.LonePairLobes);
+        }
+
+        // The chamber draws whichever heatable liquid its sample is, and names it in the readout.
+        [UnityTest]
+        public IEnumerator ThermalChamber_DrawsTheSampleCompound()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            _kit.TakeOut(ToolId.ThermalChamber);
+            yield return Frames(2);
+            var chamber = Object.FindFirstObjectByType<ThermalChamber>();
+            Assert.IsNotNull(chamber);
+            Assert.AreEqual("water", chamber.Field.CompoundId);
+
+            var added = ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("acetone").Graph), ctx.Editor.Current.Revision);
+            yield return Frames(2);
+            var made = ctx.Samples.Create(ctx.Editor.Current.ComponentOf(added.CreatedIds[0]), "room");
+            Assert.IsTrue(made.Ok, made.Detail);
+            chamber.Show(made.Sample.Id);
+            yield return Frames(2);
+            Assert.AreEqual("acetone", chamber.Field.CompoundId);
+            int atoms = 0;
+            foreach (Transform child in chamber.Field.Representative) if (child.name != "Bond") atoms++;
+            Assert.AreEqual(10, atoms, "C3H6O drawn");
+            StringAssert.Contains("Acetone sample", chamber.ReadoutText);
+            StringAssert.Contains("Liquid", chamber.ReadoutText);
+
+            Assert.IsTrue(ctx.Samples.SetTemperature(made.Sample.Id, 340).Ok);
+            yield return Frames(2);
+            StringAssert.Contains("Acetone vapor", chamber.ReadoutText);
         }
 
         // CHEMISTRY G2: the live model bends from the chemistry rules, not the catalog. Atoms start in a line

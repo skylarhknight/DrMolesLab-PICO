@@ -18,7 +18,7 @@ Onboarding teaches the interaction vocabulary and immediately opens free play.
 [FEATURES.md](docs/FEATURES.md) defines the full release scope and completion criteria.
 [EXPERIENCE.md](docs/EXPERIENCE.md) defines interaction, comfort, and presentation quality.
 [CHEMISTRY.md](docs/CHEMISTRY.md) specifies the generative model, scientific coverage,
-implementation sequence and senior engineering review; this model is planned, not yet implemented.
+implementation sequence and senior engineering review; G1-G3 are implemented with shared tests, device tuning (G4) is not.
 The complete, polished app is due 2026-11-15; [ROADMAP.md](docs/ROADMAP.md) schedules it.
 
 ## Development

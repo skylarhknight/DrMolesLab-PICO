@@ -164,5 +164,67 @@ namespace DrMole.Tests
             Assert.Throws<ContentException>(() => ContentLoader.ParseGeometry(bundled.Replace("\"polaritySourceRef\": \"C10\"", "\"polaritySourceRef\": \"\"")));
             Assert.Throws<ContentException>(() => ContentLoader.ParseGeometry(bundled.Replace("\"polarBondDifference\": 0.4", "\"polarBondDifference\": 0")));
         }
+
+        [Test]
+        public void HydrogenBond_NeedsVanDerWaalsContactAndAngle()
+        {
+            var g = Content.Geometry;
+            Assert.AreEqual(2.72, g.VanDerWaalsRadius(Element.H) + g.VanDerWaalsRadius(Element.O), 1e-9, "C12 Bondi H + O");
+            Assert.AreEqual(110, g.HydrogenBondMinAngle, 1e-9);
+            var donor = new Vec3(0, 0, 0);
+            var h = new Vec3(0.96, 0, 0);
+            Assert.IsTrue(ModelInspection.HydrogenBond(donor, h, new Vec3(0.96 + 1.9, 0, 0), Element.O, g, out var d, out var angle));
+            Assert.AreEqual(1.9, d, 1e-9);
+            Assert.AreEqual(180, angle, 1e-6);
+            Assert.IsFalse(ModelInspection.HydrogenBond(donor, h, new Vec3(0.96 + 2.9, 0, 0), Element.O, g, out _, out _), "beyond the radius sum");
+            // 100 degrees at H: acceptor 1.9 A from H, 80 degrees off the O-H line.
+            double t = (180 - 100) * Math.PI / 180;
+            var bent = new Vec3(0.96 + 1.9 * Math.Cos(t), 1.9 * Math.Sin(t), 0);
+            Assert.IsFalse(ModelInspection.HydrogenBond(donor, h, bent, Element.O, g, out _, out angle), "angle below 110");
+            Assert.AreEqual(100, angle, 1e-6);
+            Assert.IsFalse(ModelInspection.HydrogenBond(donor, h, new Vec3(0.96 + 1.9, 0, 0), Element.Cl, g, out _, out _), "no radius listed");
+            Assert.AreEqual("O1", OfCompound("water").DonorOf["H1"]);
+        }
+
+        [Test]
+        public void HydrogenBondParameters_AreRequiredAndSourced()
+        {
+            var bundled = UnityEngine.Resources.Load<UnityEngine.TextAsset>(ContentLoader.GeometryPath).text;
+            Assert.Throws<ContentException>(() => ContentLoader.ParseGeometry(bundled.Replace("\"hydrogenBondSourceRef\": \"C13\"", "\"hydrogenBondSourceRef\": \"\"")));
+            Assert.Throws<ContentException>(() => ContentLoader.ParseGeometry(bundled.Replace("\"vanDerWaalsSourceRef\": \"C12\"", "\"vanDerWaalsSourceRef\": \"\"")));
+            Assert.Throws<ContentException>(() => ContentLoader.ParseGeometry(bundled.Replace("\"hydrogenBondMinAngle\": 110", "\"hydrogenBondMinAngle\": 0")));
+            Assert.Throws<ContentException>(() => ContentLoader.ParseGeometry(bundled.Replace("{ \"symbol\": \"F\", \"radius\": 147 }", "{ \"symbol\": \"F\", \"radius\": 0 }")));
+            Assert.Throws<ContentException>(() => ContentLoader.ParseGeometry(bundled.Replace("\"vanDerWaalsUnit\": \"pm\"", "\"vanDerWaalsUnit\": \"A\"")));
+        }
+    }
+
+    // Heatable liquids for the thermal chamber: catalog molecules whose sourced boiling point lies inside the dial.
+    public class HeatableLiquidTests
+    {
+        static readonly LabContent Content = ContentLoader.LoadBundled();
+        static readonly string[] Liquids = { "methanol", "acetone", "chloroform", "bromine", "carbon-tetrachloride",
+            "formic-acid", "hydrogen-fluoride", "hydrogen-cyanide" };
+
+        [Test]
+        public void Liquids_AreHeatable_AndChangePhaseAtTheirSourcedBoilingPoint()
+        {
+            foreach (var id in Liquids)
+            {
+                var compound = Content.Catalog.Find(id);
+                var profile = Content.Profile(compound.BehaviorProfileId);
+                Assert.IsTrue(profile.Adjustable, id);
+                Assert.AreEqual(ReviewState.Verified, profile.ReviewState, id);
+                double boil = profile.FindFact("normal-boiling-point").Value.Value;
+                Assert.AreEqual(boil, profile.TransitionTemperatureK, 1e-9, id);
+                Assert.Less(profile.FindFact("melting-point").Value.Value, profile.MinTemperatureK, id + " liquid across the dial's low end");
+                Assert.That(boil, Is.InRange(profile.MinTemperatureK, profile.MaxTemperatureK), id);
+                Assert.IsNotNull(profile.FindFact("evaporation-below-boiling"), id);
+                StringAssert.Contains(compound.DisplayName.ToLowerInvariant(), profile.FindFact("molecules-intact").Text, id);
+                Assert.AreEqual(Phase.Liquid, profile.Evaluate(new Conditions(boil - 5, 101325)).Phase, id);
+                Assert.AreEqual(Phase.Vapor, profile.Evaluate(new Conditions(boil + 5, 101325)).Phase, id);
+            }
+            foreach (var id in new[] { "ethanol-reference", "dimethyl-ether-reference" })
+                Assert.IsFalse(Content.Profile(id).Adjustable, id + " stays a comparison reference");
+        }
     }
 }

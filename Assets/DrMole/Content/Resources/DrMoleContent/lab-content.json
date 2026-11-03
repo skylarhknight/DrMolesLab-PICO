@@ -1149,25 +1149,28 @@
     },
     {
       "id": "hydrogen-fluoride-reference",
-      "version": 1,
-      "kind": "reference-phase",
-      "minTemperatureK": 298.15,
-      "maxTemperatureK": 298.15,
+      "version": 2,
+      "kind": "liquid-vapor",
+      "minTemperatureK": 283.15,
+      "maxTemperatureK": 383.15,
       "pressurePa": 101325,
       "transitionTemperatureK": 292.7,
-      "transitionBandK": 0,
+      "transitionBandK": 0.5,
       "presets": [
         { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
       ],
       "facts": [
         { "key": "normal-boiling-point", "kind": "Measured", "value": 292.7, "unit": "K", "text": "Hydrogen fluoride boils at about 20 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "Tboil 292.7 K, TRC uncertainty 0.25 K (Streng 1971)", "sourceRef": "S26" },
         { "key": "melting-point", "kind": "Measured", "value": 190.0, "unit": "K", "text": "Hydrogen fluoride melts at about -83 °C, below 25 °C.", "conditions": "Tfus 190 K, TRC uncertainty 0.2 K (Streng 1971)", "sourceRef": "S26" },
-        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+        { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
+        { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each hydrogen fluoride molecule stay intact.", "conditions": "", "sourceRef": "S17" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
       ],
-      "sourceRefs": [ "S26" ],
+      "sourceRefs": [ "S26", "S16", "S17" ],
       "reviewState": "Verified",
-      "verifiedBy": "Claude agent; Tboil 292.7 K and Tfus 190.0 K from S26 (Tboil 292.7 K, TRC uncertainty 0.25 K (Streng 1971); Tfus 190 K, TRC uncertainty 0.2 K (Streng 1971)); Tfus < 298.15 K and Tboil < 298.15 K gives gas at the reference condition",
-      "verifiedUtc": "2026-10-25"
+      "verifiedBy": "Claude agent; heatable from 2026-11-03: Tboil 292.7 K and Tfus 190.0 K unchanged from S26 and lie inside / below the 283.15-383.15 K dial; evaporation and intact-molecule claims as for water (S16, S17)",
+      "verifiedUtc": "2026-11-03"
     },
     {
       "id": "hydrogen-chloride-reference",
@@ -1281,47 +1284,53 @@
     },
     {
       "id": "bromine-reference",
-      "version": 1,
-      "kind": "reference-phase",
-      "minTemperatureK": 298.15,
-      "maxTemperatureK": 298.15,
+      "version": 2,
+      "kind": "liquid-vapor",
+      "minTemperatureK": 283.15,
+      "maxTemperatureK": 383.15,
       "pressurePa": 101325,
       "transitionTemperatureK": 331.95,
-      "transitionBandK": 0,
+      "transitionBandK": 0.5,
       "presets": [
         { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
       ],
       "facts": [
         { "key": "normal-boiling-point", "kind": "Measured", "value": 331.95, "unit": "K", "text": "Bromine boils at about 59 °C at 1 atm (101.325 kPa), so at 25 °C it is a liquid.", "conditions": "58.8 °C (HSDB, CRC Handbook 94th ed.)", "sourceRef": "S32" },
         { "key": "melting-point", "kind": "Measured", "value": 265.95, "unit": "K", "text": "Bromine melts at about -7 °C, below 25 °C.", "conditions": "-7.2 °C (HSDB, CRC Handbook 94th ed.)", "sourceRef": "S32" },
-        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+        { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
+        { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each bromine molecule stay intact.", "conditions": "", "sourceRef": "S17" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
       ],
-      "sourceRefs": [ "S32" ],
+      "sourceRefs": [ "S32", "S16", "S17" ],
       "reviewState": "Verified",
-      "verifiedBy": "Claude agent; Tboil 331.95 K and Tfus 265.95 K from S32 (58.8 °C (HSDB, CRC Handbook 94th ed.); -7.2 °C (HSDB, CRC Handbook 94th ed.)); Tfus < 298.15 K < Tboil gives liquid at the reference condition",
-      "verifiedUtc": "2026-10-25"
+      "verifiedBy": "Claude agent; heatable from 2026-11-03: Tboil 331.95 K and Tfus 265.95 K unchanged from S32 and lie inside / below the 283.15-383.15 K dial; evaporation and intact-molecule claims as for water (S16, S17)",
+      "verifiedUtc": "2026-11-03"
     },
     {
       "id": "carbon-tetrachloride-reference",
-      "version": 1,
-      "kind": "reference-phase",
-      "minTemperatureK": 298.15,
-      "maxTemperatureK": 298.15,
+      "version": 2,
+      "kind": "liquid-vapor",
+      "minTemperatureK": 283.15,
+      "maxTemperatureK": 383.15,
       "pressurePa": 101325,
       "transitionTemperatureK": 349.8,
-      "transitionBandK": 0,
+      "transitionBandK": 0.5,
       "presets": [
         { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
       ],
       "facts": [
         { "key": "normal-boiling-point", "kind": "Measured", "value": 349.8, "unit": "K", "text": "Carbon tetrachloride boils at about 77 °C at 1 atm (101.325 kPa), so at 25 °C it is a liquid.", "conditions": "Tboil 349.8 ± 0.3 K, NIST average of 82 of 89 values", "sourceRef": "S33" },
         { "key": "melting-point", "kind": "Measured", "value": 250.3, "unit": "K", "text": "Carbon tetrachloride melts at about -23 °C, below 25 °C.", "conditions": "Tfus 250.3 ± 0.3 K, NIST average of 31 of 37 values", "sourceRef": "S33" },
-        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+        { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
+        { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each carbon tetrachloride molecule stay intact.", "conditions": "", "sourceRef": "S17" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
       ],
-      "sourceRefs": [ "S33" ],
+      "sourceRefs": [ "S33", "S16", "S17" ],
       "reviewState": "Verified",
-      "verifiedBy": "Claude agent; Tboil 349.8 K and Tfus 250.3 K from S33 (Tboil 349.8 ± 0.3 K, NIST average of 82 of 89 values; Tfus 250.3 ± 0.3 K, NIST average of 31 of 37 values); Tfus < 298.15 K < Tboil gives liquid at the reference condition",
-      "verifiedUtc": "2026-10-25"
+      "verifiedBy": "Claude agent; heatable from 2026-11-03: Tboil 349.8 K and Tfus 250.3 K unchanged from S33 and lie inside / below the 283.15-383.15 K dial; evaporation and intact-molecule claims as for water (S16, S17)",
+      "verifiedUtc": "2026-11-03"
     },
     {
       "id": "arsine-reference",
@@ -1369,25 +1378,28 @@
     },
     {
       "id": "methanol-reference",
-      "version": 1,
-      "kind": "reference-phase",
-      "minTemperatureK": 298.15,
-      "maxTemperatureK": 298.15,
+      "version": 2,
+      "kind": "liquid-vapor",
+      "minTemperatureK": 283.15,
+      "maxTemperatureK": 383.15,
       "pressurePa": 101325,
       "transitionTemperatureK": 337.85,
-      "transitionBandK": 0,
+      "transitionBandK": 0.5,
       "presets": [
         { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
       ],
       "facts": [
         { "key": "normal-boiling-point", "kind": "Measured", "value": 337.85, "unit": "K", "text": "Methanol boils at about 65 °C at 1 atm (101.325 kPa).", "conditions": "64.7 °C at 760 mm Hg (HSDB)", "sourceRef": "S50" },
         { "key": "melting-point", "kind": "Measured", "value": 175.35, "unit": "K", "text": "Methanol melts at about -98 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "-97.8 °C (HSDB)", "sourceRef": "S50" },
-        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+        { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
+        { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each methanol molecule stay intact.", "conditions": "", "sourceRef": "S17" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
       ],
-      "sourceRefs": [ "S50" ],
+      "sourceRefs": [ "S50", "S16", "S17" ],
       "reviewState": "Verified",
-      "verifiedBy": "Claude agent; Tboil 337.85 K and Tfus 175.35 K from S50 (64.7 °C at 760 mm Hg; -97.8 °C); gives liquid at 298.15 K",
-      "verifiedUtc": "2026-10-26"
+      "verifiedBy": "Claude agent; heatable from 2026-11-03: Tboil 337.85 K and Tfus 175.35 K unchanged from S50 and lie inside / below the 283.15-383.15 K dial; evaporation and intact-molecule claims as for water (S16, S17)",
+      "verifiedUtc": "2026-11-03"
     },
     {
       "id": "hydrogen-peroxide-reference",
@@ -1435,25 +1447,28 @@
     },
     {
       "id": "chloroform-reference",
-      "version": 1,
-      "kind": "reference-phase",
-      "minTemperatureK": 298.15,
-      "maxTemperatureK": 298.15,
+      "version": 2,
+      "kind": "liquid-vapor",
+      "minTemperatureK": 283.15,
+      "maxTemperatureK": 383.15,
       "pressurePa": 101325,
       "transitionTemperatureK": 334.27,
-      "transitionBandK": 0,
+      "transitionBandK": 0.5,
       "presets": [
         { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
       ],
       "facts": [
         { "key": "normal-boiling-point", "kind": "Measured", "value": 334.27, "unit": "K", "text": "Chloroform boils at about 61 °C at 1 atm (101.325 kPa).", "conditions": "61.12 °C (HSDB)", "sourceRef": "S56" },
         { "key": "melting-point", "kind": "Measured", "value": 209.68, "unit": "K", "text": "Chloroform melts at about -63 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "-63.47 °C (HSDB)", "sourceRef": "S56" },
-        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+        { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
+        { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each chloroform molecule stay intact.", "conditions": "", "sourceRef": "S17" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
       ],
-      "sourceRefs": [ "S56" ],
+      "sourceRefs": [ "S56", "S16", "S17" ],
       "reviewState": "Verified",
-      "verifiedBy": "Claude agent; Tboil 334.27 K and Tfus 209.68 K from S56 (61.12 °C; -63.47 °C); gives liquid at 298.15 K",
-      "verifiedUtc": "2026-10-26"
+      "verifiedBy": "Claude agent; heatable from 2026-11-03: Tboil 334.27 K and Tfus 209.68 K unchanged from S56 and lie inside / below the 283.15-383.15 K dial; evaporation and intact-molecule claims as for water (S16, S17)",
+      "verifiedUtc": "2026-11-03"
     },
     {
       "id": "methylamine-reference",
@@ -1721,69 +1736,78 @@
     },
     {
       "id": "hydrogen-cyanide-reference",
-      "version": 1,
-      "kind": "reference-phase",
-      "minTemperatureK": 298.15,
-      "maxTemperatureK": 298.15,
+      "version": 2,
+      "kind": "liquid-vapor",
+      "minTemperatureK": 283.15,
+      "maxTemperatureK": 383.15,
       "pressurePa": 101325,
       "transitionTemperatureK": 298.78,
-      "transitionBandK": 0,
+      "transitionBandK": 0.5,
       "presets": [
         { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
       ],
       "facts": [
         { "key": "normal-boiling-point", "kind": "Measured", "value": 298.78, "unit": "K", "text": "Hydrogen cyanide boils at about 26 °C at 1 atm (101.325 kPa).", "conditions": "25.63 °C (HSDB)", "sourceRef": "S78" },
         { "key": "melting-point", "kind": "Measured", "value": 259.87, "unit": "K", "text": "Hydrogen cyanide melts at about -13 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "-13.28 °C (HSDB)", "sourceRef": "S78" },
-        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+        { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
+        { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each hydrogen cyanide molecule stay intact.", "conditions": "", "sourceRef": "S17" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
       ],
-      "sourceRefs": [ "S78" ],
+      "sourceRefs": [ "S78", "S16", "S17" ],
       "reviewState": "Verified",
-      "verifiedBy": "Claude agent; Tboil 298.78 K and Tfus 259.87 K from S78 (25.63 °C; -13.28 °C); gives liquid at 298.15 K",
-      "verifiedUtc": "2026-10-26"
+      "verifiedBy": "Claude agent; heatable from 2026-11-03: Tboil 298.78 K and Tfus 259.87 K unchanged from S78 and lie inside / below the 283.15-383.15 K dial; evaporation and intact-molecule claims as for water (S16, S17)",
+      "verifiedUtc": "2026-11-03"
     },
     {
       "id": "formic-acid-reference",
-      "version": 1,
-      "kind": "reference-phase",
-      "minTemperatureK": 298.15,
-      "maxTemperatureK": 298.15,
+      "version": 2,
+      "kind": "liquid-vapor",
+      "minTemperatureK": 283.15,
+      "maxTemperatureK": 383.15,
       "pressurePa": 101325,
       "transitionTemperatureK": 374.15,
-      "transitionBandK": 0,
+      "transitionBandK": 0.5,
       "presets": [
         { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
       ],
       "facts": [
         { "key": "normal-boiling-point", "kind": "Measured", "value": 374.15, "unit": "K", "text": "Formic acid boils at about 101 °C at 1 atm (101.325 kPa).", "conditions": "101 °C (HSDB)", "sourceRef": "S80" },
         { "key": "melting-point", "kind": "Measured", "value": 281.45, "unit": "K", "text": "Formic acid melts at about 8 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "8.3 °C (HSDB)", "sourceRef": "S80" },
-        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+        { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
+        { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each formic acid molecule stay intact.", "conditions": "", "sourceRef": "S17" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
       ],
-      "sourceRefs": [ "S80" ],
+      "sourceRefs": [ "S80", "S16", "S17" ],
       "reviewState": "Verified",
-      "verifiedBy": "Claude agent; Tboil 374.15 K and Tfus 281.45 K from S80 (101 °C; 8.3 °C); gives liquid at 298.15 K",
-      "verifiedUtc": "2026-10-26"
+      "verifiedBy": "Claude agent; heatable from 2026-11-03: Tboil 374.15 K and Tfus 281.45 K unchanged from S80 and lie inside / below the 283.15-383.15 K dial; evaporation and intact-molecule claims as for water (S16, S17)",
+      "verifiedUtc": "2026-11-03"
     },
     {
       "id": "acetone-reference",
-      "version": 1,
-      "kind": "reference-phase",
-      "minTemperatureK": 298.15,
-      "maxTemperatureK": 298.15,
+      "version": 2,
+      "kind": "liquid-vapor",
+      "minTemperatureK": 283.15,
+      "maxTemperatureK": 383.15,
       "pressurePa": 101325,
       "transitionTemperatureK": 329.23,
-      "transitionBandK": 0,
+      "transitionBandK": 0.5,
       "presets": [
         { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
       ],
       "facts": [
         { "key": "normal-boiling-point", "kind": "Measured", "value": 329.23, "unit": "K", "text": "Acetone boils at about 56 °C at 1 atm (101.325 kPa).", "conditions": "56.08 °C (HSDB)", "sourceRef": "S82" },
         { "key": "melting-point", "kind": "Measured", "value": 178.25, "unit": "K", "text": "Acetone melts at about -95 °C, below 25 °C, so at 25 °C it is a liquid.", "conditions": "-94.9 °C (HSDB)", "sourceRef": "S82" },
-        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+        { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
+        { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each acetone molecule stay intact.", "conditions": "", "sourceRef": "S17" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
       ],
-      "sourceRefs": [ "S82" ],
+      "sourceRefs": [ "S82", "S16", "S17" ],
       "reviewState": "Verified",
-      "verifiedBy": "Claude agent; Tboil 329.23 K and Tfus 178.25 K from S82 (56.08 °C; -94.9 °C); gives liquid at 298.15 K",
-      "verifiedUtc": "2026-10-26"
+      "verifiedBy": "Claude agent; heatable from 2026-11-03: Tboil 329.23 K and Tfus 178.25 K unchanged from S82 and lie inside / below the 283.15-383.15 K dial; evaporation and intact-molecule claims as for water (S16, S17)",
+      "verifiedUtc": "2026-11-03"
     },
     {
       "id": "sodium-chloride-reference",

@@ -11,8 +11,6 @@ namespace DrMole.Presentation
     // and nothing writes to the graph.
     public sealed class LensInspector
     {
-        // Donor H to acceptor within this distance (angstroms, display pose) get a dotted hint.
-        const float HintRangeAngstrom = 3.0f;
         const int MaxHints = 6;
         const int MaxCenters = 4;
 
@@ -29,6 +27,9 @@ namespace DrMole.Presentation
         public int LonePairLobes { get; private set; }
         public int PolarityArrows { get; private set; }
         public int HydrogenBondHints { get; private set; }
+        // Estimated geometry of the closest qualifying hint, for the card; null when there is none.
+        string _bestHint;
+        double _bestDistance;
 
         public LensInspector(LabContext ctx, Transform lens, Vector3 cardLocal)
         {
@@ -82,14 +83,16 @@ namespace DrMole.Presentation
                 : component.Atoms.Count == 1 ? component.Atoms[0].Element.ToString() : "Unnamed · " + component.Formula();
             var reference = recognition.Status == RecognitionStatus.Recognized && !recognition.Compound.Conformer.IsIllustration
                 ? recognition.Compound : null;
-            _card.text = InspectionCard.Text(title, component, inspection, settled ? pose : null,
-                reference?.Conformer.Positions, recognition.AtomMapping, reference == null ? null : string.Join(", ", reference.SourceRefs));
-            _card.gameObject.SetActive(true);
-
-            // Shape-dependent overlays wait for a settled pose, so they never point the wrong way mid-solve.
-            if (!settled) return;
             var views = new Dictionary<string, AtomView>();
             foreach (var a in model.Atoms) views[a.AtomId] = a;
+            _bestHint = null;
+            // Shape-dependent overlays wait for a settled pose, so they never point the wrong way mid-solve.
+            if (settled) AddHydrogenBondHints(model, component, inspection, views);
+            _card.text = InspectionCard.Text(title, component, inspection, settled ? pose : null,
+                reference?.Conformer.Positions, recognition.AtomMapping, reference == null ? null : string.Join(", ", reference.SourceRefs),
+                _bestHint, _ctx.Content.Geometry.HydrogenBondMinAngle);
+            _card.gameObject.SetActive(true);
+            if (!settled) return;
 
             var lobe = _ctx.Theme.Reveal("lone pair", new Color(0.72f, 0.5f, 1f));
             foreach (var pair in inspection.LonePairDirections)
@@ -130,16 +133,14 @@ namespace DrMole.Presentation
                 _overlay.Add(head);
                 PolarityArrows++;
             }
-
-            AddHydrogenBondHints(model, component, inspection, views);
         }
 
-        // Dotted hints between a donor H of this model and an acceptor of another nearby model, or the reverse.
-        // Hints only illustrate eligibility; they never join, move or hold anything.
+        // Dotted hints between a donor H of this model and an acceptor of another model, or the reverse, where the
+        // shown geometry meets the hydrogen-bond criteria (ModelInspection.HydrogenBond). Hints only illustrate;
+        // they never join, move or hold anything.
         void AddHydrogenBondHints(ModelView model, MolecularGraph component, Inspection inspection, Dictionary<string, AtomView> views)
         {
             var dots = _ctx.Theme.Reveal("hydrogen bond", new Color(0.35f, 0.9f, 1f));
-            float range = HintRangeAngstrom * LabMetrics.MetersPerAngstrom * model.transform.lossyScale.x;
             var ws = _ctx.Editor.Current;
             foreach (var other in _ctx.Workspace.Models)
             {
@@ -149,21 +150,30 @@ namespace DrMole.Presentation
                     _ctx.Content.Geometry, _ctx.Workspace.IsSettled(other));
                 var otherViews = new Dictionary<string, AtomView>();
                 foreach (var a in other.Atoms) otherViews[a.AtomId] = a;
-                Hints(inspection.HydrogenBondDonors, views, otherInspection.HydrogenBondAcceptors, otherViews, range, dots);
-                Hints(otherInspection.HydrogenBondDonors, otherViews, inspection.HydrogenBondAcceptors, views, range, dots);
+                Hints(inspection, views, otherInspection, otherGraph, otherViews, dots);
+                Hints(otherInspection, otherViews, inspection, component, views, dots);
             }
         }
 
-        void Hints(List<string> donors, Dictionary<string, AtomView> donorViews, List<string> acceptors,
-            Dictionary<string, AtomView> acceptorViews, float range, Material dots)
+        void Hints(Inspection donorSide, Dictionary<string, AtomView> donorViews, Inspection acceptorSide,
+            MolecularGraph acceptorGraph, Dictionary<string, AtomView> acceptorViews, Material dots)
         {
-            foreach (var h in donors)
-                foreach (var acc in acceptors)
+            var geometry = _ctx.Content.Geometry;
+            foreach (var h in donorSide.HydrogenBondDonors)
+                foreach (var acc in acceptorSide.HydrogenBondAcceptors)
                 {
                     if (HydrogenBondHints >= MaxHints) return;
-                    if (!donorViews.TryGetValue(h, out var hv) || !acceptorViews.TryGetValue(acc, out var av)) continue;
+                    if (!donorSide.DonorOf.TryGetValue(h, out var d) || !donorViews.TryGetValue(h, out var hv)
+                        || !donorViews.TryGetValue(d, out var dv) || !acceptorViews.TryGetValue(acc, out var av)) continue;
+                    var element = acceptorGraph.FindAtom(acc).Element;
+                    if (!ModelInspection.HydrogenBond(Angstrom(dv), Angstrom(hv), Angstrom(av), element, geometry,
+                            out double distance, out double angle)) continue;
+                    if (_bestHint == null || distance < _bestDistance)
+                    {
+                        _bestDistance = distance;
+                        _bestHint = $"Hydrogen bond to a neighbor: est. H···{element} {distance:0.0} Å, {angle:0}°";
+                    }
                     Vector3 a = hv.transform.position, b = av.transform.position;
-                    if (Vector3.Distance(a, b) > range) continue;
                     var root = Shapes.Empty("Hydrogen Bond Hint", _target.transform);
                     for (int i = 1; i <= 5; i++)
                     {
@@ -174,6 +184,14 @@ namespace DrMole.Presentation
                     _overlay.Add(root);
                     HydrogenBondHints++;
                 }
+        }
+
+        // Atom position in angstroms in the workspace frame shared by all models (display scale).
+        static Vec3 Angstrom(AtomView atom)
+        {
+            var frame = atom.transform.parent != null ? atom.transform.parent.parent : null;
+            var p = (frame != null ? frame.InverseTransformPoint(atom.transform.position) : atom.transform.position) / LabMetrics.MetersPerAngstrom;
+            return new Vec3(p.x, p.y, p.z);
         }
 
         // Positions of the other models' centroids, so moving a neighbor into range refreshes the hints.
@@ -200,7 +218,8 @@ namespace DrMole.Presentation
     {
         public static string Text(string title, MolecularGraph graph, Inspection inspection,
             IReadOnlyDictionary<string, Vec3> estimate, IReadOnlyDictionary<string, Vec3> reference,
-            IReadOnlyDictionary<string, string> toReference, string referenceSources)
+            IReadOnlyDictionary<string, string> toReference, string referenceSources, string hydrogenBondHint = null,
+            double hydrogenBondMinAngle = double.NaN)
         {
             var sb = new StringBuilder();
             sb.Append("<b>").Append(title).Append("</b>\n");
@@ -244,12 +263,17 @@ namespace DrMole.Presentation
             else if (acceptor) attractions.Add("accepts hydrogen bonds");
             else if (donor) attractions.Add("donates hydrogen bonds");
             if (attractions.Count > 0) sb.Append("Attractions: ").Append(string.Join(", ", attractions)).Append('\n');
+            if (hydrogenBondHint != null) sb.Append(hydrogenBondHint).Append('\n');
 
             sb.Append("<size=70%>");
             if (estimate != null) sb.Append("est. = this model's estimated shape. ");
             if (reference != null) sb.Append("ref. = measured reference geometry (").Append(referenceSources).Append("). ");
             sb.Append("Polarity is a qualitative estimate from electronegativity and shape; weak polarity can be missed. ")
-                .Append("Lobes, bars and dots are illustrations.</size>");
+                .Append("Lobes, bars and dots are illustrations");
+            if (!double.IsNaN(hydrogenBondMinAngle))
+                sb.Append("; dots join H and an N/O/F acceptor closer than their van der Waals radii (C12) at ")
+                    .Append(hydrogenBondMinAngle.ToString("0")).Append("° or more (C13)");
+            sb.Append(".</size>");
             return sb.ToString();
         }
 

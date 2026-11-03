@@ -135,10 +135,10 @@ namespace DrMole.Presentation
         void Pluck()
         {
             if (_copy != null) return;
-            var water = _ctx.Content.Catalog.Find(_chamber.Sample?.CompoundId ?? "water");
-            if (water == null) return;
+            var compound = _ctx.Content.Catalog.Find(_chamber.Sample?.CompoundId ?? "");
+            if (compound == null) return;
             var spawn = _disc.position + _disc.up * -0.05f + Vector3.up * 0.12f;
-            _copy = InspectionCopy.Create(_ctx, water, spawn, transform.rotation);
+            _copy = InspectionCopy.Create(_ctx, compound, spawn, transform.rotation);
             _ctx.Guide.NotifyLensInspected();
             _ctx.Experiments?.NotifyLensInspected();
         }

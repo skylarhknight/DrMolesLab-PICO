@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "parameterVersion": 2,
- "note": "CHEM11 geometry environment parameters. Bond target = sum of the two atoms' covalent radii for the bond order; a missing order (0) falls back to the next lower listed order. associationLength and overlapFactor are implementation tuning, not measured constants. polarBondDifference is the electronegativity difference from which the Why Lens calls a covalent bond polar (C10, a general guide).",
+ "parameterVersion": 3,
+ "note": "CHEM11 geometry environment parameters. Bond target = sum of the two atoms' covalent radii for the bond order; a missing order (0) falls back to the next lower listed order. associationLength and overlapFactor are implementation tuning, not measured constants. polarBondDifference is the electronegativity difference from which the Why Lens calls a covalent bond polar (C10, a general guide). A hydrogen-bond hint needs H...acceptor shorter than the sum of their van der Waals radii (C12) and a donor-H...acceptor angle of at least hydrogenBondMinAngle degrees (C13).",
  "radiusUnit": "pm",
  "radiusSourceRef": "C09",
  "associationUnit": "illustration",
@@ -9,6 +9,16 @@
  "overlapFactor": 1.5,
  "polarBondDifference": 0.4,
  "polaritySourceRef": "C10",
+ "vanDerWaalsUnit": "pm",
+ "vanDerWaalsSourceRef": "C12",
+ "vanDerWaalsRadii": [
+  { "symbol": "H", "radius": 120 },
+  { "symbol": "N", "radius": 155 },
+  { "symbol": "O", "radius": 152 },
+  { "symbol": "F", "radius": 147 }
+ ],
+ "hydrogenBondMinAngle": 110,
+ "hydrogenBondSourceRef": "C13",
  "radii": [
   {
    "symbol": "H",

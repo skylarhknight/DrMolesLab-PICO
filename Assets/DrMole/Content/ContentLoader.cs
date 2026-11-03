@@ -91,6 +91,16 @@ namespace DrMole.Content
                 throw new ContentException($"Association length needs unit 'illustration', not '{file.associationUnit}'.");
             RequireSource(file.radiusSourceRef, "Covalent radii");
             RequireSource(file.polaritySourceRef, "Polar bond difference");
+            RequireSource(file.vanDerWaalsSourceRef, "Van der Waals radii");
+            RequireSource(file.hydrogenBondSourceRef, "Hydrogen-bond angle");
+            if (file.vanDerWaalsUnit != "pm") throw new ContentException($"Van der Waals radii need unit 'pm', not '{file.vanDerWaalsUnit}'.");
+            var vanDerWaals = new Dictionary<Element, double>();
+            foreach (var w in file.vanDerWaalsRadii ?? new VanDerWaalsDto[0])
+            {
+                var element = ParseElement(w.symbol);
+                if (vanDerWaals.ContainsKey(element)) throw new ContentException($"Van der Waals radius for {w.symbol} is listed twice.");
+                vanDerWaals[element] = w.radius / 100.0;
+            }
             var radii = new Dictionary<Element, (double, double, double)>();
             foreach (var r in file.radii ?? new RadiusDto[0])
             {
@@ -98,7 +108,8 @@ namespace DrMole.Content
                 if (radii.ContainsKey(element)) throw new ContentException($"Covalent radius for {r.symbol} is listed twice.");
                 radii[element] = (r.singleBond / 100.0, r.doubleBond / 100.0, r.tripleBond / 100.0);
             }
-            try { return new GeometryParameters(file.parameterVersion, radii, file.associationLength, file.overlapFactor, file.polarBondDifference); }
+            try { return new GeometryParameters(file.parameterVersion, radii, file.associationLength, file.overlapFactor, file.polarBondDifference,
+                vanDerWaals, file.hydrogenBondMinAngle); }
             catch (ArgumentException e) { throw new ContentException("Geometry parameters: " + e.Message); }
         }
 
@@ -397,9 +408,13 @@ namespace DrMole.Content
         {
             public int schemaVersion, parameterVersion;
             public string radiusUnit, radiusSourceRef, associationUnit, polaritySourceRef;
-            public double associationLength, overlapFactor, polarBondDifference;
+            public string vanDerWaalsUnit, vanDerWaalsSourceRef, hydrogenBondSourceRef;
+            public double associationLength, overlapFactor, polarBondDifference, hydrogenBondMinAngle;
             public RadiusDto[] radii;
+            public VanDerWaalsDto[] vanDerWaalsRadii;
         }
+
+        [Serializable] class VanDerWaalsDto { public string symbol; public double radius; }
 
         // Pyykko covalent radii in pm; 0 = no listed value for that bond order.
         [Serializable] class RadiusDto { public string symbol; public double singleBond, doubleBond, tripleBond; }

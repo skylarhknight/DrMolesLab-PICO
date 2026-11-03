@@ -7,3 +7,5 @@ Logs/
 artifacts/
 *.keystore
 *.jks
+# Mono crash dumps from crashed Unity runs
+mono_crash.*.json

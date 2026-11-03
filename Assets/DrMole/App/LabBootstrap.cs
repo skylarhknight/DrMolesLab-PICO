@@ -381,6 +381,7 @@ namespace DrMole.App
             menu.Add("Workbench on", () => SetWorkbench(true), () => Ready() && !_bench.IsOn);
             menu.Add("Workbench off", () => SetWorkbench(false), () => _bench.IsOn);
             menu.Add("Undo", () => _guide.Edit(new GraphCommand.Undo()), Ready);
+            menu.Add("Redo", () => _guide.Edit(new GraphCommand.Redo()), () => Ready() && _ctx.Editor.CanRedo);
             menu.Add("Reset", () => _guide.Edit(new GraphCommand.Reset()), Ready);
             menu.Add("Undock", _ctx.Workspace.Undock, () => _ctx.Workspace.HasDocked);
             menu.Add("Load comparison", () =>

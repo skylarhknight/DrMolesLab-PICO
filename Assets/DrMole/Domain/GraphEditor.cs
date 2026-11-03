@@ -86,6 +86,8 @@ namespace DrMole.Domain
         }
 
         public sealed class Undo : GraphCommand { }
+        // Reapplies the last undone edit. Any other edit clears what can be redone.
+        public sealed class Redo : GraphCommand { }
         public sealed class Reset : GraphCommand { }
     }
 
@@ -128,14 +130,20 @@ namespace DrMole.Domain
     public sealed class GraphEditor
     {
         readonly Stack<WorkspaceSnapshot> _history = new Stack<WorkspaceSnapshot>();
+        readonly Stack<WorkspaceSnapshot> _future = new Stack<WorkspaceSnapshot>();
         int _nextAtom = 1;
         int _nextBond = 1;
 
         public WorkspaceSnapshot Current { get; private set; } = WorkspaceSnapshot.Empty;
         public bool CanUndo => _history.Count > 0;
+        public bool CanRedo => _future.Count > 0;
 
-        // A new or loaded lab starts without the previous lab's undo steps.
-        public void ForgetHistory() => _history.Clear();
+        // A new or loaded lab starts without the previous lab's undo or redo steps.
+        public void ForgetHistory()
+        {
+            _history.Clear();
+            _future.Clear();
+        }
 
         public event Action<int> WorkspaceChanged;
 
@@ -149,8 +157,21 @@ namespace DrMole.Domain
             var result = Evaluate(command);
             if (!result.Ok) return result;
 
-            if (command is GraphCommand.Undo) _history.Pop();
-            else _history.Push(Current);
+            if (command is GraphCommand.Undo)
+            {
+                _future.Push(Current);
+                _history.Pop();
+            }
+            else if (command is GraphCommand.Redo)
+            {
+                _history.Push(Current);
+                _future.Pop();
+            }
+            else
+            {
+                _history.Push(Current);
+                _future.Clear();
+            }
             Current = result.Workspace;
             WorkspaceChanged?.Invoke(Current.Revision);
             return result;
@@ -262,6 +283,13 @@ namespace DrMole.Domain
                     // Restores prior content but the revision still moves forward, so old previews stay stale.
                     var prior = _history.Peek();
                     return EditResult.Success(new WorkspaceSnapshot(next, prior.Atoms, prior.Bonds, prior.Stereo));
+                }
+                case GraphCommand.Redo _:
+                {
+                    if (_future.Count == 0)
+                        return EditResult.Fail(ErrorCode.UnsupportedOperation, "Nothing to redo.", ws);
+                    var undone = _future.Peek();
+                    return EditResult.Success(new WorkspaceSnapshot(next, undone.Atoms, undone.Bonds, undone.Stereo));
                 }
                 case GraphCommand.Reset _:
                     return EditResult.Success(new WorkspaceSnapshot(next, null, null));

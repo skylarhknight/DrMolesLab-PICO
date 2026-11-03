@@ -852,6 +852,7 @@ namespace DrMole.Presentation
             {
                 if (_joinModel != null && _ctx.Gate.Active?.Kind == PreviewKind.Join) _ctx.Gate.Cancel();
                 _joinModel = null;
+                _rejectedPair = null;
                 return;
             }
 
@@ -879,8 +880,10 @@ namespace DrMole.Presentation
             {
                 if (_ctx.Gate.Active?.Kind == PreviewKind.Join) _ctx.Gate.Cancel();
                 _joinModel = null;
+                ExplainRejectedJoin(held, ws);
                 return;
             }
+            _rejectedPair = null;
 
             var preview = _ctx.Gate.ProposeJoin(bestA.AtomId, bestB.AtomId);
             if (preview == null) return;
@@ -888,6 +891,37 @@ namespace DrMole.Presentation
             _joinHeldAtom = bestA;
             _joinOtherAtom = bestB;
             ShowJoin();
+        }
+
+        // F03 rejection reasons: a held atom brought into contact with another model's atom where no join is valid
+        // says why once per pair (the same rule the editor validates with), instead of silently doing nothing.
+        const float RejectRadius = 0.08f;
+        string _rejectedPair;
+        public string LastJoinRejection { get; private set; }
+
+        void ExplainRejectedJoin(ModelView held, WorkspaceSnapshot ws)
+        {
+            AtomView nearA = null, nearB = null;
+            float best = RejectRadius;
+            foreach (var a in held.Atoms)
+                foreach (var other in _models)
+                {
+                    if (other == held) continue;
+                    foreach (var b in other.Atoms)
+                    {
+                        float d = Vector3.Distance(a.transform.position, b.transform.position);
+                        if (d < best) { best = d; nearA = a; nearB = b; }
+                    }
+                }
+            if (nearA == null) { _rejectedPair = null; return; }
+            var key = nearA.AtomId + "|" + nearB.AtomId;
+            if (key == _rejectedPair) return;
+            _rejectedPair = key;
+            if (ChemistryRules.JoinKind(ws, nearA.AtomId, nearB.AtomId, out _, out var detail) == ErrorCode.None || detail == null) return;
+            LastJoinRejection = detail;
+            var tip = held.GetComponent<Tooltip>();
+            if (tip == null) tip = Tooltip.Add(held.gameObject, () => null);
+            tip.Flash("<b>Can't join here</b>\n" + detail);
         }
 
         // Join assistance (CHEMISTRY G2): the incoming atom lands on a free local site of its partner at the parameter

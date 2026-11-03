@@ -500,5 +500,23 @@ missing-radius cases; v3 parameters required and sourced). PlayMode `artifacts/t
 (new: acetone sample draws 10-atom field molecules, readout Liquid then Acetone vapor at 340 K; methanol pair at
 1.9 Å/180 degrees gives a hint and card text, pulled apart gives none). Not run: PICO/Quest builds, device.
 
+2026-11-03 | BUILD | Signed release APKs for PICO and Quest from main 901d4f6 |
+PICO `artifacts/pico/release-1103/dr-mole.apk` and Quest `artifacts/quest/release-1103/dr-mole.apk`: release, targetSdk 34,
+`apksigner` Verifies (v2) with the same user keys as 2026-10-27, no passwords in build output or ProjectSettings, PICO
+manifest has 0 Meta entries (`verification.md` beside each APK). PICO Emulator 6.1 (not device evidence): installs, launches
+and stays alive with no app exceptions; the lab is not visible in the emulator view. Not run: no headset connected (adb
+listed none), so solver timing, tap/hold thresholds and lens rendering remain NOT_RUN on both targets. versionCode is
+still 1; bump before any store upload.
+
+2026-11-03 | F03 | IMPLEMENTED (shared tests only): redo, chemistry-specific join rejection |
+`GraphCommand.Redo` (`GraphEditor` keeps undone snapshots; any other edit clears them; `ForgetHistory` clears both;
+revision always moves forward) and a palm-menu Redo shown only when something can be redone. A held atom brought within
+0.08 m of another model's atom where no join is valid flashes the reason once per pair on the held model
+(`ChemistryRules.JoinKind` now names the full atom, e.g. "H has no free connection site: its bonds are all used.").
+Passed (CLI, project closed): EditMode `artifacts/tests/f03-editmode.xml` 289/289 (new `EditHistoryTests`), PlayMode
+`artifacts/tests/f03-playmode.xml` 30/30. The rejection flash itself needs a held interactor and is not simulated.
+Not done in F03/F15: whole-model rotation/inspection scale, one-handed alternatives beyond the cradle, a controller path
+audit, device tuning.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

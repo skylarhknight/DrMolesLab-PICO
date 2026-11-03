@@ -209,8 +209,12 @@ namespace DrMole.Domain
                 return ErrorCode.None;
             }
             bool metal = ConnectionRules.IsMetal(atomA.Element) || ConnectionRules.IsMetal(atomB.Element);
+            bool fullA = graph.FreeConnections(a) <= 0, fullB = graph.FreeConnections(b) <= 0;
             detail = metal && (atomA.Charge == 0 || atomB.Charge == 0)
                 ? "Ionic links join a cation and an anion; take both as ions."
+                : fullA && fullB ? $"{atomA.Element} and {atomB.Element} have no free connection sites: their bonds are all used."
+                : fullA ? $"{atomA.Element} has no free connection site: its bonds are all used."
+                : fullB ? $"{atomB.Element} has no free connection site: its bonds are all used."
                 : "No free connection site in this model's rules.";
             return ErrorCode.InvalidGraph;
         }

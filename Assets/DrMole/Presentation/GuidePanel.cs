@@ -5,7 +5,8 @@ using UnityEngine;
 
 namespace DrMole.Presentation
 {
-    // F09 subset: short captions driven by GuideFlow, plus a truthful status line. Actions live in the HandMenu.
+    // F09: captions driven by GuideFlow during the optional water tour; in the sandbox, contextual help for the
+    // model in hand, else the next interaction hint (SandboxHints). A truthful status line; actions live in the HandMenu.
     public sealed class GuidePanel : MonoBehaviour
     {
         LabContext _ctx;
@@ -27,6 +28,7 @@ namespace DrMole.Presentation
             Shapes.Label("Badge", face, new Vector3(0.17f, -0.07f, 0), contentBadge, 0.06f, 0.12f);
 
             ctx.Guide.GuidanceStepChanged += panel.Show;
+            if (ctx.Hints != null) ctx.Hints.Changed += panel.Refresh;
             if (ctx.Experiments != null)
             {
                 ctx.Experiments.Changed += panel.Refresh;
@@ -40,6 +42,7 @@ namespace DrMole.Presentation
         {
             if (_ctx == null) return;
             _ctx.Guide.GuidanceStepChanged -= Show;
+            if (_ctx.Hints != null) _ctx.Hints.Changed -= Refresh;
             if (_ctx.Experiments != null)
             {
                 _ctx.Experiments.Changed -= Refresh;
@@ -57,7 +60,7 @@ namespace DrMole.Presentation
             var experiment = run?.Current;
             if (experiment == null)
             {
-                _caption.text = _ctx.Content.Captions.For(_ctx.Guide.Step);
+                _caption.text = SandboxCaption();
                 return;
             }
             if (run.IsComplete)
@@ -72,6 +75,31 @@ namespace DrMole.Presentation
                 ? $"\n<size=75%>Hint {run.HintLevel} of {ExperimentObjective.HintLevels}: {hint}</size>"
                 : "\n<size=75%>Palm up and choose Hint if you are stuck.</size>";
             _caption.text = text;
+        }
+
+        public string Caption => _caption.text;
+
+        string SandboxCaption()
+        {
+            if (_ctx.Guide.Step != GuideStep.Sandbox) return _ctx.Content.Captions.For(_ctx.Guide.Step);
+            var held = _ctx.Workspace != null ? _ctx.Workspace.HeldModel : null;
+            if (held != null) return SandboxHelp.Held(_ctx, held);
+            var next = _ctx.Hints?.Next;
+            if (next == null) return _ctx.Content.Captions.For(GuideStep.Sandbox);
+            int index = 0;
+            foreach (var s in _ctx.Hints.Skills) { index++; if (s == next.Value) break; }
+            return SandboxHelp.Hint(next.Value) +
+                   $"\n<size=75%>Tip {index} of {_ctx.Hints.Skills.Count}. Palm up: Hide hints to turn these off.</size>";
+        }
+
+        // The held model changes without an application event, so the sandbox caption is checked a few times a second.
+        float _nextCheck;
+        void Update()
+        {
+            if (_ctx.Experiments?.Current != null || _ctx.Guide.Step != GuideStep.Sandbox || Time.unscaledTime < _nextCheck) return;
+            _nextCheck = Time.unscaledTime + 0.2f;
+            var text = SandboxCaption();
+            if (text != _caption.text) _caption.text = text;
         }
 
         void OnCompleted(string id) =>

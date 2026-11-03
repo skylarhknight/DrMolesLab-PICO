@@ -55,7 +55,7 @@ Due: feature complete 11-08.
 | Feature | Have | Build |
 | --- | --- | --- |
 | Compound log (new, under F08) | Recognition of catalog compounds | Optional short recognition celebration and collection entry; browsing can suggest discoveries. Never lock tools, emphasize a completion checklist over building, or make unnamed/unfinished work less saveable. |
-| F08 Discovery Cabinet | Six specimen cards, save/restore, unsaved-work prompt, corrupt-file recovery | Paging beyond six, search, rename, delete with confirmation |
+| F08 Discovery Cabinet | Up to 60 discoveries in pages of six (newest first), Find, Edit mode rename and confirmed delete via a poke keyboard, save/restore, unsaved-work prompt, corrupt-file recovery | Device check of keyboard and card reach; replay of a discovery's conditions beyond reopening |
 | F12 Return visits | Auto-saved lab, Load Lab on the start screen | Resume or start fresh without loss; show compound log progress on return |
 | F16 Session reliability | Atomic discovery saves, corrupt-file handling | Pause/resume, focus and tracking-loss recovery mid-build, save migration, low-storage handling, safe exit |
 
@@ -66,7 +66,7 @@ Due: character and audio integrated 11-09; final assets by 11-12.
 
 | Feature | Have | Build |
 | --- | --- | --- |
-| F09 Dr. Mole guidance | Water-tour intro steps, cues, tooltips, palm menu, returning-user skip | Replace required tour with skippable take/join/move/detach/undo hints inside the sandbox; contextual help for the held structure; voiced lines/captions; preserve the tour as optional help |
+| F09 Dr. Mole guidance | New Lab opens the sandbox; in-sandbox hints for take/join/move/detach/undo with cues and a take demonstration; contextual help for the held model; water tour optional (palm menu, setting); tooltips, palm menu | Voiced lines with captions (needs D07); progressive help levels beyond hide/show |
 | F13 Visual identity | Functional materials and theme | Dr. Mole character with idle, point, talk, celebrate and demonstrate animations; finished lab art, element colors, lighting, particles for phase changes and reactions, readable spatial typography; no placeholder or debug visuals |
 | F14 Audio and feedback | Some molecule feedback, master volume | Sounds for snap, break, rejected join, sample, boil, react; ambience; controller haptics; independent volumes and mute; no required information carried by audio or haptics alone |
 

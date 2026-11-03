@@ -255,7 +255,7 @@ namespace DrMole.Presentation
                 }
                 evaporating = sample.BehaviorState.Evaporating;
             }
-            _progress = Mathf.MoveTowards(_progress, target, TransitionRate * Time.deltaTime);
+            _progress = LabMotion.Reduced ? target : Mathf.MoveTowards(_progress, target, TransitionRate * Time.deltaTime);
             float level = sample == null ? 0f : (1f - _progress) * 0.06f;
             _liquid.gameObject.SetActive(level > 0.001f);
             _liquid.localScale = new Vector3(Radius * 1.9f, Mathf.Max(level, 0.001f) / 2f, Radius * 1.9f);
@@ -514,7 +514,7 @@ namespace DrMole.Presentation
                     if (m.EscapeTimer <= 0f && i >= vaporTarget) m.InVapor = false;
                 }
 
-                float speed = m.InVapor ? 0.08f : 0.012f;
+                float speed = (m.InVapor ? 0.08f : 0.012f) * (LabMotion.Reduced ? 0.35f : 1f);
                 m.Velocity += RandomVector(speed * 2f) * dt;
                 m.Velocity = Vector3.ClampMagnitude(m.Velocity, speed);
                 m.Position += m.Velocity * dt;
@@ -534,7 +534,7 @@ namespace DrMole.Presentation
                 }
 
                 m.View.localPosition = m.Position;
-                m.View.localRotation *= Quaternion.Euler(m.Spin * dt);
+                m.View.localRotation *= Quaternion.Euler(m.Spin * (dt * (LabMotion.Reduced ? 0.35f : 1f)));
             }
         }
 

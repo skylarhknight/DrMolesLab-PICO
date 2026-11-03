@@ -137,6 +137,8 @@ namespace DrMole.Domain
         public WorkspaceSnapshot Current { get; private set; } = WorkspaceSnapshot.Empty;
         public bool CanUndo => _history.Count > 0;
         public bool CanRedo => _future.Count > 0;
+        // The command of the latest committed edit (read by WorkspaceChanged listeners such as F09 hints).
+        public GraphCommand LastCommand { get; private set; }
 
         // A new or loaded lab starts without the previous lab's undo or redo steps.
         public void ForgetHistory()
@@ -173,6 +175,7 @@ namespace DrMole.Domain
                 _future.Clear();
             }
             Current = result.Workspace;
+            LastCommand = command;
             WorkspaceChanged?.Invoke(Current.Revision);
             return result;
         }

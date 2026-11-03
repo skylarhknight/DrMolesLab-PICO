@@ -23,6 +23,7 @@ namespace DrMole.Presentation
         public DiscoveryService Discoveries { get; set; }
         public ExperimentRunner Experiments { get; set; }
         public ReactionService Reactions { get; set; }
+        public SandboxHints Hints { get; set; }
 
         public LabContext(LabContent content, GraphEditor editor, PreviewGate gate, SampleService samples,
             GuideFlow guide, ITrackingMonitor tracking, LabTheme theme, Transform labRoot)

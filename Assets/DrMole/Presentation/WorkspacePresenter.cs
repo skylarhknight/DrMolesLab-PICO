@@ -68,8 +68,9 @@ namespace DrMole.Presentation
         void Update()
         {
             if (SettleTarget == null) { _settleVelocity = Vector3.zero; return; }
+            // Reduced motion eases faster so settling reads as a short step rather than a glide.
             transform.localPosition = Vector3.SmoothDamp(transform.localPosition, SettleTarget.Value,
-                ref _settleVelocity, 0.1f, 0.6f, Time.deltaTime);
+                ref _settleVelocity, LabMotion.Reduced ? 0.03f : 0.1f, LabMotion.Reduced ? 2f : 0.6f, Time.deltaTime);
             if ((transform.localPosition - SettleTarget.Value).sqrMagnitude < 1e-8f) SettleTarget = null;
         }
 
@@ -126,6 +127,8 @@ namespace DrMole.Presentation
         // Floating name above the model (Settings > Name labels); null when the model has no name yet.
         public TMPro.TextMeshPro NameTag { get; set; }
         public double SelectTime { get; set; }
+        // Where a one-hand grab started, to tell a deliberate move from a pick-up and put-back (F09 Move hint).
+        public Vector3 GrabStart { get; set; }
         public int SelectSpaceRevision { get; set; }
         public bool IsHeld => Grab != null && Grab.enabled && Grab.isSelected;
 
@@ -334,6 +337,16 @@ namespace DrMole.Presentation
         public void SetPose(string atomId, Vector3 worldPos) => _pending[atomId] = transform.parent.InverseTransformPoint(worldPos);
 
         public IEnumerable<ModelView> Models => _models;
+
+        // F09 contextual help: the model in hand, or null.
+        public ModelView HeldModel
+        {
+            get
+            {
+                foreach (var m in _models) if (m != null && m.IsHeld && m.Atoms.Count > 0) return m;
+                return null;
+            }
+        }
 
         // Frame-local pose of a workspace atom: its view if shown, else its last known or pending pose.
         public Vector3 FramePose(string atomId)
@@ -982,6 +995,7 @@ namespace DrMole.Presentation
             }
             model.SelectTime = _ctx.Tracking.Now;
             model.SelectSpaceRevision = _ctx.Gate.SpaceRevision;
+            model.GrabStart = model.transform.position;
             model.HeldAtom = NearestAtom(model, hand.GetAttachTransform(model.Grab).position);
         }
 
@@ -1007,6 +1021,8 @@ namespace DrMole.Presentation
             _joinModel = null;
         }
 
+        const float MoveHintDistance = 0.05f;
+
         void OnModelReleased(ModelView model)
         {
             if (_syncing || _dirty || !isActiveAndEnabled) return;
@@ -1018,6 +1034,8 @@ namespace DrMole.Presentation
                 _joinModel = null;
                 return;
             }
+
+            if (Vector3.Distance(model.transform.position, model.GrabStart) > MoveHintDistance) _ctx.Hints?.NotifyMoved();
 
             if (preview != null && preview.Kind == PreviewKind.Join && _joinModel == model)
             {

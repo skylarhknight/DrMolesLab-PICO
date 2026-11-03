@@ -518,5 +518,26 @@ Passed (CLI, project closed): EditMode `artifacts/tests/f03-editmode.xml` 289/28
 Not done in F03/F15: whole-model rotation/inspection scale, one-handed alternatives beyond the cradle, a controller path
 audit, device tuning.
 
+2026-11-03 | F08/F09/F15 | IMPLEMENTED (shared tests only): sandbox hints, cabinet collection tools, access settings |
+F09: New Lab opens the sandbox (the water tour is optional: setting "Water tour", palm menu Water tour / Skip tour). New
+`Application/SandboxHints` teaches take, join, move, detach and undo in order, each finished by a committed edit
+(`GraphEditor.LastCommand`: AddAtom, AddBond, RemoveBond, Undo) or Move by a deliberate release of a grabbed model moved
+more than 5 cm; progress is remembered (PlayerPrefs) and hints can be hidden or shown again (palm menu, Access setting).
+The guide panel shows contextual help for the model in hand (open sites, complete, choose stereo) or the next hint;
+GuideCue points at the periodic table (with the take demonstration), the cradle for detach, the palm for undo, and New Lab
+takes out the periodic table while Take is pending. F08: `DiscoveryService.Capacity` 60 (six is the shelf),
+`Rename` (trimmed, 1-40 characters), `Delete`, `Search` (title, observation, compound id; newest first) and
+`EntriesChanged`; the cabinet pages six cards, Find and Edit mode (pull a card: Rename via the new `PokeKeyboard`, or
+Delete with a second confirmation). F15: Access settings page with large text (`Shapes.TextScale` 1.3 rescales every
+label, existing ones included), reduced motion (`LabMotion`: faster settle easing, no cue bobbing, slower chamber
+particles, immediate phase level), seated posture and short reach (`Toolkit` spawn height and distance), hints.
+Passed (CLI, project closed): EditMode `artifacts/tests/f09-editmode.xml` 292/292 (new `SandboxHintsTests`, collection
+rename/delete/search beyond six); PlayMode `artifacts/tests/f09-playmode.xml` 33/33 (new: New Lab sandbox with hint
+captions and remembered progress; cabinet with 8 discoveries pages, finds, renames via the keyboard and deletes only after
+confirming; Access settings rescale text, reduce motion, move tools closer and persist). Existing tests updated for the
+"Water tour" row and hint captions after an experiment. Not run: device. Known limits: keys share the 0.35 s button
+cooldown, so a repeated letter needs a short pause; voiced lines (D07), separate volume channels (F14), a full
+controller-path audit and progressive help levels are not done.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

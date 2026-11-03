@@ -21,7 +21,9 @@ namespace DrMole.Tests
     public class LabToolkitTests
     {
         const string ScenePath = "Assets/Scenes/LabMain.unity";
-        static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey };
+        static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey,
+            LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.ReducedMotionKey,
+            LabSettings.SeatedKey, LabSettings.ShortReachKey };
 
         SimulatedSurface _savedSurface;
         int[] _savedPrefs;
@@ -43,6 +45,9 @@ namespace DrMole.Tests
             PlayerPrefs.SetInt(LabSettings.LeftHandedKey, 0);
             PlayerPrefs.SetInt(LabSettings.IntroKey, 1);
             PlayerPrefs.SetInt(LabSettings.NameLabelsKey, 0);
+            foreach (var key in new[] { LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey,
+                         LabSettings.ReducedMotionKey, LabSettings.SeatedKey, LabSettings.ShortReachKey })
+                PlayerPrefs.DeleteKey(key);
             _sessionDir = Path.Combine(Path.GetTempPath(), "drmole-labsession-" + System.Guid.NewGuid().ToString("N"));
             LabBootstrap.SessionDirectoryOverride = _sessionDir;
             LabBootstrap.DiscoveryDirectoryOverride = _sessionDir;
@@ -466,7 +471,8 @@ namespace DrMole.Tests
             yield return Menu("End experiment");
             yield return Frames(2);
             Assert.IsNull(runner.Current);
-            StringAssert.Contains("Free play", caption.text);
+            // Back in the sandbox: the next F09 hint, or free play once hints are done or hidden.
+            Assert.That(caption.text.Contains("Free play") || caption.text.Contains("Tip "), caption.text);
             Assert.AreEqual(2, ctx.Editor.Current.Components().Count, "Ending keeps the lab as it is");
         }
 
@@ -653,7 +659,7 @@ namespace DrMole.Tests
             Assert.IsTrue(_kit.Mirrored, "Default slots mirror");
             Assert.AreEqual("Right palm", Button("Settings Menu hand").Text);
 
-            Button("Settings Guided intro").Press();
+            Button("Settings Water tour").Press();
             Assert.IsFalse(_lab.Settings.Intro(false));
 
             float volume = _lab.Settings.Volume;
@@ -670,6 +676,132 @@ namespace DrMole.Tests
             yield return Frames(3);
             Assert.AreEqual(GuideStep.Sandbox, _lab.Context.Guide.Step, "Intro off: free play");
             Assert.IsTrue(_kit.Bench.IsOn, "Workbench setting on");
+        }
+
+        // F09: New Lab opens the sandbox directly; hints teach take, join, move, detach and undo in order.
+        [UnityTest]
+        public IEnumerator NewLab_OpensSandboxWithHints()
+        {
+            yield return BootToTitle(SimulatedSurface.Denied);
+            _lab.Settings.SetIntro(false);
+            _lab.NewLab();
+            yield return Frames(3);
+            var ctx = _lab.Context;
+            Assert.AreEqual(GuideStep.Sandbox, ctx.Guide.Step, "no required tour");
+            Assert.IsTrue(_kit.IsOut(ToolId.PeriodicTable), "ready to take the first atom");
+            var panel = Object.FindFirstObjectByType<GuidePanel>();
+            yield return new WaitForSecondsRealtime(0.3f);
+            StringAssert.Contains("Take an atom", panel.Caption);
+
+            var o = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision).CreatedIds[0];
+            yield return new WaitForSecondsRealtime(0.3f);
+            StringAssert.Contains("Join", panel.Caption);
+            Assert.AreEqual(1 << (int)HintSkill.Take, PlayerPrefs.GetInt(LabSettings.HintsDoneKey), "progress remembered");
+
+            _lab.Settings.Hints = false;
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.IsFalse(panel.Caption.Contains("Join"), "hidden hints stay hidden");
+            Assert.IsNull(ctx.Hints.Next);
+            Assert.IsNotNull(o);
+        }
+
+        // F08: more than six discoveries page; find filters; edit mode renames and deletes with confirmation.
+        [UnityTest]
+        public IEnumerator Cabinet_PagesFindsRenamesAndDeletes()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            _kit.TakeOut(ToolId.DiscoveryCabinet);
+            yield return Frames(2);
+            var cabinet = Object.FindFirstObjectByType<DiscoveryCabinet>();
+            foreach (var e in new System.Collections.Generic.List<DiscoveryRecord>(ctx.Discoveries.Entries)) ctx.Discoveries.Delete(e.Id);
+            ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("water").Graph), ctx.Editor.Current.Revision);
+            yield return Frames(2);
+            for (int i = 0; i < 8; i++) cabinet.RequestSave();
+            yield return Frames(2);
+            Assert.AreEqual(8, ctx.Discoveries.Entries.Count);
+            Assert.AreEqual(2, cabinet.PageCount);
+            Assert.AreEqual(6, cabinet.VisibleEntryIds().Count);
+            Assert.AreEqual(ctx.Discoveries.Entries[7].Id, cabinet.VisibleEntryIds()[0], "newest first");
+            Button("Cabinet Next").Press();
+            yield return Frames(2);
+            Assert.AreEqual(2, cabinet.VisibleEntryIds().Count);
+
+            cabinet.Find("zzz");
+            yield return Frames(2);
+            Assert.AreEqual(0, cabinet.VisibleEntryIds().Count);
+            Assert.AreEqual("Clear", Button("Cabinet Find").Text);
+            Button("Cabinet Find").Press();
+            yield return Frames(2);
+            Assert.AreEqual(6, cabinet.VisibleEntryIds().Count, "cleared");
+
+            // Rename with the poke keyboard.
+            var target = cabinet.VisibleEntryIds()[0];
+            Button("Cabinet Edit").Press();
+            Assert.IsTrue(cabinet.EditMode);
+            cabinet.EditCard(target);
+            Assert.IsTrue(cabinet.ChoosePrompt("Rename"));
+            Assert.IsTrue(cabinet.Keyboard.IsOpen);
+            // Repeated pokes on one key are debounced like any button, so clearing uses the key's action directly.
+            while (cabinet.Keyboard.Text.Length > 0) cabinet.Keyboard.Backspace();
+            foreach (var c in "my lab") Button(c == ' ' ? "Key Space" : "Key " + c).Press();
+            Assert.AreEqual("My lab", cabinet.Keyboard.Text);
+            Button("Key Done").Press();
+            yield return Frames(2);
+            Assert.AreEqual("My lab", ctx.Discoveries.Load(target).Entry.Title);
+
+            // Delete needs a second confirmation.
+            cabinet.EditCard(target);
+            Assert.IsTrue(cabinet.ChoosePrompt("Delete"));
+            StringAssert.Contains("cannot be undone", cabinet.PromptText);
+            Assert.AreEqual(8, ctx.Discoveries.Entries.Count, "nothing deleted before confirming");
+            Assert.IsTrue(cabinet.ChoosePrompt("Delete"));
+            yield return Frames(2);
+            Assert.AreEqual(7, ctx.Discoveries.Entries.Count);
+            Assert.AreEqual(ErrorCode.NotFound, ctx.Discoveries.Load(target).Error);
+            foreach (var e in new System.Collections.Generic.List<DiscoveryRecord>(ctx.Discoveries.Entries)) ctx.Discoveries.Delete(e.Id);
+        }
+
+        // F15: access settings apply to text, motion and tool placement and are remembered.
+        [UnityTest]
+        public IEnumerator AccessSettings_ApplyAndPersist()
+        {
+            yield return BootToTitle(SimulatedSurface.Denied);
+            Button("Title Settings").Press();
+            yield return null;
+            Button("Settings Access").Press();
+            yield return null;
+            var probe = Shapes.Label("Probe", _lab.Context.LabRoot, Vector3.zero, "x", 0.1f);
+            Button("Settings Text size").Press();
+            Assert.AreEqual(LabSettings.LargeTextScale, Shapes.TextScale, 1e-5f);
+            Assert.AreEqual(0.1f * LabSettings.LargeTextScale, probe.fontSize, 1e-5f, "existing labels rescale");
+            Assert.AreEqual("Large", Button("Settings Text size").Text);
+            Button("Settings Reduced motion").Press();
+            Assert.IsTrue(LabMotion.Reduced);
+            Button("Settings Posture").Press();
+            Button("Settings Reach").Press();
+            Assert.IsTrue(_kit.Seated);
+            Assert.IsTrue(_kit.ShortReach);
+            Button("Settings Hints").Press();
+            Assert.IsFalse(_lab.Settings.Hints);
+            Assert.AreEqual(1, PlayerPrefs.GetInt(LabSettings.ReducedMotionKey));
+
+            Button("Access Back").Press();
+            Button("Settings Back").Press();
+            yield return null;
+            _lab.NewLab();
+            yield return Frames(3);
+            _kit.TakeOut(ToolId.MatterMaker);
+            var cam = Camera.main.transform;
+            var flat = Vector3.ProjectOnPlane(_kit.Get(ToolId.MatterMaker).transform.position - cam.position, Vector3.up);
+            Assert.Less(flat.magnitude, 0.45f, "short reach brings tools closer");
+
+            Object.Destroy(probe.gameObject);
+            _lab.Settings.LargeText = false;
+            _lab.Settings.ReducedMotion = false;
+            Assert.AreEqual(1f, Shapes.TextScale, 1e-5f);
+            Assert.IsFalse(LabMotion.Reduced);
         }
 
         [UnityTest]

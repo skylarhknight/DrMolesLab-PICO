@@ -62,6 +62,7 @@ namespace DrMole.Presentation
                 Vector3.one * LabMetrics.AtomRadius(DrMole.Domain.Element.H) * 2f, ctx.Theme.ghostBond).transform;
             ctx.Guide.GuidanceStepChanged += cue.Show;
             if (ctx.Experiments != null) ctx.Experiments.Changed += cue.OnExperimentChanged;
+            if (ctx.Hints != null) ctx.Hints.Changed += cue.OnExperimentChanged;
             cue.Show(ctx.Guide.Step);
             return cue;
         }
@@ -71,6 +72,7 @@ namespace DrMole.Presentation
             if (_ctx == null) return;
             _ctx.Guide.GuidanceStepChanged -= Show;
             if (_ctx.Experiments != null) _ctx.Experiments.Changed -= OnExperimentChanged;
+            if (_ctx.Hints != null) _ctx.Hints.Changed -= OnExperimentChanged;
         }
 
         void Show(GuideStep step)
@@ -87,6 +89,8 @@ namespace DrMole.Presentation
         {
             var objective = Objective;
             if (objective != null) return _objectiveTargets.TryGetValue(objective.Kind, out var station) ? station : null;
+            var hint = SandboxHint;
+            if (hint != null) return SandboxHelp.Target(hint.Value);
             return _targets.TryGetValue(_step, out var name) ? name : null;
         }
 
@@ -96,7 +100,7 @@ namespace DrMole.Presentation
             var objective = Objective;
             _menuStep = objective != null
                 ? objective.Kind == ObjectiveKind.Compare || objective.Kind == ObjectiveKind.Save
-                : _step == GuideStep.Compare || _step == GuideStep.SaveDiscovery;
+                : _step == GuideStep.Compare || _step == GuideStep.SaveDiscovery || SandboxHint == HintSkill.Undo;
             var name = TargetName();
             _target = name != null ? FindOut(name) : null;
             if (_cabinet == null || !_cabinet.gameObject.activeInHierarchy) _cabinet = FindOut("Tile H");
@@ -130,17 +134,17 @@ namespace DrMole.Presentation
             {
                 _ring.gameObject.SetActive(false);
                 _marker.gameObject.SetActive(true);
-                _marker.position = palm + Vector3.up * (0.1f + 0.01f * Mathf.Sin(t * 3f));
+                _marker.position = palm + Vector3.up * (0.1f + 0.01f * LabMotion.Bob * Mathf.Sin(t * 3f));
                 Face(_marker);
             }
             else if (_target != null)
             {
                 _ring.gameObject.SetActive(true);
                 _marker.gameObject.SetActive(true);
-                float pulse = 1f + 0.12f * Mathf.Sin(t * 4f);
+                float pulse = 1f + 0.12f * LabMotion.Bob * Mathf.Sin(t * 4f);
                 _ring.SetPositionAndRotation(_target.position + Vector3.up * 0.003f, Quaternion.identity);
                 _ring.localScale = new Vector3(0.14f * pulse, 0.001f, 0.14f * pulse);
-                _marker.position = _target.position + Vector3.up * (0.17f + 0.01f * Mathf.Sin(t * 3f));
+                _marker.position = _target.position + Vector3.up * (0.17f + 0.01f * LabMotion.Bob * Mathf.Sin(t * 3f));
                 Face(_marker);
             }
             else if (_marker.gameObject.activeSelf)
@@ -158,7 +162,10 @@ namespace DrMole.Presentation
             }
         }
 
-        bool DemoTakeAtom => Objective == null && _step == GuideStep.TakeAtom;
+        // F09: in the sandbox the next interaction hint chooses the target; a demonstration plays for taking an atom.
+        HintSkill? SandboxHint => Objective == null && _step == GuideStep.Sandbox ? _ctx.Hints?.Next : null;
+
+        bool DemoTakeAtom => Objective == null && (_step == GuideStep.TakeAtom || SandboxHint == HintSkill.Take);
 
         static void Face(Transform marker)
         {

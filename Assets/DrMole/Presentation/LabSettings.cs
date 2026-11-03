@@ -4,8 +4,9 @@ using UnityEngine;
 namespace DrMole.Presentation
 {
     // Start screen Settings, remembered between launches (PlayerPrefs). Unreadable or unwritable prefs fall
-    // back to the defaults: workbench off, right-handed (menu on the left palm), intro for first-time users,
-    // name labels on, full volume.
+    // back to the defaults: workbench off, right-handed (menu on the left palm), New Lab opens the sandbox
+    // (the water tour is optional), hints on, name labels on, full volume, normal text, full motion, standing,
+    // normal reach.
     public sealed class LabSettings
     {
         public const string WorkbenchKey = "drmole.workbench";
@@ -13,7 +14,15 @@ namespace DrMole.Presentation
         public const string IntroKey = "drmole.intro";
         public const string VolumeKey = "drmole.volume";
         public const string NameLabelsKey = "drmole.namelabels";
+        public const string HintsKey = "drmole.hints";
+        public const string HintsDoneKey = "drmole.hintsdone";
+        public const string LargeTextKey = "drmole.largetext";
+        public const string ReducedMotionKey = "drmole.reducedmotion";
+        public const string SeatedKey = "drmole.seated";
+        public const string ShortReachKey = "drmole.shortreach";
         public const float VolumeStep = 0.1f;
+        // F15 large text multiplies every lab label's size.
+        public const float LargeTextScale = 1.3f;
 
         public event Action Changed;
 
@@ -38,11 +47,53 @@ namespace DrMole.Presentation
             set => SetInt(NameLabelsKey, value ? 1 : 0);
         }
 
-        // New Lab plays the guided intro; until chosen, only users who have not finished it get it.
-        public bool Intro(bool introCompleted)
+        // F09: New Lab plays the water tour only when chosen; otherwise it opens the sandbox with hints.
+        // introCompleted is kept for callers that record the tour; it no longer turns the tour on.
+        public bool Intro(bool introCompleted) => GetInt(IntroKey, 0) == 1;
+
+        // F09 in-sandbox hints for take, join, move, detach and undo.
+        public bool Hints
         {
-            int stored = GetInt(IntroKey, -1);
-            return stored < 0 ? !introCompleted : stored == 1;
+            get => GetInt(HintsKey, 1) == 1;
+            set => SetInt(HintsKey, value ? 1 : 0);
+        }
+
+        // Which hints the user has already done (SandboxHints.DoneMask), so they are not repeated next launch.
+        public int HintsDone
+        {
+            get => GetInt(HintsDoneKey, 0);
+            set => SetInt(HintsDoneKey, value);
+        }
+
+        // F15 access settings.
+        public bool LargeText
+        {
+            get => GetInt(LargeTextKey, 0) == 1;
+            set => SetInt(LargeTextKey, value ? 1 : 0);
+        }
+
+        public float TextScale => LargeText ? LargeTextScale : 1f;
+
+        // Shortens or removes cosmetic motion (settle easing, bobbing cues, chamber particle speed); chemistry and
+        // feedback are unchanged (EXPERIENCE <chemistry_feedback>).
+        public bool ReducedMotion
+        {
+            get => GetInt(ReducedMotionKey, 0) == 1;
+            set => SetInt(ReducedMotionKey, value ? 1 : 0);
+        }
+
+        // Seated: tools and screens appear lower and closer to the head's height.
+        public bool Seated
+        {
+            get => GetInt(SeatedKey, 0) == 1;
+            set => SetInt(SeatedKey, value ? 1 : 0);
+        }
+
+        // Short reach: tools appear closer.
+        public bool ShortReach
+        {
+            get => GetInt(ShortReachKey, 0) == 1;
+            set => SetInt(ShortReachKey, value ? 1 : 0);
         }
 
         public void SetIntro(bool on) => SetInt(IntroKey, on ? 1 : 0);
@@ -69,7 +120,12 @@ namespace DrMole.Presentation
         }
 
         // Settings with an engine-wide effect.
-        public void Apply() => AudioListener.volume = Volume;
+        public void Apply()
+        {
+            AudioListener.volume = Volume;
+            Shapes.TextScale = TextScale;
+            LabMotion.Reduced = ReducedMotion;
+        }
 
         static int GetInt(string key, int fallback)
         {

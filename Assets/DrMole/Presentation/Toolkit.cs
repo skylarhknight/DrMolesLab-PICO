@@ -135,6 +135,9 @@ namespace DrMole.Presentation
     {
         const float SpawnDistance = 0.45f;
         const float SpawnDrop = 0.3f;
+        // F15 seated and short-reach use: tools appear higher relative to the head and closer.
+        const float SeatedDrop = 0.2f;
+        public const float ShortReachScale = 0.75f;
 
         readonly LabContext _ctx;
         readonly Dictionary<ToolId, ToolBody> _tools = new Dictionary<ToolId, ToolBody>();
@@ -147,6 +150,8 @@ namespace DrMole.Presentation
         public BenchController Bench { get; set; }
         // Left-handed layout: default slots mirror across the frame's center line.
         public bool Mirrored { get; set; }
+        public bool Seated { get; set; }
+        public bool ShortReach { get; set; }
         public IReadOnlyList<ToolBody> All => _order;
 
         public event Action Changed;
@@ -293,7 +298,8 @@ namespace DrMole.Presentation
             if (forward.sqrMagnitude < 1e-4f) forward = Frame.forward;
             forward.Normalize();
             var right = Vector3.Cross(Vector3.up, forward);
-            var center = head.position + forward * SpawnDistance + Vector3.down * SpawnDrop;
+            var center = head.position + forward * (SpawnDistance * (ShortReach ? ShortReachScale : 1f))
+                         + Vector3.down * (Seated ? SeatedDrop : SpawnDrop);
             float radius = tool != null ? tool.Radius : 0.05f;
             for (int i = 0; i < 9; i++)
             {

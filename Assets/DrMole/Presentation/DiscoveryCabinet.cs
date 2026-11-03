@@ -12,10 +12,13 @@ namespace DrMole.Presentation
 {
     // F08: save the bench (models, samples, conditions, observation, sources) as a specimen card; pull a card
     // out of its slot to reopen it. A card appears only after the save succeeded; restoring offers to keep
-    // unsaved work first (EXPERIENCE <interaction_contract>).
+    // unsaved work first (EXPERIENCE <interaction_contract>). Six cards per page, newest first; Find filters
+    // with the poke keyboard; in Edit mode pulling a card offers Rename or Delete (with confirmation).
     public sealed class DiscoveryCabinet : MonoBehaviour
     {
         static readonly Vector2 CardSize = new Vector2(0.07f, 0.045f);
+        static readonly Vector2 ControlSize = new Vector2(0.03f, 0.022f);
+        public const int ShelfSize = 6;
 
         LabContext _ctx;
         MatterMaker _maker;
@@ -31,6 +34,16 @@ namespace DrMole.Presentation
         int _cleanRevision;
         bool _samplesChanged;
         bool _restoring;
+        int _page;
+        string _query = "";
+        bool _editMode;
+        PokeButton _previous;
+        PokeButton _next;
+        PokeButton _find;
+        PokeButton _edit;
+        TextMeshPro _pageLabel;
+        PokeKeyboard _keyboard;
+        List<DiscoveryRecord> _shown = new List<DiscoveryRecord>();
 
         public static DiscoveryCabinet Create(LabContext ctx, Transform parent, MatterMaker maker, ComparisonStand stand)
         {
@@ -43,7 +56,7 @@ namespace DrMole.Presentation
             var back = Shapes.Primitive(PrimitiveType.Cube, "Back", go.transform, new Vector3(0, 0.12f, 0.012f), new Vector3(0.18f, 0.24f, 0.01f), ctx.Theme.enamel, keepCollider: true);
             cabinet._tip = Tooltip.Add(back, () => "<b>Discovery Cabinet</b>\n" + cabinet._status);
             Shapes.Primitive(PrimitiveType.Cube, "Top Trim", go.transform, new Vector3(0, 0.243f, 0), new Vector3(0.19f, 0.008f, 0.03f), ctx.Theme.trim);
-            cabinet._slots = new Transform[DiscoveryService.Capacity];
+            cabinet._slots = new Transform[ShelfSize];
             for (int i = 0; i < cabinet._slots.Length; i++)
             {
                 var p = new Vector3(i % 2 == 0 ? -0.042f : 0.042f, 0.18f - (i / 2) * 0.055f, 0);
@@ -52,8 +65,11 @@ namespace DrMole.Presentation
                     new Vector3(CardSize.x + 0.006f, 0.003f, 0.012f), ctx.Theme.trim);
             }
             cabinet.BuildPrompt();
+            cabinet.BuildControls();
+            cabinet._keyboard = PokeKeyboard.Create(ctx, go.transform, new Vector3(0, 0.2f, -0.08f));
 
             ctx.Samples.SampleChanged += cabinet.OnSampleChanged;
+            ctx.Discoveries.EntriesChanged += cabinet.RebuildCards;
             cabinet.MarkClean();
             cabinet.RebuildCards();
             if (ctx.Discoveries.OpenProblem != null) cabinet.Say(ctx.Discoveries.OpenProblem);
@@ -62,7 +78,9 @@ namespace DrMole.Presentation
 
         void OnDestroy()
         {
-            if (_ctx != null) _ctx.Samples.SampleChanged -= OnSampleChanged;
+            if (_ctx == null) return;
+            _ctx.Samples.SampleChanged -= OnSampleChanged;
+            _ctx.Discoveries.EntriesChanged -= RebuildCards;
         }
 
         void OnSampleChanged(string id)
@@ -106,7 +124,7 @@ namespace DrMole.Presentation
             }
             if (_ctx.Discoveries.IsFull)
             {
-                ShowPrompt("The cabinet is full. Replace the oldest discovery?",
+                ShowPrompt($"The cabinet is full ({DiscoveryService.Capacity} discoveries). Replace the oldest, or delete some in Edit mode?",
                     ("Replace oldest", () => Save(replaceOldest: true, then: null)), ("Cancel", null));
                 return;
             }
@@ -202,6 +220,11 @@ namespace DrMole.Presentation
 
         void OnCardPulled(SpecimenCard card)
         {
+            if (_editMode)
+            {
+                EditCard(card.EntryId);
+                return;
+            }
             var load = _ctx.Discoveries.Load(card.EntryId);
             if (!load.Ok)
             {
@@ -325,13 +348,123 @@ namespace DrMole.Presentation
         {
             foreach (var card in _cards) if (card != null) Destroy(card.gameObject);
             _cards.Clear();
-            var entries = _ctx.Discoveries.Entries;
-            for (int i = 0; i < entries.Count && i < _slots.Length; i++)
+            _shown = _ctx.Discoveries.Search(_query);
+            _page = Mathf.Clamp(_page, 0, PageCount - 1);
+            for (int i = 0; i < ShelfSize && _page * ShelfSize + i < _shown.Count; i++)
             {
-                var card = SpecimenCard.Create(_ctx, _slots[i], entries[i], CardSize);
+                var card = SpecimenCard.Create(_ctx, _slots[i], _shown[_page * ShelfSize + i], CardSize);
                 card.Pulled += OnCardPulled;
                 _cards.Add(card);
             }
+            RefreshControls();
+        }
+
+        // ---------- Pages, find and edit ----------
+
+        public int Page => _page;
+        public int PageCount => Mathf.Max(1, (_shown.Count + ShelfSize - 1) / ShelfSize);
+        public string Query => _query;
+        public bool EditMode => _editMode;
+        public PokeKeyboard Keyboard => _keyboard;
+        public string PromptText => _prompt.activeSelf ? _promptText.text : "";
+        public List<string> VisibleEntryIds()
+        {
+            var ids = new List<string>();
+            foreach (var card in _cards) if (card != null) ids.Add(card.EntryId);
+            return ids;
+        }
+
+        void BuildControls()
+        {
+            const float y = 0.018f;
+            _previous = PokeButton.Create("Cabinet Previous", transform, new Vector3(-0.072f, y, -0.01f), ControlSize, "<", _ctx.Theme);
+            _previous.Pressed += PreviousPage;
+            _pageLabel = Shapes.Label("Page", transform, new Vector3(-0.042f, y, -0.002f), "", 0.06f, 0.03f);
+            _next = PokeButton.Create("Cabinet Next", transform, new Vector3(-0.012f, y, -0.01f), ControlSize, ">", _ctx.Theme);
+            _next.Pressed += NextPage;
+            _find = PokeButton.Create("Cabinet Find", transform, new Vector3(0.026f, y, -0.01f), new Vector2(0.034f, 0.022f), "Find", _ctx.Theme);
+            _find.Pressed += OnFind;
+            _edit = PokeButton.Create("Cabinet Edit", transform, new Vector3(0.068f, y, -0.01f), new Vector2(0.034f, 0.022f), "Edit", _ctx.Theme);
+            _edit.Pressed += ToggleEdit;
+        }
+
+        void RefreshControls()
+        {
+            if (_pageLabel == null) return;
+            _pageLabel.text = $"{_page + 1}/{PageCount}";
+            _previous.gameObject.SetActive(_page > 0);
+            _next.gameObject.SetActive(_page < PageCount - 1);
+            _find.Text = _query.Length > 0 ? "Clear" : "Find";
+            _edit.Text = _editMode ? "Done" : "Edit";
+        }
+
+        public void NextPage()
+        {
+            if (_page >= PageCount - 1) return;
+            _page++;
+            RebuildCards();
+        }
+
+        public void PreviousPage()
+        {
+            if (_page <= 0) return;
+            _page--;
+            RebuildCards();
+        }
+
+        void OnFind()
+        {
+            if (_query.Length > 0) { Find(""); return; }
+            _keyboard.Open("<b>Find discoveries</b>\n<size=75%>Part of a name, compound or observation.</size>", "", 24, Find);
+        }
+
+        // Filters the shelf; an empty query shows everything again.
+        public void Find(string query)
+        {
+            _query = (query ?? "").Trim();
+            _page = 0;
+            RebuildCards();
+            if (_query.Length == 0) Say("Showing all discoveries.");
+            else Say(_shown.Count == 0 ? $"No discoveries match \"{_query}\"." : $"{_shown.Count} discover{(_shown.Count == 1 ? "y matches" : "ies match")} \"{_query}\".");
+        }
+
+        void ToggleEdit()
+        {
+            _editMode = !_editMode;
+            RefreshControls();
+            Say(_editMode ? "Edit mode: pull a card out to rename or delete it. Press Done when finished." : "Pull a card out to reopen it.");
+        }
+
+        // Edit mode: one discovery's choices.
+        public void EditCard(string entryId)
+        {
+            DiscoveryRecord entry = null;
+            foreach (var e in _ctx.Discoveries.Entries) if (e.Id == entryId) entry = e;
+            if (entry == null) { Say("That discovery is no longer in the cabinet."); return; }
+            ShowPrompt($"<b>{entry.Title}</b>", ("Rename", () => Rename(entry)), ("Delete", () => ConfirmDelete(entry)), ("Cancel", null));
+        }
+
+        void Rename(DiscoveryRecord entry) =>
+            _keyboard.Open("<b>Rename discovery</b>", entry.Title, DiscoveryService.MaxTitleLength, title =>
+            {
+                var result = _ctx.Discoveries.Rename(entry.Id, title);
+                Say(result.Ok ? $"Renamed to {title.Trim()}." : result.Detail);
+            });
+
+        void ConfirmDelete(DiscoveryRecord entry) =>
+            ShowPrompt($"Delete \"{entry.Title}\"? This cannot be undone.", ("Delete", () =>
+            {
+                var result = _ctx.Discoveries.Delete(entry.Id);
+                Say(result.Ok ? $"Deleted {entry.Title}." : result.Detail);
+            }), ("Cancel", null));
+
+        // Tests and the controller path press prompt choices by label.
+        public bool ChoosePrompt(string label)
+        {
+            if (!_prompt.activeSelf) return false;
+            for (int i = 0; i < _promptButtons.Length; i++)
+                if (_promptButtons[i].gameObject.activeSelf && _promptButtons[i].Text == label) { Choose(i); return true; }
+            return false;
         }
 
         // ---------- Prompt ----------

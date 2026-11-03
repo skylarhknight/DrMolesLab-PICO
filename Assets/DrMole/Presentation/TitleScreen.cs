@@ -22,6 +22,12 @@ namespace DrMole.Presentation
         Func<string> _savedLab;
         GameObject _main;
         GameObject _settingsPage;
+        GameObject _accessPage;
+        PokeButton _textSize;
+        PokeButton _motion;
+        PokeButton _posture;
+        PokeButton _reach;
+        PokeButton _hints;
         GameObject _confirm;
         PokeButton _load;
         TextMeshPro _savedLabel;
@@ -50,6 +56,7 @@ namespace DrMole.Presentation
             Shapes.Primitive(PrimitiveType.Cube, "Top Trim", go.transform, new Vector3(0, Height / 2f, 0.006f), new Vector3(Width + 0.01f, 0.01f, 0.014f), ctx.Theme.trim);
             screen.BuildMain();
             screen.BuildSettings();
+            screen.BuildAccess();
             screen.BuildConfirm();
             settings.Changed += screen.Refresh;
             return screen;
@@ -78,7 +85,7 @@ namespace DrMole.Presentation
             _workbench.Pressed += () => _settings.Workbench = !_settings.Workbench;
             _hand = Row("Menu hand", "Palm that opens the lab menu", 0.052f);
             _hand.Pressed += () => _settings.LeftHanded = !_settings.LeftHanded;
-            _intro = Row("Guided intro", "Dr. Mole walks you through New Lab", 0.009f);
+            _intro = Row("Water tour", "New Lab starts with Dr. Mole's water tour", 0.009f);
             _intro.Pressed += () => _settings.SetIntro(!IntroOn);
             _names = Row("Name labels", "Names above molecules and atoms", -0.034f);
             _names.Pressed += () => _settings.NameLabels = !_settings.NameLabels;
@@ -91,19 +98,47 @@ namespace DrMole.Presentation
             var louder = PokeButton.Create("Settings Volume Up", _settingsPage.transform, new Vector3(0.19f, soundY, -0.01f), StepButton, "+", _ctx.Theme);
             louder.Pressed += () => _settings.Volume += LabSettings.VolumeStep;
 
-            var back = PokeButton.Create("Settings Back", _settingsPage.transform, new Vector3(0, -0.135f, -0.01f), MainButton, "Back", _ctx.Theme);
+            var back = PokeButton.Create("Settings Back", _settingsPage.transform, new Vector3(-0.1f, -0.135f, -0.01f), HalfButton, "Back", _ctx.Theme);
             back.Pressed += () => Show(_main);
+            var access = PokeButton.Create("Settings Access", _settingsPage.transform, new Vector3(0.1f, -0.135f, -0.01f), HalfButton, "Access", _ctx.Theme);
+            access.Pressed += () => Show(_accessPage);
         }
 
-        PokeButton Row(string name, string hint, float y)
+        // F15: comfort and access settings, plus F09 hints.
+        void BuildAccess()
         {
-            RowLabel(name, hint, y);
-            return PokeButton.Create("Settings " + name, _settingsPage.transform, new Vector3(0.13f, y, -0.01f), ValueButton, "", _ctx.Theme);
+            _accessPage = Shapes.Empty("Access", transform);
+            var page = _accessPage.transform;
+            Shapes.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Access and comfort</b>", 0.16f, Width - 0.04f);
+            _textSize = Row(page, "Text size", "Size of labels, cards and tips", 0.095f);
+            _textSize.Pressed += () => _settings.LargeText = !_settings.LargeText;
+            _motion = Row(page, "Reduced motion", "Less settling, bobbing and particle motion", 0.052f);
+            _motion.Pressed += () => _settings.ReducedMotion = !_settings.ReducedMotion;
+            _posture = Row(page, "Posture", "Seated places tools higher and closer to you", 0.009f);
+            _posture.Pressed += () => _settings.Seated = !_settings.Seated;
+            _reach = Row(page, "Reach", "Short reach brings new tools closer", -0.034f);
+            _reach.Pressed += () => _settings.ShortReach = !_settings.ShortReach;
+            _hints = Row(page, "Hints", "Dr. Mole's tips for taking, joining and moving", -0.077f);
+            _hints.Pressed += () => _settings.Hints = !_settings.Hints;
+            var back = PokeButton.Create("Access Back", page, new Vector3(0, -0.135f, -0.01f), MainButton, "Back", _ctx.Theme);
+            back.Pressed += () => Show(_settingsPage);
         }
 
-        void RowLabel(string name, string hint, float y)
+        static readonly Vector2 HalfButton = new Vector2(0.17f, 0.045f);
+
+        PokeButton Row(string name, string hint, float y) => Row(_settingsPage.transform, name, hint, y);
+
+        PokeButton Row(Transform page, string name, string hint, float y)
         {
-            var label = Shapes.Label(name, _settingsPage.transform, new Vector3(-0.09f, y, 0),
+            RowLabel(page, name, hint, y);
+            return PokeButton.Create("Settings " + name, page, new Vector3(0.13f, y, -0.01f), ValueButton, "", _ctx.Theme);
+        }
+
+        void RowLabel(string name, string hint, float y) => RowLabel(_settingsPage.transform, name, hint, y);
+
+        void RowLabel(Transform page, string name, string hint, float y)
+        {
+            var label = Shapes.Label(name, page, new Vector3(-0.09f, y, 0),
                 $"<b>{name}</b>\n<size=75%>{hint}</size>", 0.115f, 0.26f, TextAlignmentOptions.MidlineLeft);
             label.rectTransform.sizeDelta = new Vector2(0.26f, 0.05f);
         }
@@ -155,6 +190,7 @@ namespace DrMole.Presentation
         {
             _main.SetActive(page == _main);
             _settingsPage.SetActive(page == _settingsPage);
+            _accessPage.SetActive(page == _accessPage);
             _confirm.SetActive(page == _confirm);
             if (page != _main) SetMessage(null);
             Refresh();
@@ -172,6 +208,11 @@ namespace DrMole.Presentation
             _intro.Text = IntroOn ? "On" : "Off";
             _names.Text = _settings.NameLabels ? "On" : "Off";
             _volume.text = Mathf.RoundToInt(_settings.Volume * 100f) + "%";
+            _textSize.Text = _settings.LargeText ? "Large" : "Normal";
+            _motion.Text = _settings.ReducedMotion ? "On" : "Off";
+            _posture.Text = _settings.Seated ? "Seated" : "Standing";
+            _reach.Text = _settings.ShortReach ? "Short" : "Normal";
+            _hints.Text = _settings.Hints ? "On" : "Off";
         }
     }
 }

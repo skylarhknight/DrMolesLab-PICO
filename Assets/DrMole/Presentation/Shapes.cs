@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -6,6 +7,22 @@ namespace DrMole.Presentation
     // Factory helpers for procedurally built lab geometry.
     public static class Shapes
     {
+        // F15 large text: labels keep their authored size and are rescaled when the setting changes.
+        static float _textScale = 1f;
+        static readonly List<(TextMeshPro text, float size)> _labels = new List<(TextMeshPro, float)>();
+
+        public static float TextScale
+        {
+            get => _textScale;
+            set
+            {
+                if (Mathf.Approximately(_textScale, value)) return;
+                _textScale = value;
+                _labels.RemoveAll(l => l.text == null);
+                foreach (var (text, size) in _labels) text.fontSize = size * value;
+            }
+        }
+
         public static GameObject Primitive(PrimitiveType type, string name, Transform parent, Vector3 localPos,
             Vector3 localScale, Material material, bool keepCollider = false)
         {
@@ -34,7 +51,9 @@ namespace DrMole.Presentation
             var go = Empty(name, parent, localPos);
             var tmp = go.AddComponent<TextMeshPro>();
             tmp.text = text;
-            tmp.fontSize = fontSize;
+            tmp.fontSize = fontSize * _textScale;
+            if (_labels.Count > 512) _labels.RemoveAll(l => l.text == null);
+            _labels.Add((tmp, fontSize));
             tmp.alignment = align;
             tmp.color = Color.white;
             tmp.textWrappingMode = TextWrappingModes.Normal;

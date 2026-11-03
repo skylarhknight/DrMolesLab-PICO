@@ -156,7 +156,9 @@ namespace DrMole.Application
 
     public sealed class DiscoveryService
     {
-        public const int Capacity = 6;
+        // F08: a bounded collection; the cabinet shows six cards per page (a shelf layout, not the save limit).
+        public const int Capacity = 60;
+        public const int MaxTitleLength = 40;
 
         readonly IDiscoveryStore _store;
         readonly CompoundCatalog _catalog;
@@ -165,6 +167,8 @@ namespace DrMole.Application
         DiscoveryFile _file = new DiscoveryFile();
 
         public event Action<string> DiscoverySaved;
+        // Any change to the stored entries: save, rename or delete.
+        public event Action EntriesChanged;
 
         public IReadOnlyList<DiscoveryRecord> Entries => _file.Entries;
         public bool IsFull => _file.Entries.Count >= Capacity;
@@ -237,8 +241,64 @@ namespace DrMole.Application
 
             _file = next;
             DiscoverySaved?.Invoke(entry.Id);
+            EntriesChanged?.Invoke();
             return SaveResult.Success(entry.Id);
         }
+
+        // F08 rename: a trimmed, non-empty title of at most MaxTitleLength characters, written atomically.
+        public SaveResult Rename(string entryId, string title)
+        {
+            if (!CanSave) return SaveResult.Fail(ErrorCode.SaveFailed, ReadOnlyReason);
+            int index = _file.Entries.FindIndex(e => e.Id == entryId);
+            if (index < 0) return SaveResult.Fail(ErrorCode.NotFound, "That discovery is no longer in the cabinet.");
+            title = (title ?? "").Trim();
+            if (title.Length == 0) return SaveResult.Fail(ErrorCode.InvalidGraph, "A name needs at least one character.");
+            if (title.Length > MaxTitleLength)
+                return SaveResult.Fail(ErrorCode.InvalidGraph, $"Names can be at most {MaxTitleLength} characters.");
+            var next = Copy(_file);
+            var old = next.Entries[index];
+            next.Entries[index] = new DiscoveryRecord
+            {
+                Id = old.Id, CreatedUtc = old.CreatedUtc, Title = title, Observation = old.Observation,
+                Workspace = old.Workspace, Samples = old.Samples, SourceRefs = old.SourceRefs,
+            };
+            if (!_store.Write(next, out var detail)) return SaveResult.Fail(ErrorCode.SaveFailed, "Could not rename: " + detail);
+            _file = next;
+            EntriesChanged?.Invoke();
+            return SaveResult.Success(entryId);
+        }
+
+        // F08 delete; the cabinet confirms with the user first.
+        public SaveResult Delete(string entryId)
+        {
+            if (!CanSave) return SaveResult.Fail(ErrorCode.SaveFailed, ReadOnlyReason);
+            int index = _file.Entries.FindIndex(e => e.Id == entryId);
+            if (index < 0) return SaveResult.Fail(ErrorCode.NotFound, "That discovery is no longer in the cabinet.");
+            var next = Copy(_file);
+            next.Entries.RemoveAt(index);
+            if (!_store.Write(next, out var detail)) return SaveResult.Fail(ErrorCode.SaveFailed, "Could not delete: " + detail);
+            _file = next;
+            EntriesChanged?.Invoke();
+            return SaveResult.Success(entryId);
+        }
+
+        // F08 search: newest first; an empty query lists everything. Matches title, observation and compound ids.
+        public List<DiscoveryRecord> Search(string query)
+        {
+            query = (query ?? "").Trim();
+            var found = new List<DiscoveryRecord>();
+            for (int i = _file.Entries.Count - 1; i >= 0; i--)
+            {
+                var e = _file.Entries[i];
+                if (query.Length == 0 || Contains(e.Title, query) || Contains(e.Observation, query)
+                    || e.Samples.Exists(s => Contains(s.CompoundId, query)))
+                    found.Add(e);
+            }
+            return found;
+        }
+
+        static bool Contains(string text, string query) =>
+            text != null && text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
 
         public LoadResult Load(string entryId)
         {

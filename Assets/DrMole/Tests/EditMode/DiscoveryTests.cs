@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using DrMole.Application;
@@ -166,6 +167,35 @@ namespace DrMole.Tests
             Assert.AreEqual(DiscoveryService.Capacity, _service.Entries.Count);
             Assert.AreEqual(ErrorCode.NotFound, _service.Load(first).Error);
             Assert.AreNotEqual(first, replaced.EntryId);
+        }
+
+        [Test]
+        public void Collection_KeepsMoreThanAShelf_RenamesDeletesAndSearches()
+        {
+            var ids = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < 8; i++) ids.Add(_service.Save(WaterDiscovery()).EntryId);
+            Assert.AreEqual(8, _service.Entries.Count, "six is a shelf layout, not the save limit");
+            Assert.Greater(DiscoveryService.Capacity, 6);
+
+            Assert.IsTrue(_service.Rename(ids[2], "  Boiling water  ").Ok);
+            Assert.AreEqual("Boiling water", _service.Load(ids[2]).Entry.Title);
+            Assert.AreEqual(ErrorCode.InvalidGraph, _service.Rename(ids[2], "   ").Error);
+            Assert.AreEqual(ErrorCode.InvalidGraph, _service.Rename(ids[2], new string('a', DiscoveryService.MaxTitleLength + 1)).Error);
+            Assert.AreEqual(ErrorCode.NotFound, _service.Rename("nope", "x").Error);
+
+            var found = _service.Search("boiling");
+            Assert.AreEqual(1, found.Count);
+            Assert.AreEqual(ids[2], found[0].Id);
+            Assert.AreEqual(8, _service.Search("water").Count, "compound id and observation match too");
+            Assert.AreEqual(ids[7], _service.Search("").First().Id, "newest first");
+
+            int writes = _store.Writes;
+            Assert.IsTrue(_service.Delete(ids[0]).Ok);
+            Assert.AreEqual(writes + 1, _store.Writes);
+            Assert.AreEqual(7, _service.Entries.Count);
+            Assert.AreEqual(ErrorCode.NotFound, _service.Load(ids[0]).Error);
+            Assert.AreEqual(ErrorCode.NotFound, _service.Delete(ids[0]).Error);
+            Assert.AreEqual(7, _store.Written.Entries.Count, "the deletion was written");
         }
 
         [Test]

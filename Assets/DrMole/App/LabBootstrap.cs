@@ -36,6 +36,7 @@ namespace DrMole.App
             set => theme = value;
         }
 
+        SandboxHints _hints;
         LabContext _ctx;
         IPassthroughAdapter _passthrough;
         HandTrackingMonitor _tracking;
@@ -129,6 +130,9 @@ namespace DrMole.App
             _ctx.Discoveries = discoveries;
             _ctx.Reactions = new ReactionService(editor, content);
             _ctx.Experiments = new ExperimentRunner(editor, samples, content, discoveries, _ctx.Reactions);
+            _hints = new SandboxHints(editor, _settings.HintsDone) { Enabled = _settings.Hints };
+            _hints.Changed += () => { if (_settings.HintsDone != _hints.DoneMask) _settings.HintsDone = _hints.DoneMask; };
+            _ctx.Hints = _hints;
             _session = SessionDirectoryOverride != null
                 ? new FileLabSessionStore(SessionDirectoryOverride)
                 : FileLabSessionStore.Default();
@@ -289,7 +293,11 @@ namespace DrMole.App
         {
             _menu.LeftHanded = _settings.LeftHanded;
             _kit.Mirrored = _settings.LeftHanded;
+            _kit.Seated = _settings.Seated;
+            _kit.ShortReach = _settings.ShortReach;
             _ctx.Workspace.ShowNames = _settings.NameLabels;
+            _settings.Apply();
+            if (_hints != null) _hints.Enabled = _settings.Hints;
         }
 
         ToolBody Tool(GameObject root, ToolId id, string title, string blurb, Vector3 slot, Vector3 grip, float gripWidth,
@@ -394,8 +402,14 @@ namespace DrMole.App
                 _kit.Ensure(ToolId.DiscoveryCabinet);
                 discoveries.RequestSave();
             }, Ready);
-            menu.Add("Skip intro", guide.Skip, () => Ready() && guide.Step != GuideStep.Sandbox);
-            menu.Add("Replay intro", guide.Replay, () => guide.Step == GuideStep.Sandbox);
+            menu.Add("Skip tour", guide.Skip, () => Ready() && guide.Step != GuideStep.Sandbox);
+            menu.Add("Water tour", guide.Replay, () => guide.Step == GuideStep.Sandbox);
+            menu.Add("Hide hints", () => _settings.Hints = false, () => Ready() && _hints.Enabled && _hints.Next != null);
+            menu.Add("Show hints", () =>
+            {
+                if (_hints.AllDone) _hints.Reset();
+                _settings.Hints = true;
+            }, () => Ready() && (!_hints.Enabled || _hints.AllDone));
             menu.Add("Move bench", _bench.RequestMove, () => _bench.IsOn && _bench.CanMove);
             menu.Add("Swap hands", () => _settings.LeftHanded = !_settings.LeftHanded, Ready);
             menu.Add("Main menu", ReturnToTitle, Ready);
@@ -434,6 +448,8 @@ namespace DrMole.App
             BeginLab();
             _kit.Ensure(ToolId.Guide);
             _ctx.Guide.Begin(_settings.Intro(_ctx.Discoveries.IntroCompleted));
+            // F09: the sandbox opens directly; with the first hint pending, the periodic table is ready to take from.
+            if (_ctx.Guide.Step == GuideStep.Sandbox && _hints.Next == HintSkill.Take) _kit.Ensure(ToolId.PeriodicTable);
             Debug.Log($"[DrMole] New lab. step={_ctx.Guide.Step} workbench={_bench.IsOn}");
         }
 

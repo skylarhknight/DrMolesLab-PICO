@@ -4,6 +4,8 @@
 PICO-first with a separate Meta Quest target. The custom CLI and existing stack are
 preserved; no engine/SDK versions are pinned by this document. Prefer a shared OpenXR
 path where compatible, but verify capabilities on each exact headset/runtime.
+The generative chemistry model is shared plain C# (CHEMISTRY); no platform chemistry fork,
+network service or new simulation dependency is selected. Validate its performance on each target.
 </summary>
 
 <selection_policy>

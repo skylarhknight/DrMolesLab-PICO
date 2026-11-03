@@ -1,9 +1,16 @@
 # Status and decisions
 
 <summary>
-Revised 2026-10-24. Confirmed: complete polished XR application, custom CLI, PICO primary,
-Meta Quest delivery path, and Meta VR Start competition entry. FEATURES F01-F18 now define
-the product; the water loop and competition build are milestones, not scope ceilings.
+Revised 2026-10-30. Confirmed: complete polished XR application due 2026-11-15, custom CLI,
+PICO primary and Meta Quest delivery path. FEATURES F01-F18 define the product; there are no
+partial-build checkpoints. The app centers on the molecule sandbox; F10 lessons are deferred to a
+later version. ROADMAP lists the features being built; the water tour becomes optional help.
+New direction: a shared chemistry model generates sandbox geometry/interaction assistance;
+the catalog identifies, supplies verified facts and validates. CHEMISTRY G1 and G2 are
+IN_PROGRESS (shared tests only); live settling now uses the catalog-independent solver. G3 is
+IN_PROGRESS (double-bond planarity, small rings, ring editing on the cradle, specified stereo); G4 is NOT_STARTED. Interaction onboarding
+replaces the required water tour in the target design. The 11-04 core deadline is at risk until
+coverage and solver timing are measured. This documentation revision is not implementation evidence.
 Existing Unity code implements the introductory loop, comparison, discoveries and guidance,
 with 2026-10-24 UI changes and prior build/emulator evidence recorded below. No headset
 verification is recorded. Expanded content, VR and release polish remain delivery work.
@@ -14,12 +21,11 @@ Dr. Mole's Miraculous Laboratory is a playful, educational XR chemistry sandbox 
 intuitive hands, element inspection, and molecular construction/separation. Use the team's
 custom CLI workflow. Deliver the full FEATURES scope on PICO first with a separately validated
 Quest release path. Preserve scientific accuracy, accessibility, target isolation and honest evidence.
-The team previously preferred avoiding Gaming; no category has been selected.
 </confirmed>
 
 <baseline>
-Confirmed product direction (2026-10-24): complete MR and immersive VR chemistry laboratory,
-full guided/free-exploration journey, expanded verified content, polished character/art/audio,
+Confirmed product direction (2026-10-24; interaction priority revised 2026-10-30): complete MR
+and immersive VR molecule sandbox, optional guidance, expanded verified content, polished character/art/audio,
 accessible hands/controller interaction, persistent discoveries/progress and reliable releases.
 Offline use of the core lab remains a capability, not a breadth limit. Former water-only,
 three-compound, six-save and blanket deferred/excluded scope restrictions are superseded.
@@ -38,8 +44,9 @@ States below summarize existing records, not a fresh code/build/device verificat
 | --- | --- | --- | --- |
 | S0-S2 foundation | Existing placement, construction, water, chamber and lens | T0-T3/T6/T7/T9 | IN_PROGRESS: prior unit/build/emulator evidence; all headset gates NOT_RUN |
 | S3 comparison/collection/guidance | Existing F07-F09 plus 2026-10-24 palm menu/tooltips/table | T4/T5/T6/T9 | IN_PROGRESS: latest recorded EditMode 82/82 and PICO release emulator run; Quest regression after UI changes NOT_RUN |
-| R1 full journey and interaction | F01/F03/F08-F10/F12/F15/F16; home/library/resume/settings, collection paging, accessible hands/controllers | T2/T5/T6/T8/T11/T12 | IN_PROGRESS: F10 library first slice 2026-10-27 (EditMode/PlayMode/builds; device NOT_RUN); other new requirements NOT_STARTED |
-| R2 chemistry and experiments | Complete FEATURES content families; F02-F07/F10/F11; versioned rules, catalog, pressure, overlays, chirality, reactions | T1/T3/T4/T10/T12 | IN_PROGRESS: F11 authored reactions first slice 2026-10-28 (EditMode/PlayMode/signed builds; device NOT_RUN); pressure, overlays, chirality NOT_STARTED |
+| R1 full journey and interaction | F01/F03/F08/F09/F12/F15/F16; home/resume/settings, collection paging, accessible hands/controllers | T2/T5/T6/T8/T11/T12 | IN_PROGRESS: F10 library first slice 2026-10-27 (EditMode/PlayMode/builds; device NOT_RUN); other new requirements NOT_STARTED |
+| R2 chemistry and experiments | Complete FEATURES content families; F02-F07/F11; versioned rules, catalog, pressure, overlays, chirality, reactions | T1/T3/T4/T10/T12 | IN_PROGRESS: F11 authored reactions first slice 2026-10-28 (EditMode/PlayMode/signed builds; device NOT_RUN); F02 element panel with animated Bohr model 2026-10-28 (EditMode 186/186, PlayMode 24/24; builds and device NOT_RUN); pressure, overlays, chirality NOT_STARTED |
+| G1-G4 generative chemistry | CHEM11 / CHEMISTRY: local-state analysis, general geometry, charge/ionic migration, stereo/overlays and interaction integration | T1/T2/T5/T7/T9/T10/T12/T14 | G1 IN_PROGRESS 2026-10-30: explicit charge/ionic identity, local-state table and analysis, validation, save/content migration implemented; EditMode 217/217, PlayMode 24/24; builds/device NOT_RUN. G2 IN_PROGRESS 2026-10-30: `Domain/Geometry.cs` solver replaces catalog-conformer settling; parameters load from content, edits re-solve only the changed model, joins land on a free local site; EditMode 238/238, PlayMode 26/26; headset timing NOT_RUN. G3 IN_PROGRESS 2026-10-31: double-bond planarity, small-ring angles, cradle ring closure/bond removal, stored and solver-held stereo, stereo-aware recognition, cis/trans-but-2-ene; EditMode 254/254, PlayMode 28/28; G4 NOT_STARTED. |
 | R3 modes and spatial integration | MR/VR, scene transitions, supported occlusion/anchors and fallbacks; F01/F17 | T0/T2/T6/T9/T14 | NOT_STARTED for new VR/anchor/occlusion requirements; PICO placement already implemented, device-unverified |
 | R4 presentation and polish | Finished lab/Dr. Mole assets, animation, lighting, audio, captions, accessibility; F09/F13-F15 | T6/T7/T8/T11/T14 | IN_PROGRESS in existing UI work; full polish acceptance NOT_RUN |
 | R5 release qualification | Full catalog/journey, migration, performance, comfort, signed updates, distribution/support; F18 | All applicable T0-T14, separately by target/device | NOT_STARTED; signing, device validation and release-route blockers remain |
@@ -49,30 +56,24 @@ reserve R5 for final qualification, not first device or accessibility testing.
 </delivery_order>
 
 <roadmap>
-The full release is governed by FEATURES `<definition_of_done>` and T0-T14. No date is assigned
-for full completion until remaining content, implementation and device work are estimated.
-Do not delete requirements to meet the competition date or label its checkpoint as the full app.
-
-| Milestone | Scope | Exit gate / schedule |
-| --- | --- | --- |
-| Existing foundation (historical M0-M2) | Water loop, comparison, cabinet and guidance; preserve recorded implementation/evidence | Close remaining device gates and the latest Quest regression; see S0-S3 above |
-| Competition checkpoint (historical M3) | Demonstrate the implemented lab journey, including F07-F09, with polished hands interaction on judging hardware | Existing target freeze 2026-11-16 and submission 2026-11-18; reverify external rules before release. This checkpoint does not waive full-product requirements. |
-| Complete feature/content implementation | R1-R4, all F01-F18 and content-family coverage, contract/save migrations | Each feature has verified content and passing relevant tests; no missing implementation relabeled as optional hardware capability |
-| Polished release candidate | Entire journey on PICO and Quest, both modes/input paths, finished assets, accessibility and recovery | T0-T14; no open release-blocking defects; named device/performance evidence |
-| Full release | Signed install/update packages, support/privacy/credits and distribution metadata | R5 gates pass; publication through the chosen target routes with required account access |
-
-Next implementation work: inventory F01-F18 against current code/assets, select exact expanded
-catalog entries and their rule/profile dependencies, then complete the R1 journey and shared
-contracts while scheduling headset checks early. Continue through the requested product outcome;
-an inventory, a prototype or one passing increment does not complete a full-app request.
+Target: complete, polished app (F01-F18 excluding deferred F10, CHEM11, every content family, T0-T14 per target) released
+2026-11-15. Do not label any partial build as the product. [ROADMAP](ROADMAP.md) lists the
+features being built and their due dates.
 
 Current blockers and external steps:
 
+- Chemistry critical path: G1 must inventory all shipped local environments and migration
+  cases; G2 must prove catalog-independent geometry and bounded cost. Both are IN_PROGRESS:
+  shared EditMode/PlayMode evidence only; headset solver timing NOT_RUN.
+  The 11-04 core and 11-15 release remain targets, not feasibility claims; record any schedule
+  change explicitly rather than adding per-compound geometry exceptions to meet a date.
+
 - Quest hardware: team has a Quest for later testing (2026-10-20); confirm exact model/OS
-  and arrange the first full-loop device run. Competition judging hardware was recorded as Quest 3/3S.
+  and arrange the first full-loop device run (ROADMAP 11-03).
 - PICO: local iteration on emulator; device gates run by an external tester with hardware.
   Their results count as device evidence only with headset model/OS, build hash and logs recorded.
-- Meta developer account/app for the `Competition` release channel.
+- Distribution routes for PICO and Quest (store, private channel or sideload) and the accounts
+  they need; owner: user. Required by 2026-11-14.
 - PICO SDK crash (emulator-observed, development builds only): `PXR_Loader` log-level-change
   handler calls `PLog.d` -> `Time.frameCount` off the Unity main thread -> SIGABRT. Triggered when
   the system raises the Unity log level (pre-display diagnostic, bug reports). Release builds skip
@@ -81,17 +82,17 @@ Current blockers and external steps:
   `#main`; report upstream or pin a fixed revision. External tester should run release builds.
 - PICO emulator: app's VST state never reaches active, so passthrough runs cannot be inspected
   there. Interaction (T2) on the emulator is untested.
-- Release keystores for competition/full release (dev builds use debug signing). Owner: user; created outside the repo
+- Release keystores for the 2026-11-15 release (dev builds use debug signing). Owner: user; created outside the repo
   (BUILD_AND_TEST Package/release row). Quest uploads must keep the same key for every version.
-- Competition items needing the user: Quest 3/3S device runs (T0/T2/T6/T7), Meta developer app +
-  `Competition` channel upload and access link, <3 min public video, description/track/division.
 </roadmap>
 
 <open_decisions>
 
 | ID | Decision | Resolution needed |
 | --- | --- | --- |
-| D01 | Competition participation, category, division | PARTIAL: entering (2026-10-20). Category/division, eligibility and Meta developer app still to confirm. |
+| D06 | Distribution route per target | OPEN: choose PICO and Quest release routes and accounts by 2026-11-14. |
+| D08 | Visibility of the retained F10 library in the release | OPEN: keep the palm-menu Experiments entry, or hide it until lessons return in a later version. |
+| D07 | Dr. Mole character art and voice source | OPEN: commissioned, licensed or generated; needed by 2026-11-02 (ROADMAP `<needs_from_user>`). |
 | D02 | Existing CLI, stack, target identities and pins | Stack/commands recorded in BUILD_AND_TEST and INTEGRATIONS; dependency reproducibility and target configuration still need release qualification. |
 | D03 | Chemistry content approval | RESOLVED 2026-10-20: verify against reliable sources (CONTRACTS `<content_verification>`), no human reviewer. Draft allowed in dev builds; release builds require Verified. |
 | D04 | Interaction tuning | Test join/detach thresholds and tracking recovery on each target; do not assume shared thresholds. |
@@ -105,7 +106,8 @@ assigning implementation state. Record verification by target/device; one headse
 verify the other. Inapplicable optional capabilities are N/A with a reason, not passes.
 Append material decisions as `date | ID | decision | evidence/reason`.
 Historical entries retain what was true then. The 2026-10-24 FULL_SCOPE decision supersedes
-earlier scope restrictions and milestone ceilings; earlier test results remain historical evidence.
+earlier scope restrictions and milestone ceilings; the 2026-10-30 ROADMAP decision sets the
+2026-11-15 release date. Earlier test results remain historical evidence.
 
 2026-10-20 | PLATFORM | Custom CLI; PICO primary; Quest build support; engine unspecified |
 Explicit user direction. Earlier Unity/Meta-only defaults are superseded, not migrated code.
@@ -131,19 +133,13 @@ Unity exposes no public API to create build profiles, and `unity build --create-
 2026-10-20 | QUEST | Supersedes entry above: empty `PICO`/`Quest` build profiles exist in `Assets/Settings/Build Profiles/`; `ProjectBuilder.BuildQuest` swaps loader and app ID (`com.drmoleslab.quest`) |
 Commits 87c44cc, 0b4d15b. Compiles; never run. Quest OpenXR features (Meta Quest, hands, passthrough) still unconfigured.
 
-2026-10-20 | D01 | Entering Meta VR Start Developer Competition |
-User answer. Quest 3/3S hands-only build via `Competition` channel due 2026-11-18 12:00 PST; BUILD_AND_TEST `<meta_competition_only>` now applies.
-
-2026-10-20 | SLICE | First vertical slice = S0 close-out + S1 + S2 (water loop); freeze 2026-11-16 |
-User answer. Milestones M0-M3 in `<roadmap>`.
-
 2026-10-20 | D05 | Quest available to team for later testing; PICO device testing delegated to an external tester with hardware; local PICO work on emulator |
 User answer. Exact Quest model and PICO tester's headset/OS still to record.
 
 2026-10-20 | D03 | Human chemistry review replaced by verification against reliable sources; Draft content allowed in dev builds, release builds require Verified |
-User direction. Procedure in CONTRACTS `<content_verification>`; release check to be added to `ProjectBuilder` with the content loader (M1).
+User direction. Procedure in CONTRACTS `<content_verification>`; release check to be added to `ProjectBuilder` with the content loader.
 
-2026-10-20 | M0-M2 | IMPLEMENTED, device-unverified: domain/application/interaction/content + Unity presentation for the water loop |
+2026-10-20 | WATER LOOP | IMPLEMENTED, device-unverified: domain/application/interaction/content + Unity presentation for the water loop |
 `Assets/DrMole/` (Domain, Application, Interaction, Content, Presentation, Platform/{Common,Pico,Quest}, App, Editor, Tests). EditMode 47/47 passed via `unity test`. Water content Verified against S14/S15/S16/S17/S18; release builds fail on Draft content (`ContentReleaseCheck`).
 
 2026-10-20 | T9 | Both dev APKs build; per-target isolation enforced |
@@ -155,7 +151,7 @@ Unused in this slice; spatial blocks forced a SPATIAL_DATA prompt and drew broke
 2026-10-20 | PICO emulator | Installs and launches; lab builds; opaque diagnostic build renders the lab; passthrough runs abort after ~8 s (PICO SDK bug above). T0 NOT_RUN |
 Emulator PICO Swan image, Android 36. Not device verification.
 
-2026-10-20 | M3 | Local hardening done; device, signing and submission steps remain with the user |
+2026-10-20 | HARDENING | Local hardening done; device and signing steps remain with the user |
 Quest target SDK pinned to 34 (Meta rule: immersive 32-34, Android 14 since 2026-03-01). `ManifestPermissionStrip` removes Unity-added RECORD_AUDIO/MODIFY_AUDIO_SETTINGS/BLUETOOTH (both targets) and INTERNET (release). Perf: no boxed enumerator in `MolecularGraph.Degree` hot path; molecule visibility toggled on change only. Handedness: "Swap sides" mirrors stations; docked Why Lens now follows the bench. Release-config APKs build for both targets (debug keystore); EditMode 47/47. Evidence: `artifacts/{pico,quest}/verification.md`.
 
 2026-10-20 | PICO emulator | Release build survives the log-level event that aborts dev builds; alive at 35 s |
@@ -163,9 +159,6 @@ Same pre_display trigger; `PLog.d` ran on the Android UI thread without Unity's 
 
 2026-10-21 | F01 | IMPLEMENTED, device-unverified: table placement on PICO + digital bench override |
 `SurfacePicker`/`ISurfaceSource` (Application), `PicoSurfaceSource` (PXR plane detection, `QuestSurfaceSource` reports Unavailable), `BenchPlacement` chooser, bench modes Scanning/OnTable/Digital (digital bench gets legs). Plane detection re-enabled through `PXR_ProjectSetting.planeDetection`, not the MCP plane block (no visualizer); PICO builds now request SPATIAL_DATA once; denial falls back to the digital bench without re-prompting. EditMode 56/56 in Editor. Hardening: stop during the permission prompt stops the provider once started; passthrough loss pauses the search and hides "Use this table", resuming when it returns; PICO `RecenterSuccess` (raised off the main thread, only counted) bumps `SpaceRevision`, which cancels spatial previews, clears the SDK's cached plane poses and rescans (table) or re-places (digital). Plane poses are tracking-space (SDK queries with base space 0) and mapped through the camera parent; restarting detection does not re-prompt (SDK checks the grant first). Editor menu `DrMole > Simulate Surface` (Off/Table/No Table/Permission Denied, plus table removal and recenter in play mode) exercised every path in play mode. Device run (T6) and T9 manifest check pending.
-
-2026-10-22 | SLICE | S3 joins the competition slice (user) |
-The judged build includes F07-F09. Freeze is still 2026-11-16. Ethanol and dimethyl ether content must be Verified for release builds.
 
 2026-10-22 | S3 | IMPLEMENTED, device-unverified: comparison, Discovery Cabinet, full guidance |
 F07: ethanol and dimethyl ether compounds and `reference-phase` profiles, Verified against S11/S12 (NIST Tboil 351.5 ± 0.2 K and 248.3 K; ethanol Tfus 159 K). Conformers: ethanol uses the S19 Cartesians; dimethyl ether is rebuilt from S20 r_s internal coordinates, because the page's Cartesian block is approximate (redundant H-C-H angle 109.84° vs listed 109.21°). `ComparisonStand` holds two independent reference samples; reference samples reject temperature changes. The Matter Maker and chamber now track only their own sample, and the Matter Maker sends comparison structures to the stand. F08: `DiscoveryService`, `GraphCommand.Restore`, `FileDiscoveryStore`, and `DiscoveryCabinet` with grabbable specimen cards and the save-unsaved-work prompt. F09: Compare/SaveDiscovery steps, `GuideCue` (ring plus "Here" marker, ghost-atom demonstration), intro skip for returning users, and Replay that no longer asks to re-place the bench. Evidence: EditMode 79/79 (CLI and Editor). Editor play mode (no XR runtime) confirmed: load and make both samples (vials show liquid/gas), save, then reset and pull the card to get the prompt, then restore both models and samples; the card persists across play sessions; the intro flag skips to Sandbox; a corrupt file is set aside with a status message; the Matter Maker redirect works. Layout checked in renders and adjusted. Builds 2026-10-22 (commit 5ad105b): PICO dev, Quest dev and Quest release all succeed; the Quest release passes `ContentReleaseCheck`, so all shipped content is Verified. Manifests gained no permissions from S3. Quest release has HAND_TRACKING only. The Quest dev APK lists FOREGROUND_SERVICE and FOREGROUND_SERVICE_MEDIA_PROJECTION, which the 2026-10-20 dev record did not list: the source is unidentified, and they are absent from the release build. Pending: Android `File.Replace` behaviour, comfort tuning of model positions and card pull on device.
@@ -179,8 +172,7 @@ content-family matrix now require the complete journey, broader verified chemist
 overlays, chirality, authored reactions, MR/VR, collection/progress, finished art/audio,
 accessibility and release reliability. Six cabinet slots and H/C/O-only rules are current
 implementation facts, not permanent product limits. README/AGENTS and the canonical experience,
-architecture, contracts, integrations and build gates are aligned. Competition dates remain
-checkpoint targets, not a reduction of release scope. This change edits documentation only;
+architecture, contracts, integrations and build gates are aligned. This change edits documentation only;
 no new runtime features, chemistry verification, builds or device passes are claimed.
 
 2026-10-25 | F02/F03 | IMPLEMENTED, device-unverified: covalent nonmetals buildable (user request) |
@@ -313,6 +305,184 @@ combustion): board above model height, buttons unobstructed, text legible; three
 Passed: EditMode 172/172 (`artifacts/tests/f11-editmode.xml`), PlayMode 23/23 (`artifacts/tests/f11-playmode.xml`;
 new ReactionStation_LoadReactAndUndo), signed PICO and Quest release builds (`artifacts/{pico,quest}/f11/verification.md`).
 Not run: headset reach/readability of the station, poke accuracy of ‹ › buttons.
+
+2026-10-28 | Static-atlas glyph fixes | IMPLEMENTED (user request "fix all issues") |
+Ion-charge labels now use an ASCII minus (Cl<sup>-</sup>), matching content text; the bond-order-gases explanation
+no longer uses ≡. New EditMode `GlyphCoverageTests` fails when content (excluding verifiedBy notes) or
+Application/Presentation/App source uses a glyph missing from the LiberationSans SDF static atlas. Experiment
+library at 10 lessons is 5 rows, 0.47 m tall at 0.42 m: about +18° to -39° from eye level, inside the Quest 3
+field of view by calculation; not checked on device. Crash dumps `mono_crash.*.json` untracked and gitignored.
+Passed: EditMode 173/173 (`artifacts/tests/glyph-editmode.xml`), PlayMode 23/23 (`artifacts/tests/glyph-playmode.xml`).
+Not run: device check of the labels; no rebuild of the signed APKs.
+
+2026-10-30 | ROADMAP | Complete polished app due 2026-11-15 (user) |
+User: "we need the FULL COMPLETE APP by 11-15." Earlier milestone plan replaced by docs/ROADMAP.md.
+Documentation only; no runtime, build or device changes.
+
+2026-10-30 | SCOPE | Sandbox-first; F10 lessons deferred to a later version (user) |
+User: "focused around the actual molecule sandbox and interaction and not on the lessons. The lessons
+are maybe something for later versions." FEATURES content families now require sandbox explorability,
+not investigations; F12 drops lesson progress; T8/T10/T12 revised. Implemented F10 code is retained
+untouched (visibility is D08). ROADMAP rewritten around the features being built. Documentation only.
+
+2026-10-30 | CHEM11 / INTERACTION SANDBOX | APPROVED DIRECTION; implementation NOT_STARTED |
+User requested chemistry-generated behavior, with the catalog for identification, verified facts
+and validation, plus an interaction-first sandbox and senior engineering review. New CHEMISTRY.md
+specifies local states/electron bookkeeping, approximate geometry, torsion/rings/stereo, ionic
+charge migration, bounded C# relaxation, coverage/failure policy and G1-G4. Source C01-C08 checked.
+FEATURES, EXPERIENCE, ARCHITECTURE, CONTRACTS, ROADMAP and BUILD_AND_TEST aligned; README/AGENTS
+route future work to this design. Required onboarding is now skippable interaction help inside
+the sandbox; sample/conditions/reaction tools remain supporting release features. F10 stays deferred.
+Review outcome: proceed with one shared qualitative model, explicit fidelity and measured budgets;
+do not add a general rule engine, molecule-specific solver branches or reactive-MD dependency.
+G1/G2 put the 11-04 core target at risk until coverage and timing are measured; 11-15 remains the
+release target. Existing code still uses fixed connection ceilings and catalog-conformer settling.
+Documentation only: runtime tests, builds and PICO/Quest device checks NOT_RUN (no runtime change).
+CLI inspection: `unity --help`. Passed: `git diff --check`; Python checks across 11 Markdown
+files for local links, section tags, code fences and table columns; XML parsing with 105 unique
+source IDs and resolved C01-C08 references. No runtime implementation or device result claimed.
+
+2026-10-30 | CHEM11 G1 | IMPLEMENTED (shared tests only): identity, local-state analysis, validation, migration |
+Inventory: 21 elements; neutral covalent states keep the CHEM01/06 budgets; pre-G1 ionic links were
+metal-nonmetal bonds whose order was the charge transferred, with charge derived from links (lost on
+separation). New `Domain/Chemistry.cs`: `LocalStates` (38 rows, rule version 1: neutral states, CHEM08 ions,
+N+ ammonium-type, O- hydroxide-type; nonbonding electrons = valence - charge - bond-order sum, C02),
+`ChemistryRules` (join kind, charge edits; shared by `GraphEditor` and the join preview) and
+`ChemistryAnalysis` (completeness, VSEPR class, lone pairs only for complete states, Supported/Approximate/
+Unsupported with reasons; heavier centers, provisional partial sites and ionic layouts are Approximate).
+`Atom.Charge`, `BondKind`, `GraphCommand.SetCharge` (undoable), `AddAtom(element, charge)`. Joins never
+transfer electrons: Na + Cl now needs Na+ and Cl- (metal tiles dispense cations; the element panel's
+"Take as" buttons choose other states). Recognition compares charge and bond kind. Saves: discovery v4,
+session v3, content schema 2; older files migrate once (`LegacyIonic`). No catalog lookup in analysis.
+Passed (CLI, project closed): `unity test . --mode EditMode --filter DrMole --output artifacts/tests/g1-editmode.xml --timeout 400 --json`
+217/217 (39 G1/ionic cases); same with `--mode PlayMode --output artifacts/tests/g1-playmode.xml --timeout 600`
+24/24 (includes the panel state selection and NaCl). First EditMode run 216/217: an F10 test hard-coded
+schema 3; fixed to the constant. Not run: PICO/Quest builds, emulator, device. Not done: no UI to change an
+existing atom's charge (G4 inspector), no stereo storage (G3), no geometry from analysis (G2), no render
+check of the panel buttons. Behavior change: legacy partial assemblies (e.g. Mg+ with one Cl-) keep their
+old charge and show as Unsupported until edited; MgO's Mg2+ can now take a second anion (net charge shown).
+
+2026-10-30 | CHEM11 G2 | IMPLEMENTED (shared tests only): catalog-independent geometry and settling |
+New `Domain/Geometry.cs`: `GeometryParameters` v1 (bond length = sum of Pyykko covalent radii by bond order,
+C09; ideal VSEPR domain angles 180/120/109.47, C01; steric domains = neighbors + open units + lone pairs of the
+completed state, so partial sites get a provisional shape without assigned lone pairs; ionic associations use
+the CHEM08 illustration spacing 1.6 and no covalent terms) and `GeometrySolver`: normalized bond, angle
+(squared cosine; 1+cos for linear centers), and overlap terms (1-4 and beyond repel inside 1.5x radius sum),
+L-BFGS with Armijo backtracking, 0.1 A step clamp, deterministic seeding for coincident/collinear/planar
+saddles, resumable Start/Step/Read, anchor or centroid preserved. Weights and spacing are tuning, not
+measured constants. `WorkspacePresenter.Settle` (catalog conformer) is removed: every multi-atom model starts
+a solver on sync (docked models keep the cradle anchor) and `RelaxModels` spends 40,000 term evaluations
+per frame across models, publishing coherent iterates to `AtomView.SettleTarget`. Recognition now only names.
+Passed (CLI, project closed): `unity test . --mode EditMode --filter DrMole --output artifacts/tests/g2-editmode.xml --timeout 400 --json`
+230/230 (13 new `GeometrySolverTests`: water/NH3/CH4/CO2/HCN/ethene/BF3 classes from degenerate starts, partial
+CH2, unnamed CH3-NH-O-CH2-CN with no catalog, ionic layouts, unsupported Mg+ stays finite, determinism,
+sliced = one-shot, anchor/centroid, finite-difference gradient, budget); same with `--mode PlayMode
+--output artifacts/tests/g2-playmode.xml --timeout 600` 25/25 (new: live water bends to 109.5 +/- 1 degrees with
+O-H 0.95 A, not the catalog's measured 104.5). Editor timings (Apple silicon, from test log): 62-atom alkane from
+random start 277 iterations, 11.0 ms; 128 atoms in four models 13.1 ms total; warm re-solve under 5 iterations.
+Not run: PICO/Quest builds, emulator, device timing (p95 per frame unmeasured). Not done: parameters are a
+code table, not yet loaded via `ContentLoader`; no torsion/planarity terms, so double-bond ends can twist and
+rings have no special handling (G3); every component is re-solved (warm) after any sync rather than only the
+edited one; join placement still uses the hand direction, not a free local site; no in-component ring closure
+or docked bond removal; environment refinements (e.g. water's 104.5) are G3, so shapes are ideal classes.
+2026-10-30 | CHEM11 G2 follow-up / G3 start | IMPLEMENTED (shared tests only): dirty-only solving, content parameters, free-site joins, planarity, small rings |
+Parameters: new `Content/Resources/DrMoleContent/geometry-parameters.json` (geometry schema 1, parameter version 1:
+radii in pm with `radiusSourceRef` C09, `associationLength` 1.6 illustration units and `overlapFactor` 1.5 marked as
+tuning). `ContentLoader.ParseGeometry` rejects other units/schemas, a missing source, duplicate or unknown elements,
+missing coverage and non-positive single radii; `LabContent.Geometry` carries it and `GeometrySolver` now takes it.
+Values are unchanged from the former code table. Scheduling: `WorkspacePresenter.Sync` keys each component by atom
+ids/elements/charges and bond endpoints/kind/order; a key that converged before the sync is not solved again (its
+easing target survives the rebuild). A pull that interrupts a solve resumes it when cancelled. Joins: release places
+the incoming atom on `GeometryParameters.FreeSite` of its partner (ideal-angle site from existing covalent neighbors
+and domains, the equivalent site nearest the hand; ionic links keep the hand direction) at the parameter bond length
+instead of the fixed 0.125 m along the hand (`LabMetrics.DefaultBondLength` removed). G3: a covalent double bond
+between two trigonal centers adds, per substituent pair, a normalized triple-product planarity term (no division by
+a vanishing cross product); cis and trans are both minima so E/Z starts stay distinct. Angle pairs closing a 3- or
+4-membered ring target 60/90 degrees and mark the result Approximate with a reason.
+Passed (CLI, project closed): `unity test . --mode EditMode --filter DrMole --output artifacts/tests/g2b-editmode.xml --timeout 600 --json`
+238/238 (new: ethene untwists from 70 degrees, cis/trans 2-butene stay distinct and planar, cyclohexane ring angles
+109.5 +/- 3, Kekule six-ring planar at 120 +/- 2, P4/cyclopropane Approximate with 60 +/- 2 ring angles and P-P 2.22 +/- 0.05 A,
+free-site directions, bundled parameter values and six malformed-file rejections; gradient test extended to
+planarity and ring terms). Same with `--mode PlayMode --output artifacts/tests/g2b-playmode.xml --timeout 600`
+26/26 (new: adding H to a CH model starts exactly one solve and a settled water model elsewhere does not move).
+Editor timings: 62-atom alkane 277 iterations, 8.8 ms; 128 atoms in four models 10.3 ms. Not run: PICO/Quest builds,
+emulator, device timing. Not done: local states remain a code table; no ring-closure gesture or docked ring-bond
+remove action (ambiguous pulls can still cut a ring bond); no stereo storage or chirality constraint; no
+environment angle refinement; conjugation beyond a single C=C/C=X (e.g. amide planarity) is not modeled.
+2026-10-31 | CHEM11 G3 | IMPLEMENTED (shared tests only): cradle ring closure and bond removal, specified stereo |
+Ring editing (`WorkspacePresenter`): a docked pinch released within 0.4 s and 1.5 cm of travel is a tap (`TapAtom`).
+Tapping a free-site atom selects it (held ring marker); tapping a second free-site atom of the same docked model
+proposes and commits the join through `PreviewGate`/`GraphEditor` (no pull-distance limit). A docked bond pinch now
+acts on release: under 0.4 s cycles the order as before; held 0.6 s it proposes `RemoveBond` (that bond pulses red)
+and release commits; anything else cancels (`BeginBondPress`/`EndBondPress`). One-hand docked pulls skip ring bonds.
+Stereo: new `Domain/Stereo.cs` (`StereoSpec`, `StereoRules` with Morgan-style symmetry classes, unit lookup,
+pose measurement), `MolecularGraph.Stereo` (retained only while the unit is still stereogenic), `GraphCommand.SetStereo`,
+remapping on AddModel/Replace/Restore, Undo. `GeometrySolver` adds one-sided chirality (normalized triple product,
+margin 0.35) and cis/trans (normalized substituent dot product, margin 0.25) terms; a start in the wrong configuration is
+inverted once in the seed (center plus fourth branch reflected through the reference plane; alkene branches turned
+half a turn about C=C). Cradle tap on a stereo unit: fix as shown (only when settled) -> mirror -> unspecified;
+specified atoms show a band. Saves: discovery v5 / session v4 carry `stereo`.
+Passed (CLI, project closed): `unity test . --mode EditMode --filter DrMole --output artifacts/tests/g3-editmode.xml --timeout 600 --json`
+244/244 (new `StereoTests`: stereogenic detection incl. pentan-3-ol/propene/cyclohexene negatives, SetStereo
+validation/drop/Undo/clear, AddModel remap and file round trip at schema 5, inversion to either sign incl. flat start
+with tetrahedral angles +/- 2, cis start to specified trans, stereo-term finite-difference gradient; two newer-schema
+tests moved to v6/v5). Same with `--mode PlayMode --output artifacts/tests/g3-playmode.xml --timeout 600` 28/28 (new:
+tap-tap closes a C3 ring on the cradle, short pinch keeps it, 0.8 s hold previews and removes exactly the ring bond
+with atoms kept; tap cycle on CHFClBr fixes, mirrors (model follows) and clears). Not run: PICO/Quest builds,
+emulator, device timing, real-hand tap/hold thresholds (tests call `TapAtom`/`BeginBondPress` directly; XR select
+events are not simulated). Not done: recognition/catalog ignore stereo; the "mirrored" step of the tap cycle is
+presenter state, so after reload the next tap mirrors instead of clearing; symmetry classes approximate CIP ranking
+(pseudo-asymmetric and some ring cases); no R/S or E/Z labels; ring removal of a bridge bond leaves fragments adjacent.
+
+2026-11-01 | CHEM11 G3 | IMPLEMENTED (shared tests only): stereo-aware recognition |
+`CompoundCatalog.Recognize` tries entries with more specified stereo units first. An entry's stereo must be specified
+identically in the model under some isomorphism (`GraphMatcher.FindStereoMatch` enumerates isomorphisms, so
+symmetric/meso placements are found; `StereoRules.Compare` restates each configuration in the entry's reference atoms:
+tetrahedral by permutation parity of the four neighbors, alkene by one flip per end). An entry without stereo names the
+constitution whatever the model's configuration. A model that fits only stereo-specific entries and leaves those units
+unspecified gets new `RecognitionStatus.StereoUnspecified` (name tag "formula · which isomer?"; `SampleService` asks for
+the stereocentre). Content compounds may carry optional `stereo[{kind, atoms[4], sign}]`; the loader rejects malformed
+entries, non-units/duplicates and a conformer that shows the other configuration. Samples now keep the model's stereo.
+Passed (CLI, project closed): EditMode `artifacts/tests/g3r-editmode.xml` 249/249 (new: cis/trans with any reference
+atoms and either end; enantiomers for all 24 reference orderings agree with the measured pose; meso found under the
+swapped mapping, one open center -> StereoUnspecified; content stereo parsed/rejected; bundled catalog still recognized;
+sample refusal text). PlayMode `artifacts/tests/g3r-playmode.xml` 28/28. Not run: PICO/Quest builds, device.
+Not done: no bundled catalog entry specifies stereo yet (needs sourced stereoisomer facts and conformers), so the app
+shows no stereo-specific names today; isomorphism enumeration is exponential in symmetric hydrogens when an entry fails
+(fine for current catalog sizes, unmeasured on device).
+
+2026-11-03 | CHEM11 G3 | IMPLEMENTED (shared tests only): cis- and trans-but-2-ene catalog entries |
+First stereo-specific catalog pair (`cis-but-2-ene`, `trans-but-2-ene`, each with `stereo` Alkene C3-C1=C2-C4, sign +1/-1)
+and reference profiles (gas at 25 °C). Sources S96-S100: PubChem HSDB phase data (cis bp 3.72 °C, mp -138.89 °C;
+trans bp 0.88 °C, mp -105.52 °C; ICSC and DOE PAC agree; an HSDB row on the trans record labeled cis is excluded);
+NIST CCCBDB carbon frames (cis r(C=C) 1.346, r(C-C) 1.506 Å, C=C-C 125.4°; trans 1.347, 1.508 Å, 123.8°; Hellwege 1976).
+CCCBDB lists no hydrogen positions, so they are derived and stated as assumptions: =C-H 1.086 Å (ethene, S73) on the
+exterior bisector, methyl C-H 1.091 Å and H-C-C 110.91° (ethane, S100), local C3v, one methyl C-H eclipsing C=C.
+A built but-2-ene is "C4H8 · which isomer?" until its double bond is tapped. Passed (CLI, project closed): EditMode
+`artifacts/tests/butene-editmode.xml` 254/254 (new: sourced C=C/C-C lengths and C=C-C angles, conformer shows each
+entry's configuration, user-built model unspecified/cis/trans by any reference atoms, distinct boiling points; own-graph
+recognition test now carries stereo). PlayMode `artifacts/tests/butene-playmode.xml` 28/28. Not run: PICO/Quest
+builds, device. Hydrogen positions are modeled, not measured; no generic (configuration-free) but-2-ene entry.
+
+2026-11-03 | F06 | IMPLEMENTED (shared tests only): Why Lens inspects live workspace models |
+New `Domain/Inspection.cs` (`ModelInspection.Inspect`): per-center shape/lone pairs from `ChemistryAnalysis`, lone-pair
+directions by repeated `GeometryParameters.FreeSite`, bond polarity from periodic-table electronegativity (S18) with
+`polarBondDifference` 0.4 (geometry parameters v2, C10 OpenStax 7.2: a general guide), qualitative molecular polarity
+(polar-bond and lone-pair unit vectors grouped by type must all cancel to be nonpolar; no numeric dipole), attractions
+(dispersion; dipole-dipole if polar; hydrogen bonding from typed donor H on N/O/F and N/O/F acceptors with lone pairs).
+Unknown, with a reason, while settling, with open sites, unsupported shapes, missing values or ionic units.
+`LensInspector`: a held, undocked lens near a model draws reveal-material lone-pair lobes, polar-bond bars and dotted
+hydrogen-bond hints to separate nearby models (no colliders, no edits) and a card with est. angles, ref. angles via the
+recognition mapping, polarity qualifier and attractions; inspection copies use the same card (water-only text removed).
+Passed (CLI, project closed): EditMode `artifacts/tests/f06-editmode.xml` 284/284 (new `InspectionTests`: shapes and
+lone pairs for 5 centers, lone pairs point away from bonds, polarity agrees with C11 measured dipoles for 18 catalog
+molecules, cis-but-2-ene 0.257 D recorded as the known weak-polarity miss, Unknown cases, unnamed CH2Cl2 from a solved
+pose is polar, H-bond typing, est. vs ref. water angle, polarity parameter required and sourced). PlayMode
+`artifacts/tests/f06-playmode.xml` 29/29 (new: two methanols give 2 lone-pair lobes, polar bars, >=1 hydrogen-bond hint,
+card with est./ref./polar; no colliders added; unnamed O-H says polarity not estimated). The lens hand path itself is
+not simulated (test drives `LensInspector.Show`). Not run: PICO/Quest builds, stencil overlays in both eyes, card
+readability at headset resolution. Not done: chamber field stays water-only; hints use display distance, not a modeled
+hydrogen-bond geometry.
 
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

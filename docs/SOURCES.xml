@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sources revised="2026-10-20">
+<sources revised="2026-10-30">
   <summary>Primary-source registry. Access dates are not SDK pins or device verification. New platform references were checked for this revision; inherited chemistry sources retain their original check date. Read only entries relevant to the task and verify installed APIs before implementation.</summary>
   <source id="X01" checked="2026-10-20" url="https://registry.khronos.org/OpenXR/specs/1.1/man/html/xrEnumerateInstanceExtensionProperties.html">
     <title>Khronos: instance extension enumeration</title>
@@ -61,18 +61,6 @@
     <title>NIST WebBook: dimethyl ether phase change data</title>
     <use>Formula C2H6O; Tboil = 248.3 K (Majer and Svoboda 1985); listed values span 248.2-249.5 K. Dimethyl ether reference profile (gas at 298.15 K).</use>
   </source>
-  <source id="C01" checked="2026-10-20" url="https://start-developer-competition-26.devpost.com/rules">
-    <title>Meta competition: official rules</title>
-    <use>Conditional submission eligibility, timing and delivery route; not PICO requirements.</use>
-  </source>
-  <source id="C02" checked="2026-10-20" url="https://start-developer-competition-26.devpost.com/details/faqs">
-    <title>Meta competition: FAQs</title>
-    <use>Quest 3/3S judging, hands-first use, accepted build paths and submission access.</use>
-  </source>
-  <source id="C03" checked="2026-10-20" url="https://start-developer-competition-26.devpost.com/details/judging">
-    <title>Meta competition: judging</title>
-    <use>Competition-specific performance floor and experience expectations.</use>
-  </source>
   <source id="S14" checked="2026-10-20" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&amp;Mask=4">
     <title>NIST WebBook: water phase change data</title>
     <use>Tboil = 373.17 ± 0.04 K (average of 7 values). Water profile transition temperature at 101325 Pa.</use>
@@ -91,7 +79,7 @@
   </source>
   <source id="S18" checked="2026-10-20" url="https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV">
     <title>PubChem periodic table</title>
-    <use>Element cards and periodic-table.json: H 1 / 1.0080, C 6 / 12.011, O 8 / 15.999 (atomic number / atomic mass); CHEM06 element cards copy their periodic-table.json rows.</use>
+    <use>Element cards and periodic-table.json: H 1 / 1.0080, C 6 / 12.011, O 8 / 15.999 (atomic number / atomic mass); CHEM06 element cards copy their periodic-table.json rows. Element panel facts (electron configuration, electronegativity, melting/boiling point K, density g/cm³, oxidation states, year discovered) merged 2026-10-28 by tools/merge_pubchem_table.py; blank PubChem cells stored as -1 (unknown).</use>
   </source>
   <source id="S19" checked="2026-10-22" url="https://cccbdb.nist.gov/exp2x.asp?casno=64175">
     <title>NIST CCCBDB: ethanol experimental geometry</title>
@@ -400,5 +388,69 @@
   <source id="S95" checked="2026-10-27" url="https://openstax.org/books/chemistry-2e/pages/4-5-quantitative-chemical-analysis">
     <title>OpenStax Chemistry 2e, 4.5 Quantitative Chemical Analysis</title>
     <use>Titration equation HCl(aq)+NaOH(aq)→NaCl(aq)+H2O(l) (acid-base neutralization). Reaction neutralization.</use>
+  </source>
+  <source id="S96" checked="2026-11-02" url="https://pubchem.ncbi.nlm.nih.gov/compound/5287573#section=Boiling-Point">
+    <title>PubChem (HSDB): cis-2-butene phase change data</title>
+    <use>CAS 590-18-1, CID 5287573. Boiling point: 3.72 °C (HSDB); melting point: -138.89 °C (HSDB). ICSC (3.7 °C; -138.7 °C) and DOE PAC (3.7 °C; -138.9 °C) agree. cis-But-2-ene reference profile.</use>
+  </source>
+  <source id="S97" checked="2026-11-02" url="https://cccbdb.nist.gov/exp2x.asp?casno=590181">
+    <title>NIST CCCBDB: (Z)-but-2-ene experimental geometry</title>
+    <use>C2v; r(C=C)=1.346 Å, r(C-C)=1.506 Å, C=C-C=125.4° (1976Hellwege II/7); C/C=C\C (methyls cis). No hydrogen coordinates listed: hydrogens derived with =C-H 1.086 Å (S73) on the exterior bisector of C=C-C, methyl C-H 1.091 Å and H-C-C 110.91° (S100) with local C3v and one C-H eclipsing C=C. cis-But-2-ene conformer and same-formula claim.</use>
+  </source>
+  <source id="S98" checked="2026-11-02" url="https://pubchem.ncbi.nlm.nih.gov/compound/62695#section=Boiling-Point">
+    <title>PubChem (HSDB): trans-2-butene phase change data</title>
+    <use>CAS 624-64-6, CID 62695. Boiling point: 0.88 °C (HSDB); melting point: -105.52 °C (HSDB). ICSC (0.9 °C; -105.5 °C) and DOE PAC (0.8 °C; -105.5 °C) agree. An HSDB entry on this record labeled /cis-2-Butene/ (3.73 °C; -139.3 °C) belongs to the cis isomer and is not used. trans-But-2-ene reference profile.</use>
+  </source>
+  <source id="S99" checked="2026-11-02" url="https://cccbdb.nist.gov/exp2x.asp?casno=624646">
+    <title>NIST CCCBDB: (E)-but-2-ene experimental geometry</title>
+    <use>C2h; r(C=C)=1.347 Å, r(C-C)=1.508 Å, C=C-C=123.8° (1976Hellwege II/7); C/C=C/C (methyls trans). Hydrogens derived as for S97. trans-But-2-ene conformer and same-formula claim.</use>
+  </source>
+  <source id="S100" checked="2026-11-02" url="https://cccbdb.nist.gov/exp2x.asp?casno=74840">
+    <title>NIST CCCBDB: ethane experimental geometry</title>
+    <use>r(C-H)=1.091 Å, H-C-C=110.91° (1966Herzberg). Methyl hydrogen geometry assumed for the but-2-ene conformers.</use>
+  </source>
+  <source id="C01" checked="2026-10-30" url="https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity">
+    <title>OpenStax Chemistry 2e: Molecular Structure and Polarity</title>
+    <use>Qualitative VSEPR classes, electron domains versus molecular shape, and polarity from bonding and geometry. Not an exact-angle or universal stability model. CHEMISTRY local geometry and polarity rules.</use>
+  </source>
+  <source id="C02" checked="2026-10-30" url="https://openstax.org/books/chemistry-2e/pages/7-4-formal-charges-and-resonance">
+    <title>OpenStax Chemistry 2e: Formal Charges and Resonance</title>
+    <use>Formal-charge electron bookkeeping, net charge and resonance. Formal charge is not actual partial charge. CHEMISTRY state analysis; source verification does not validate an implementation.</use>
+  </source>
+  <source id="C03" checked="2026-10-30" url="https://docs.openmm.org/latest/userguide/theory/02_standard_forces.html">
+    <title>OpenMM: Standard Forces</title>
+    <use>Reference for distinct bond, angle, torsion and nonbonded terms. The planned app objective is qualitative, not an implementation of an OpenMM force field; no runtime dependency or parameter set selected.</use>
+  </source>
+  <source id="C04" checked="2026-10-30" url="https://www.rdkit.org/docs/source/rdkit.Chem.rdForceFieldHelpers.html">
+    <title>RDKit: Force Field Helpers</title>
+    <use>UFF/MMFF parameter-availability checks and geometry optimization. General force fields have coverage limits; not approval to add RDKit or its dependencies to the app.</use>
+  </source>
+  <source id="C05" checked="2026-10-30" url="https://docs.lammps.org/pair_reaxff.html">
+    <title>LAMMPS: ReaxFF pair style</title>
+    <use>Reactive bond-order models and chemical-system-specific parameter validation. Evidence for separating qualitative sandbox geometry from predictive reaction simulation; no LAMMPS integration planned.</use>
+  </source>
+  <source id="C06" checked="2026-10-30" url="https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures">
+    <title>OpenStax Chemistry 2e: Lewis Symbols and Structures</title>
+    <use>Valence electrons, explicit Lewis structures and octet exceptions, including electron-deficient boron. Basis for bounded local-state coverage rather than a universal octet rule.</use>
+  </source>
+  <source id="C07" checked="2026-10-30" url="https://openstax.org/books/chemistry-2e/pages/8-2-hybrid-atomic-orbitals">
+    <title>OpenStax Chemistry 2e: Hybrid Atomic Orbitals</title>
+    <use>Difference between ideal tetrahedral geometry and observed water angle; isolated-atom shell illustrations are not molecular geometry calculations. Detailed numeric reference fixtures retain their own CCCBDB sources.</use>
+  </source>
+  <source id="C08" checked="2026-10-30" url="https://openstax.org/books/chemistry-2e/pages/10-1-intermolecular-forces">
+    <title>OpenStax Chemistry 2e: Intermolecular Forces</title>
+    <use>Dispersion, dipole interactions and hydrogen bonding as distinct qualitative concepts. Does not establish numeric partial charges, binding energies or predicted bulk properties for the app.</use>
+  </source>
+  <source id="C09" checked="2026-10-30" url="https://doi.org/10.1002/chem.200800987">
+    <title>Pyykko and Atsumi, Molecular Single-Bond Covalent Radii for Elements 1-118 (Chem. Eur. J. 2009, 15, 186-197); companion double-bond (doi:10.1002/chem.200901472) and triple-bond (Pyykko, Riedel, Patzschke, doi:10.1002/chem.200401299) radii</title>
+    <use>Single/double/triple covalent radii (pm) for the 21 buildable elements; G2 bond-length targets are radius sums by bond order (GeometryParameters v1). Values checked 2026-10-30 against the tabulation reproduced at en.wikipedia.org/wiki/Covalent_radius; additive radii are an estimate, not a measured length for any compound.</use>
+  </source>
+  <source id="C10" checked="2026-11-03" url="https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding">
+    <title>OpenStax Chemistry 2e, 7.2 Covalent Bonding (Figure 7.8, Table 7.1)</title>
+    <use>Bond type by electronegativity difference: pure covalent less than 0.4, polar covalent between 0.4 and 1.8, ionic greater than 1.8; stated as "just a general guide, however, with many exceptions". delta-minus on the more electronegative atom. GeometryParameters v2 polarBondDifference 0.4; Why Lens bond polarity arrows.</use>
+  </source>
+  <source id="C11" checked="2026-11-03" url="https://cccbdb.nist.gov/exp2x.asp">
+    <title>NIST CCCBDB experimental electric dipole moments (exp2x.asp?casno=...)</title>
+    <use>Validation only, total dipole in debye: water 1.857, ammonia 1.476, HCl 1.093, methanol 1.672, chloroform 1.040, acetone 2.880, formaldehyde 2.332, phosphine 0.580, hydrogen sulfide 0.977, dimethyl ether 1.302, dichloromethane 1.620, cis-but-2-ene 0.257; 0.000 for CO2, methane, BF3, CCl4, ethene, acetylene, Br2, trans-but-2-ene. InspectionTests compare the Why Lens qualitative polarity with these; values are not shown in the lab.</use>
   </source>
 </sources>

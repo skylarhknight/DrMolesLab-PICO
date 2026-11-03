@@ -6,6 +6,8 @@ extensions; proposed signatures are not SDK methods. Keep graph edits atomic, re
 topology-based with explicit stereochemical identity where supported, samples immutable in
 identity, and saved discoveries versioned. Engine and vendor APIs belong only in adapters;
 selection is owned by INTEGRATIONS.
+CHEMISTRY owns the target generative model and coverage. Its contracts below are planned;
+current serialized schemas remain documented separately until a tested migration lands.
 </summary>
 
 <types>
@@ -29,8 +31,19 @@ DiscoveryEntry    { schemaVersion, entryId, createdUtc, catalogVersion, modelSna
                     workspace frame, which is placed with the old bench pose formula)
 ```
 
-Current implementation: `element` is H/C/O (CHEM01) plus the CHEM06 nonmetals N, F, Si, P, S, Cl, Se, Br, I, B, appended to the enum so saved numbers keep their meaning, and `order` is 1. These are schema/rule-set
-constraints of existing code, not the release catalog ceiling. F02/F03/F07/F11 require explicit
+Current implementation: `element` has 21 values (CHEM01/06/07/08), appended to the enum so saved
+numbers keep their meaning. Since G1 (2026-10-30): `Atom.Charge` is explicit; `Bond.Kind` is
+Covalent (`order` 1–3) or Ionic (association, `order` 0, opposite explicit charges). Validation,
+join previews and `GraphCommand.SetCharge` use `Domain/Chemistry.cs` (`LocalStates` rule version 1,
+`ChemistryRules`, `ChemistryAnalysis`); joins never change charge. `LegacyIonic.Migrate` derives
+pre-G1 charges once from metal links. Specified stereo (G3, 2026-10-31): `MolecularGraph.Stereo` holds
+`StereoSpec { Kind (Tetrahedral | Alkene), Atoms[4], Sign ±1 }` (tetrahedral: center + three neighbor ids, sign of
+the reference triple product; alkene: a-B=C-d, +1 cis), set or cleared only by `GraphCommand.SetStereo`. A graph keeps
+a spec only while it still describes a stereogenic unit (`StereoRules`: four single-bonded neighbors in distinct
+symmetry classes, or a C=C outside rings of seven or fewer atoms with two distinct substituents per end), so edits
+that break the unit drop it and Undo restores it. Recognition (2026-11-01): a catalog entry's optional `stereo` must
+be specified identically in the model under some isomorphism; an entry without stereo matches any configuration;
+stereo-specific entries win; a model fitting only those while unspecified is `StereoUnspecified`. F02/F03/F07/F11 require explicit
 versioned extensions for selected elements, bond orders, charge and stereochemical identity.
 Preserve CHEM01 for legacy models; never reinterpret existing saves under new rules silently.
 `reviewState`: Draft or Verified. Verified means every value, unit, condition and teaching
@@ -41,6 +54,58 @@ builds must fail the build if any shipped experiment depends on Draft content.
 Units: K and Pa internally; convert to °C only for display. Conformer units must be explicit.
 Facts distinguish sourced measurements from authored illustration parameters.
 </types>
+
+<generative_chemistry_contracts>
+Planned CHEM11 additions; names describe responsibilities, not mandatory interfaces/classes:
+
+```text
+ChemicalIdentity  { graph, formalCharges, specifiedStereo, ruleVersion }
+ChemistryAnalysis { revision, ruleVersion, completeness, localStates[], openSites[],
+                    geometrySupport, reasons[], parameterVersion }
+GeometryRequest   { identityRevision, parameterVersion, positionsAngstrom[], constraints[] }
+GeometryResult    { identityRevision, parameterVersion, positionsAngstrom[], quality,
+                    convergence, reasons[] }
+```
+
+Extend existing snapshots rather than maintain a parallel mutable graph. Formal charge is
+explicit, conserved by join/cut/order edits unless a separate explicit charge command changes
+it; that command is undoable. Whole-workspace charge is the sum of atomic charges, independent
+of component splits. Bond kind distinguishes covalent bonds from ionic assembly associations;
+the latter have no covalent bond order. Preserve legacy ionic transfer bookkeeping only in
+the migration/compatibility path. Stereo specifies supported tetrahedral/alkene configurations
+with stable atom references, not a raw pose or guessed name.
+
+Graph structural validity, construction completeness, geometry support (`Supported`,
+`Approximate`, `Unsupported`), convergence (`Pending`, `Converged`, `BudgetLimited`, `Failed`)
+and recognition are independent. An unfinished builder site is not an asserted radical.
+Open sites include provisional/ambiguous status and a reason. Unsupported geometry does not
+turn an otherwise valid edit into `InvalidGraph`; unknown identity does not block geometry.
+
+Analysis depends only on identity and versioned local parameters. Relaxation additionally
+accepts model-space positions and explicit manipulation constraints; these inputs may change
+geometry, never chemical identity. Return finite atom-ID-mapped positions for the same revision
+or a typed failure. Discard stale results, retain the last finite geometry on failure, and
+never report convergence merely because the budget ended. Recognition receives no solver
+energy/pose; it compares charge and specified stereo when that identity version supports them.
+
+Charge, stereo or delocalization edits invalidate analysis, recognition and relevant previews
+just like connectivity edits. Ordinary pose/scale changes do not. The catalog API must not be
+a solver dependency. A property request for an unnamed model returns unavailable; it must
+not synthesize a measured fact from the qualitative geometry score.
+
+Migration work: extend discovery v3 and lab-session v2 with an explicit new schema version,
+rule/parameter version, formal charges, bond kinds and specified stereo. Do not change those
+current versions in documentation as though migration has run. For legacy ionic models,
+derive the old per-atom charge exactly once from saved links, then store charges independently;
+preserve association membership and explain the new persistence of charge on separation.
+Legacy nonionic atoms default to formal charge zero with stereo unspecified, not invented
+closed-shell electronic states. Validate all migrated graphs before replacing active state.
+Do not reconstruct charge from rendered dots or rerun inference on every load. Preserve
+reference facts/profile versions and atom inventory. Stored poses are layout hints, not proof
+of stereochemical identity. Protect unsupported newer model/schema versions from overwrite.
+Persist committed identity and the last finite pose, not solver work queues; reanalyze after
+load. Tests must cover old enum values, ionic splits, partial builds, undo/redo and rollback.
+</generative_chemistry_contracts>
 
 <operations>
 Signatures name application services. Extend concrete types to satisfy the full feature
@@ -60,7 +125,10 @@ contracts; current operations below are not an exhaustive ceiling on supported f
 
 <mutation_rules>
 GraphEditor rejects self-bonds, duplicate bonds, missing endpoints, and edits beyond the
-model's verified rule set. Existing H/C/O graphs retain CHEM01's restricted connection rules; CHEM06 adds limits only for new elements. RemoveAtom also removes incident bonds in the same transaction.
+model's verified rule set. CHEM11 moves validation to shared local-state analysis; legacy
+rules retain their meaning through versioned migration. Preview uses this same analysis,
+including bond-order/charge restrictions, and commits revalidate the expected revision.
+RemoveAtom also removes incident bonds in the same transaction.
 Incomplete models are allowed; structural validity is separate from catalog recognition.
 Joining preserves existing IDs. Cutting splits connectivity without destroying atoms.
 AddModel loads an in-app preset, validates its graph, and remaps IDs to avoid collisions;
@@ -71,6 +139,9 @@ Only one commit changes a workspace revision. Expected-revision mismatch leaves 
 unchanged. One application execution context serializes GraphEditor commands; poses can update
 independently. Marshal asynchronous adapter callbacks into that context. Recognition
 recomputes after topology changes, not every rendered frame.
+CHEM11 also recomputes after explicit charge/stereo edits. A geometry step does not increment
+the identity revision, add undo entries or change samples. Construction previews and solvers
+must never infer spontaneous reactions, charge transfer or bond breaking from distance.
 
 ModelSnapshot used to generate a sample must be one complete recognized component.
 Each sample retains a deep immutable model copy. Unsupported controls return an error;
@@ -93,6 +164,10 @@ one and note the spread. Teaching text must not claim more than its source suppo
 Record `verifiedBy`, `verifiedUtc` and the source IDs on the content entry. If anything fails
 to match, the entry stays Draft and the mismatch goes into STATUS.
 Changing a value or claim resets the entry to Draft until it is checked again.
+Apply the same process to reusable chemistry parameters and qualitative claims, with model
+version, environment coverage and validation fixtures. Verification of a source is distinct
+from validation of an algorithm. Reference conformers serve as test data, not runtime targets.
+Keep calibration and held-out validation fixtures separate; record errors against both.
 </content_verification>
 
 <events_and_errors>
@@ -148,6 +223,23 @@ links carry the charge transferred, CHEM08) and the CHEM07/08 elements. v3 adds 
 (F10 progress, written through the same atomic replace). v1 files read with every bond single and v1/v2 files
 with no completed experiments; a file newer than v3 reports NewerVersion and is never overwritten.
 
+Discovery schema v4 / lab session v3 (G1, 2026-10-30): atom `charge`, bond `kind` (`Covalent`|`Ionic`;
+ionic `order` 0) and file `ruleVersion` (`LocalStates.RuleVersion`). Older files migrate their ionic links
+once on read (ids/poses kept; legacy partial assemblies keep their old charge, e.g. Mg+ with one Cl-, and
+analysis reports them Unsupported until the user edits them); a newer schema or rule version is NewerVersion.
+Bundled content schema 2 stores the same explicit fields; schema 1 content migrates on load.
+Discovery schema v5 / lab session v4 (G3, 2026-10-31): each model may carry `stereo[{kind, atoms[4], sign}]`;
+older files read as unspecified. A malformed entry marks the file corrupt; one that no longer fits its graph is dropped.
+
+Geometry parameters (`geometry-parameters.json`, geometry schema 1, G2 2026-10-30): `parameterVersion`,
+`radiusUnit` (`pm` only), `radiusSourceRef`, `radii[{symbol, singleBond, doubleBond, tripleBond}]` (0 = not
+listed; a missing order falls back to the next lower one), `associationUnit` (`illustration`), `associationLength`
+and `overlapFactor` (tuning). Parameter version 2 (F06, 2026-11-03) adds required `polarBondDifference` (0.4, a
+positive electronegativity difference from which the Why Lens calls a covalent bond polar) and `polaritySourceRef`
+(C10). Every buildable element needs exactly one row with a positive single-bond radius;
+anything else fails the content load. Saved poses are only a warm start: geometry is re-solved on load, so saves
+do not record the parameter version.
+
 Lab session (`lab-session.json`, `LabSessionRecord` schema v2, same bond `order` change, F12 subset): `schemaVersion`, `savedUtc`,
 `experiment` (one entry in the discovery shape above, id `session`, validated the same way before Load Lab
 restores it) and `tools[{tool (ToolId name), x, y, z, yaw}]` relative to the workspace frame. One slot,
@@ -175,11 +267,11 @@ Required design/implementation work, not claims about available methods or a mig
 
 | Area | Required contract and acceptance |
 | --- | --- |
-| Expanded chemistry | Version each rule set, graph identity and behavior profile. Specify supported elements/bond orders/charge/stereochemistry and recognition equivalence; legacy H/C/O fixtures must retain their meaning. Every shipped definition passes content verification. |
+| Generative chemistry | Implement CHEMISTRY G1-G4 and the contracts above. Version local rules, parameters, graph identity and profiles; preserve legacy models. Geometry works without recognition; catalog entries require no molecule-specific solver code. Every shipped parameter/reference definition passes verification and the model passes separate validation. |
 | Conditions and reactions | Add pressure control with explicit envelopes and apparatus constraints. Reactions use authored reactant/product mappings, atom/charge conservation and separate identities/events; do not mutate an old sample by editing its source model. Unsupported operations preserve state. Authored reactions first slice implemented 2026-10-28 (see below); pressure not started. |
-| Experiment library | Stable experiment/objective IDs, prerequisites, permitted controls, verified claims, hint/replay state and completion from committed events. Progress must not lock sandbox access. Implemented first slice 2026-10-27 (see below). |
+| Experiment library | Deferred to a later version (FEATURES F10). Implemented first slice 2026-10-27 (see below) is retained; keep its schema readable but add no new lesson contracts for release. |
 | Collection | Page/search/rename/delete discoveries without a six-entry ceiling. Confirm deletion, never silently replace entries, report resource limits, and preserve existing entries during migration. |
-| Session/settings/progress | Versioned settings, lesson progress and recoverable workspace/session snapshots distinct from named discoveries. Save atomically, define checkpoint/resume semantics and test interruption and low-storage failures. |
+| Session/settings/progress | Versioned settings and recoverable sandbox workspace/session snapshots distinct from named discoveries. Save atomically, define checkpoint/resume semantics and test interruption and low-storage failures. |
 | Spatial/mode state | MR/VR/input changes cancel pending previews while preserving chemistry and progress. Anchors remain adapter-owned, with reset/forget and localization failure; manual placement always works. |
 | Presentation/accessibility | Shared settings/events for captions, text size, reach, reduced motion, hint level and audio; no domain dependence on visual/audio assets. |
 

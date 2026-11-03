@@ -3,8 +3,9 @@
 <summary>
 Use the team's custom CLI. Build/test PICO first and preserve a separate Quest profile.
 Discovered CLI commands are recorded below; inspect help/source for unmapped operations.
-The full FEATURES F01-F18 release requires T0-T14, with shared tests plus per-target
-package/device evidence; documentation or a competition checkpoint alone cannot complete it.
+The full FEATURES F01-F18 release (excluding deferred F10) requires T0-T14, with shared tests plus per-target
+package/device evidence; documentation or a partial build alone cannot complete it.
+Target: complete release 2026-11-15 (STATUS / ROADMAP).
 </summary>
 
 <cli_contract>
@@ -21,7 +22,7 @@ with editor instructions. A missing operation is a gap to implement only within 
 | Build PICO / Quest | Explicit target and dev/release mode; known output path | PICO: `unity build . --target Android --execute-method ProjectBuilder.BuildPico -o artifacts/pico/dev/dr-mole.apk`. Quest: `... ProjectBuilder.BuildQuest -o artifacts/quest/dev/dr-mole.apk`. Add `--args "-release"` for release. Verified 2026-10-20: both dev APKs build (debug-signed). Source `Assets/Editor/Build/ProjectBuilder.cs` swaps loader and app ID, runs `DrMole.Editor.QuestXRSetup` for Quest, and restores PICO-first state (loader, app ID, Meta manifest config). Build hooks in `Assets/DrMole/Editor/BuildChecks.cs`: `ContentReleaseCheck` (release fails on Draft content), `QuestSceneStrip` (removes PICO-only scene objects from Quest builds), `VendorLibraryStrip` (removes the other vendor's native plugins). `unity build` returned exit 0 on a failed build, so `ProjectBuilder` calls `EditorApplication.Exit(1)` on failure in batch mode. Signing env vars `PICO_KEYSTORE_PATH`, `PICO_KEYSTORE_PASS`, `PICO_KEY_ALIAS`, `PICO_KEY_PASS` (never committed). The project must be closed in the Editor. Never add a shared `Assets/Plugins/Android/AndroidManifest.xml`: it leaks into both targets. |
 | Deploy/launch | Explicit headset serial and matching package | `pico-cli app install <apk> --replace`, `pico-cli app launch com.drmoleslab.pico` (verified on emulator 2026-10-20). `pico-cli` device detection intermittently reported the emulator offline; fallback `adb -s <serial> install -r <apk>` and `adb -s <serial> shell am start -n com.drmoleslab.pico/com.unity3d.player.UnityPlayerActivity`. Hand-tracking permission on emulator: `adb shell pm grant com.drmoleslab.pico com.picovr.permission.HAND_TRACKING`. |
 | Logs/profile | Target/device-tagged diagnostics and timing evidence | `pico-cli log -d <serial>`, `pico-cli app logcat`, `pico-cli app watch-crash <package>`, `pico-cli perf` (not yet run) |
-| Package/release | Signed artifact and metadata; upload only when authorized | Release config verified 2026-10-20 with `--args "-release"` (non-debuggable; Quest targetSdk 34; `ManifestPermissionStrip` drops microphone/Bluetooth and release INTERNET). Signing: user keystores in `~/keys/` (aliases `drmole-pico`, `drmole-quest`), passwords in untracked `~/keys/drmole-signing.env`; first signed release APKs verified 2026-10-27 (`artifacts/{pico,quest}/release-signed/`). ProjectBuilder restores keystore settings after the build so nothing signing-related is committed. Create keystores outside the repo, e.g. `keytool -genkeypair -v -keystore ~/keys/drmole-quest.keystore -alias drmole -keyalg RSA -keysize 2048 -validity 10000`, then export `PICO_KEYSTORE_PATH`, `PICO_KEYSTORE_PASS`, `PICO_KEY_ALIAS`, `PICO_KEY_PASS` for the build (same variable names for both targets; one keystore per distributed app). Back keystores up; a lost Quest key blocks updates. Bump `AndroidBundleVersionCode` for every upload. Upload: Meta Developer Dashboard / `ovr-platform-util` to the `Competition` channel, only with the user's account and approval. |
+| Package/release | Signed artifact and metadata; upload only when authorized | Release config verified 2026-10-20 with `--args "-release"` (non-debuggable; Quest targetSdk 34; `ManifestPermissionStrip` drops microphone/Bluetooth and release INTERNET). Signing: user keystores in `~/keys/` (aliases `drmole-pico`, `drmole-quest`), passwords in untracked `~/keys/drmole-signing.env`; first signed release APKs verified 2026-10-27 (`artifacts/{pico,quest}/release-signed/`). ProjectBuilder restores keystore settings after the build so nothing signing-related is committed. Create keystores outside the repo, e.g. `keytool -genkeypair -v -keystore ~/keys/drmole-quest.keystore -alias drmole -keyalg RSA -keysize 2048 -validity 10000`, then export `PICO_KEYSTORE_PATH`, `PICO_KEYSTORE_PASS`, `PICO_KEY_ALIAS`, `PICO_KEY_PASS` for the build (same variable names for both targets; one keystore per distributed app). Back keystores up; a lost Quest key blocks updates. Bump `AndroidBundleVersionCode` for every upload. Upload: Meta Developer Dashboard / `ovr-platform-util` to the chosen release channel, only with the user's account and approval. |
 
 Do not present example target names as real CLI flags. Underlying Gradle/CMake/engine/other
 tools remain whatever the repository uses. Do not fabricate batch methods, build tasks, or
@@ -86,7 +87,7 @@ failed or not-run with a reason; a hardware-only N/A requires its tested fallbac
 | ID | Level | Required evidence |
 | --- | --- | --- |
 | T0 | Target build/device | Actual CLI recorded; clean package; cold-start XR session; grab/poke; no required controller. |
-| T1 | Shared unit | CHEM01/02; self/duplicate-bond rejection; detach preserves atoms; undo/revision rules; graph-isomorphic recognition. |
+| T1 | Shared unit | CHEM01/02 legacy compatibility and CHEM11 local-state/geometry coverage; self/duplicate-bond rejection; detach preserves atoms/explicit charge; undo/revision rules; charge/stereo-aware recognition. Geometry must work with catalog lookup disabled. |
 | T2 | Target interaction | Dispense once; intentional join/detach; no incidental bonds; lost tracking never commits/throws; one-hand dock path. |
 | T3 | Unit/device | CHEM03/05; approved profiles/ranges; temperature preserves identity; lens matches sample; copies cannot change inventory. |
 | T4 | Unit/device | CHEM04; equal formulas remain distinct compounds; edits do not alter existing samples. |
@@ -95,9 +96,9 @@ failed or not-run with a reason; a hardware-only N/A requires its tested fallbac
 | T7 | Target performance | Ten-minute warm session; dense supported sample + lens + both hands; CPU/GPU/memory/allocation/frame-time data; no crash/interaction loss. |
 | T8 | Novice usability | Five first-time testers on primary target; task times, first-attempt actions, assistance, comfort and chemistry question; Quest-specific usability smoke test before claiming parity. |
 | T9 | Cross-target isolation | Both profiles compile/package; inspect manifests/libs; clean target switching; shared core has no vendor types; capability-denial paths tested; no cross-vendor startup dependency. |
-| T10 | Content completeness/science | All FEATURES content families have complete replayable investigations and Verified entries. Exercise each catalog graph/profile/range, added bond/element rules, stereo identity, overlays and authored reaction conservation; reject unsupported operations without fabricated results. |
-| T11 | Presentation/accessibility | Audit all F01-F18 screens/stations and transitions on-device: finished assets, both-eye rendering, legible text, character/audio/caption timing, muted/non-color/reduced-motion paths, seated/standing, handedness and one-handed operation. No placeholder/debug presentation or inaccessible essential action. |
-| T12 | Full journey/storage | Fresh launch → introduction → library/sandbox → experiment → save → exit/resume. Exercise more than six discoveries, search/rename/delete/cancel, settings/progress, interrupted writes, low storage, v1 migration and newer/corrupt schemas. Preserve work through mode/input changes and signed updates. |
+| T10 | Content completeness/science | Every FEATURES family is explorable with verified parameter/reference data. Validate CHEMISTRY's reusable model on calibration and held-out graphs, including unnamed structures; record geometry error and support status. Exercise catalog facts/profiles/ranges, stereo, overlays and reaction conservation. Missing coverage stays explicit. |
+| T11 | Presentation/accessibility | Audit all shipped screens/stations and transitions on-device (F10 is deferred): finished assets, both-eye rendering, legible text, character/audio/caption timing, muted/non-color/reduced-motion paths, seated/standing, handedness and one-handed operation. No placeholder/debug presentation or inaccessible essential action. |
+| T12 | Full journey/storage | Fresh launch → immediate sandbox/skippable interaction hints → build/manipulate/detach/undo → save → exit/resume. Repeat with unnamed/unfinished models and optional sample/conditions/lens tools. Exercise more than six discoveries, search/rename/delete/cancel, settings, interrupted writes, low storage, all supported legacy migrations and newer/corrupt schemas. Preserve charge/stereo/work through mode/input changes and signed updates. |
 | T13 | Release readiness | Reproducible signed packages for each target; clean install and compatible update, complete catalog/credits/licenses/privacy/help, distribution metadata matching tested capabilities, no unresolved release-blocking defects. Record artifact/config/lock hashes and final gate matrix. |
 | T14 | Modes/spatial/input | Both MR and immersive VR, hands and controllers; safe explicit mode/input transitions; permission denial, absent surface/depth/anchor services, stale-room/anchor recovery, reset/forget and re-placement. Target-specific fallbacks work without losing work or falsely claiming capabilities. |
 
@@ -152,16 +153,39 @@ until the end. R5 cannot claim a Quest-supported release with only PICO device e
 Old T0-T9 evidence covers the behavior actually exercised, not newly expanded features.
 </test_gates>
 
+<generative_chemistry_validation>
+CHEM11 / CHEMISTRY G1-G4: planned acceptance, all NOT_RUN for the new model until implemented.
+Use the existing EditMode/PlayMode CLI commands above; add fixtures in the existing test suites,
+not another test/build system. Numeric tolerance and performance targets are owned by CHEMISTRY.
+
+| Gate | Required regression |
+| --- | --- |
+| T1/T10 local states | H/C/N/O and existing heavier-element environments; single/double/triple bond order versus neighbor count; B electron deficiency; partial sites do not invent radicals/H/charge; permitted charged states and unsupported states return distinct results. |
+| T1/T10 geometry | Source-backed CH4/NH3/H2O classes; linear CO2/acetylene and planar ethene; flexible single-bond conformers; a ring; heavier-element cases that defeat universal tetrahedral defaults. Compare internal coordinates against frozen expected values, report per-case errors, and keep calibration/held-out fixtures separate. |
+| T1/T10 catalog independence | Disable/remove catalog entries and build supported held-out graphs; edits and geometry still work. Add/remove recognition metadata for the same graph: identical analysis/targets, only name/fact availability changes. No compound-ID/formula branching in solver. |
+| T1/T5 identity | Stereo constraints survive relaxation/undo/save; R/S identities are not merged, conformers are. Formal charge persists through split/rejoin; legacy ionic associations migrate once. Graph/charge/stereo changes invalidate previews, ordinary pose changes do not. |
+| T1 solver safety | Coincident atoms, impossible pin constraints, unsupported parameters, near-linear torsions, ring closure and exhausted budget return finite last-good geometry/status. Check analytical gradients numerically; no topology mutation, reflected stereocenter, NaN, unbounded iteration or false convergence. |
+| T2/T6 interaction | Grab anchor stays under the hand; whole-model movement stays rigid; explicit conformation control relaxes free atoms. Ghost sites agree with commit validation. Ring edits have a deliberate docked path. Detach preview never fights the solver; stale/tracking-loss/recenter previews never commit or sound successful. |
+| T5/T12 persistence | Migrate supported discovery/session versions with enum IDs, explicit charges, associations, stereo and model versions preserved; unnamed/unfinished models reopen; unsupported versions are protected. An interrupted write or failed migration never partially replaces the workspace. |
+| T7/T9 device performance | Measure CHEMISTRY benchmark loads and larger stress cases on each supported PICO/Quest model. Record solver p95 time, work counts, response latency, allocations and total XR frame behavior. Sleep idle components; budget pressure reduces relaxation work, never drops atoms or input updates. |
+
+Keep facts, model estimates and illustrations distinct in all test expectations. Sourced content
+verification alone cannot pass model validation; Editor geometry tests cannot pass headset feel,
+stereo or performance gates. A failing environment cannot be hidden by a catalog pose fallback.
+</generative_chemistry_validation>
+
 <performance_and_evidence>
 Select a refresh rate actually supported by each target/runtime. Frame budget in ms is
 1000 / refreshHz: 72 Hz ≈ 13.9 ms; 90 Hz ≈ 11.1 ms. These are examples, not hardware claims.
 Measure native rendering, missed frames, CPU/GPU, memory and allocations; add GC metrics
 only for a managed runtime. Avoid recurring allocation in steady-state interaction.
 
-T8 acceptance: at least four of five novices complete the introductory loop without coaching
-and build water within 90 seconds; at least four independently find another investigation,
-save it and reopen it on a return visit. Record assistance, failures, comfort and explanations
-of phase versus chemical change. A missed target requires iteration, not a smaller product.
+T8 acceptance: at least four of five novices take and deliberately connect atoms within 90
+seconds without coaching, then move/rotate, deliberately detach, Undo and keep building.
+At least four independently build a structure of their choosing, save it and reopen it on a
+return visit, without needing a catalog match or station tour. Record times, assistance, wrong
+commits, perceived responsiveness and comfort. Separately test optional sample/conditions tools
+and understanding of phase versus chemical change. A missed target requires iteration, not a smaller product.
 Repeat the target-specific usability smoke on Quest; record outcomes, not claims of educational efficacy.
 
 For full release extend T7 to a 30-minute session per supported device/mode, exercising the
@@ -184,22 +208,3 @@ Meta dashboard access, channel names or entitlement settings apply. Distribution
 decision, not a runtime dependency. Quest release: validate the Quest profile and its own
 platform requirements. Neither build should require the other platform's account services.
 </distribution>
-
-<meta_competition_only>
-Apply only if entering the previously discussed Meta VR Start Developer Competition.
-ACTIVE: entry confirmed 2026-10-20 (STATUS D01). Quest T0/T2/T6 device evidence on Quest 3/3S
-is required before submission, in addition to PICO-first gates.
-Checked 2026-10-20; recheck C01-C03 before submission. PICO-only delivery is not sufficient:
-judges use Quest 3/3S, and the entire experience must work with hands [C02].
-
-For a native submission, upload the Quest APK to a new `Competition` release channel and
-submit a tested access link; a loose APK is not the submission. A web route has separate
-rules—do not assume APK instructions cover it [C01, C02].
-
-Deadline: 2026-11-18 12:00 PST / 15:00 America/New_York / 20:00 UTC [C01]. Prepare the public
-under-three-minute demonstration, description, track/division and eligibility checks.
-Freeze the judged build after the deadline and keep access available as required [C01, C02].
-The judging page's 60 fps floor is competition-specific, not a shared rendering target [C03].
-These requirements do not make Meta SDKs or Quest the primary product target. Competition
-acceptance is a separate checkpoint and cannot waive F01-F18 or the full T0-T14 release gates.
-</meta_competition_only>

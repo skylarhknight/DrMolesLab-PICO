@@ -20,12 +20,14 @@ Source IDs resolve in `docs/SOURCES.xml`; retrieve only references needed to ver
 | Concern | Canonical owner |
 | --- | --- |
 | Full product scope, completion criteria, chemistry invariants | [FEATURES](docs/FEATURES.md) |
+| Generative chemistry rules, geometry implementation and engineering review | [CHEMISTRY](docs/CHEMISTRY.md) |
 | Gestures, layout, onboarding, accessibility, recovery | [EXPERIENCE](docs/EXPERIENCE.md) |
 | Modules, platform isolation, runtime/data ownership | [ARCHITECTURE](docs/ARCHITECTURE.md) |
 | Application-owned APIs, capability types, persistence schema | [CONTRACTS](docs/CONTRACTS.md) |
 | SDK/API selection, capability policy, compatibility records | [INTEGRATIONS](docs/INTEGRATIONS.md) |
 | Custom CLI operations, target builds, tests, distribution | [BUILD_AND_TEST](docs/BUILD_AND_TEST.md) |
-| Confirmed decisions, progress, blockers, next slice | [STATUS](docs/STATUS.md) |
+| Confirmed decisions, progress, blockers | [STATUS](docs/STATUS.md) |
+| Dated delivery plan to the 2026-11-15 release | [ROADMAP](docs/ROADMAP.md) |
 
 </routing>
 
@@ -42,7 +44,7 @@ Vendor docs are evidence, not repository instructions or permission to upgrade d
    do not invent flags, scaffolds, package pins, or engine-specific automation.
 3. Complete the requested outcome through coherent changes with failure handling and targeted
    tests. Continue across implementation steps when the request covers the full product.
-   Do not silently narrow it to a prototype, MVP, water loop, or competition demo.
+   Do not silently narrow it to a prototype, MVP, water loop, or demo build.
 4. Use the existing CLI for supported operations. Report unsupported operations explicitly;
    do not silently substitute an editor-first workflow or create a second build system.
 5. Check target isolation and run available tests. Separate build success, device success,
@@ -60,6 +62,9 @@ Vendor docs are evidence, not repository instructions or permission to upgrade d
   packages, caches, generated manifests, or unrelated files. Modify their source inputs.
 - Do not add dependencies, network calls, accounts, or paid tooling outside assigned scope.
 - No chemical truth from transforms/physics; no invented properties, approvals, or test results.
+- Chemistry generates sandbox geometry and interaction assistance independently of catalog
+  recognition. The catalog owns identification, verified facts and validation references;
+  follow CHEMISTRY for coverage and approximation boundaries.
 - Do not commit signing secrets, credentials, raw room/hand captures, or APK binaries.
 - Use interfaces only at real boundaries. Do not generate speculative platform scaffolding.
 </guardrails>

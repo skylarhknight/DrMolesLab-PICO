@@ -1,8 +1,10 @@
 # Experience and hand interaction
 
 <summary>
-Use a small, reachable bench and a consistent take/join/place/turn/inspect vocabulary.
-The introductory payoff is seeing intact water molecules through a phase change.
+The primary experience is free molecule construction and manipulation in a reachable workspace,
+with an optional bench and a consistent take/join/move/turn/separate/inspect vocabulary.
+The immediate payoff is a responsive connection and a structure settling into an understandable
+shape. CHEMISTRY supplies that behavior independently of a catalog match.
 Essential actions must not depend on long-press, eye tracking, controller input, or a
 vendor-specific gesture. Preserve the same interaction vocabulary on PICO and Quest.
 </summary>
@@ -34,17 +36,23 @@ locomotion must respect system boundaries and reduced-motion settings.
 
 | Intent | Action and commitment | Feedback/recovery |
 | --- | --- | --- |
-| Take atom | Pinch (or grab) a buildable periodic-table tile and pull, up close or along the hand ray; the atom appears in the hand only while pulled; dispense once per completed take. | Socket replenishes; cancel returns the preview without duplicating atoms. |
+| Take atom | Pinch (or grab) a buildable periodic-table tile and pull, up close or along the hand ray; the atom appears in the hand only while pulled; dispense once per completed take. The element panel's "Take as" buttons choose the supported state (Cl or Cl-, O, O- or O2-); metals start as their cation. Ionic links join only atoms taken as opposite ions. | Socket replenishes; cancel returns the preview without duplicating atoms. |
 | Inspect element | Point a ray at any periodic-table tile or bring a fingertip near it. | Tooltip card; hides shortly after the hand leaves. Non-buildable elements say "Reference only". |
+| Element panel | Tap any tile with a fingertip, trigger-point it with a ray, or pinch a bright tile and release without pulling. | Panel beside the table: animated simplified Bohr model (shells from the sourced configuration, nucleus capped at 60 spheres) and S18 facts; tapping another tile switches it; X closes; stows with the table. |
 | Explain object | Ray hover or fingertip within ~6 cm of a station (ray only on work surfaces: cradle, Matter Maker pad). | Tooltip with name, how to use it, and live status; results flash briefly. Keep persistent text for essential conditions, safety/recovery and accessibility when needed; avoid visual clutter. |
-| Lab actions | Turn the menu palm (left by default, right when sides are swapped) toward the face; controllers press the menu button or turn the controller palm side up; the bench-corner Menu button opens it with any input (runtimes without hand joints, e.g. PICO Emulator). | Preserve Toolkit, Workbench on/off, Undo, Reset, Undock, Load comparison, Save discovery, Skip/Replay intro, Move bench, Swap hands and Main menu. Add Redo, experiment library, collection, mode, settings and help in legible groups rather than an overcrowded palm panel. Entries that do not apply are hidden. |
+| Lab actions | Turn the menu palm (left by default, right when sides are swapped) toward the face; controllers press the menu button or turn the controller palm side up; the bench-corner Menu button opens it with any input (runtimes without hand joints, e.g. PICO Emulator). | Prioritize Toolkit, Undo/Redo, recovery, Save, settings and help. Preserve Workbench on/off, Reset, Undock, comparison, Skip/Replay intro, Move bench, Swap hands and Main menu in legible groups. F10 library visibility is D08; do not add it as a required release flow. |
 | Make sample | Rest a model on the Matter Maker pad for 0.75 s. | Made once per edit; incomplete models only update the tooltip; other failures flash. |
-| Join | Bring valid connection sites together; release to commit the preview. | Dashed cyan ghost connector while a valid join is in range; release grows the solid connector with a soft spatial tone. No bonding from incidental contact. |
+| Join | Bring compatible connection sites together; release to commit the preview. | Model-derived open-site cues and dashed cyan connector while a valid join is in range; release grows the connector with a soft tone and relaxes supported geometry, even without a name. Preview and commit share chemistry validation. Explain rejection or unavailable geometry without claiming chemical impossibility. No bonding from incidental contact. |
 | Move | One-hand grab moves the connected model as a unit. | A cyan outline identifies the entire held component without replacing element colors. Topology never changes from movement alone. |
-| Change bond | Dock a model on the cradle and pinch a bond: single → double → triple → single, skipping orders either atom has no room for (CHEM07). Ionic links (metal to nonmetal, CHEM08) are set by their charges and do not change. | Double and triple bonds draw as two or three parallel sticks; ionic links as a dotted line, and connected ionic units use one whole-structure label, with charge retained in the model data. The same forming beat as a join plays. Undo restores the previous order. |
+| Explore shape (planned) | Explicitly select conformation/inspection manipulation; use atom handles or a docked bond-rotation control, distinct from detach and inspection scaling. | Selected anchors follow the input; the rest relaxes with supported angle/torsion/stereo constraints. A whole-model grab remains rigid. Unsupported geometry stays usable and explains its limits on inspection; no solver-driven reactions. |
+| Edit stereo | Dock the model and tap (pinch and release without pulling) a stereocenter or an end of a stereo C=C: first tap fixes the configuration the settled model shows, the next mirrors it, the next makes it unspecified again. Atoms that are not stereo units ignore the tap. | A thin band marks each specified center/C=C end; a mirrored center inverts smoothly. Undo restores the previous configuration. Nothing is assigned while the model is still settling. |
+| Edit charge (planned) | Use the docked inspector's explicit supported-state controls, with preview and Undo. | Show net charge; never silently assign it to permit a join. Charge editing is a construction action, not simulated electron transfer. Constraint/coverage failures leave identity unchanged. |
+| Change bond | Dock a model on the cradle and pinch a bond: single → double → triple → single, skipping orders either atom has no room for (CHEM07). Ionic links (cation to anion, CHEM08/CHEM11) have no bond order and do not change; separating them keeps each ion's charge. | Double and triple bonds draw as two or three parallel sticks; ionic links as a dotted line, and connected ionic units use one whole-structure label, with charge retained in the model data. The same forming beat as a join plays. Undo restores the previous order. |
 | Detach | Hold one atom, pinch a different atom with the other hand and pull; a unique bridge between the grasped atoms identifies the cut. Cradle dock-and-pull remains available. | The exact connector turns red and gently pulses beyond the pull threshold; retreat cancels. Release the pulling hand to confirm. Releasing the anchor hand cancels. Cyclic/ambiguous cuts do not arm. Successful release splits/recoils the connector with a short pop. No force or bond-energy measurement claim. |
+| Edit ring | Close: dock the model, tap one atom with a free site (it keeps a ring marker), then tap another free-site atom of the same model; tapping the first again deselects. Remove: pinch and hold a docked bond about 0.6 s, then release. A quick pinch still changes the order; releasing between the two does nothing. | Closing uses the join validator and plays the forming beat; the model then relaxes as one ring. Holding turns exactly that bond red and pulsing before release removes it, keeping every atom; Undo restores it. One-hand and two-hand pulls never cut a ring bond. |
 | Control conditions | Grab/turn large constrained temperature/pressure controls where the profile supports them. | Visible units, setting, affected sample, supported range and apparatus assumptions; reset to reference conditions. |
 | Inspect sample | Move or dock lens; pinch highlighted representative molecule. | Enlarged copy stays tethered and read-only; return removes the copy. |
+| Inspect model | Hold the lens near any workspace or cradle model, named or not. | Through the lens only: lone-pair lobes, polar-bond bars with a bead at the more electronegative end, dotted hydrogen-bond hints to separate nearby models. Card: shape per center, est. angles (and ref. angles when recognized), qualitative polarity, attraction types; unknowns say why. Nothing joins, moves or takes a collider. |
 | Save/open | Palm menu Save discovery puts a specimen card in the cabinet; take a saved card to restore. | Clear save confirmation; restoring offers to preserve unsaved work. |
 
 </interaction_contract>
@@ -61,16 +69,19 @@ one-handed dock workflow for construction, lens inspection, and controls.
 </state_rules>
 
 <first_five_minutes>
-Design targets, not measured results:
+Target free-play onboarding, not a mandatory station tour or measured result:
 
 | Window | Event |
 | --- | --- |
-| 0:00-0:30 | Place/confirm bench; Dr. Mole demonstrates taking one atom. |
-| 0:30-1:15 | Build water with connection assistance. |
-| 1:15-2:15 | Generate sample; explore the thermal control. |
-| 2:15-3:15 | Reveal molecules; pluck and return the representative model. |
-| 3:15-4:30 | Compare prepared F07 structures and samples. |
-| 4:30-5:00 | Save a discovery and enter the sandbox. |
+| 0:00-0:30 | Establish comfortable workspace/reach; take an atom. Free play is already available. |
+| 0:30-1:15 | Connect atoms, see the ghost/formation feedback and emerging shape; water is an optional example. |
+| 1:15-2:15 | Move/rotate the structure, separate it deliberately, then Undo and reconnect. |
+| 2:15-3:15 | Choose another element or structure; inspect shape, name if known, and model limitations on demand. |
+| 3:15-5:00 | Continue building freely; offer save/compare and contextual tools when relevant. |
+
+Skip/replay is always available. The implemented water → sample → conditions → lens → comparison
+tour is retained as optional help until revised; it must not remain the required first-launch
+route. Sampling, reactions and collection completion never unlock sandbox functionality.
 
 </first_five_minutes>
 
@@ -114,14 +125,15 @@ replacing a saved lab), Load Lab (shown only when an auto-saved lab exists, with
 
 First launch: introduce Dr. Mole, establish readable text/captions and comfortable reach,
 choose MR or VR, explain only the permissions needed for that mode, then enter the replayable
-five-minute introduction. Do not front-load a wall of settings or permission prompts.
+interaction onboarding inside the sandbox, with Skip immediately available. Do not front-load
+a wall of settings or permission prompts.
 
-After the introduction: offer the experiment library, open sandbox and discoveries as equal,
-clear destinations. Each investigation gives a question, a demonstration when needed, feedback
-from actual committed actions, an explanation and a save/replay path. Optional challenges do
-not lock tools or punish exploration. Contextual hints become more detailed when requested.
+From entry onward: the user is in the open sandbox. Tools, explanations and Dr. Mole's hints
+come to the user in context of what
+they are building. Contextual hints become more detailed when requested. Guided lessons are
+a later version (FEATURES F10).
 
-Implemented experiment library (F10 first slice, 2026-10-27): palm menu Experiments opens a movable
+Implemented experiment library (F10 first slice, 2026-10-27; retained, no further work, not release scope): palm menu Experiments opens a movable
 panel with one card per experiment, ten as of F11 (title, question, Start/Replay, and a status line: Done with a round marker, In progress,
 Challenge, or "Suggested after" a prerequisite). Every card starts; nothing is locked. Starting from the
 introduction skips the rest of it and keeps the lab as it is. The guide panel shows the title, step count and
@@ -144,11 +156,27 @@ The board always says it is a virtual demonstration, not instructions for real c
 above model height so models never cover its buttons. Lessons: From gases to water (build H2, then react
 hydrogen + oxygen) and Boiling vs reacting (sample water, boil it: same molecules; burn methane: new ones).
 
-Return visit: offer resume, library or free exploration; preserve settings and progress.
+Return visit: resume the saved sandbox or start fresh; preserve settings and discoveries.
 The cabinet pages/searches the complete collection beyond its six visible cards. Rename,
 delete, replacement and incompatible-save states explain the outcome before destructive actions.
 Help, pause, mode switch and settings remain reachable with either hand or controllers.
 </complete_journey>
+
+<chemistry_feedback>
+Target CHEM11: distinguish a known compound name from an estimated shape or sourced fact.
+Keep one compact name/formula label per structure; detailed model status, open-site/lone-pair
+overlays, measured references and estimated angles appear on request in inspection. Avoid
+persistent diagnostic text over every atom. A missing name or property never stops building.
+Approximate geometry uses a readable qualifier; an unsupported parameter says what is missing,
+not "unstable". No guessed compound names or fake numerical confidence scores.
+
+Settling is restrained and anchor-preserving; reduced motion shortens/removes cosmetic bounce
+without disabling chemistry or feedback. Joining, cutting, order/charge/stereo edits and Undo
+recalculate the appropriate geometry; plain movement and scale do not alter identity. Red
+connector strain remains a detach affordance, not a temperature, energy or stability indicator.
+The optional attraction overlay is visually distinct from editable covalent connectors, never
+steals the user's grip, and never auto-joins nearby models. Save accepts unnamed/unfinished work.
+</chemistry_feedback>
 
 <polish_acceptance>
 Use finished authored assets with consistent scale, materials, visual hierarchy and animation.

@@ -1,21 +1,25 @@
 # Dr. Mole's Miraculous Laboratory
 
 <summary>
-A complete, polished, hands-first XR chemistry laboratory: build molecules, experiment with
-materials, reveal molecular behavior, and collect discoveries. PICO is the primary delivery
+A complete, polished, hands-first XR molecule sandbox: build, grab, reshape, take apart and
+recombine structures through satisfying, chemistry-informed interactions. PICO is the primary delivery
 target; Meta Quest has a separate supported build and device-validation path.
 </summary>
 
 ## Product
 
-Deliver an inviting laboratory with mixed-reality and immersive VR modes, a substantial
-verified chemistry catalog, guided experiments and open exploration, expressive Dr. Mole
-guidance, finished art and audio, accessible interaction, and dependable saved discoveries.
-The water loop and five-minute introduction are the opening experience, not the whole app.
+The sandbox is the primary experience in mixed reality and immersive VR. The chemistry model
+generates bonding assistance and molecular geometry; the catalog supplies identification,
+verified facts and validation references. Supported uncatalogued structures remain fully
+editable. Inspection tools, samples, conditions and optional Dr. Mole guidance support free
+exploration. Finished art/audio, accessible interaction and dependable saves complete the app.
+Onboarding teaches the interaction vocabulary and immediately opens free play.
 
 [FEATURES.md](docs/FEATURES.md) defines the full release scope and completion criteria.
 [EXPERIENCE.md](docs/EXPERIENCE.md) defines interaction, comfort, and presentation quality.
-The competition build is a milestone; its schedule does not shrink the finished product.
+[CHEMISTRY.md](docs/CHEMISTRY.md) specifies the generative model, scientific coverage,
+implementation sequence and senior engineering review; this model is planned, not yet implemented.
+The complete, polished app is due 2026-11-15; [ROADMAP.md](docs/ROADMAP.md) schedules it.
 
 ## Development
 

@@ -4,6 +4,8 @@
 Shared chemistry/application core, shared interaction intent, and thin runtime/platform
 adapters. PICO is primary; Quest uses the same product logic with its own build profile.
 This is a logical architecture, not a mandated engine, language, or repository migration.
+CHEMISTRY defines the planned generative model: domain chemistry drives geometry and connection
+assistance; catalog recognition independently supplies identity, verified facts and validation.
 </summary>
 
 <dependency_direction>
@@ -20,14 +22,14 @@ backend, distributed event bus, or ECS migration is required.
 
 | Module | Responsibility | State it owns |
 | --- | --- | --- |
-| Domain | Graph validation, connected components, curated matching, behavior evaluation | Immutable graph/material values |
-| Application | GraphEditor, SampleService, DiscoveryService, GuideFlow; extend for experiment library, progress and settings | Revision, sample identities, notebook operations, progression and session state |
+| Domain | GraphEditor/validation, connected components, local chemistry analysis, geometry relaxation, catalog matching, property-profile evaluation | Immutable graph/material values; bounded solver working buffers with no engine types |
+| Application | Coordinate graph edits, geometry scheduling, SampleService, DiscoveryService, GuideFlow, sandbox session/settings | Revision-keyed analysis/geometry, sample identities, collection and session state |
 | Interaction | Normalize selection, preview, commit/cancel from available hand input | Transient gesture/target state; no chemistry writes |
 | Platform/Common | Reusable XR/session integration where supported | Normalized frames, capability/lifecycle state |
 | Platform/Pico or Platform/Quest | Target-only extension, permission, surface and distribution integration | Runtime handles/status, never chemical truth |
 | Storage | Versioned local saves and recovery | App-private files, not vendor objects |
-| Presentation | Models, controls, lens, cabinet, guide, feedback | View transforms and previews |
-| Content | Source-verified graphs, geometry, profiles, sourced text | Read-only definitions |
+| Presentation | Models, controls, lens, cabinet, guide, feedback | Root poses, display interpolation and cosmetic previews; one transform owner |
+| Content | Local-state/geometry parameters; catalog identity graphs, reference conformers, verified profiles/text | Versioned read-only definitions; catalog poses never drive live relaxation |
 
 </modules>
 
@@ -82,7 +84,7 @@ MR, VR and controller paths must not falsely claim hands or passthrough complian
 
 <state_and_flow>
 Target flow: Boot → CapabilityCheck → Mode/ComfortSetup → Placement → Home/Resume →
-GuidedExperiment or Sandbox → DiscoveryCollection. First use includes the replayable intro;
+Sandbox ↔ DiscoveryCollection. First use offers skippable interaction hints within the sandbox;
 returning users can resume or explore directly. Pause, settings, help and recovery are available
 throughout. Implemented today: Boot → start screen (New Lab / Load Lab / Settings) → Guided
 (`GuideFlow.Begin(true)`) or Sandbox; Main menu returns to the start screen (`GuideFlow.Suspend`).
@@ -93,6 +95,19 @@ Disconnected components remain in the workspace. Samples retain independent mode
 later construction edits cannot alter them. GuideFlow advances from committed application
 events, not guessed poses or timers. Content loads into immutable definitions; recognition
 uses atom labels/connectivity, not insertion order or rendered coordinates.
+
+Planned CHEM11 flow: committed graph/state revision → local chemistry analysis → bounded
+geometry relaxation → view interpolation. In parallel logically (not necessarily on a worker),
+recognition → name/facts. Neither branch depends on the other's success. Sample creation still
+requires recognition and a verified compatible property profile; free construction does not.
+
+Current code (2026-10-30): G1 replaced fixed ceilings and link-derived ionic charge with explicit
+charge, bond kind and `Domain/Chemistry.cs` local-state analysis. G2 added `Domain/Geometry.cs`
+(`GeometrySolver`) with parameters from `geometry-parameters.json` via `ContentLoader`;
+`WorkspacePresenter.RelaxModels` slices it per frame, only components whose identity/connectivity
+changed are re-solved, and recognition no longer moves atoms. G3 added `Domain/Stereo.cs` (specified stereo on
+the graph, held by the solver) and cradle ring closure/bond removal; recognition compares specified stereo. Still differs: local states are a code table;
+cis/trans-but-2-ene are the only stereo-specific entries; G4 tuning has not shipped.
 </state_and_flow>
 
 <rendering_and_physics>
@@ -102,6 +117,13 @@ Finish the Why Lens with a local mask/stencil or bounded secondary representatio
 an implementation verified for both eyes on target hardware. Do not assume a second scene
 camera or engine-specific shader feature is portable. Pool/instance representative particles;
 sample and lens consume the same behavior state. Inspection copies never add inventory.
+The domain minimizer computes qualitative molecular geometry, independent of Unity rigidbody
+physics. Whole-model grabs move a root pose; active deformation constrains selected atoms.
+Keep pull-to-detach presentation separate from relaxation so two systems cannot fight for the
+same atom pose. Cosmetic strain never becomes chemical energy or a topology mutation.
+Cache by graph/state/model version; process dirty components, sleep converged ones and enforce
+the scheduling/failure policy in CHEMISTRY. Start in the existing execution context; additional
+workers or a new simulation framework require measured need, not anticipated scale.
 </rendering_and_physics>
 
 <coordinates_and_persistence>
@@ -120,13 +142,14 @@ usable and visibly unsaved. CONTRACTS owns schema/transaction details.
 </coordinates_and_persistence>
 
 <full_product_evolution>
-Extend the existing modules for F10-F18; do not create a second application or duplicate chemistry
-per mode/target. Content owns experiment definitions, objectives, verified rule/profile versions,
-overlays and authored transformations. Application owns progress, collection operations and
+Extend the existing modules for F11-F18 (F10 lessons deferred); do not create a second application or duplicate chemistry
+per mode/target. Content owns verified local parameters, catalog references, property profiles,
+overlays and authored transformations; domain algorithms generate molecular geometry.
+Application owns sandbox state, collection operations and
 recoverable sessions. Presentation owns the lab environment, Dr. Mole, audio, menus and accessibility
 views. Platform adapters own capability-specific occlusion, anchors and input integration.
 
 Add concrete contracts alongside each feature and migration, with tests before replacing an
 existing rule set or schema. Rendering, physics and optional services never decide chemical truth.
-A broader catalog, guided content and polish are required delivery work, not speculative scaffolding.
+A broader catalog, sandbox tools and polish are required delivery work, not speculative scaffolding.
 </full_product_evolution>

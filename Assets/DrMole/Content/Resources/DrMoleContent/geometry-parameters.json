@@ -1,0 +1,140 @@
+{
+ "schemaVersion": 1,
+ "parameterVersion": 2,
+ "note": "CHEM11 geometry environment parameters. Bond target = sum of the two atoms' covalent radii for the bond order; a missing order (0) falls back to the next lower listed order. associationLength and overlapFactor are implementation tuning, not measured constants. polarBondDifference is the electronegativity difference from which the Why Lens calls a covalent bond polar (C10, a general guide).",
+ "radiusUnit": "pm",
+ "radiusSourceRef": "C09",
+ "associationUnit": "illustration",
+ "associationLength": 1.6,
+ "overlapFactor": 1.5,
+ "polarBondDifference": 0.4,
+ "polaritySourceRef": "C10",
+ "radii": [
+  {
+   "symbol": "H",
+   "singleBond": 32,
+   "doubleBond": 0,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "C",
+   "singleBond": 75,
+   "doubleBond": 67,
+   "tripleBond": 60
+  },
+  {
+   "symbol": "O",
+   "singleBond": 63,
+   "doubleBond": 57,
+   "tripleBond": 53
+  },
+  {
+   "symbol": "N",
+   "singleBond": 71,
+   "doubleBond": 60,
+   "tripleBond": 54
+  },
+  {
+   "symbol": "F",
+   "singleBond": 64,
+   "doubleBond": 59,
+   "tripleBond": 53
+  },
+  {
+   "symbol": "Si",
+   "singleBond": 116,
+   "doubleBond": 107,
+   "tripleBond": 102
+  },
+  {
+   "symbol": "P",
+   "singleBond": 111,
+   "doubleBond": 102,
+   "tripleBond": 94
+  },
+  {
+   "symbol": "S",
+   "singleBond": 103,
+   "doubleBond": 94,
+   "tripleBond": 95
+  },
+  {
+   "symbol": "Cl",
+   "singleBond": 99,
+   "doubleBond": 95,
+   "tripleBond": 93
+  },
+  {
+   "symbol": "Se",
+   "singleBond": 116,
+   "doubleBond": 107,
+   "tripleBond": 107
+  },
+  {
+   "symbol": "Br",
+   "singleBond": 114,
+   "doubleBond": 109,
+   "tripleBond": 110
+  },
+  {
+   "symbol": "I",
+   "singleBond": 133,
+   "doubleBond": 129,
+   "tripleBond": 125
+  },
+  {
+   "symbol": "B",
+   "singleBond": 85,
+   "doubleBond": 78,
+   "tripleBond": 73
+  },
+  {
+   "symbol": "Ge",
+   "singleBond": 121,
+   "doubleBond": 111,
+   "tripleBond": 114
+  },
+  {
+   "symbol": "As",
+   "singleBond": 121,
+   "doubleBond": 114,
+   "tripleBond": 106
+  },
+  {
+   "symbol": "Te",
+   "singleBond": 136,
+   "doubleBond": 128,
+   "tripleBond": 121
+  },
+  {
+   "symbol": "Li",
+   "singleBond": 133,
+   "doubleBond": 124,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Na",
+   "singleBond": 155,
+   "doubleBond": 160,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "K",
+   "singleBond": 196,
+   "doubleBond": 193,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Mg",
+   "singleBond": 139,
+   "doubleBond": 132,
+   "tripleBond": 127
+  },
+  {
+   "symbol": "Al",
+   "singleBond": 126,
+   "doubleBond": 113,
+   "tripleBond": 111
+  }
+ ]
+}

@@ -266,7 +266,7 @@ namespace DrMole.Tests
             Assert.IsTrue(store.Write(file, out var detail), detail);
             var read = store.Read();
             Assert.AreEqual(StoreStatus.Ok, read.Status);
-            Assert.AreEqual(3, read.File.SchemaVersion);
+            Assert.AreEqual(DiscoveryFile.CurrentSchemaVersion, read.File.SchemaVersion);
             CollectionAssert.AreEqual(new[] { "bond-order-gases" }, read.File.CompletedExperiments);
         }
 

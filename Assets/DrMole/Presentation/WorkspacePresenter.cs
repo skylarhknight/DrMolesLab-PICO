@@ -40,13 +40,26 @@ namespace DrMole.Presentation
         Transform _symbol;
         TMPro.TextMeshPro _symbolText;
         int _charge;
+        GameObject _stereoMark;
 
-        // CHEM08: an atom with ionic links shows its ion charge (Na+, Mg2+, Cl-, O2-).
+        // CHEM11 G3: a thin band around the atom marks a specified stereo configuration (center or C=C end).
+        public void SetStereoMarked(bool marked, Material material)
+        {
+            if (marked && _stereoMark == null)
+                _stereoMark = Shapes.Primitive(PrimitiveType.Cylinder, "Stereo mark", transform, Vector3.zero,
+                    new Vector3(1.3f, 0.015f, 1.3f), material);
+            if (_stereoMark != null) _stereoMark.SetActive(marked);
+        }
+
+        public bool StereoMarked => _stereoMark != null && _stereoMark.activeSelf;
+
+        // CHEM11: an atom shows its explicit charge (Na+, Mg2+, Cl-, O2-, N+), linked or not.
         public void SetCharge(int charge)
         {
             if (charge == _charge) return;
             _charge = charge;
-            string sign = charge > 0 ? "+" : "\u2212";
+            // ASCII minus: U+2212 is not in the font's static atlas, and dynamic fallback glyphs can drop out.
+            string sign = charge > 0 ? "+" : "-";
             int size = Mathf.Abs(charge);
             _symbolText.text = charge == 0 ? Element.ToString()
                 : $"{Element}<sup>{(size > 1 ? size.ToString() : "")}{sign}</sup>";
@@ -198,6 +211,21 @@ namespace DrMole.Presentation
         // Deferred: a pinch on a bond rebuilds the views, unsafe inside the interactable's own select callback.
         string _bondOrderRequest;
         string _dockAnchor;
+        // Cradle taps (CHEMISTRY "Application"): the first atom of a ring closure, and stereo units whose last tap
+        // mirrored them (the next tap clears). Taps are pinches released without pulling.
+        string _ringStart;
+        readonly HashSet<string> _mirrored = new HashSet<string>();
+        BondPress _bondPress;
+        const float TapDistance = 0.015f;
+        const double TapSeconds = 0.4, RemoveHoldSeconds = 0.6;
+
+        // A pinch on a docked bond: released quickly it changes the order; held, it previews removing that bond.
+        sealed class BondPress
+        {
+            public string BondId;
+            public double Start;
+            public bool Armed;
+        }
         bool _dirty;
         int _defaultSlot;
         bool _showNames = true;
@@ -219,6 +247,22 @@ namespace DrMole.Presentation
         PullState _pull;
         RetainedGrip _retainedGrip;
 
+        // CHEMISTRY G2: each multi-atom model relaxes through the catalog-independent solver, a bounded slice
+        // per frame. Work is counted in objective terms so slicing does not depend on wall-clock time.
+        readonly Dictionary<ModelView, GeometryJob> _solvers = new Dictionary<ModelView, GeometryJob>();
+        readonly Dictionary<string, Vec3> _geometry = new Dictionary<string, Vec3>();
+        // Identity keys of components whose geometry converged and has not been disturbed since; Sync re-solves
+        // only components whose key is not here (the edited ones).
+        readonly HashSet<string> _settled = new HashSet<string>();
+        const int GeometryWorkPerFrame = 40000;
+
+        sealed class GeometryJob
+        {
+            public GeometrySolver Solver;
+            public string Key;
+            public string Anchor;
+        }
+
         sealed class RetainedGrip
         {
             public IXRSelectInteractor Hand;
@@ -231,6 +275,8 @@ namespace DrMole.Presentation
         sealed class PullState
         {
             public AtomView Atom;
+            // A relaxation interrupted by this pull; resumed if the pull is cancelled.
+            public GeometryJob Interrupted;
             public ModelView Model;
             public IXRSelectInteractor Interactor;
             public Vector3 RestLocal;
@@ -240,6 +286,9 @@ namespace DrMole.Presentation
             public bool TwoHanded;
             public IXRSelectInteractable Handle;
             public Vector3 AttachOffset;
+            // Hand travel since the pinch began; a short pinch with little travel is a tap.
+            public Vector3? StartPull;
+            public float MaxTravel;
             public readonly Dictionary<AtomView, Vector3> FragmentRest = new Dictionary<AtomView, Vector3>();
         }
 
@@ -274,7 +323,8 @@ namespace DrMole.Presentation
             Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Post", _cradle, new Vector3(0, -0.05f, 0),
                 new Vector3(0.01f, 0.045f, 0.01f), _ctx.Theme.trim);
             Tooltip.Add(cradleBase, () => HasDocked
-                ? "<b>Construction cradle</b>\nPull an atom away to detach it. Pinch a bond to make it double or triple. Palm menu: Undock."
+                ? "<b>Construction cradle</b>\nPull an atom away to detach it. Pinch a bond to make it double or triple; hold the pinch to remove it. " +
+                  "Tap two atoms with free sites to close a ring. Tap a stereocenter to fix its shape, again to mirror it, again to release it. Palm menu: Undock."
                 : "<b>Construction cradle</b>\nLet go of a model here to dock it.").HoverOnly();
             return root;
         }
@@ -358,8 +408,10 @@ namespace DrMole.Presentation
                 ChangeBondOrder(bondId);
             }
             // The docked pull owns the topology preview until it ends.
-            if (_pull == null) UpdateJoinPreview();
+            if (_pull == null && _bondPress == null) UpdateJoinPreview();
+            UpdateBondPress();
             UpdatePull();
+            RelaxModels();
             ReturnLostModels();
         }
 
@@ -376,7 +428,7 @@ namespace DrMole.Presentation
                 var a = bond.A.transform.position;
                 var b = bond.B.transform.position;
                 float radius = BondRadius;
-                bool stretching = _pull != null && preview?.Kind == PreviewKind.Detach && preview.BondId == bond.BondId;
+                bool stretching = (_pull != null || _bondPress != null) && preview?.Kind == PreviewKind.Detach && preview.BondId == bond.BondId;
                 foreach (var r in bond.Renderers) r.sharedMaterial = stretching ? _feedback.StretchedMaterial : _ctx.Theme.Connection;
                 if (stretching)
                     radius *= 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 18f); // shape cue as well as red
@@ -399,6 +451,9 @@ namespace DrMole.Presentation
             {
                 bool held = model.IsHeld && model.SelectSpaceRevision == _ctx.Gate.SpaceRevision && !_ctx.Tracking.LostSince(model.SelectTime);
                 var pulled = _pull != null && _pull.Model == model ? _pull.Atom : null;
+                // The first atom of a ring closure keeps its ring until the second tap.
+                if (pulled == null && model.Docked && _ringStart != null && _atoms.TryGetValue(_ringStart, out var start)
+                    && model.Atoms.Contains(start)) pulled = start;
                 _feedback.ShowHeld(model, held || pulled != null, viewer != null ? viewer.transform : null, pulled);
                 // Connected structures have one model label, including while held or pulled.
                 // Only a standalone atom uses a symbol when floating labels are switched off.
@@ -407,7 +462,7 @@ namespace DrMole.Presentation
             }
             if (_showNames && viewer != null)
                 foreach (var model in _models) PlaceNameTag(model, viewer.transform);
-            // Update after XRI and conformer settling so previews follow the final displayed poses.
+            // Update after XRI and geometry settling so previews follow the final displayed poses.
             if (preview?.Kind == PreviewKind.Join && _joinModel != null && _joinHeldAtom != null && _joinOtherAtom != null)
                 ShowJoin();
         }
@@ -433,12 +488,16 @@ namespace DrMole.Presentation
                     if (a == null) continue;
                     RemovePullHandle(a);
                     a.transform.SetParent(transform, true);
+                    // Settled models are not re-solved, so an easing target must survive the rebuild.
+                    if (a.SettleTarget is Vector3 target)
+                        a.SettleTarget = transform.InverseTransformPoint(m.transform.TransformPoint(target));
                 }
                 m.Grab.enabled = false;
                 m.gameObject.SetActive(false);
                 Destroy(m.gameObject);
             }
             _models.Clear();
+            _solvers.Clear();
             foreach (var b in _bonds) Destroy(b.Root);
             _bonds.Clear();
 
@@ -468,6 +527,7 @@ namespace DrMole.Presentation
 
             if (_dockAnchor != null && ws.FindAtom(_dockAnchor) == null) _dockAnchor = null;
 
+            var settled = new HashSet<string>();
             foreach (var component in ws.Components())
             {
                 var views = new List<AtomView>();
@@ -479,6 +539,9 @@ namespace DrMole.Presentation
                 }
                 bool docked = _dockAnchor != null && component.FindAtom(_dockAnchor) != null;
                 var model = ModelView.Create(transform, sum / views.Count, views, docked);
+                foreach (var view in views)
+                    if (view.SettleTarget is Vector3 target)
+                        view.SettleTarget = model.transform.InverseTransformPoint(transform.TransformPoint(target));
                 model.HeldIndicator = _feedback.CreateHeldIndicator(model.transform);
                 model.PullIndicator = _feedback.CreateHeldIndicator(model.transform);
                 model.Grab.selectEntered.AddListener(args => OnModelGrabbed(model, args.interactorObject));
@@ -487,13 +550,30 @@ namespace DrMole.Presentation
 
                 foreach (var bond in component.Bonds)
                     _bonds.Add(CreateBond(model.transform, bond, component.IsIonic(bond), docked));
-                foreach (var atom in component.Atoms) _atoms[atom.Id].SetCharge(component.IonCharge(atom.Id));
+                foreach (var atom in component.Atoms)
+                {
+                    _atoms[atom.Id].SetCharge(atom.Charge);
+                    bool marked = false;
+                    foreach (var spec in component.Stereo) marked |= spec.Marks(atom.Id);
+                    _atoms[atom.Id].SetStereoMarked(marked, _ctx.Theme.Connection);
+                }
 
                 if (docked) AddPullHandles(model);
+                // Recognition only names the model; geometry comes from the chemistry rules alone.
                 var recognition = component.Atoms.Count > 1 ? _ctx.Content.Catalog.Recognize(component) : null;
                 AddNameTag(model, component, recognition);
-                if (recognition != null) Settle(model, component, recognition);
+                if (component.Atoms.Count > 1)
+                {
+                    var key = GeometryKey(component);
+                    if (_settled.Contains(key)) settled.Add(key);
+                    else StartGeometry(model, component, key, docked ? _dockAnchor : null);
+                }
             }
+            _settled.Clear();
+            _settled.UnionWith(settled);
+            _bondPress = null;
+            if (_ringStart != null && !_models.Exists(m => m.Docked && m.Contains(_ringStart))) _ringStart = null;
+            _mirrored.RemoveWhere(key => ws.FindStereo(key) == null);
             _syncing = false;
             var grip = _retainedGrip;
             _retainedGrip = null;
@@ -536,7 +616,8 @@ namespace DrMole.Presentation
                 var target = hit.AddComponent<XRSimpleInteractable>();
                 target.colliders.Add(capsule);
                 var bondId = bond.Id;
-                target.selectEntered.AddListener(_ => PinchBond(bondId));
+                target.selectEntered.AddListener(_ => BeginBondPress(bondId));
+                target.selectExited.AddListener(args => EndBondPress(bondId, args.isCanceled));
                 Tooltip.Add(hit, () => BondTip(bondId));
                 visual.Hit = hit.transform;
             }
@@ -647,6 +728,8 @@ namespace DrMole.Presentation
                     ? "Dihydrogen Oxide" : recognition.Compound.DisplayName;
                 name = compoundName + " · " + component.Formula();
             }
+            // Only stereoisomer entries fit: name nothing until the stereocentre is set.
+            else if (recognition.Status == RecognitionStatus.StereoUnspecified) name = component.Formula() + " · which isomer?";
             else name = component.Formula();
             // Author TMP at normal point sizes then scale into meters; sub-point fonts lose SDF detail.
             var tag = Shapes.Label("Name Tag", model.transform, Vector3.zero, name, 16f, 32f);
@@ -671,49 +754,86 @@ namespace DrMole.Presentation
             model.NameTag.transform.SetPositionAndRotation(position, Quaternion.LookRotation(away, Vector3.up));
         }
 
-        // Recognized compounds settle into their sourced conformer, aligned to the current pose.
-        void Settle(ModelView model, ModelSnapshot component, Recognition recognition)
+        // ---------- Geometry ----------
+
+        // Identity, charge and connectivity: what the solver's targets depend on. Positions are not part of it.
+        static string GeometryKey(ModelSnapshot component)
         {
-            if (recognition.Status != RecognitionStatus.Recognized) return;
-            var compound = recognition.Compound;
-            var conformer = compound.Conformer;
-            // Ionic formula units settle into their authored arrangement (CHEM08), labeled as an illustration.
-            if ((conformer.Unit != "angstrom" && !conformer.IsIllustration) || component.Atoms.Count < 2) return;
-
-            var catalogToRuntime = new Dictionary<string, string>();
-            foreach (var pair in recognition.AtomMapping) catalogToRuntime[pair.Value] = pair.Key;
-
-            var order = new List<string>();
-            foreach (var atom in compound.Graph.Atoms) order.Add(atom.Id);
-            Vector3 C(string catalogId)
-            {
-                var p = conformer.Positions[catalogId];
-                return new Vector3((float)p.X, (float)p.Y, (float)p.Z) * LabMetrics.MetersPerAngstrom;
-            }
-            Vector3 W(string catalogId) => model.transform.InverseTransformPoint(_atoms[catalogToRuntime[catalogId]].transform.position);
-
-            // Two-vector alignment: anchor->first neighbor, then roll about it toward the second.
-            var anchor = order[0];
-            var c1 = C(order[1]) - C(anchor);
-            var w1 = W(order[1]) - W(anchor);
-            var rotation = Quaternion.FromToRotation(c1, w1.sqrMagnitude > 1e-8f ? w1 : c1);
-            if (order.Count > 2)
-            {
-                var axis = w1.sqrMagnitude > 1e-8f ? w1.normalized : rotation * c1.normalized;
-                var c2 = Vector3.ProjectOnPlane(rotation * (C(order[2]) - C(anchor)), axis);
-                var w2 = Vector3.ProjectOnPlane(W(order[2]) - W(anchor), axis);
-                if (c2.sqrMagnitude > 1e-8f && w2.sqrMagnitude > 1e-8f)
-                    rotation = Quaternion.AngleAxis(Vector3.SignedAngle(c2, w2, axis), axis) * rotation;
-            }
-
-            var centerC = Vector3.zero;
-            var centerW = Vector3.zero;
-            foreach (var id in order) { centerC += C(id); centerW += W(id); }
-            centerC /= order.Count;
-            centerW /= order.Count;
-            foreach (var id in order)
-                _atoms[catalogToRuntime[id]].SettleTarget = centerW + rotation * (C(id) - centerC);
+            var key = new System.Text.StringBuilder();
+            foreach (var atom in component.Atoms) key.Append(atom.Id).Append(':').Append(atom.Element).Append(atom.Charge).Append(';');
+            foreach (var bond in component.Bonds)
+                key.Append(bond.AtomA).Append('-').Append(bond.AtomB).Append(bond.Kind).Append(bond.Order).Append(';');
+            foreach (var spec in component.Stereo) key.Append(spec.Key).Append(spec.Sign).Append(';');
+            return key.ToString();
         }
+
+        void StartGeometry(ModelView model, ModelSnapshot component, string key, string anchor)
+        {
+            var job = new GeometryJob { Solver = new GeometrySolver(component, _ctx.Content.Geometry), Key = key, Anchor = anchor };
+            GeometryStarts++;
+            RestartGeometry(model, job);
+        }
+
+        // Model-local positions in angstrom; the display scale is applied exactly once, here.
+        void RestartGeometry(ModelView model, GeometryJob job)
+        {
+            _geometry.Clear();
+            foreach (var atom in model.Atoms)
+            {
+                var p = atom.transform.localPosition / LabMetrics.MetersPerAngstrom;
+                _geometry[atom.AtomId] = new Vec3(p.x, p.y, p.z);
+            }
+            job.Solver.Start(_geometry, job.Anchor);
+            _solvers[model] = job;
+        }
+
+        void RelaxModels()
+        {
+            if (_solvers.Count == 0 || _syncing) return;
+            int work = GeometryWorkPerFrame;
+            ModelView finished = null;
+            foreach (var pair in _solvers)
+            {
+                if (work <= 0) break;
+                var solver = pair.Value.Solver;
+                int iterations = System.Math.Max(1, work / System.Math.Max(1, solver.TermCount));
+                work -= iterations * solver.TermCount;
+                bool done = solver.Step(iterations);
+                // Publish only coherent iterates; each atom eases toward its target.
+                _geometry.Clear();
+                solver.Read(_geometry);
+                foreach (var atom in pair.Key.Atoms)
+                    if (_geometry.TryGetValue(atom.AtomId, out var p) && IsFinite(p))
+                        atom.SettleTarget = new Vector3((float)p.X, (float)p.Y, (float)p.Z) * LabMetrics.MetersPerAngstrom;
+                if (done && finished == null) finished = pair.Key;
+            }
+            if (finished == null) return;
+            _settled.Add(_solvers[finished].Key);
+            _solvers.Remove(finished);
+        }
+
+        static bool IsFinite(Vec3 p) => !(double.IsNaN(p.X) || double.IsNaN(p.Y) || double.IsNaN(p.Z)
+            || double.IsInfinity(p.X) || double.IsInfinity(p.Y) || double.IsInfinity(p.Z));
+
+        // Tests and diagnostics: true while any model still has geometry work scheduled.
+        public bool Relaxing => _solvers.Count > 0;
+
+        // F06 Why Lens: a model is settled once its solve finished (or none was needed).
+        public bool IsSettled(ModelView model) => model != null && !_solvers.ContainsKey(model);
+
+        // F06: the model's pose in angstroms, model-local frame; settle targets when known, else the shown pose.
+        public Dictionary<string, Vec3> PoseOf(ModelView model)
+        {
+            var pose = new Dictionary<string, Vec3>();
+            foreach (var atom in model.Atoms)
+            {
+                var p = (atom.SettleTarget ?? atom.transform.localPosition) / LabMetrics.MetersPerAngstrom;
+                pose[atom.AtomId] = new Vec3(p.x, p.y, p.z);
+            }
+            return pose;
+        }
+        // Solves started since boot; each re-solve of an edited model counts once.
+        public int GeometryStarts { get; private set; }
 
         // ---------- Join ----------
 
@@ -740,15 +860,17 @@ namespace DrMole.Presentation
             float best = LabMetrics.JoinRadius;
             foreach (var a in held.Atoms)
             {
-                if (ws.FreeConnections(a.AtomId) < 1) continue;
+                if (!ws.HasOpenSite(a.AtomId)) continue;
                 foreach (var other in _models)
                 {
                     if (other == held) continue;
                     foreach (var b in other.Atoms)
                     {
-                        if (ws.FreeConnections(b.AtomId) < 1) continue;
+                        if (!ws.HasOpenSite(b.AtomId)) continue;
                         float d = Vector3.Distance(a.transform.position, b.transform.position);
-                        if (d < best) { best = d; bestA = a; bestB = b; }
+                        // Same rule the editor validates with, so an incompatible nearer atom cannot hide a valid join.
+                        if (d < best && ChemistryRules.JoinKind(ws, a.AtomId, b.AtomId, out _, out _) == ErrorCode.None)
+                        { best = d; bestA = a; bestB = b; }
                     }
                 }
             }
@@ -767,6 +889,40 @@ namespace DrMole.Presentation
             _joinOtherAtom = bestB;
             ShowJoin();
         }
+
+        // Join assistance (CHEMISTRY G2): the incoming atom lands on a free local site of its partner at the parameter
+        // bond length, the equivalent site nearest where the hand brought it. The solver then relaxes both models.
+        Vector3 JoinSite(AtomView incoming, AtomView partner)
+        {
+            var ws = _ctx.Editor.Current;
+            var frame = partner.transform.parent;
+            var center = frame.InverseTransformPoint(partner.transform.position);
+            var hint = ToVec(frame.InverseTransformPoint(incoming.transform.position) - center);
+            var geometry = _ctx.Content.Geometry;
+            ChemistryRules.JoinKind(ws, incoming.AtomId, partner.AtomId, out var kind, out _);
+            Vec3 direction;
+            double length;
+            if (kind == BondKind.Ionic)
+            {
+                direction = GeometryParameters.FreeSite(new Vec3[0], 0, hint);
+                length = geometry.AssociationLength;
+            }
+            else
+            {
+                var neighbors = new List<Vec3>();
+                foreach (var bond in ws.Bonds)
+                    if (bond.Kind == BondKind.Covalent && bond.Touches(partner.AtomId))
+                        neighbors.Add(ToVec(frame.InverseTransformPoint(_atoms[bond.Other(partner.AtomId)].transform.position) - center));
+                var info = ChemistryAnalysis.Analyze(ws).Atom(partner.AtomId);
+                int domains = GeometryParameters.Domains(info.State, neighbors.Count, info.OpenUnits);
+                direction = GeometryParameters.FreeSite(neighbors, domains, hint);
+                length = geometry.BondLength(incoming.Element, partner.Element, 1);
+            }
+            var offset = new Vector3((float)direction.X, (float)direction.Y, (float)direction.Z);
+            return frame.TransformPoint(center + offset * (float)(length * LabMetrics.MetersPerAngstrom));
+        }
+
+        static Vec3 ToVec(Vector3 v) => new Vec3(v.x, v.y, v.z);
 
         void ShowJoin() => _feedback.ShowJoin(_joinHeldAtom.transform.position, _joinOtherAtom.transform.position,
             LabMetrics.AtomRadius(_joinHeldAtom.Element), LabMetrics.AtomRadius(_joinOtherAtom.Element));
@@ -839,9 +995,7 @@ namespace DrMole.Presentation
                     CancelModelGesture(model);
                     return;
                 }
-                var dir = a.transform.position - b.transform.position;
-                if (dir.sqrMagnitude < 1e-8f) dir = Vector3.up;
-                var target = b.transform.position + dir.normalized * LabMetrics.DefaultBondLength;
+                var target = JoinSite(a, b);
                 var previousPosition = model.transform.position;
                 model.transform.position += target - a.transform.position;
                 var result = _ctx.Gate.Commit(preview);
@@ -862,6 +1016,114 @@ namespace DrMole.Presentation
         }
 
         // ---------- Cradle and detach ----------
+
+        // A cradle tap (also used by tests). On an atom with a free site it starts or completes a ring closure
+        // inside the docked model through the same join validator; on a complete stereocenter or C=C end it cycles
+        // the configuration: fixed as shown, mirrored, unspecified.
+        public void TapAtom(string atomId)
+        {
+            if (_syncing || _dirty || _pull != null) return;
+            var model = _models.Find(m => m.Docked && m.Contains(atomId));
+            if (model == null) return;
+            if (_ctx.Editor.Current.HasOpenSite(atomId)) { TapRingSite(model, atomId); return; }
+            _ringStart = null;
+            TapStereo(model, atomId);
+        }
+
+        // Tests and diagnostics: the selected first atom of a ring closure, or null.
+        public string RingStart => _ringStart;
+
+        void TapRingSite(ModelView model, string atomId)
+        {
+            var start = _ringStart;
+            if (start == null || start == atomId || !model.Contains(start) || !_ctx.Editor.Current.HasOpenSite(start))
+            {
+                _ringStart = start == atomId ? null : atomId;
+                return;
+            }
+            _ctx.Gate.Cancel();
+            var preview = _ctx.Gate.ProposeJoin(start, atomId);
+            // Not a valid pair (already bonded, incompatible sites): the new tap becomes the start instead.
+            if (preview == null) { _ringStart = atomId; return; }
+            _ringStart = null;
+            var result = _ctx.Gate.Commit(preview);
+            if (!result.Ok) return;
+            _formingBondId = result.Workspace.FindBondBetween(start, atomId).Id;
+            _formationElapsed = 0;
+            _feedback.PlayJoin(_atoms[start].transform.position, _atoms[atomId].transform.position);
+        }
+
+        void TapStereo(ModelView model, string atomId)
+        {
+            var ws = _ctx.Editor.Current;
+            var unit = StereoRules.UnitAt(ws, atomId);
+            if (unit == null) return;
+            var current = ws.FindStereo(unit.Key);
+            GraphCommand command;
+            if (current == null)
+            {
+                // Fix what the settled model shows; a pose that is still relaxing or easing is not read.
+                if (_solvers.ContainsKey(model) || model.Atoms.Exists(a => a.SettleTarget != null)) return;
+                _geometry.Clear();
+                foreach (var atom in model.Atoms)
+                {
+                    var p = atom.transform.localPosition;
+                    _geometry[atom.AtomId] = new Vec3(p.x, p.y, p.z);
+                }
+                int sign = StereoRules.Measure(unit, _geometry);
+                if (sign == 0) return;
+                command = new GraphCommand.SetStereo(unit.Kind, unit.Atoms, sign);
+                _mirrored.Remove(unit.Key);
+            }
+            else if (!_mirrored.Contains(unit.Key))
+            {
+                command = new GraphCommand.SetStereo(current.Kind, current.Atoms, -current.Sign);
+                _mirrored.Add(unit.Key);
+            }
+            else
+            {
+                command = new GraphCommand.SetStereo(current.Kind, current.Atoms, 0);
+                _mirrored.Remove(unit.Key);
+            }
+            _ctx.Gate.Cancel();
+            _ctx.Editor.Apply(command, ws.Revision);
+        }
+
+        // Pinch on a docked bond (also used by tests). Release within TapSeconds changes the order; holding for
+        // RemoveHoldSeconds shows the remove preview on exactly that bond, and releasing then removes it (Undo
+        // restores it; atoms are kept). Releasing in between, or a cancelled select, changes nothing.
+        public void BeginBondPress(string bondId)
+        {
+            if (_pull != null || _dirty || _syncing) return;
+            _bondPress = new BondPress { BondId = bondId, Start = Time.realtimeSinceStartupAsDouble };
+        }
+
+        public void EndBondPress(string bondId, bool canceled = false)
+        {
+            var press = _bondPress;
+            if (press == null || press.BondId != bondId) return;
+            _bondPress = null;
+            var preview = _ctx.Gate.Active;
+            bool removing = press.Armed && preview != null && preview.Kind == PreviewKind.Detach && preview.BondId == bondId;
+            if (canceled || (!press.Armed && Time.realtimeSinceStartupAsDouble - press.Start >= TapSeconds) || (press.Armed && !removing))
+            {
+                if (removing) _ctx.Gate.Cancel();
+                return;
+            }
+            if (!press.Armed) { PinchBond(bondId); return; }
+            var bond = _ctx.Editor.Current.FindBond(bondId);
+            var a = _atoms[bond.AtomA].transform.position;
+            var b = _atoms[bond.AtomB].transform.position;
+            if (_ctx.Gate.Commit(preview).Ok) _feedback.PlayBreak(a, b);
+        }
+
+        void UpdateBondPress()
+        {
+            if (_bondPress == null || _bondPress.Armed) return;
+            if (Time.realtimeSinceStartupAsDouble - _bondPress.Start < RemoveHoldSeconds) return;
+            _bondPress.Armed = _ctx.Gate.ProposeDetach(_bondPress.BondId) != null;
+            if (!_bondPress.Armed) _bondPress = null;
+        }
 
         // A pinch on a docked bond (also used by tests). Applied next Update.
         public void PinchBond(string bondId) => _bondOrderRequest = bondId;
@@ -945,9 +1207,12 @@ namespace DrMole.Presentation
             if (_pull != null || _dirty || _syncing) return;
             _ctx.Gate.Cancel();
             _joinModel = null;
+            _solvers.TryGetValue(model, out var interrupted);
+            _solvers.Remove(model);
             foreach (var member in model.Atoms) member.SettleTarget = null;
             _pull = new PullState
             {
+                Interrupted = interrupted,
                 Atom = atom,
                 Model = model,
                 Interactor = interactor,
@@ -982,9 +1247,12 @@ namespace DrMole.Presentation
                 fragment = side;
             }
             if (cut == null) return;
+            _solvers.TryGetValue(model, out var interrupted);
+            _solvers.Remove(model);
             foreach (var member in model.Atoms) member.SettleTarget = null;
             _pull = new PullState
             {
+                Interrupted = interrupted,
                 Atom = atom, Model = model, Interactor = hand, Handle = model.Grab,
                 RestLocal = atom.transform.localPosition, StartTime = model.SelectTime,
                 SpaceRevision = model.SelectSpaceRevision, TwoHanded = true, BondId = cut.Id,
@@ -1002,6 +1270,8 @@ namespace DrMole.Presentation
             var rest = _pull.Model.transform.TransformPoint(_pull.RestLocal);
             var pull = attach.position + _pull.Model.transform.TransformVector(_pull.AttachOffset) - rest;
             float distance = pull.magnitude;
+            if (_pull.StartPull == null) _pull.StartPull = pull;
+            _pull.MaxTravel = Mathf.Max(_pull.MaxTravel, (pull - _pull.StartPull.Value).magnitude);
             var offset = _pull.Model.transform.InverseTransformVector(Vector3.ClampMagnitude(pull, 0.14f));
             foreach (var member in _pull.FragmentRest) member.Key.transform.localPosition = member.Value + offset;
 
@@ -1031,6 +1301,8 @@ namespace DrMole.Presentation
             foreach (var bond in ws.Bonds)
             {
                 if (!bond.Touches(atom.AtomId)) continue;
+                // A ring bond has no side to pull away; it is removed with a hold on the bond instead.
+                if (FragmentAfterCut(ws, bond, atom.AtomId).Contains(bond.Other(atom.AtomId))) continue;
                 var neighbor = _atoms[bond.Other(atom.AtomId)];
                 float score = Vector3.Dot((neighbor.transform.position - rest).normalized, pull.normalized);
                 if (score < bestScore) { bestScore = score; best = bond; }
@@ -1047,9 +1319,19 @@ namespace DrMole.Presentation
                 if (member.Key != null) member.Key.transform.localPosition = member.Value;
             var preview = _ctx.Gate.Active;
             bool lost = _ctx.Tracking.LostSince(pull.StartTime) || pull.SpaceRevision != _ctx.Gate.SpaceRevision;
+            if (commit && !lost && !pull.TwoHanded && pull.MaxTravel < TapDistance && _ctx.Tracking.Now - pull.StartTime < TapSeconds)
+            {
+                if (preview != null && preview.Kind == PreviewKind.Detach) _ctx.Gate.Cancel();
+                if (pull.Interrupted != null && _models.Contains(pull.Model)) RestartGeometry(pull.Model, pull.Interrupted);
+                TapAtom(pull.Atom.AtomId);
+                return;
+            }
             if (!commit || lost || preview == null || preview.Kind != PreviewKind.Detach || preview.BondId != pull.BondId)
             {
                 if (preview != null && preview.Kind == PreviewKind.Detach) _ctx.Gate.Cancel();
+                // Topology is unchanged: an interrupted relaxation continues from the restored pose.
+                if (pull.Interrupted != null && pull.Model != null && _models.Contains(pull.Model))
+                    RestartGeometry(pull.Model, pull.Interrupted);
                 return;
             }
 

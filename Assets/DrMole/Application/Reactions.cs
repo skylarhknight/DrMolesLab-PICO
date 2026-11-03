@@ -44,8 +44,8 @@ namespace DrMole.Application
                         order.Add(atom.Element);
                     }
                     atoms[atom.Element] += term.Count;
-                    charge += compound.Graph.IonCharge(atom.Id) * term.Count;
                 }
+                charge += compound.Graph.NetCharge * term.Count;
             }
             return new ReactionSide(atoms, order, charge);
         }

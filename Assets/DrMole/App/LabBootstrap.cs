@@ -240,7 +240,7 @@ namespace DrMole.App
             maker.AfterMakeHint = () => _kit.IsOut(ToolId.ThermalChamber) ? null : "Take out the thermal chamber from the Toolkit to heat it.";
 
             var lens = WhyLens.Create(_ctx, root, chamber);
-            var lensTool = Tool(lens.Dock.gameObject, ToolId.WhyLens, "Why Lens", "Hold near the chamber to see molecules.",
+            var lensTool = Tool(lens.Dock.gameObject, ToolId.WhyLens, "Why Lens", "Hold near a model or the chamber.",
                 new Vector3(0.41f, 0, 0f), new Vector3(0, 0.004f, -0.04f), 0.1f);
             lensTool.AddCompanion(lens.gameObject);
             lensTool.Stowing += lens.Stow;

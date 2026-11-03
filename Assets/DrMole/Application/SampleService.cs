@@ -94,6 +94,8 @@ namespace DrMole.Application
                 return SampleResult.Fail(ErrorCode.UnsupportedStructure, "This model still has open connection sites.");
             if (recognition.Status == RecognitionStatus.Unsupported)
                 return SampleResult.Fail(ErrorCode.UnsupportedStructure, "This structure is not in the lab's catalog.");
+            if (recognition.Status == RecognitionStatus.StereoUnspecified)
+                return SampleResult.Fail(ErrorCode.UnsupportedStructure, "Tap the model's stereocentre to choose which isomer it is.");
 
             var compound = recognition.Compound;
             if (compound.BehaviorProfileId == null
@@ -106,7 +108,7 @@ namespace DrMole.Application
             if (!profile.InEnvelope(conditions))
                 return SampleResult.Fail(ErrorCode.OutOfRange, "Preset lies outside the profile's operating range.");
 
-            var copy = new ModelSnapshot(CopyAtoms(model), CopyBonds(model));
+            var copy = new ModelSnapshot(CopyAtoms(model), CopyBonds(model), model.Stereo);
             var sample = new SampleSnapshot("s" + _next++, compound.Id, copy, conditions,
                 profile.Evaluate(conditions), profile.Id, profile.Version);
             _samples[sample.Id] = sample;
@@ -144,14 +146,14 @@ namespace DrMole.Application
         static List<Atom> CopyAtoms(MolecularGraph graph)
         {
             var list = new List<Atom>();
-            foreach (var a in graph.Atoms) list.Add(new Atom(a.Id, a.Element));
+            foreach (var a in graph.Atoms) list.Add(new Atom(a.Id, a.Element, a.Charge));
             return list;
         }
 
         static List<Bond> CopyBonds(MolecularGraph graph)
         {
             var list = new List<Bond>();
-            foreach (var b in graph.Bonds) list.Add(new Bond(b.Id, b.AtomA, b.AtomB, b.Order));
+            foreach (var b in graph.Bonds) list.Add(new Bond(b.Id, b.AtomA, b.AtomB, b.Order, b.Kind));
             return list;
         }
     }

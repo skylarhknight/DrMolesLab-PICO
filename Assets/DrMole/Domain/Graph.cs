@@ -7,10 +7,16 @@ namespace DrMole.Domain
     // Saves store the numeric value: append new members, never reorder.
     public enum Element { H, C, O, N, F, Si, P, S, Cl, Se, Br, I, B, Ge, As, Te, Li, Na, K, Mg, Al }
 
+    // Covalent bond, or a CHEM08 ionic assembly association between explicitly charged ions. An association
+    // has no covalent order (Order 0) and never enters covalent valence or geometry.
+    public enum BondKind { Covalent, Ionic }
+
     public static class ConnectionRules
     {
         public const int MaxBondOrder = 3;
 
+        // Legacy CHEM01/06/07/08 budgets, kept for rule text and legacy save migration. Validation uses
+        // LocalStates: a neutral nonmetal's covalent capacity equals this value; a metal's is its cation charge.
         // CHEM01: working limits for neutral, single-bonded H/C/O models.
         // CHEM06 adds covalent nonmetals under the same neutral model: bonds needed to complete an octet
         // (group 14: 4, 15: 3, 16: 2, 17: 1) and electron-deficient boron (3) [S21]. Ge/As/Te follow their
@@ -50,47 +56,23 @@ namespace DrMole.Domain
             element == Element.Li || element == Element.Na || element == Element.K
             || element == Element.Mg || element == Element.Al;
 
-        // CHEM08: elements that take electrons from a metal as anions (hydride, halides, oxide group, nitride).
-        public static bool FormsAnion(Element element)
-        {
-            switch (element)
-            {
-                case Element.H:
-                case Element.F:
-                case Element.Cl:
-                case Element.Br:
-                case Element.I:
-                case Element.O:
-                case Element.S:
-                case Element.Se:
-                case Element.Te:
-                case Element.N: return true;
-                default: return false;
-            }
-        }
-
-        // A link touching a metal is ionic. Metal-metal links and metals with non-anion elements are not modeled.
-        public static bool IsIonicPair(Element a, Element b) => IsMetal(a) != IsMetal(b);
-
-        public static bool CanLink(Element a, Element b)
-        {
-            if (IsMetal(a) && IsMetal(b)) return false;
-            if (IsMetal(a)) return FormsAnion(b);
-            if (IsMetal(b)) return FormsAnion(a);
-            return true;
-        }
+        // Legacy (schema <= 3 saves): a link touching a metal was ionic, its order the charge transferred.
+        public static bool IsLegacyIonicPair(Element a, Element b) => IsMetal(a) != IsMetal(b);
     }
 
     public sealed class Atom
     {
         public string Id { get; }
         public Element Element { get; }
+        // Explicit formal/ionic charge (CHEM11). Kept through joins, cuts and order edits; only SetCharge changes it.
+        public int Charge { get; }
 
-        public Atom(string id, Element element)
+        public Atom(string id, Element element, int charge = 0)
         {
             if (string.IsNullOrEmpty(id)) throw new ArgumentException("Atom id required.", nameof(id));
             Id = id;
             Element = element;
+            Charge = charge;
         }
     }
 
@@ -99,16 +81,21 @@ namespace DrMole.Domain
         public string Id { get; }
         public string AtomA { get; }
         public string AtomB { get; }
+        // Covalent: 1-3. Ionic association: 0.
         public int Order { get; }
+        public BondKind Kind { get; }
 
-        public Bond(string id, string atomA, string atomB, int order = 1)
+        public Bond(string id, string atomA, string atomB, int order = 1, BondKind kind = BondKind.Covalent)
         {
             if (string.IsNullOrEmpty(id)) throw new ArgumentException("Bond id required.", nameof(id));
             Id = id;
             AtomA = atomA;
             AtomB = atomB;
             Order = order;
+            Kind = kind;
         }
+
+        public static Bond Association(string id, string atomA, string atomB) => new Bond(id, atomA, atomB, 0, BondKind.Ionic);
 
         public bool Touches(string atomId) => AtomA == atomId || AtomB == atomId;
         public string Other(string atomId) => AtomA == atomId ? AtomB : AtomA;
@@ -122,16 +109,27 @@ namespace DrMole.Domain
     {
         public IReadOnlyList<Atom> Atoms { get; }
         public IReadOnlyList<Bond> Bonds { get; }
+        // Specified stereo (CHEM11 G3). Only specs that still describe a stereo unit of this graph are kept, so an
+        // edit that breaks a unit drops its configuration and Undo restores it with the prior snapshot.
+        public IReadOnlyList<StereoSpec> Stereo { get; }
 
         readonly Dictionary<string, Atom> _atomsById = new Dictionary<string, Atom>();
 
-        public MolecularGraph(IEnumerable<Atom> atoms, IEnumerable<Bond> bonds)
+        public MolecularGraph(IEnumerable<Atom> atoms, IEnumerable<Bond> bonds, IEnumerable<StereoSpec> stereo = null)
         {
             var atomList = new List<Atom>(atoms ?? Array.Empty<Atom>());
             var bondList = new List<Bond>(bonds ?? Array.Empty<Bond>());
             foreach (var atom in atomList) _atomsById[atom.Id] = atom;
             Atoms = atomList.AsReadOnly();
             Bonds = bondList.AsReadOnly();
+            Stereo = stereo == null ? (IReadOnlyList<StereoSpec>)Array.Empty<StereoSpec>() : StereoRules.Retain(this, stereo).AsReadOnly();
+        }
+
+        public StereoSpec FindStereo(string key)
+        {
+            foreach (var spec in Stereo)
+                if (spec.Key == key) return spec;
+            return null;
         }
 
         public bool IsEmpty => Atoms.Count == 0;
@@ -153,32 +151,38 @@ namespace DrMole.Domain
             return null;
         }
 
+        // Covalent valence units in use: the sum of covalent bond orders. Ionic associations do not count.
         public int Degree(string atomId)
         {
             // Indexed loop: called per atom pair every frame while a model is held; foreach over
             // IReadOnlyList would box an enumerator each call.
             int degree = 0;
             for (int i = 0; i < Bonds.Count; i++)
-                if (Bonds[i].Touches(atomId)) degree += Bonds[i].Order;
+                if (Bonds[i].Kind == BondKind.Covalent && Bonds[i].Touches(atomId)) degree += Bonds[i].Order;
             return degree;
         }
 
-        public bool IsIonic(Bond bond)
+        public int Associations(string atomId)
         {
-            var a = FindAtom(bond.AtomA);
-            var b = FindAtom(bond.AtomB);
-            return a != null && b != null && ConnectionRules.IsIonicPair(a.Element, b.Element);
+            int count = 0;
+            for (int i = 0; i < Bonds.Count; i++)
+                if (Bonds[i].Kind == BondKind.Ionic && Bonds[i].Touches(atomId)) count++;
+            return count;
         }
 
-        // Ion charge from ionic links: positive on metals, negative on anions; 0 when the atom has none.
-        public int IonCharge(string atomId)
+        public bool IsIonic(Bond bond) => bond.Kind == BondKind.Ionic;
+
+        public int Charge(string atomId) => FindAtom(atomId)?.Charge ?? 0;
+
+        // Sum of explicit atomic charges; independent of how the graph is split into components.
+        public int NetCharge
         {
-            var atom = FindAtom(atomId);
-            if (atom == null) return 0;
-            int transferred = 0;
-            foreach (var bond in Bonds)
-                if (bond.Touches(atomId) && IsIonic(bond)) transferred += bond.Order;
-            return ConnectionRules.IsMetal(atom.Element) ? transferred : -transferred;
+            get
+            {
+                int sum = 0;
+                foreach (var atom in Atoms) sum += atom.Charge;
+                return sum;
+            }
         }
 
         public bool HasMetal
@@ -191,11 +195,34 @@ namespace DrMole.Domain
             }
         }
 
+        public bool HasIonic
+        {
+            get
+            {
+                foreach (var bond in Bonds)
+                    if (bond.Kind == BondKind.Ionic) return true;
+                return false;
+            }
+        }
+
+        // Open covalent valence units in the atom's local state; 0 when the state is unsupported.
         public int FreeConnections(string atomId)
         {
             var atom = FindAtom(atomId);
-            return atom == null ? 0 : ConnectionRules.MaxConnections(atom.Element) - Degree(atomId);
+            var state = atom == null ? null : LocalStates.Find(atom.Element, atom.Charge);
+            return state == null ? 0 : state.ValenceUnits - Degree(atomId);
         }
+
+        // Ionic associations the atom's local state can still take.
+        public int FreeIonicSlots(string atomId)
+        {
+            var atom = FindAtom(atomId);
+            var state = atom == null ? null : LocalStates.Find(atom.Element, atom.Charge);
+            return state == null ? 0 : state.IonicSlots - Associations(atomId);
+        }
+
+        // Some join could still use this atom; the editor decides which (ChemistryRules.JoinKind).
+        public bool HasOpenSite(string atomId) => FreeConnections(atomId) > 0 || FreeIonicSlots(atomId) > 0;
 
         public IEnumerable<string> Neighbors(string atomId)
         {
@@ -241,21 +268,22 @@ namespace DrMole.Domain
             var bonds = new List<Bond>();
             foreach (var bond in Bonds)
                 if (ids.Contains(bond.AtomA)) bonds.Add(bond);
-            return new ModelSnapshot(atoms, bonds);
+            return new ModelSnapshot(atoms, bonds, Stereo.Count == 0 ? null : Stereo);
         }
     }
 
     // One connected component.
     public sealed class ModelSnapshot : MolecularGraph
     {
-        public ModelSnapshot(IEnumerable<Atom> atoms, IEnumerable<Bond> bonds) : base(atoms, bonds) { }
+        public ModelSnapshot(IEnumerable<Atom> atoms, IEnumerable<Bond> bonds, IEnumerable<StereoSpec> stereo = null)
+            : base(atoms, bonds, stereo) { }
 
         public bool HasFreeConnections
         {
             get
             {
                 foreach (var atom in Atoms)
-                    if (FreeConnections(atom.Id) > 0) return true;
+                    if (HasOpenSite(atom.Id)) return true;
                 return false;
             }
         }
@@ -286,7 +314,8 @@ namespace DrMole.Domain
     {
         public int Revision { get; }
 
-        public WorkspaceSnapshot(int revision, IEnumerable<Atom> atoms, IEnumerable<Bond> bonds) : base(atoms, bonds)
+        public WorkspaceSnapshot(int revision, IEnumerable<Atom> atoms, IEnumerable<Bond> bonds,
+            IEnumerable<StereoSpec> stereo = null) : base(atoms, bonds, stereo)
         {
             Revision = revision;
         }

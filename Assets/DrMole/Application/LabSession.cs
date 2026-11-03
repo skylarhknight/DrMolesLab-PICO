@@ -14,7 +14,10 @@ namespace DrMole.Application
     public sealed class LabSessionRecord
     {
         // 2: bond orders in the saved workspace (same change as DiscoveryFile schema 2).
-        public const int CurrentSchemaVersion = 2;
+        // 3: explicit charges, bond kinds and rule version (same change as DiscoveryFile schema 4).
+        // 4: specified stereo (same change as DiscoveryFile schema 5).
+        public const int CurrentSchemaVersion = 4;
+        public const int FirstChargeSchema = 3;
         public const string ExperimentId = "session";
 
         public string SavedUtc;

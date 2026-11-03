@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "elements": [
     { "symbol": "H", "name": "Hydrogen", "atomicNumber": 1, "atomicMass": 1.008, "sourceRef": "S18" },
     { "symbol": "C", "name": "Carbon", "atomicNumber": 6, "atomicMass": 12.011, "sourceRef": "S18" },
@@ -652,6 +652,86 @@
       "verifiedUtc": "2026-10-26"
     },
     {
+      "id": "cis-but-2-ene",
+      "displayName": "cis-But-2-ene",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": -0.6730, "y": -0.8162, "z": 0.0000 },
+        { "id": "C2", "element": "C", "x": 0.6730, "y": -0.8162, "z": 0.0000 },
+        { "id": "C3", "element": "C", "x": -1.5454, "y": 0.4113, "z": 0.0000 },
+        { "id": "C4", "element": "C", "x": 1.5454, "y": 0.4113, "z": 0.0000 },
+        { "id": "H5", "element": "H", "x": -1.1711, "y": -1.7813, "z": 0.0000 },
+        { "id": "H6", "element": "H", "x": 1.1711, "y": -1.7813, "z": 0.0000 },
+        { "id": "H7", "element": "H", "x": -0.9402, "y": 1.3191, "z": 0.0000 },
+        { "id": "H9", "element": "H", "x": -2.1863, "y": 0.4335, "z": 0.8826 },
+        { "id": "H10", "element": "H", "x": -2.1863, "y": 0.4335, "z": -0.8826 },
+        { "id": "H8", "element": "H", "x": 0.9402, "y": 1.3191, "z": 0.0000 },
+        { "id": "H11", "element": "H", "x": 2.1863, "y": 0.4335, "z": -0.8826 },
+        { "id": "H12", "element": "H", "x": 2.1863, "y": 0.4335, "z": 0.8826 }
+      ],
+      "bonds": [
+        { "id": "C1C2", "a": "C1", "b": "C2", "order": 2 },
+        { "id": "C1C3", "a": "C1", "b": "C3" },
+        { "id": "C1H5", "a": "C1", "b": "H5" },
+        { "id": "C2C4", "a": "C2", "b": "C4" },
+        { "id": "C2H6", "a": "C2", "b": "H6" },
+        { "id": "C3H7", "a": "C3", "b": "H7" },
+        { "id": "C3H9", "a": "C3", "b": "H9" },
+        { "id": "C3H10", "a": "C3", "b": "H10" },
+        { "id": "C4H8", "a": "C4", "b": "H8" },
+        { "id": "C4H11", "a": "C4", "b": "H11" },
+        { "id": "C4H12", "a": "C4", "b": "H12" }
+      ],
+      "stereo": [
+        { "kind": "Alkene", "atoms": [ "C3", "C1", "C2", "C4" ], "sign": 1 }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "cis-but-2-ene-reference",
+      "sourceRefs": [ "S96", "S97", "S73", "S100" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; carbon frame r(C=C)=1.346 Å, r(C-C)=1.506 Å, C=C-C=125.4° from S97 (Hellwege 1976), reproduced exactly; hydrogens derived as stated in S97: =C-H 1.086 Å (S73) on the exterior bisector, methyl C-H 1.091 Å and H-C-C 110.91° (S100), local C3v, one methyl C-H eclipsing C=C; methyls cis about C=C",
+      "verifiedUtc": "2026-11-02"
+    },
+    {
+      "id": "trans-but-2-ene",
+      "displayName": "trans-But-2-ene",
+      "atoms": [
+        { "id": "C1", "element": "C", "x": -0.6735, "y": 0.0000, "z": 0.0000 },
+        { "id": "C2", "element": "C", "x": 0.6735, "y": 0.0000, "z": 0.0000 },
+        { "id": "C3", "element": "C", "x": -1.5124, "y": 1.2531, "z": 0.0000 },
+        { "id": "C4", "element": "C", "x": 1.5124, "y": -1.2531, "z": 0.0000 },
+        { "id": "H5", "element": "H", "x": -1.1850, "y": -0.9580, "z": 0.0000 },
+        { "id": "H6", "element": "H", "x": 1.1850, "y": 0.9580, "z": 0.0000 },
+        { "id": "H7", "element": "H", "x": -0.8821, "y": 2.1436, "z": 0.0000 },
+        { "id": "H9", "element": "H", "x": -2.1525, "y": 1.2932, "z": 0.8826 },
+        { "id": "H10", "element": "H", "x": -2.1525, "y": 1.2932, "z": -0.8826 },
+        { "id": "H8", "element": "H", "x": 0.8821, "y": -2.1436, "z": 0.0000 },
+        { "id": "H11", "element": "H", "x": 2.1525, "y": -1.2932, "z": 0.8826 },
+        { "id": "H12", "element": "H", "x": 2.1525, "y": -1.2932, "z": -0.8826 }
+      ],
+      "bonds": [
+        { "id": "C1C2", "a": "C1", "b": "C2", "order": 2 },
+        { "id": "C1C3", "a": "C1", "b": "C3" },
+        { "id": "C1H5", "a": "C1", "b": "H5" },
+        { "id": "C2C4", "a": "C2", "b": "C4" },
+        { "id": "C2H6", "a": "C2", "b": "H6" },
+        { "id": "C3H7", "a": "C3", "b": "H7" },
+        { "id": "C3H9", "a": "C3", "b": "H9" },
+        { "id": "C3H10", "a": "C3", "b": "H10" },
+        { "id": "C4H8", "a": "C4", "b": "H8" },
+        { "id": "C4H11", "a": "C4", "b": "H11" },
+        { "id": "C4H12", "a": "C4", "b": "H12" }
+      ],
+      "stereo": [
+        { "kind": "Alkene", "atoms": [ "C3", "C1", "C2", "C4" ], "sign": -1 }
+      ],
+      "conformerUnit": "angstrom",
+      "behaviorProfileId": "trans-but-2-ene-reference",
+      "sourceRefs": [ "S98", "S99", "S73", "S100" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; carbon frame r(C=C)=1.347 Å, r(C-C)=1.508 Å, C=C-C=123.8° from S99 (Hellwege 1976), reproduced exactly; hydrogens derived as stated in S99: =C-H 1.086 Å (S73) on the exterior bisector, methyl C-H 1.091 Å and H-C-C 110.91° (S100), local C3v, one methyl C-H eclipsing C=C; methyls trans about C=C",
+      "verifiedUtc": "2026-11-02"
+    },
+    {
       "id": "acetylene",
       "displayName": "Acetylene",
       "atoms": [
@@ -772,11 +852,11 @@
       "id": "sodium-chloride",
       "displayName": "Sodium chloride",
       "atoms": [
-        { "id": "Na1", "element": "Na", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
-        { "id": "Cl2", "element": "Cl", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+        { "id": "Na1", "element": "Na", "charge": 1, "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Cl2", "element": "Cl", "charge": -1, "x": 1.6000, "y": 0.0000, "z": 0.0000 }
       ],
       "bonds": [
-        { "id": "Na1Cl2", "a": "Na1", "b": "Cl2" }
+        { "id": "Na1Cl2", "a": "Na1", "b": "Cl2", "kind": "Ionic" }
       ],
       "conformerUnit": "illustration",
       "behaviorProfileId": "sodium-chloride-reference",
@@ -789,11 +869,11 @@
       "id": "potassium-chloride",
       "displayName": "Potassium chloride",
       "atoms": [
-        { "id": "K1", "element": "K", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
-        { "id": "Cl2", "element": "Cl", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+        { "id": "K1", "element": "K", "charge": 1, "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Cl2", "element": "Cl", "charge": -1, "x": 1.6000, "y": 0.0000, "z": 0.0000 }
       ],
       "bonds": [
-        { "id": "K1Cl2", "a": "K1", "b": "Cl2" }
+        { "id": "K1Cl2", "a": "K1", "b": "Cl2", "kind": "Ionic" }
       ],
       "conformerUnit": "illustration",
       "behaviorProfileId": "potassium-chloride-reference",
@@ -806,11 +886,11 @@
       "id": "lithium-fluoride",
       "displayName": "Lithium fluoride",
       "atoms": [
-        { "id": "Li1", "element": "Li", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
-        { "id": "F2", "element": "F", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+        { "id": "Li1", "element": "Li", "charge": 1, "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "F2", "element": "F", "charge": -1, "x": 1.6000, "y": 0.0000, "z": 0.0000 }
       ],
       "bonds": [
-        { "id": "Li1F2", "a": "Li1", "b": "F2" }
+        { "id": "Li1F2", "a": "Li1", "b": "F2", "kind": "Ionic" }
       ],
       "conformerUnit": "illustration",
       "behaviorProfileId": "lithium-fluoride-reference",
@@ -823,11 +903,11 @@
       "id": "potassium-bromide",
       "displayName": "Potassium bromide",
       "atoms": [
-        { "id": "K1", "element": "K", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
-        { "id": "Br2", "element": "Br", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+        { "id": "K1", "element": "K", "charge": 1, "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Br2", "element": "Br", "charge": -1, "x": 1.6000, "y": 0.0000, "z": 0.0000 }
       ],
       "bonds": [
-        { "id": "K1Br2", "a": "K1", "b": "Br2" }
+        { "id": "K1Br2", "a": "K1", "b": "Br2", "kind": "Ionic" }
       ],
       "conformerUnit": "illustration",
       "behaviorProfileId": "potassium-bromide-reference",
@@ -840,11 +920,11 @@
       "id": "magnesium-oxide",
       "displayName": "Magnesium oxide",
       "atoms": [
-        { "id": "Mg1", "element": "Mg", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
-        { "id": "O2", "element": "O", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+        { "id": "Mg1", "element": "Mg", "charge": 2, "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "O2", "element": "O", "charge": -2, "x": 1.6000, "y": 0.0000, "z": 0.0000 }
       ],
       "bonds": [
-        { "id": "Mg1O2", "a": "Mg1", "b": "O2", "order": 2 }
+        { "id": "Mg1O2", "a": "Mg1", "b": "O2", "kind": "Ionic" }
       ],
       "conformerUnit": "illustration",
       "behaviorProfileId": "magnesium-oxide-reference",
@@ -857,13 +937,13 @@
       "id": "magnesium-chloride",
       "displayName": "Magnesium chloride",
       "atoms": [
-        { "id": "Cl1", "element": "Cl", "x": -1.6000, "y": 0.0000, "z": 0.0000 },
-        { "id": "Mg2", "element": "Mg", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
-        { "id": "Cl3", "element": "Cl", "x": 1.6000, "y": 0.0000, "z": 0.0000 }
+        { "id": "Cl1", "element": "Cl", "charge": -1, "x": -1.6000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Mg2", "element": "Mg", "charge": 2, "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Cl3", "element": "Cl", "charge": -1, "x": 1.6000, "y": 0.0000, "z": 0.0000 }
       ],
       "bonds": [
-        { "id": "Mg2Cl1", "a": "Mg2", "b": "Cl1" },
-        { "id": "Mg2Cl3", "a": "Mg2", "b": "Cl3" }
+        { "id": "Mg2Cl1", "a": "Mg2", "b": "Cl1", "kind": "Ionic" },
+        { "id": "Mg2Cl3", "a": "Mg2", "b": "Cl3", "kind": "Ionic" }
       ],
       "conformerUnit": "illustration",
       "behaviorProfileId": "magnesium-chloride-reference",
@@ -876,12 +956,12 @@
       "id": "sodium-hydroxide",
       "displayName": "Sodium hydroxide",
       "atoms": [
-        { "id": "Na1", "element": "Na", "x": 0.0000, "y": 0.0000, "z": 0.0000 },
-        { "id": "O2", "element": "O", "x": 1.6000, "y": 0.0000, "z": 0.0000 },
+        { "id": "Na1", "element": "Na", "charge": 1, "x": 0.0000, "y": 0.0000, "z": 0.0000 },
+        { "id": "O2", "element": "O", "charge": -1, "x": 1.6000, "y": 0.0000, "z": 0.0000 },
         { "id": "H3", "element": "H", "x": 2.4667, "y": 0.6000, "z": 0.0000 }
       ],
       "bonds": [
-        { "id": "Na1O2", "a": "Na1", "b": "O2" },
+        { "id": "Na1O2", "a": "Na1", "b": "O2", "kind": "Ionic" },
         { "id": "O2H3", "a": "O2", "b": "H3" }
       ],
       "conformerUnit": "illustration",
@@ -1551,6 +1631,52 @@
       "verifiedUtc": "2026-10-26"
     },
     {
+      "id": "cis-but-2-ene-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 276.87,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 276.87, "unit": "K", "text": "cis-But-2-ene boils at about 4 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "3.72 °C (HSDB)", "sourceRef": "S96" },
+        { "key": "melting-point", "kind": "Measured", "value": 134.26, "unit": "K", "text": "cis-But-2-ene melts at about -139 °C, below 25 °C.", "conditions": "-138.89 °C (HSDB)", "sourceRef": "S96" },
+        { "key": "same-formula", "kind": "Claim", "text": "cis-But-2-ene is C4H8 with both methyl groups on the same side of the C=C double bond (CH3-CH=CH-CH3).", "conditions": "", "sourceRef": "S97" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S96", "S97" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 276.87 K and Tfus 134.26 K from S96 (3.72 °C; -138.89 °C); gives gas at 298.15 K",
+      "verifiedUtc": "2026-11-02"
+    },
+    {
+      "id": "trans-but-2-ene-reference",
+      "version": 1,
+      "kind": "reference-phase",
+      "minTemperatureK": 298.15,
+      "maxTemperatureK": 298.15,
+      "pressurePa": 101325,
+      "transitionTemperatureK": 274.03,
+      "transitionBandK": 0,
+      "presets": [
+        { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
+      ],
+      "facts": [
+        { "key": "normal-boiling-point", "kind": "Measured", "value": 274.03, "unit": "K", "text": "trans-But-2-ene boils at about 1 °C at 1 atm (101.325 kPa), so at 25 °C it is a gas.", "conditions": "0.88 °C (HSDB)", "sourceRef": "S98" },
+        { "key": "melting-point", "kind": "Measured", "value": 167.63, "unit": "K", "text": "trans-But-2-ene melts at about -106 °C, below 25 °C.", "conditions": "-105.52 °C (HSDB)", "sourceRef": "S98" },
+        { "key": "same-formula", "kind": "Claim", "text": "trans-But-2-ene is also C4H8, with its methyl groups on opposite sides of the C=C double bond.", "conditions": "", "sourceRef": "S99" },
+        { "key": "reference-only", "kind": "Illustration", "text": "Shown only at 25 °C and 101.325 kPa.", "conditions": "", "sourceRef": "" }
+      ],
+      "sourceRefs": [ "S98", "S99" ],
+      "reviewState": "Verified",
+      "verifiedBy": "Claude agent; Tboil 274.03 K and Tfus 167.63 K from S98 (0.88 °C; -105.52 °C); gives gas at 298.15 K",
+      "verifiedUtc": "2026-11-02"
+    },
+    {
       "id": "acetylene-reference",
       "version": 1,
       "kind": "reference-phase",
@@ -1843,7 +1969,7 @@
     {"id": "neutralization", "title": "Sodium hydroxide + hydrogen chloride —› sodium chloride + water", "reactants": [{"compound": "sodium-hydroxide", "count": 1}, {"compound": "hydrogen-chloride", "count": 1}], "products": [{"compound": "sodium-chloride", "count": 1}, {"compound": "water", "count": 1}], "explanation": "An acid and a base react to make a salt and water. The Na<sup>+</sup> and Cl<sup>-</sup> ions end up together as sodium chloride, and H and OH join as water. Atoms and total charge (zero) are the same before and after.", "sourceRefs": ["S95", "S93"], "reviewState": "Verified", "verifiedBy": "Claude agent; equation HCl+NaOH—›NaCl+H2O as given in S95; acid-base framing restates S95; charges restate the Verified ionic structures (CHEM08). Atom counts per element match the equation; the loader recomputes them from the catalog structures.", "verifiedUtc": "2026-10-27"}
   ],
   "experiments": [
-    {"id": "bond-order-gases", "title": "Double and triple bonds", "question": "How can two atoms share more than one bond?", "prerequisites": [], "challenge": false, "objectives": [{"id": "build-oxygen", "kind": "Build", "compounds": ["oxygen"], "text": "Build an oxygen molecule, O2: two oxygens joined by a double bond.", "hints": ["Oxygen gas is two oxygen atoms.", "Take two O atoms from the periodic table and join them.", "Dock it in the construction cradle and pinch the bond: each pinch steps single, double, triple. Stop at two sticks."]}, {"id": "build-nitrogen", "kind": "Build", "compounds": ["nitrogen"], "text": "Now build nitrogen, N2: two nitrogens joined by a triple bond.", "hints": ["Nitrogen gas is two nitrogen atoms.", "Take two N atoms from the periodic table and join them.", "Dock it in the construction cradle and pinch the bond: each pinch steps single, double, triple. Stop at three sticks."]}], "explanation": "Oxygen shares a double bond and nitrogen a triple bond. The triple bond is shorter: 1.098 Å for N≡N against 1.208 Å for O=O. Both are gases at 25 °C: oxygen boils at about -183 °C and nitrogen at about -196 °C.", "sourceRefs": ["S66", "S67", "S68", "S69"], "reviewState": "Verified", "verifiedBy": "Claude agent; every claim restates a value or statement already Verified on the cited catalog compounds/profiles (S66, S67, S68, S69)", "verifiedUtc": "2026-10-27"},
+    {"id": "bond-order-gases", "title": "Double and triple bonds", "question": "How can two atoms share more than one bond?", "prerequisites": [], "challenge": false, "objectives": [{"id": "build-oxygen", "kind": "Build", "compounds": ["oxygen"], "text": "Build an oxygen molecule, O2: two oxygens joined by a double bond.", "hints": ["Oxygen gas is two oxygen atoms.", "Take two O atoms from the periodic table and join them.", "Dock it in the construction cradle and pinch the bond: each pinch steps single, double, triple. Stop at two sticks."]}, {"id": "build-nitrogen", "kind": "Build", "compounds": ["nitrogen"], "text": "Now build nitrogen, N2: two nitrogens joined by a triple bond.", "hints": ["Nitrogen gas is two nitrogen atoms.", "Take two N atoms from the periodic table and join them.", "Dock it in the construction cradle and pinch the bond: each pinch steps single, double, triple. Stop at three sticks."]}], "explanation": "Oxygen shares a double bond and nitrogen a triple bond. The triple bond is shorter: 1.098 Å for the nitrogen triple bond against 1.208 Å for the oxygen double bond. Both are gases at 25 °C: oxygen boils at about -183 °C and nitrogen at about -196 °C.", "sourceRefs": ["S66", "S67", "S68", "S69"], "reviewState": "Verified", "verifiedBy": "Claude agent; every claim restates a value or statement already Verified on the cited catalog compounds/profiles (S66, S67, S68, S69)", "verifiedUtc": "2026-10-27"},
     {"id": "carbon-multiple-bonds", "title": "Carbon's double and triple bonds", "question": "What changes when two carbons share more bonds?", "prerequisites": ["bond-order-gases"], "challenge": false, "objectives": [{"id": "build-ethene", "kind": "Build", "compounds": ["ethene"], "text": "Build ethene, C2H4: two carbons joined by a double bond, two hydrogens on each.", "hints": ["Ethene has two carbons and four hydrogens.", "Join the two carbons first, then make that bond double.", "Dock the C–C pair in the cradle and pinch its bond once for a double bond, then add two hydrogens to each carbon."]}, {"id": "build-acetylene", "kind": "Build", "compounds": ["acetylene"], "text": "Now build acetylene, C2H2: a carbon–carbon triple bond with one hydrogen on each carbon.", "hints": ["Acetylene has two carbons and two hydrogens.", "Join two carbons and make that bond triple.", "Dock the C–C pair in the cradle and pinch its bond twice for a triple bond, then add one hydrogen to each carbon."]}], "explanation": "Ethene has four hydrogens, acetylene two. The carbon–carbon bond gets shorter, from 1.339 Å in ethene to 1.203 Å in acetylene. At 1 atm ethene boils at about -104 °C, and acetylene turns straight from solid to gas at about -85 °C.", "sourceRefs": ["S72", "S73", "S74", "S75"], "reviewState": "Verified", "verifiedBy": "Claude agent; every claim restates a value or statement already Verified on the cited catalog compounds/profiles (S72, S73, S74, S75)", "verifiedUtc": "2026-10-27"},
     {"id": "same-atoms-different-shape", "title": "Same atoms, different structure", "question": "Can the same atoms make two different substances?", "prerequisites": [], "challenge": false, "objectives": [{"id": "compare-isomers", "kind": "Compare", "compounds": ["ethanol", "dimethyl-ether"], "text": "Put an ethanol sample and a dimethyl ether sample side by side on the comparison stand.", "hints": ["The comparison stand holds two samples side by side.", "Take out the comparison stand from the Toolkit.", "Turn your palm up and choose Load comparison: it lays out both models and makes a sample from each."]}, {"id": "save-comparison", "kind": "Save", "compounds": [], "text": "Keep this comparison as a discovery card.", "hints": ["Saved experiments become cards in the Discovery Cabinet.", "Use Save discovery on your palm menu.", "Turn your palm up and choose Save discovery."]}], "explanation": "Ethanol and dimethyl ether are both C2H6O. In ethanol the oxygen sits between a carbon and a hydrogen (CH3-CH2-OH); in dimethyl ether it sits between two carbons (CH3-O-CH3). At 25 °C ethanol is a liquid, boiling at about 78 °C, while dimethyl ether is a gas, boiling at about -25 °C.", "sourceRefs": ["S11", "S12"], "reviewState": "Verified", "verifiedBy": "Claude agent; every claim restates a value or statement already Verified on the cited catalog compounds/profiles (S11, S12)", "verifiedUtc": "2026-10-27"},
     {"id": "ionic-vs-covalent", "title": "Ionic and covalent", "question": "What is different about a metal joined to a nonmetal?", "prerequisites": [], "challenge": false, "objectives": [{"id": "build-sodium-chloride", "kind": "Build", "compounds": ["sodium-chloride"], "text": "Build sodium chloride, NaCl, from one sodium and one chlorine.", "hints": ["Sodium chloride is one sodium and one chlorine.", "Take a Na atom and a Cl atom from the periodic table.", "Bring them together and let go: a metal link joins as an ionic link, shown dotted, with ion charges."]}, {"id": "build-hydrogen-chloride", "kind": "Build", "compounds": ["hydrogen-chloride"], "text": "Now build hydrogen chloride, HCl, from one hydrogen and one chlorine.", "hints": ["Hydrogen chloride is one hydrogen and one chlorine.", "Take an H atom and a Cl atom from the periodic table.", "Bring them together and let go to join them."]}], "explanation": "Sodium chloride is an ionic solid: ions in a lattice, not separate molecules, so your model is one formula unit. It melts at about 801 °C, so at 25 °C it is a solid. Hydrogen chloride is a molecule: one hydrogen bonded to one chlorine. It boils at about -85 °C, so at 25 °C it is a gas.", "sourceRefs": ["S84", "S27", "S39"], "reviewState": "Verified", "verifiedBy": "Claude agent; every claim restates a value or statement already Verified on the cited catalog compounds/profiles (S84, S27, S39)", "verifiedUtc": "2026-10-27"},

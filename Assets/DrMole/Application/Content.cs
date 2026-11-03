@@ -36,9 +36,13 @@ namespace DrMole.Application
         public int Row { get; }
         public int Column { get; }
         public string SourceRef { get; }
+        public ElementFacts Facts { get; }
+
+        // Most common isotope, approximated from the standard atomic mass (simplified Bohr model).
+        public int NeutronCount => Math.Max(0, (int)Math.Round(AtomicMass) - AtomicNumber);
 
         public ReferenceElement(int atomicNumber, string symbol, string name, double atomicMass, string category,
-            string standardState, int period, int group, int row, int column, string sourceRef)
+            string standardState, int period, int group, int row, int column, string sourceRef, ElementFacts facts = null)
         {
             AtomicNumber = atomicNumber;
             Symbol = symbol;
@@ -51,9 +55,37 @@ namespace DrMole.Application
             Row = row;
             Column = column;
             SourceRef = sourceRef;
+            Facts = facts ?? new ElementFacts(null, ElectronShells.FromAtomicNumber(atomicNumber), -1, -1, -1, -1, null, -1);
         }
 
         public bool TryGetBuildable(out Element element) => Enum.TryParse(Symbol, out element);
+    }
+
+    // Element panel facts from the same source as the table row. Negative numbers mean unknown;
+    // YearDiscovered 0 means known since antiquity.
+    public sealed class ElementFacts
+    {
+        public string ElectronConfiguration { get; }
+        public IReadOnlyList<int> Shells { get; }
+        public double Electronegativity { get; }
+        public double MeltingPointK { get; }
+        public double BoilingPointK { get; }
+        public double Density { get; }
+        public string OxidationStates { get; }
+        public int YearDiscovered { get; }
+
+        public ElementFacts(string electronConfiguration, int[] shells, double electronegativity, double meltingPointK,
+            double boilingPointK, double density, string oxidationStates, int yearDiscovered)
+        {
+            ElectronConfiguration = electronConfiguration ?? "";
+            Shells = shells;
+            Electronegativity = electronegativity;
+            MeltingPointK = meltingPointK;
+            BoilingPointK = boilingPointK;
+            Density = density;
+            OxidationStates = oxidationStates ?? "";
+            YearDiscovered = yearDiscovered;
+        }
     }
 
     public sealed class CaptionSet
@@ -181,12 +213,15 @@ namespace DrMole.Application
         public IReadOnlyList<ReferenceElement> PeriodicTable { get; }
         public IReadOnlyList<Experiment> Experiments { get; }
         public IReadOnlyList<Reaction> Reactions { get; }
+        // Geometry environment parameters (CHEM11 G2); null only for content parsed without a parameter file.
+        public GeometryParameters Geometry { get; }
 
         public LabContent(IReadOnlyList<ElementCard> elements, CompoundCatalog catalog,
             IReadOnlyList<BehaviorProfile> profiles, CaptionSet captions,
             IReadOnlyList<ReferenceElement> periodicTable = null, IReadOnlyList<Experiment> experiments = null,
-            IReadOnlyList<Reaction> reactions = null)
+            IReadOnlyList<Reaction> reactions = null, GeometryParameters geometry = null)
         {
+            Geometry = geometry;
             PeriodicTable = periodicTable ?? new ReferenceElement[0];
             Experiments = experiments ?? new Experiment[0];
             Reactions = reactions ?? new Reaction[0];
@@ -196,7 +231,16 @@ namespace DrMole.Application
             Captions = captions;
         }
 
-        public Experiment FindExperiment(string id)
+        // Pauling electronegativity from the periodic-table facts (S18); negative when unknown.
+        public double Electronegativity(Element element)
+        {
+            var symbol = element.ToString();
+            foreach (var e in PeriodicTable)
+                if (e.Symbol == symbol) return e.Facts?.Electronegativity ?? -1;
+            return -1;
+        }
+
+                public Experiment FindExperiment(string id)
         {
             foreach (var e in Experiments)
                 if (e.Id == id) return e;

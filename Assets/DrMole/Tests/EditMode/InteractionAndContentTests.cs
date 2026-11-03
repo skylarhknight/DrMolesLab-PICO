@@ -125,7 +125,7 @@ namespace DrMole.Tests
         [Test]
         public void UnsupportedSchema_Rejected()
         {
-            Assert.Throws<ContentException>(() => ContentLoader.Parse("{\"schemaVersion\":2}"));
+            Assert.Throws<ContentException>(() => ContentLoader.Parse("{\"schemaVersion\":3}"));
         }
 
         [Test]
@@ -210,7 +210,7 @@ namespace DrMole.Tests
             var content = ContentLoader.LoadBundled();
             foreach (var compound in content.Catalog.Compounds)
             {
-                var model = new ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds);
+                var model = new ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds, compound.Graph.Stereo);
                 var recognition = content.Catalog.Recognize(model);
                 Assert.AreEqual(RecognitionStatus.Recognized, recognition.Status, compound.Id);
                 Assert.AreEqual(compound.Id, recognition.Compound.Id, compound.Id + " matches no other entry first");
@@ -247,6 +247,68 @@ namespace DrMole.Tests
                 "{\"atomicNumber\":1,\"symbol\":\"H\",\"row\":1,\"column\":1}," +
                 "{\"atomicNumber\":2,\"symbol\":\"He\",\"row\":1,\"column\":1}]}";
             Assert.Throws<ContentException>(() => ContentLoader.ParsePeriodicTable(json));
+        }
+
+        [Test]
+        public void PeriodicTable_ElementFactsLoadedForAllElements()
+        {
+            foreach (var e in ContentLoader.LoadBundled().PeriodicTable)
+            {
+                var f = e.Facts;
+                Assert.IsNotEmpty(f.ElectronConfiguration, e.Symbol);
+                Assert.AreEqual(e.AtomicNumber, ElectronShells.Sum(new List<int>(f.Shells).ToArray()), e.Symbol);
+                Assert.GreaterOrEqual(e.NeutronCount, 0, e.Symbol);
+                // Not ordered: arsenic sublimes, so PubChem's melting point (under pressure) exceeds its "boiling" point.
+                Assert.That(f.MeltingPointK, Is.EqualTo(-1).Or.GreaterThan(0), e.Symbol);
+                Assert.That(f.BoilingPointK, Is.EqualTo(-1).Or.GreaterThan(0), e.Symbol);
+            }
+            var lu = ContentLoader.LoadBundled().PeriodicTable[70];
+            Assert.AreEqual("Lu", lu.Symbol);
+            Assert.AreEqual(new[] { 2, 8, 18, 32, 9, 2 }, lu.Facts.Shells);
+            Assert.AreEqual(1936, lu.Facts.MeltingPointK, 1e-6);
+            Assert.AreEqual(1907, lu.Facts.YearDiscovered);
+            Assert.AreEqual(104, lu.NeutronCount);
+        }
+
+        [Test]
+        public void PeriodicTable_ConfigurationThatMissesElectronsRejected()
+        {
+            const string json = "{\"schemaVersion\":1,\"sourceRef\":\"S18\",\"elements\":[" +
+                "{\"atomicNumber\":3,\"symbol\":\"Li\",\"row\":2,\"column\":1,\"electronConfiguration\":\"[He]2s2\"}]}";
+            Assert.Throws<ContentException>(() => ContentLoader.ParsePeriodicTable(json));
+        }
+    }
+
+    // Element panel Bohr model: electrons per principal shell from a sourced configuration.
+    public class ElectronShellsTests
+    {
+        [TestCase("1s1", new[] { 1 })]
+        [TestCase("[Ne]3s1", new[] { 2, 8, 1 })]
+        [TestCase("[Ar]4s2 3d6", new[] { 2, 8, 14, 2 })]
+        [TestCase("[Kr]4d10", new[] { 2, 8, 18, 18 })]
+        [TestCase("[Xe]6s2 4f14 5d1", new[] { 2, 8, 18, 32, 9, 2 })]
+        [TestCase("[Rn]7s2 7p6 5f14 6d10 (predicted)", new[] { 2, 8, 18, 32, 32, 18, 8 })]
+        public void FromConfiguration_CountsShells(string configuration, int[] expected)
+        {
+            Assert.AreEqual(expected, ElectronShells.FromConfiguration(configuration));
+        }
+
+        [TestCase("")]
+        [TestCase("[Zz]1s2")]
+        [TestCase("1x2")]
+        [TestCase("1s3")]
+        public void FromConfiguration_UnreadableIsNull(string configuration)
+        {
+            Assert.IsNull(ElectronShells.FromConfiguration(configuration));
+        }
+
+        [Test]
+        public void FromAtomicNumber_FillsInMadelungOrder()
+        {
+            Assert.AreEqual(new[] { 1 }, ElectronShells.FromAtomicNumber(1));
+            Assert.AreEqual(new[] { 2, 8, 8, 2 }, ElectronShells.FromAtomicNumber(20));
+            // Real chromium is [Ar]3d5 4s1; the fallback ignores such exceptions, which is why content supplies configurations.
+            Assert.AreEqual(new[] { 2, 8, 12, 2 }, ElectronShells.FromAtomicNumber(24));
         }
     }
 
@@ -379,6 +441,42 @@ namespace DrMole.Tests
             var ethanol = editor.Apply(new GraphCommand.AddModel(content.Catalog.Find("ethanol").Graph), editor.Current.Revision);
             samples.Create(editor.Current.ComponentOf(ethanol.CreatedIds[0]), "room");
             Assert.AreEqual(GuideStep.MakeSample, flow.Step);
+        }
+    }
+
+    // On-device text uses only the bundled font's static atlas: the dynamic fallback atlas is cleared on
+    // build, so glyphs outside it can drop out at runtime.
+    public class GlyphCoverageTests
+    {
+        const string Atlas = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+
+        [Test]
+        public void DisplayedText_UsesOnlyStaticAtlasGlyphs()
+        {
+            var have = new HashSet<int>();
+            foreach (System.Text.RegularExpressions.Match m in
+                     System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(Atlas), @"m_Unicode: (\d+)"))
+                have.Add(int.Parse(m.Groups[1].Value));
+            Assert.Greater(have.Count, 90, "atlas glyph table not found");
+
+            var files = new List<string> { "Assets/DrMole/Content/Resources/DrMoleContent/lab-content.json" };
+            foreach (var dir in new[] { "Assets/DrMole/Application", "Assets/DrMole/Presentation", "Assets/DrMole/App" })
+                if (System.IO.Directory.Exists(dir))
+                    files.AddRange(System.IO.Directory.GetFiles(dir, "*.cs", System.IO.SearchOption.AllDirectories));
+
+            var missing = new List<string>();
+            foreach (var file in files)
+            {
+                var text = System.IO.File.ReadAllText(file);
+                // Review notes are never shown in the lab.
+                text = System.Text.RegularExpressions.Regex.Replace(text, "\"verifiedBy\": \"[^\"]*\"", "");
+                text = System.Text.RegularExpressions.Regex.Replace(text, @"\\u([0-9a-fA-F]{4})",
+                    m => ((char)System.Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+                foreach (var ch in text)
+                    if (ch > 127 && !have.Contains(ch))
+                        missing.Add($"U+{(int)ch:X4} '{ch}' in {file}");
+            }
+            Assert.IsEmpty(missing, string.Join("\n", new HashSet<string>(missing)));
         }
     }
 }

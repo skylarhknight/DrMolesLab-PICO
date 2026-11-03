@@ -12,20 +12,49 @@ namespace DrMole.Application
     {
         public string Id;
         public Element Element;
+        // Schema 4 (CHEM11): explicit charge. Older files are migrated once on read (LegacyIonic).
+        public int Charge;
         public double X, Y, Z;
     }
 
     public sealed class BondRecord
     {
         public string Id, A, B;
-        // CHEM07 (schema 2). Schema 1 files have no order: single bond.
+        // CHEM07 (schema 2). Schema 1 files have no order: single bond. Ionic associations: 0.
         public int Order = 1;
+        // Schema 4 (CHEM11).
+        public BondKind Kind = BondKind.Covalent;
+    }
+
+    // Schema 5 (CHEM11 G3): a specified stereo configuration (StereoSpec). Older files have none: unspecified.
+    public sealed class StereoRecord
+    {
+        public StereoKind Kind;
+        public string[] Atoms;
+        public int Sign;
     }
 
     public sealed class ModelRecord
     {
         public List<AtomRecord> Atoms = new List<AtomRecord>();
         public List<BondRecord> Bonds = new List<BondRecord>();
+        public List<StereoRecord> Stereo = new List<StereoRecord>();
+
+        // Pre-schema-4 models: ionic links become associations and ions keep the charge the old rules derived.
+        // Atom ids and poses are kept. Run once, when an old file is read.
+        public void MigrateLegacyIonic()
+        {
+            // A malformed record is left for validation to report as corrupt.
+            if (Atoms.Exists(x => x == null || string.IsNullOrEmpty(x.Id)) || Bonds.Exists(x => x == null || string.IsNullOrEmpty(x.Id)))
+                return;
+            var migrated = LegacyIonic.Migrate(DiscoveryService.ToSnapshot(this));
+            for (int i = 0; i < Atoms.Count; i++) Atoms[i].Charge = migrated.Atoms[i].Charge;
+            for (int i = 0; i < Bonds.Count; i++)
+            {
+                Bonds[i].Kind = migrated.Bonds[i].Kind;
+                Bonds[i].Order = migrated.Bonds[i].Order;
+            }
+        }
     }
 
     // A sample keeps its own model snapshot, which may differ from the workspace after later edits.
@@ -50,9 +79,14 @@ namespace DrMole.Application
     {
         // 2: bond orders (CHEM07) and the CHEM08 elements. Schema 1 files read as single bonds.
         // 3: completed experiment IDs (F10). Schema 1-2 files read as none completed.
-        public const int CurrentSchemaVersion = 3;
+        // 4: explicit atom charges, bond kinds and the local-state rule version (CHEM11). Schema 1-3 models migrate
+        // their ionic links once on read.
+        // 5: specified stereo per model (CHEM11 G3). Schema 1-4 models read as unspecified.
+        public const int CurrentSchemaVersion = 5;
+        public const int FirstChargeSchema = 4;
 
         public int SchemaVersion = CurrentSchemaVersion;
+        public int RuleVersion = LocalStates.RuleVersion;
         public bool IntroCompleted;
         public List<string> CompletedExperiments = new List<string>();
         public List<DiscoveryRecord> Entries = new List<DiscoveryRecord>();
@@ -360,10 +394,12 @@ namespace DrMole.Application
         public static ModelSnapshot ToSnapshot(ModelRecord model)
         {
             var atoms = new List<Atom>();
-            foreach (var a in model.Atoms) atoms.Add(new Atom(a.Id, a.Element));
+            foreach (var a in model.Atoms) atoms.Add(new Atom(a.Id, a.Element, a.Charge));
             var bonds = new List<Bond>();
-            foreach (var b in model.Bonds) bonds.Add(new Bond(b.Id, b.A, b.B, b.Order));
-            return new ModelSnapshot(atoms, bonds);
+            foreach (var b in model.Bonds) bonds.Add(new Bond(b.Id, b.A, b.B, b.Order, b.Kind));
+            var stereo = new List<StereoSpec>();
+            foreach (var s in model.Stereo) stereo.Add(new StereoSpec(s.Kind, s.Atoms, s.Sign));
+            return new ModelSnapshot(atoms, bonds, stereo);
         }
 
         public static ModelRecord ToRecord(MolecularGraph graph, Func<string, (double x, double y, double z)> pose = null)
@@ -372,9 +408,11 @@ namespace DrMole.Application
             foreach (var a in graph.Atoms)
             {
                 (double x, double y, double z) p = pose != null ? pose(a.Id) : (0d, 0d, 0d);
-                record.Atoms.Add(new AtomRecord { Id = a.Id, Element = a.Element, X = p.x, Y = p.y, Z = p.z });
+                record.Atoms.Add(new AtomRecord { Id = a.Id, Element = a.Element, Charge = a.Charge, X = p.x, Y = p.y, Z = p.z });
             }
-            foreach (var b in graph.Bonds) record.Bonds.Add(new BondRecord { Id = b.Id, A = b.AtomA, B = b.AtomB, Order = b.Order });
+            foreach (var b in graph.Bonds) record.Bonds.Add(new BondRecord { Id = b.Id, A = b.AtomA, B = b.AtomB, Order = b.Order, Kind = b.Kind });
+            foreach (var s in graph.Stereo)
+                record.Stereo.Add(new StereoRecord { Kind = s.Kind, Atoms = new List<string>(s.Atoms).ToArray(), Sign = s.Sign });
             return record;
         }
 

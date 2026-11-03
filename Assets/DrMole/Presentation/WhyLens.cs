@@ -9,12 +9,14 @@ namespace DrMole.Presentation
 {
     // F06: dockable lens that reveals representative molecules through a stencil mask.
     // Pinching the highlighted molecule creates one enlarged read-only copy, tethered to the lens.
+    // Held near any workspace model (named or not) it shows that model's overlays and an info card (LensInspector).
     public sealed class WhyLens : MonoBehaviour
     {
         const float DiscDiameter = 0.12f;
         const float RevealRange = 0.3f;
         const float DockSnapRange = 0.12f;
         const float ReturnRange = 0.1f;
+        const float InspectRange = 0.25f;
 
         LabContext _ctx;
         ThermalChamber _chamber;
@@ -25,12 +27,13 @@ namespace DrMole.Presentation
         LineRenderer _tether;
         bool _redockPending;
         bool _docked;
+        LensInspector _inspector;
 
         public static WhyLens Create(LabContext ctx, Transform parent, ThermalChamber chamber)
         {
             var dock = Shapes.Empty("Lens Dock", parent).transform;
             var stand = Shapes.Primitive(PrimitiveType.Cube, "Dock Stand", dock, new Vector3(0, 0.005f, 0), new Vector3(0.1f, 0.01f, 0.06f), ctx.Theme.enamel, keepCollider: true);
-            Tooltip.Add(stand, "<b>Why Lens</b>\nGrab the lens and hold it near the chamber to see the molecules.");
+            Tooltip.Add(stand, "<b>Why Lens</b>\nHold the lens near a model or the chamber to see why it is shaped and behaves the way it does.");
 
             var go = Shapes.Empty("Why Lens", ctx.LabRoot);
             go.SetActive(false);
@@ -69,6 +72,8 @@ namespace DrMole.Presentation
             lens._tether.positionCount = 2;
             lens._tether.enabled = false;
 
+            lens._inspector = new LensInspector(ctx, go.transform, new Vector3(DiscDiameter / 2f + 0.115f, 0.02f, 0));
+
             go.SetActive(true);
             lens.Redock(force: true);
 
@@ -77,6 +82,7 @@ namespace DrMole.Presentation
         }
 
         public Transform Dock => _dock;
+        public LensInspector Inspector => _inspector;
 
         // Putting the lens away: any inspection copy goes back and the lens returns to its dock.
         public void Stow() => Redock(force: true);
@@ -96,6 +102,10 @@ namespace DrMole.Presentation
             // The representative can only be plucked while the lens is revealing it.
             var handle = _chamber.Field.RepresentativeHandle;
             if (handle != null) handle.enabled = _chamber.Sample != null && NearChamber && _copy == null;
+
+            // A lens in hand (not docked, not revealing the chamber) inspects the nearest workspace model.
+            bool inspecting = !_docked && _copy == null && !(_chamber.Sample != null && NearChamber) && _ctx.Workspace != null;
+            _inspector.Show(inspecting ? _ctx.Workspace.ModelNear(_disc.position, InspectRange) : null);
 
             if (_copy != null)
             {
@@ -181,7 +191,7 @@ namespace DrMole.Presentation
                 Shapes.Span(cyl, go.transform.TransformPoint(Local(bond.AtomA)), go.transform.TransformPoint(Local(bond.AtomB)), 0.006f);
             }
             var bubble = Shapes.Primitive(PrimitiveType.Sphere, "Bubble", go.transform, Vector3.zero, Vector3.one * 0.2f, ctx.Theme.glass, keepCollider: true);
-            Shapes.Label("Info", go.transform, new Vector3(0, -0.13f, 0), Describe(compound), 0.08f, 0.24f);
+            Shapes.Label("Info", go.transform, new Vector3(0, -0.13f, 0), Describe(ctx, compound), 0.06f, 0.26f);
 
             var body = go.AddComponent<Rigidbody>();
             body.isKinematic = true;
@@ -195,21 +205,13 @@ namespace DrMole.Presentation
             return copy;
         }
 
-        static string Describe(CompoundDefinition compound)
+        static string Describe(LabContext ctx, CompoundDefinition compound)
         {
-            string geometry = "";
-            var atoms = compound.Graph.Atoms;
-            if (compound.Id == "water" && atoms.Count == 3)
-            {
-                var o = compound.Conformer.Positions["O1"];
-                var h1 = compound.Conformer.Positions["H1"];
-                var h2 = compound.Conformer.Positions["H2"];
-                var a = new Vector3((float)(h1.X - o.X), (float)(h1.Y - o.Y), (float)(h1.Z - o.Z));
-                var b = new Vector3((float)(h2.X - o.X), (float)(h2.Y - o.Y), (float)(h2.Z - o.Z));
-                geometry = $"\nO–H {a.magnitude:0.000} Å · H–O–H {Vector3.Angle(a, b):0.0}°";
-            }
-            var sources = string.Join(", ", compound.SourceRefs);
-            return $"<b>Inspection copy</b> (read-only){geometry}\n<size=70%>One representative molecule, enlarged. Source {sources}. Bring back to the lens to return.</size>";
+            var conformer = compound.Conformer.Positions;
+            var inspection = ModelInspection.Inspect(compound.Graph, conformer, ctx.Content.Electronegativity, ctx.Content.Geometry, true);
+            var card = InspectionCard.Text(compound.DisplayName + " (read-only copy)", compound.Graph, inspection, null,
+                conformer, null, string.Join(", ", compound.SourceRefs));
+            return card + "\n<size=70%>One representative molecule, enlarged. Bring back to the lens to return.</size>";
         }
     }
 }

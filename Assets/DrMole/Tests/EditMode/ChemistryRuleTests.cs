@@ -94,6 +94,7 @@ namespace DrMole.Tests
         }
     }
 
+    // CHEM08 formula units under CHEM11: ions are charged explicitly; a join only associates them.
     public class IonicRuleTests
     {
         GraphEditor _editor;
@@ -101,42 +102,57 @@ namespace DrMole.Tests
         [SetUp] public void SetUp() => _editor = new GraphEditor();
 
         [Test]
-        public void MagnesiumOxide_JoinsWithBothElectrons()
+        public void MagnesiumOxide_AssociatesExplicitIons()
         {
-            var ids = TestGraphs.AddAtoms(_editor, Element.Mg, Element.O);
+            var ids = TestGraphs.AddIons(_editor, (Element.Mg, 2), (Element.O, -2));
             Assert.IsTrue(TestGraphs.Bond(_editor, ids[0], ids[1]).Ok);
             var ws = _editor.Current;
             var bond = ws.FindBondBetween(ids[0], ids[1]);
-            Assert.AreEqual(2, bond.Order);
+            Assert.AreEqual(BondKind.Ionic, bond.Kind);
+            Assert.AreEqual(0, bond.Order, "An association has no covalent order");
             Assert.IsTrue(ws.IsIonic(bond));
-            Assert.AreEqual(2, ws.IonCharge(ids[0]));
-            Assert.AreEqual(-2, ws.IonCharge(ids[1]));
+            Assert.AreEqual(2, ws.Charge(ids[0]));
+            Assert.AreEqual(-2, ws.Charge(ids[1]));
+            Assert.AreEqual(0, ws.NetCharge);
         }
 
         [Test]
         public void MagnesiumChloride_TakesTwoChlorides()
         {
-            var ids = TestGraphs.AddAtoms(_editor, Element.Mg, Element.Cl, Element.Cl, Element.Cl);
+            var ids = TestGraphs.AddIons(_editor, (Element.Mg, 2), (Element.Cl, -1), (Element.Cl, -1), (Element.Cl, -1));
             Assert.IsTrue(TestGraphs.Bond(_editor, ids[0], ids[1]).Ok);
-            Assert.AreEqual(1, _editor.Current.FindBondBetween(ids[0], ids[1]).Order);
             Assert.IsTrue(TestGraphs.Bond(_editor, ids[0], ids[2]).Ok);
+            int revision = _editor.Current.Revision;
             Assert.AreEqual(ErrorCode.InvalidGraph, TestGraphs.Bond(_editor, ids[0], ids[3]).Error);
+            Assert.AreEqual(revision, _editor.Current.Revision, "A rejected join changes nothing");
         }
 
-        [TestCase(Element.Na, Element.C)]
-        [TestCase(Element.Na, Element.Na)]
-        [TestCase(Element.Mg, Element.Al)]
-        [TestCase(Element.K, Element.Si)]
-        public void UnsupportedMetalLinks_Rejected(Element a, Element b)
+        [Test]
+        public void NeutralAtoms_DoNotBecomeIonsByJoining()
         {
-            var ids = TestGraphs.AddAtoms(_editor, a, b);
+            var ids = TestGraphs.AddAtoms(_editor, Element.Na, Element.Cl);
+            var result = TestGraphs.Bond(_editor, ids[0], ids[1]);
+            Assert.AreEqual(ErrorCode.InvalidGraph, result.Error);
+            StringAssert.Contains("ions", result.Detail);
+            Assert.AreEqual(0, _editor.Current.Charge(ids[0]));
+            Assert.AreEqual(0, _editor.Current.Charge(ids[1]));
+        }
+
+        [TestCase(Element.Na, 1, Element.C, 0)]
+        [TestCase(Element.Na, 1, Element.Na, 1)]
+        [TestCase(Element.Mg, 2, Element.Al, 3)]
+        [TestCase(Element.K, 1, Element.Si, 0)]
+        [TestCase(Element.Cl, -1, Element.C, 0)]
+        public void UnsupportedLinks_Rejected(Element a, int qa, Element b, int qb)
+        {
+            var ids = TestGraphs.AddIons(_editor, (a, qa), (b, qb));
             Assert.AreEqual(ErrorCode.InvalidGraph, TestGraphs.Bond(_editor, ids[0], ids[1]).Error);
         }
 
         [Test]
         public void IonicLink_OrderCannotBePinched()
         {
-            var ids = TestGraphs.AddAtoms(_editor, Element.Na, Element.Cl);
+            var ids = TestGraphs.AddIons(_editor, (Element.Na, 1), (Element.Cl, -1));
             TestGraphs.Bond(_editor, ids[0], ids[1]);
             var bond = _editor.Current.FindBondBetween(ids[0], ids[1]).Id;
             Assert.AreEqual(0, GraphEditor.NextBondOrder(_editor.Current, bond));
@@ -147,14 +163,29 @@ namespace DrMole.Tests
         [Test]
         public void SodiumHydroxide_MixesIonicAndCovalent()
         {
-            var ids = TestGraphs.AddAtoms(_editor, Element.Na, Element.O, Element.H);
+            var ids = TestGraphs.AddIons(_editor, (Element.Na, 1), (Element.O, -1), (Element.H, 0));
             Assert.IsTrue(TestGraphs.Bond(_editor, ids[0], ids[1]).Ok);
             Assert.IsTrue(TestGraphs.Bond(_editor, ids[1], ids[2]).Ok);
             var ws = _editor.Current;
             Assert.IsTrue(ws.IsIonic(ws.FindBondBetween(ids[0], ids[1])));
             Assert.IsFalse(ws.IsIonic(ws.FindBondBetween(ids[1], ids[2])));
-            Assert.AreEqual(-1, ws.IonCharge(ids[1]));
+            Assert.AreEqual(-1, ws.Charge(ids[1]));
             Assert.AreEqual(0, ws.FreeConnections(ids[1]));
+        }
+
+        [Test]
+        public void Separation_KeepsCharges_AndRejoins()
+        {
+            var ids = TestGraphs.AddIons(_editor, (Element.Na, 1), (Element.Cl, -1));
+            TestGraphs.Bond(_editor, ids[0], ids[1]);
+            var bond = _editor.Current.FindBondBetween(ids[0], ids[1]).Id;
+            Assert.IsTrue(_editor.Apply(new GraphCommand.RemoveBond(bond), _editor.Current.Revision).Ok);
+            var ws = _editor.Current;
+            Assert.AreEqual(2, ws.Components().Count);
+            Assert.AreEqual(1, ws.Charge(ids[0]), "Na+ stays an ion after separation");
+            Assert.AreEqual(-1, ws.Charge(ids[1]));
+            Assert.AreEqual(0, ws.NetCharge, "Workspace charge does not depend on splits");
+            Assert.IsTrue(TestGraphs.Bond(_editor, ids[0], ids[1]).Ok, "The ions associate again");
         }
     }
 
@@ -204,12 +235,20 @@ namespace DrMole.Tests
         [Test]
         public void IonicUnits_Recognized()
         {
-            Assert.AreEqual("sodium-chloride", _content.Catalog.Recognize(Build(new GraphEditor(), new[] { Element.Na, Element.Cl }, (0, 1, 1))).Compound?.Id);
-            Assert.AreEqual("magnesium-oxide", _content.Catalog.Recognize(Build(new GraphEditor(), new[] { Element.Mg, Element.O }, (0, 1, 2))).Compound?.Id);
+            Assert.AreEqual("sodium-chloride", _content.Catalog.Recognize(BuildIons(new[] { (Element.Na, 1), (Element.Cl, -1) }, (0, 1))).Compound?.Id);
+            Assert.AreEqual("magnesium-oxide", _content.Catalog.Recognize(BuildIons(new[] { (Element.Mg, 2), (Element.O, -2) }, (0, 1))).Compound?.Id);
             Assert.AreEqual("magnesium-chloride", _content.Catalog.Recognize(
-                Build(new GraphEditor(), new[] { Element.Cl, Element.Mg, Element.Cl }, (1, 0, 1), (1, 2, 1))).Compound?.Id);
+                BuildIons(new[] { (Element.Cl, -1), (Element.Mg, 2), (Element.Cl, -1) }, (1, 0), (1, 2))).Compound?.Id);
             Assert.AreEqual("sodium-hydroxide", _content.Catalog.Recognize(
-                Build(new GraphEditor(), new[] { Element.Na, Element.O, Element.H }, (0, 1, 1), (1, 2, 1))).Compound?.Id);
+                BuildIons(new[] { (Element.Na, 1), (Element.O, -1), (Element.H, 0) }, (0, 1), (1, 2))).Compound?.Id);
+        }
+
+        static ModelSnapshot BuildIons((Element, int)[] atoms, params (int a, int b)[] links)
+        {
+            var editor = new GraphEditor();
+            var ids = TestGraphs.AddIons(editor, atoms);
+            foreach (var (a, b) in links) Assert.IsTrue(TestGraphs.Bond(editor, ids[a], ids[b]).Ok);
+            return editor.Current.ComponentOf(ids[0]);
         }
 
         [TestCase("iodine", Phase.Solid)]
@@ -270,6 +309,10 @@ namespace DrMole.Tests
         [TestCase("methylamine", "C1", "N2", 1.471)]
         [TestCase("sulfur", "S1", "S2", 2.059)]
         [TestCase("hydrogen", "H1", "H2", 0.741)]
+        [TestCase("cis-but-2-ene", "C1", "C2", 1.346)]
+        [TestCase("cis-but-2-ene", "C1", "C3", 1.506)]
+        [TestCase("trans-but-2-ene", "C1", "C2", 1.347)]
+        [TestCase("trans-but-2-ene", "C2", "C4", 1.508)]
         public void Conformer_MatchesSourcedBondLength(string compoundId, string a, string b, double expected)
         {
             var p = _content.Catalog.Find(compoundId).Conformer.Positions;

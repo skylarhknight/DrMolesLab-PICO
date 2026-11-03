@@ -5,10 +5,12 @@ namespace DrMole.Domain
 {
     public abstract class GraphCommand
     {
+        // Charge selects the atom's local state (Na+ from a dispenser); it must be a supported LocalStates row.
         public sealed class AddAtom : GraphCommand
         {
             public Element Element { get; }
-            public AddAtom(Element element) { Element = element; }
+            public int Charge { get; }
+            public AddAtom(Element element, int charge = 0) { Element = element; Charge = charge; }
         }
 
         public sealed class RemoveAtom : GraphCommand
@@ -36,6 +38,24 @@ namespace DrMole.Domain
             public string BondId { get; }
             public int Order { get; }
             public SetBondOrder(string bondId, int order) { BondId = bondId; Order = order; }
+        }
+
+        // CHEM11: the only edit that changes an atom's explicit charge. Undoable like any other edit.
+        public sealed class SetCharge : GraphCommand
+        {
+            public string AtomId { get; }
+            public int Charge { get; }
+            public SetCharge(string atomId, int charge) { AtomId = atomId; Charge = charge; }
+        }
+
+        // CHEM11 G3: specifies (sign +1/-1) or clears (sign 0) the configuration of one stereo unit. The only edit
+        // that creates or changes stereo identity; never inferred from a pose by the editor.
+        public sealed class SetStereo : GraphCommand
+        {
+            public StereoKind Kind { get; }
+            public IReadOnlyList<string> Atoms { get; }
+            public int Sign { get; }
+            public SetStereo(StereoKind kind, IReadOnlyList<string> atoms, int sign) { Kind = kind; Atoms = atoms; Sign = sign; }
         }
 
         // Loads an in-app preset; not an arbitrary-file import.
@@ -154,9 +174,12 @@ namespace DrMole.Domain
             {
                 case GraphCommand.AddAtom add:
                 {
-                    var atom = new Atom(NewAtomId(), add.Element);
+                    if (LocalStates.Find(add.Element, add.Charge) == null)
+                        return EditResult.Fail(ErrorCode.UnsupportedStructure,
+                            $"{LocalStates.Label(add.Element, add.Charge)} is not a supported state in this lab.", ws);
+                    var atom = new Atom(NewAtomId(), add.Element, add.Charge);
                     var atoms = new List<Atom>(ws.Atoms) { atom };
-                    return EditResult.Success(new WorkspaceSnapshot(next, atoms, ws.Bonds), new[] { atom.Id });
+                    return EditResult.Success(new WorkspaceSnapshot(next, atoms, ws.Bonds, ws.Stereo), new[] { atom.Id });
                 }
                 case GraphCommand.RemoveAtom remove:
                 {
@@ -166,19 +189,18 @@ namespace DrMole.Domain
                     foreach (var a in ws.Atoms) if (a.Id != remove.AtomId) atoms.Add(a);
                     var bonds = new List<Bond>();
                     foreach (var b in ws.Bonds) if (!b.Touches(remove.AtomId)) bonds.Add(b);
-                    return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds));
+                    return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds, ws.Stereo));
                 }
                 case GraphCommand.AddBond addBond:
                 {
-                    var error = CheckBond(ws, addBond.AtomA, addBond.AtomB, out var detail);
+                    var error = ChemistryRules.JoinKind(ws, addBond.AtomA, addBond.AtomB, out var kind, out var detail);
                     if (error != ErrorCode.None) return EditResult.Fail(error, detail, ws);
-                    // CHEM08: an ionic link carries every electron both ions can still transfer (Mg + O -> 2).
-                    int order = ws.IsIonic(new Bond("probe", addBond.AtomA, addBond.AtomB))
-                        ? Math.Min(ws.FreeConnections(addBond.AtomA), ws.FreeConnections(addBond.AtomB))
-                        : 1;
-                    var bond = new Bond(NewBondId(), addBond.AtomA, addBond.AtomB, order);
+                    // Joining never transfers electrons: an ionic association links ions that are already charged.
+                    var bond = kind == BondKind.Ionic
+                        ? Bond.Association(NewBondId(), addBond.AtomA, addBond.AtomB)
+                        : new Bond(NewBondId(), addBond.AtomA, addBond.AtomB);
                     var bonds = new List<Bond>(ws.Bonds) { bond };
-                    return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds), new[] { bond.Id });
+                    return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds, ws.Stereo), new[] { bond.Id });
                 }
                 case GraphCommand.RemoveBond removeBond:
                 {
@@ -186,7 +208,7 @@ namespace DrMole.Domain
                         return EditResult.Fail(ErrorCode.NotFound, $"Bond {removeBond.BondId} not found.", ws);
                     var bonds = new List<Bond>();
                     foreach (var b in ws.Bonds) if (b.Id != removeBond.BondId) bonds.Add(b);
-                    return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds));
+                    return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds, ws.Stereo));
                 }
                 case GraphCommand.SetBondOrder setOrder:
                 {
@@ -198,7 +220,30 @@ namespace DrMole.Domain
                     var bonds = new List<Bond>();
                     foreach (var b in ws.Bonds)
                         bonds.Add(b.Id == existing.Id ? new Bond(b.Id, b.AtomA, b.AtomB, setOrder.Order) : b);
-                    return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds));
+                    return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds, ws.Stereo));
+                }
+                case GraphCommand.SetCharge setCharge:
+                {
+                    var error = ChemistryRules.CheckCharge(ws, setCharge.AtomId, setCharge.Charge, out var detail);
+                    if (error != ErrorCode.None) return EditResult.Fail(error, detail, ws);
+                    var atoms = new List<Atom>();
+                    foreach (var a in ws.Atoms)
+                        atoms.Add(a.Id == setCharge.AtomId ? new Atom(a.Id, a.Element, setCharge.Charge) : a);
+                    return EditResult.Success(new WorkspaceSnapshot(next, atoms, ws.Bonds, ws.Stereo));
+                }
+                case GraphCommand.SetStereo setStereo:
+                {
+                    if (setStereo.Atoms == null || setStereo.Atoms.Count != 4 || setStereo.Sign < -1 || setStereo.Sign > 1)
+                        return EditResult.Fail(ErrorCode.InvalidGraph, "A stereo unit names four atoms and a sign.", ws);
+                    var unit = new StereoSpec(setStereo.Kind, setStereo.Atoms, setStereo.Sign == 0 ? 1 : setStereo.Sign);
+                    if (!StereoRules.IsValid(ws, unit))
+                        return EditResult.Fail(ErrorCode.InvalidGraph, "This is not a stereocenter or stereo double bond in the current model.", ws);
+                    var stereo = new List<StereoSpec>();
+                    foreach (var spec in ws.Stereo) if (spec.Key != unit.Key) stereo.Add(spec);
+                    if (setStereo.Sign != 0) stereo.Add(unit);
+                    else if (stereo.Count == ws.Stereo.Count)
+                        return EditResult.Fail(ErrorCode.UnsupportedOperation, "This stereo unit is already unspecified.", ws);
+                    return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, ws.Bonds, stereo));
                 }
                 case GraphCommand.AddModel addModel:
                     if (addModel.Model == null || addModel.Model.IsEmpty)
@@ -216,7 +261,7 @@ namespace DrMole.Domain
                         return EditResult.Fail(ErrorCode.UnsupportedOperation, "Nothing to undo.", ws);
                     // Restores prior content but the revision still moves forward, so old previews stay stale.
                     var prior = _history.Peek();
-                    return EditResult.Success(new WorkspaceSnapshot(next, prior.Atoms, prior.Bonds));
+                    return EditResult.Success(new WorkspaceSnapshot(next, prior.Atoms, prior.Bonds, prior.Stereo));
                 }
                 case GraphCommand.Reset _:
                     return EditResult.Success(new WorkspaceSnapshot(next, null, null));
@@ -248,6 +293,7 @@ namespace DrMole.Domain
             foreach (var b in ws.Bonds) if (!remove.Contains(b.AtomA) && !remove.Contains(b.AtomB)) bonds.Add(b);
             var created = new List<string>();
             var maps = new List<IReadOnlyDictionary<string, string>>();
+            var stereo = new List<StereoSpec>(ws.Stereo);
             foreach (var model in replace.AddModels)
             {
                 var map = new Dictionary<string, string>();
@@ -255,14 +301,15 @@ namespace DrMole.Domain
                 {
                     var id = NewAtomId();
                     map[atom.Id] = id;
-                    atoms.Add(new Atom(id, atom.Element));
+                    atoms.Add(new Atom(id, atom.Element, atom.Charge));
                     created.Add(id);
                 }
                 foreach (var bond in model.Bonds)
-                    bonds.Add(new Bond(NewBondId(), map[bond.AtomA], map[bond.AtomB], bond.Order));
+                    bonds.Add(new Bond(NewBondId(), map[bond.AtomA], map[bond.AtomB], bond.Order, bond.Kind));
+                foreach (var spec in model.Stereo) stereo.Add(spec.Remap(map));
                 maps.Add(map);
             }
-            return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds), created, null, maps);
+            return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds, stereo), created, null, maps);
         }
 
         // Validates model and adds it to the base graph with fresh ids; failure leaves ws unchanged.
@@ -278,44 +325,15 @@ namespace DrMole.Domain
             {
                 var id = NewAtomId();
                 map[atom.Id] = id;
-                atoms.Add(new Atom(id, atom.Element));
+                atoms.Add(new Atom(id, atom.Element, atom.Charge));
                 created.Add(id);
             }
             var bonds = new List<Bond>(baseGraph.Bonds);
             foreach (var bond in model.Bonds)
-                bonds.Add(new Bond(NewBondId(), map[bond.AtomA], map[bond.AtomB], bond.Order));
-            return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds), created, map);
-        }
-
-        static ErrorCode CheckBond(MolecularGraph graph, string a, string b, out string detail)
-        {
-            detail = null;
-            if (graph.FindAtom(a) == null || graph.FindAtom(b) == null)
-            {
-                detail = "Bond endpoint not found.";
-                return ErrorCode.NotFound;
-            }
-            if (a == b)
-            {
-                detail = "An atom cannot bond to itself.";
-                return ErrorCode.InvalidGraph;
-            }
-            if (graph.FindBondBetween(a, b) != null)
-            {
-                detail = "These atoms are already connected.";
-                return ErrorCode.InvalidGraph;
-            }
-            if (!ConnectionRules.CanLink(graph.FindAtom(a).Element, graph.FindAtom(b).Element))
-            {
-                detail = "These elements do not link in this lab's rules.";
-                return ErrorCode.InvalidGraph;
-            }
-            if (graph.FreeConnections(a) < 1 || graph.FreeConnections(b) < 1)
-            {
-                detail = "No free connection site in this model's rules.";
-                return ErrorCode.InvalidGraph;
-            }
-            return ErrorCode.None;
+                bonds.Add(new Bond(NewBondId(), map[bond.AtomA], map[bond.AtomB], bond.Order, bond.Kind));
+            var stereo = new List<StereoSpec>(baseGraph.Stereo);
+            foreach (var spec in model.Stereo) stereo.Add(spec.Remap(map));
+            return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds, stereo), created, map);
         }
 
         static ErrorCode CheckOrder(MolecularGraph graph, Bond bond, int order, out string detail)
@@ -373,9 +391,11 @@ namespace DrMole.Domain
                     detail = $"Duplicate bond id {bond.Id}.";
                     return ErrorCode.InvalidGraph;
                 }
-                if (bond.Order < 1 || bond.Order > ConnectionRules.MaxBondOrder)
+                if (bond.Kind == BondKind.Covalent
+                        ? bond.Order < 1 || bond.Order > ConnectionRules.MaxBondOrder
+                        : bond.Order != 0)
                 {
-                    detail = "Bonds are single, double or triple.";
+                    detail = "Bonds are single, double or triple; ionic links have no bond order.";
                     return ErrorCode.InvalidGraph;
                 }
                 if (!ids.Contains(bond.AtomA) || !ids.Contains(bond.AtomB))
@@ -383,9 +403,9 @@ namespace DrMole.Domain
                     detail = $"Bond {bond.Id} has a missing endpoint.";
                     return ErrorCode.InvalidGraph;
                 }
-                if (!ConnectionRules.CanLink(graph.FindAtom(bond.AtomA).Element, graph.FindAtom(bond.AtomB).Element))
+                if (bond.Kind == BondKind.Ionic && graph.Charge(bond.AtomA) * graph.Charge(bond.AtomB) >= 0)
                 {
-                    detail = $"Bond {bond.Id} links elements this lab does not link.";
+                    detail = $"Ionic link {bond.Id} does not join a cation and an anion.";
                     return ErrorCode.InvalidGraph;
                 }
                 if (bond.AtomA == bond.AtomB)
@@ -404,7 +424,14 @@ namespace DrMole.Domain
             }
             foreach (var atom in graph.Atoms)
             {
-                if (graph.FreeConnections(atom.Id) < 0)
+                var state = LocalStates.Find(atom.Element, atom.Charge);
+                // Unlisted charged states come only from legacy partial ionic saves (Mg+ with one Cl-); they keep the
+                // legacy budget, accept no new joins, and analysis reports them Unsupported.
+                bool fits = state != null
+                    ? graph.Degree(atom.Id) <= state.ValenceUnits && graph.Associations(atom.Id) <= state.IonicSlots
+                    : atom.Charge != 0 && Math.Abs(atom.Charge) <= ConnectionRules.MaxBondOrder
+                      && graph.Degree(atom.Id) + graph.Associations(atom.Id) <= ConnectionRules.MaxConnections(atom.Element);
+                if (!fits)
                 {
                     detail = $"Atom {atom.Id} exceeds its connection limit.";
                     return ErrorCode.InvalidGraph;

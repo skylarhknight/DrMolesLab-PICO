@@ -16,11 +16,19 @@ namespace DrMole.Content
     {
         public const string ResourcePath = "DrMoleContent/lab-content";
         public const string PeriodicTablePath = "DrMoleContent/periodic-table";
+        public const string GeometryPath = "DrMoleContent/geometry-parameters";
+        // Geometry parameter file schema (CHEM11 G2); the parameter set's own version is GeometryParameters.Version.
+        public const int GeometrySchema = 1;
+        // Periodic table schema.
         public const int SupportedSchema = 1;
+        // Content schema 2 (CHEM11): explicit atom charges and bond kinds. Schema 1 content stores ionic links as
+        // metal bonds whose order is the charge transferred and is migrated on load like a legacy save.
+        public const int ContentSchema = 2;
+        public const int LegacyContentSchema = 1;
 
         public static LabContent LoadBundled()
         {
-            return Parse(LoadText(ResourcePath), LoadText(PeriodicTablePath));
+            return Parse(LoadText(ResourcePath), LoadText(PeriodicTablePath), LoadText(GeometryPath));
         }
 
         static string LoadText(string path)
@@ -30,14 +38,15 @@ namespace DrMole.Content
             return asset.text;
         }
 
-        public static LabContent Parse(string json, string periodicTableJson = null)
+        public static LabContent Parse(string json, string periodicTableJson = null, string geometryJson = null)
         {
             ContentFile file;
             try { file = JsonUtility.FromJson<ContentFile>(json); }
             catch (ArgumentException e) { throw new ContentException("Content JSON is malformed: " + e.Message); }
             if (file == null) throw new ContentException("Content JSON is empty.");
-            if (file.schemaVersion != SupportedSchema)
+            if (file.schemaVersion != ContentSchema && file.schemaVersion != LegacyContentSchema)
                 throw new ContentException($"Unsupported content schema {file.schemaVersion}.");
+            bool legacy = file.schemaVersion == LegacyContentSchema;
 
             var elements = new List<ElementCard>();
             foreach (var e in file.elements ?? new ElementDto[0])
@@ -48,7 +57,7 @@ namespace DrMole.Content
             foreach (var p in file.profiles ?? new ProfileDto[0]) profiles.Add(ToProfile(p));
 
             var compounds = new List<CompoundDefinition>();
-            foreach (var c in file.compounds ?? new CompoundDto[0]) compounds.Add(ToCompound(c, profiles));
+            foreach (var c in file.compounds ?? new CompoundDto[0]) compounds.Add(ToCompound(c, profiles, legacy));
 
             var captions = new Dictionary<GuideStep, string>();
             foreach (var cap in file.captions ?? new CaptionDto[0])
@@ -63,8 +72,34 @@ namespace DrMole.Content
             var experiments = ToExperiments(file.experiments ?? new ExperimentDto[0], compounds, reactions);
 
             var table = periodicTableJson == null ? null : ParsePeriodicTable(periodicTableJson);
+            var geometry = geometryJson == null ? null : ParseGeometry(geometryJson);
             return new LabContent(elements, catalog, profiles, new CaptionSet(captions), table,
-                experiments, reactions);
+                experiments, reactions, geometry);
+        }
+
+        // CHEMISTRY "Implementation": one parameter family, explicit units, no duplicate or missing keys.
+        public static GeometryParameters ParseGeometry(string json)
+        {
+            GeometryFile file;
+            try { file = JsonUtility.FromJson<GeometryFile>(json); }
+            catch (ArgumentException e) { throw new ContentException("Geometry JSON is malformed: " + e.Message); }
+            if (file == null) throw new ContentException("Geometry JSON is empty.");
+            if (file.schemaVersion != GeometrySchema)
+                throw new ContentException($"Unsupported geometry schema {file.schemaVersion}.");
+            if (file.radiusUnit != "pm") throw new ContentException($"Covalent radii need unit 'pm', not '{file.radiusUnit}'.");
+            if (file.associationUnit != "illustration")
+                throw new ContentException($"Association length needs unit 'illustration', not '{file.associationUnit}'.");
+            RequireSource(file.radiusSourceRef, "Covalent radii");
+            RequireSource(file.polaritySourceRef, "Polar bond difference");
+            var radii = new Dictionary<Element, (double, double, double)>();
+            foreach (var r in file.radii ?? new RadiusDto[0])
+            {
+                var element = ParseElement(r.symbol);
+                if (radii.ContainsKey(element)) throw new ContentException($"Covalent radius for {r.symbol} is listed twice.");
+                radii[element] = (r.singleBond / 100.0, r.doubleBond / 100.0, r.tripleBond / 100.0);
+            }
+            try { return new GeometryParameters(file.parameterVersion, radii, file.associationLength, file.overlapFactor, file.polarBondDifference); }
+            catch (ArgumentException e) { throw new ContentException("Geometry parameters: " + e.Message); }
         }
 
         // F10: IDs are stable and unique, every compound and prerequisite exists, and each objective has its
@@ -190,34 +225,53 @@ namespace DrMole.Content
             var cells = new HashSet<int>();
             foreach (var e in file.elements)
             {
-                if (string.IsNullOrEmpty(e.symbol) || !numbers.Add(e.atomicNumber))
+                if (string.IsNullOrEmpty(e.symbol) || e.atomicNumber < 1 || !numbers.Add(e.atomicNumber))
                     throw new ContentException($"Periodic table entry {e.atomicNumber} is missing or duplicated.");
                 if (!cells.Add(e.row * 100 + e.column))
                     throw new ContentException($"Periodic table cell {e.row},{e.column} is used twice.");
+                // The panel's Bohr model needs one electron per proton; a configuration that disagrees is a content error.
+                var shells = string.IsNullOrEmpty(e.electronConfiguration)
+                    ? ElectronShells.FromAtomicNumber(e.atomicNumber)
+                    : ElectronShells.FromConfiguration(e.electronConfiguration);
+                if (shells == null || ElectronShells.Sum(shells) != e.atomicNumber)
+                    throw new ContentException($"Periodic table entry {e.symbol}: electron configuration '{e.electronConfiguration}' does not hold {e.atomicNumber} electrons.");
+                var facts = new ElementFacts(e.electronConfiguration, shells, e.electronegativity, e.meltingPointK,
+                    e.boilingPointK, e.density, e.oxidationStates, e.yearDiscovered);
                 table.Add(new ReferenceElement(e.atomicNumber, e.symbol, e.name, e.atomicMass, e.category, e.standardState,
-                    e.period, e.group, e.row, e.column, source));
+                    e.period, e.group, e.row, e.column, source, facts));
             }
             return table;
         }
 
-        static CompoundDefinition ToCompound(CompoundDto c, List<BehaviorProfile> profiles)
+        static CompoundDefinition ToCompound(CompoundDto c, List<BehaviorProfile> profiles, bool legacy)
         {
             if (string.IsNullOrEmpty(c.id)) throw new ContentException("Compound without id.");
             var atoms = new List<Atom>();
             var positions = new Dictionary<string, Vec3>();
             foreach (var a in c.atoms ?? new AtomDto[0])
             {
-                atoms.Add(new Atom(a.id, ParseElement(a.element)));
+                atoms.Add(new Atom(a.id, ParseElement(a.element), legacy ? 0 : a.charge));
                 positions[a.id] = new Vec3(a.x, a.y, a.z);
             }
             var bonds = new List<Bond>();
-            // A missing order (JsonUtility reads 0) is a single bond, as in schema 1 content.
-            foreach (var b in c.bonds ?? new BondDto[0]) bonds.Add(new Bond(b.id, b.a, b.b, b.order == 0 ? 1 : b.order));
+            foreach (var b in c.bonds ?? new BondDto[0])
+            {
+                // A missing kind is covalent; a missing covalent order (JsonUtility reads 0) is a single bond.
+                var kind = BondKind.Covalent;
+                if (!legacy && !string.IsNullOrEmpty(b.kind) && (!Enum.TryParse(b.kind, out kind) || !Enum.IsDefined(typeof(BondKind), kind)))
+                    throw new ContentException($"Compound {c.id}: unknown bond kind '{b.kind}'.");
+                bonds.Add(kind == BondKind.Ionic ? Bond.Association(b.id, b.a, b.b) : new Bond(b.id, b.a, b.b, b.order == 0 ? 1 : b.order));
+            }
 
             var graph = new MolecularGraph(atoms, bonds);
+            if (legacy) graph = LegacyIonic.Migrate(graph);
             if (graph.IsEmpty) throw new ContentException($"Compound {c.id} has no atoms.");
             if (GraphEditor.ValidateGraph(graph, out var detail) != ErrorCode.None)
                 throw new ContentException($"Compound {c.id}: {detail}");
+            // Shipped structures must use supported local states; legacy-only partial ions are for old saves.
+            foreach (var atom in graph.Atoms)
+                if (LocalStates.Find(atom.Element, atom.Charge) == null)
+                    throw new ContentException($"Compound {c.id}: atom {atom.Id} has no supported local state.");
             if (graph.Components().Count != 1)
                 throw new ContentException($"Compound {c.id} must be one connected component.");
             if (!string.IsNullOrEmpty(c.behaviorProfileId) && profiles.Find(p => p.Id == c.behaviorProfileId) == null)
@@ -228,11 +282,12 @@ namespace DrMole.Content
             // CHEM08: ionic formula units have no molecular geometry. Their layout is an authored arrangement,
             // marked "illustration"; molecules need a sourced conformer in real units.
             bool illustration = c.conformerUnit == Conformer.IllustrationUnit;
-            if (graph.HasMetal != illustration)
-                throw new ContentException(graph.HasMetal
+            if (graph.HasIonic != illustration)
+                throw new ContentException(graph.HasIonic
                     ? $"Compound {c.id} is an ionic formula unit; its layout unit must be '{Conformer.IllustrationUnit}'."
                     : $"Compound {c.id} is a molecule; it needs a sourced conformer, not an illustration.");
             var conformer = new Conformer(c.conformerUnit, positions);
+            graph = WithStereo(c, graph, conformer);
 
             var state = ParseReview(c.reviewState, c.id);
             return new CompoundDefinition(c.id, c.displayName, graph, conformer,
@@ -279,6 +334,27 @@ namespace DrMole.Content
             }
         }
 
+        // Each stereo entry must name a stereo unit of the compound once, and the sourced conformer must show it.
+        static MolecularGraph WithStereo(CompoundDto c, MolecularGraph graph, Conformer conformer)
+        {
+            if (c.stereo == null || c.stereo.Length == 0) return graph;
+            var specs = new List<StereoSpec>();
+            foreach (var s in c.stereo)
+            {
+                if (!Enum.TryParse(s.kind, out StereoKind kind) || !Enum.IsDefined(typeof(StereoKind), kind)
+                    || s.atoms == null || s.atoms.Length != 4 || (s.sign != 1 && s.sign != -1))
+                    throw new ContentException($"Compound {c.id}: malformed stereo entry.");
+                specs.Add(new StereoSpec(kind, s.atoms, s.sign));
+            }
+            var stereo = new MolecularGraph(graph.Atoms, graph.Bonds, specs);
+            if (stereo.Stereo.Count != specs.Count)
+                throw new ContentException($"Compound {c.id}: a stereo entry is not a distinct stereo unit of the structure.");
+            foreach (var spec in specs)
+                if (StereoRules.Measure(spec, conformer.Positions) != spec.Sign)
+                    throw new ContentException($"Compound {c.id}: conformer does not show stereo unit {spec.Key}.");
+            return stereo;
+        }
+
         static Verification Verification(ReviewState state, string by, string utc, string id)
         {
             if (state != ReviewState.Verified) return null;
@@ -317,6 +393,17 @@ namespace DrMole.Content
             public ReactionDto[] reactions;
         }
 
+        [Serializable] class GeometryFile
+        {
+            public int schemaVersion, parameterVersion;
+            public string radiusUnit, radiusSourceRef, associationUnit, polaritySourceRef;
+            public double associationLength, overlapFactor, polarBondDifference;
+            public RadiusDto[] radii;
+        }
+
+        // Pyykko covalent radii in pm; 0 = no listed value for that bond order.
+        [Serializable] class RadiusDto { public string symbol; public double singleBond, doubleBond, tripleBond; }
+
         [Serializable] class TableFile
         {
             public int schemaVersion;
@@ -326,14 +413,17 @@ namespace DrMole.Content
 
         [Serializable] class TableElementDto
         {
-            public string symbol, name, category, standardState;
+            public string symbol, name, category, standardState, electronConfiguration, oxidationStates;
             public int atomicNumber, period, group, row, column;
-            public double atomicMass;
+            // Element panel facts; the merge script writes -1 for values PubChem leaves blank.
+            public double atomicMass, electronegativity, meltingPointK, boilingPointK, density;
+            public int yearDiscovered;
         }
 
         [Serializable] class ElementDto { public string symbol, name, sourceRef; public int atomicNumber; public double atomicMass; }
-        [Serializable] class AtomDto { public string id, element; public double x, y, z; }
-        [Serializable] class BondDto { public string id, a, b; public int order; }
+        // charge, kind: content schema 2.
+        [Serializable] class AtomDto { public string id, element; public int charge; public double x, y, z; }
+        [Serializable] class BondDto { public string id, a, b, kind; public int order; }
 
         [Serializable] class CompoundDto
         {
@@ -341,7 +431,11 @@ namespace DrMole.Content
             public AtomDto[] atoms;
             public BondDto[] bonds;
             public string[] sourceRefs;
+            public StereoDto[] stereo;
         }
+
+        // CHEM11 G3: optional specified stereo, in StereoSpec atom order; absent means configuration-free.
+        [Serializable] class StereoDto { public string kind; public string[] atoms; public int sign; }
 
         [Serializable] class PresetDto { public string id; public double temperatureK, pressurePa; }
         [Serializable] class FactDto { public string key, kind, unit, text, conditions, sourceRef; public double value; }

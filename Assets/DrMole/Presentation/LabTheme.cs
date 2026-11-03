@@ -35,6 +35,7 @@ namespace DrMole.Presentation
         public Material tether;
 
         readonly Dictionary<Element, Material> _variants = new Dictionary<Element, Material>();
+        readonly Dictionary<string, Material> _reveals = new Dictionary<string, Material>();
         Material _connection;
         Shader _moleculeShader;
         Mesh _atomMesh;
@@ -90,6 +91,19 @@ namespace DrMole.Presentation
         public Material Connection => _connection != null ? _connection
             : (_connection = MoleculeMaterial(bond, "Sky blue connector", new Color(0.18f, 0.66f, 0.86f), 0.55f));
 
+        // F06 overlay tints: drawn only through the Why Lens, like revealBond.
+        public Material Reveal(string label, Color color)
+        {
+            if (!_reveals.TryGetValue(label, out var mat) || mat == null)
+            {
+                mat = new Material(revealBond != null ? revealBond : bond) { name = "Reveal " + label };
+                mat.SetColor("_Color", color);
+                mat.SetFloat("_Emission", 0.45f);
+                _reveals[label] = mat;
+            }
+            return mat;
+        }
+
         public Material Atom(Element element)
         {
             if (!_variants.TryGetValue(element, out var mat) || mat == null)
@@ -144,6 +158,9 @@ namespace DrMole.Presentation
             foreach (var material in _variants.Values)
                 if (material != null) { if (UnityEngine.Application.isPlaying) Destroy(material); else DestroyImmediate(material); }
             _variants.Clear();
+            foreach (var material in _reveals.Values)
+                if (material != null) { if (UnityEngine.Application.isPlaying) Destroy(material); else DestroyImmediate(material); }
+            _reveals.Clear();
             if (_connection != null) { if (UnityEngine.Application.isPlaying) Destroy(_connection); else DestroyImmediate(_connection); }
             _connection = null;
             if (_atomMesh != null) { if (UnityEngine.Application.isPlaying) Destroy(_atomMesh); else DestroyImmediate(_atomMesh); }
@@ -156,7 +173,6 @@ namespace DrMole.Presentation
     {
         // Extra spacing exposes the connectors without enlarging the atom spheres.
         public const float MetersPerAngstrom = 0.135f;
-        public const float DefaultBondLength = 0.125f;
         public const float JoinRadius = 0.17f;
         public const float BondRadius = 0.0035f;
         public const float DetachPullDistance = 0.06f;

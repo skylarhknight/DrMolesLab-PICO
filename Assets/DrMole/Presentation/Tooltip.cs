@@ -143,7 +143,8 @@ namespace DrMole.Presentation
             return false;
         }
 
-        static bool TryPointOf(IXRHoverInteractor interactor, out Vector3 point)
+        // Where a hovering interactor points: ray/curve hit, else the interactor itself (hand, fingertip).
+        public static bool TryPointOf(IXRHoverInteractor interactor, out Vector3 point)
         {
             switch (interactor)
             {

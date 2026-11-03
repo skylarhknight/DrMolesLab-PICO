@@ -241,7 +241,7 @@ namespace DrMole.Tests
         public void NewerSchema_NotParsed()
         {
             Directory.CreateDirectory(_dir);
-            File.WriteAllText(Path.Combine(_dir, "discoveries.json"), "{\"schemaVersion\":4,\"entries\":[]}");
+            File.WriteAllText(Path.Combine(_dir, "discoveries.json"), "{\"schemaVersion\":6,\"entries\":[]}");
             Assert.AreEqual(StoreStatus.NewerVersion, new FileDiscoveryStore(_dir).Read().Status);
         }
     }
@@ -301,7 +301,7 @@ namespace DrMole.Tests
             Directory.CreateDirectory(_dir);
             var path = Path.Combine(_dir, "lab-session.json");
             var store = new FileLabSessionStore(_dir);
-            File.WriteAllText(path, "{\"schemaVersion\":3}");
+            File.WriteAllText(path, "{\"schemaVersion\":5}");
             Assert.AreEqual(StoreStatus.NewerVersion, store.Read(out _, out _));
             File.WriteAllText(path, "{\"schemaVersion\":1,\"tools\":[");
             Assert.AreEqual(StoreStatus.Corrupt, store.Read(out _, out _));

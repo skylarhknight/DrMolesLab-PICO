@@ -1,9 +1,11 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.IO;
+using System.Linq;
 using DrMole.App;
 using DrMole.Application;
 using DrMole.Domain;
+using DrMole.Interaction;
 using DrMole.Presentation;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -161,6 +163,212 @@ namespace DrMole.Tests
             Assert.AreEqual(1, ctx.Editor.Current.FindBond(bond).Order);
         }
 
+        // F06: the lens inspects live workspace models (named or not); overlays never take a collider.
+        [UnityTest]
+        public IEnumerator WhyLens_InspectsWorkspaceModels_WithOverlaysAndHints()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            var first = ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("methanol").Graph), ctx.Editor.Current.Revision);
+            var second = ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("methanol").Graph), ctx.Editor.Current.Revision);
+            Assert.IsTrue(first.Ok && second.Ok);
+            yield return Frames(2);
+            for (int i = 0; i < 240 && ctx.Workspace.Relaxing; i++) yield return null;
+            Assert.IsFalse(ctx.Workspace.Relaxing);
+
+            _kit.TakeOut(ToolId.WhyLens);
+            yield return Frames(2);
+            var lens = Object.FindFirstObjectByType<WhyLens>();
+            Assert.IsNotNull(lens, "lens out");
+            lens.enabled = false; // drive the inspector directly instead of a tracked hand
+            var a = ctx.Workspace.Models.First(m => m.Contains(first.CreatedIds[0]));
+            var b = ctx.Workspace.Models.First(m => m.Contains(second.CreatedIds[0]));
+            // Bring the second methanol beside the first so a donor H and an acceptor O are in hint range.
+            b.transform.position += a.Centroid() + Vector3.right * 0.25f - b.Centroid();
+            int colliders = a.GetComponentsInChildren<Collider>().Length;
+
+            lens.Inspector.Show(a);
+            yield return null;
+            Assert.AreEqual(2, lens.Inspector.LonePairLobes, "oxygen lone pairs");
+            Assert.Greater(lens.Inspector.PolarityArrows, 0);
+            Assert.Greater(lens.Inspector.HydrogenBondHints, 0, "O-H donor to the neighbor's O");
+            var card = lens.Inspector.CardText;
+            StringAssert.Contains("Methanol", card);
+            StringAssert.Contains("Polarity: polar", card);
+            StringAssert.Contains("est.", card);
+            StringAssert.Contains("ref.", card);
+            StringAssert.Contains("hydrogen bonds", card);
+            Assert.AreEqual(colliders, a.GetComponentsInChildren<Collider>().Length, "overlay adds no colliders");
+            Assert.IsTrue(a.Grab.enabled || a.Docked, "model stays grabbable");
+
+            // Unnamed structures are inspected too; open sites leave polarity unestimated.
+            var o = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision).CreatedIds[0];
+            var h = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.H), ctx.Editor.Current.Revision).CreatedIds[0];
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(o, h), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            lens.Inspector.Show(ctx.Workspace.Models.First(m => m.Contains(o)));
+            StringAssert.Contains("Unnamed", lens.Inspector.CardText);
+            StringAssert.Contains("not estimated", lens.Inspector.CardText);
+
+            lens.Inspector.Show(null);
+            Assert.AreEqual("", lens.Inspector.CardText);
+            Assert.AreEqual(0, lens.Inspector.LonePairLobes);
+        }
+
+        // CHEMISTRY G2: the live model bends from the chemistry rules, not the catalog. Atoms start in a line
+        // (default slots); the solver gives the ideal AX2E2 angle, distinct from the catalog's measured 104.5.
+        [UnityTest]
+        public IEnumerator Water_RelaxesFromRules_NotCatalogConformer()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            var o = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision).CreatedIds[0];
+            var h1 = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.H), ctx.Editor.Current.Revision).CreatedIds[0];
+            var h2 = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.H), ctx.Editor.Current.Revision).CreatedIds[0];
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(o, h1), ctx.Editor.Current.Revision).Ok);
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(o, h2), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            for (int i = 0; i < 120 && ctx.Workspace.Relaxing; i++) yield return null;
+            Assert.IsFalse(ctx.Workspace.Relaxing, "geometry finished within its frame budget");
+            yield return new WaitForSecondsRealtime(1.5f);
+
+            var model = ctx.Workspace.Models.First(m => m.Contains(o));
+            Vector3 P(string id) => model.Atoms.First(a => a.AtomId == id).transform.localPosition;
+            float angle = Vector3.Angle(P(h1) - P(o), P(h2) - P(o));
+            Assert.AreEqual(109.47f, angle, 1f);
+            Assert.AreEqual(0.95f * LabMetrics.MetersPerAngstrom, (P(h1) - P(o)).magnitude, 0.002f);
+        }
+
+        // CHEMISTRY "Application": on the cradle, two taps on free sites close a ring through the join validator;
+        // holding a pinch on a ring bond previews and removes exactly that bond; a short pinch still changes order.
+        [UnityTest]
+        public IEnumerator Cradle_TapsCloseRing_AndHeldPinchRemovesRingBond()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            _kit.TakeOut(ToolId.Cradle);
+            string Add(Element e) => ctx.Editor.Apply(new GraphCommand.AddAtom(e), ctx.Editor.Current.Revision).CreatedIds[0];
+            void Bond(string a, string b) => Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(a, b), ctx.Editor.Current.Revision).Ok);
+            // H2C-CH2-CH2 chain: each end carbon has one free site.
+            var c = new[] { Add(Element.C), Add(Element.C), Add(Element.C) };
+            Bond(c[0], c[1]);
+            Bond(c[1], c[2]);
+            foreach (var carbon in c)
+                for (int k = 0; k < 2; k++) Bond(carbon, Add(Element.H));
+            yield return Frames(2);
+            ctx.Workspace.DockModelOf(c[0]);
+            yield return Frames(2);
+            Assert.IsTrue(ctx.Workspace.HasDocked);
+
+            ctx.Workspace.TapAtom(c[0]);
+            Assert.AreEqual(c[0], ctx.Workspace.RingStart);
+            ctx.Workspace.TapAtom(c[2]);
+            yield return Frames(2);
+            var ring = ctx.Editor.Current.FindBondBetween(c[0], c[2]);
+            Assert.IsNotNull(ring, "second tap closes the ring");
+            Assert.IsNull(ctx.Workspace.RingStart);
+            Assert.AreEqual(1, ctx.Editor.Current.Components().Count);
+
+            // A short pinch is an order change (refused here: the ring carbons are full), not a removal.
+            ctx.Workspace.BeginBondPress(ring.Id);
+            yield return Frames(2);
+            ctx.Workspace.EndBondPress(ring.Id);
+            yield return Frames(3);
+            Assert.IsNotNull(ctx.Editor.Current.FindBond(ring.Id));
+
+            int atoms = ctx.Editor.Current.Atoms.Count;
+            ctx.Workspace.BeginBondPress(ring.Id);
+            yield return new WaitForSecondsRealtime(0.8f);
+            Assert.AreEqual(PreviewKind.Detach, ctx.Gate.Active?.Kind, "held pinch previews the removal");
+            Assert.AreEqual(ring.Id, ctx.Gate.Active.BondId);
+            ctx.Workspace.EndBondPress(ring.Id);
+            yield return Frames(2);
+            Assert.IsNull(ctx.Editor.Current.FindBond(ring.Id), "release removes exactly that bond");
+            Assert.AreEqual(atoms, ctx.Editor.Current.Atoms.Count, "atoms are kept");
+            Assert.IsNotNull(ctx.Editor.Current.FindBondBetween(c[0], c[1]));
+        }
+
+        // CHEMISTRY "Stereochemistry": a tap on a settled stereocenter fixes the shown configuration, the next
+        // mirrors it (and the model follows), the next releases it.
+        [UnityTest]
+        public IEnumerator Cradle_TapCyclesStereoCenter()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            _kit.TakeOut(ToolId.Cradle);
+            string Add(Element e) => ctx.Editor.Apply(new GraphCommand.AddAtom(e), ctx.Editor.Current.Revision).CreatedIds[0];
+            var center = Add(Element.C);
+            foreach (var e in new[] { Element.H, Element.F, Element.Cl, Element.Br })
+                Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(center, Add(e)), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            ctx.Workspace.DockModelOf(center);
+            for (int i = 0; i < 120 && ctx.Workspace.Relaxing; i++) yield return null;
+            yield return new WaitForSecondsRealtime(1.5f);
+
+            int Shown()
+            {
+                var model = ctx.Workspace.Models.First(m => m.Contains(center));
+                var p = model.Atoms.ToDictionary(a => a.AtomId, a => new Vec3(a.transform.localPosition.x, a.transform.localPosition.y, a.transform.localPosition.z));
+                return StereoRules.Measure(StereoRules.UnitAt(ctx.Editor.Current, center), p);
+            }
+            int before = Shown();
+            Assert.AreNotEqual(0, before);
+            ctx.Workspace.TapAtom(center);
+            yield return Frames(2);
+            Assert.AreEqual(before, ctx.Editor.Current.FindStereo(center).Sign, "fixed as shown");
+            Assert.IsTrue(ctx.Workspace.Models.First(m => m.Contains(center)).Atoms.First(a => a.AtomId == center).StereoMarked);
+
+            ctx.Workspace.TapAtom(center);
+            yield return Frames(2);
+            Assert.AreEqual(-before, ctx.Editor.Current.FindStereo(center).Sign, "mirrored");
+            for (int i = 0; i < 120 && ctx.Workspace.Relaxing; i++) yield return null;
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.AreEqual(-before, Shown(), "the model follows the mirrored configuration");
+
+            ctx.Workspace.TapAtom(center);
+            yield return Frames(2);
+            Assert.IsNull(ctx.Editor.Current.FindStereo(center), "third tap releases it");
+        }
+
+        // CHEMISTRY G2: an edit re-solves only the model it changed; a settled model elsewhere keeps its pose.
+        [UnityTest]
+        public IEnumerator Edit_ResolvesOnlyTheEditedModel()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            string Add(Element e) => ctx.Editor.Apply(new GraphCommand.AddAtom(e), ctx.Editor.Current.Revision).CreatedIds[0];
+            var o = Add(Element.O);
+            var h1 = Add(Element.H);
+            var h2 = Add(Element.H);
+            var c = Add(Element.C);
+            var h3 = Add(Element.H);
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(o, h1), ctx.Editor.Current.Revision).Ok);
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(o, h2), ctx.Editor.Current.Revision).Ok);
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(c, h3), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            for (int i = 0; i < 120 && ctx.Workspace.Relaxing; i++) yield return null;
+            Assert.IsFalse(ctx.Workspace.Relaxing);
+            yield return new WaitForSecondsRealtime(1.5f);
+
+            var water = ctx.Workspace.Models.First(m => m.Contains(o));
+            var before = water.Atoms.Select(a => a.transform.position).ToArray();
+            int starts = ctx.Workspace.GeometryStarts;
+            var h4 = Add(Element.H);
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(c, h4), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            Assert.AreEqual(starts + 1, ctx.Workspace.GeometryStarts, "only the edited CH2 model is solved again");
+            for (int i = 0; i < 120 && ctx.Workspace.Relaxing; i++) yield return null;
+            yield return new WaitForSecondsRealtime(0.5f);
+            water = ctx.Workspace.Models.First(m => m.Contains(o));
+            var after = water.Atoms.Select(a => a.transform.position).ToArray();
+            for (int i = 0; i < before.Length; i++) Assert.Less((after[i] - before[i]).magnitude, 1e-4f);
+        }
+
         // F10: palm menu Experiments opens the library; a card starts an experiment, its objective drives the
         // guide panel, completion marks the card, and ending it returns to the open sandbox.
         [UnityTest]
@@ -282,8 +490,8 @@ namespace DrMole.Tests
             yield return Boot(SimulatedSurface.Denied);
             var ctx = _lab.Context;
             ctx.Guide.Skip();
-            var na = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Na), ctx.Editor.Current.Revision).CreatedIds[0];
-            var cl = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Cl), ctx.Editor.Current.Revision).CreatedIds[0];
+            var na = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Na, 1), ctx.Editor.Current.Revision).CreatedIds[0];
+            var cl = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Cl, -1), ctx.Editor.Current.Revision).CreatedIds[0];
             Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(na, cl), ctx.Editor.Current.Revision).Ok);
             yield return Frames(2);
             var bond = ctx.Editor.Current.FindBondBetween(na, cl).Id;
@@ -297,7 +505,7 @@ namespace DrMole.Tests
                     var symbol = atom.transform.Find("Symbol").GetComponent<TMPro.TextMeshPro>();
                     Assert.IsFalse(symbol.gameObject.activeSelf, "No per-atom text on a connected unit");
                     if (symbol.text == "Na<sup>+</sup>") naPlus = true;
-                    if (symbol.text == "Cl<sup>\u2212</sup>") clMinus = true;
+                    if (symbol.text == "Cl<sup>-</sup>") clMinus = true;
                 }
             Assert.IsTrue(naPlus && clMinus, "Ion charges kept on the atoms");
             Assert.AreEqual("sodium-chloride", ctx.Content.Catalog.Recognize(ctx.Editor.Current.ComponentOf(na)).Compound?.Id);
@@ -316,8 +524,8 @@ namespace DrMole.Tests
             yield return null;
             var ctx = _lab.Context;
             ctx.Guide.Skip();
-            var na = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Na), ctx.Editor.Current.Revision).CreatedIds[0];
-            var cl = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Cl), ctx.Editor.Current.Revision).CreatedIds[0];
+            var na = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Na, 1), ctx.Editor.Current.Revision).CreatedIds[0];
+            var cl = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.Cl, -1), ctx.Editor.Current.Revision).CreatedIds[0];
             ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision);
             Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(na, cl), ctx.Editor.Current.Revision).Ok);
             yield return Frames(2);
@@ -536,6 +744,59 @@ namespace DrMole.Tests
             Assert.AreEqual(0f, Vector3.Distance(table.transform.position - _kit.Frame.position, offset), 1e-3f);
             var expected = cam.position + Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized * 0.5f + Vector3.down * 0.38f;
             Assert.AreEqual(0f, Vector3.Distance(expected, _kit.Frame.position), 1e-3f);
+        }
+
+        [UnityTest]
+        public IEnumerator PeriodicTable_TapOpensElementPanelWithBohrModel()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var table = _kit.Get(ToolId.PeriodicTable).GetComponent<PeriodicTable>();
+            var panel = table.Panel;
+            Assert.IsFalse(panel.IsOpen, "Closed until a tile is tapped");
+
+            Assert.IsTrue(table.Inspect(71));
+            yield return null;
+            Assert.IsTrue(panel.IsOpen);
+            Assert.AreEqual("Lutetium", panel.Title);
+            Assert.AreEqual(6, panel.Model.ShellCount);
+            Assert.AreEqual(71, panel.Model.ElectronCount);
+            Assert.AreEqual(BohrModel.MaxNucleons, panel.Model.GetComponentsInChildren<Renderer>()
+                .Count(r => r.name == "Proton" || r.name == "Neutron"), "Large nuclei are capped");
+            var cam = Camera.main.transform;
+            Assert.Greater(Vector3.Dot(panel.transform.position - table.transform.position, cam.right), 0.2f, "Right of the table");
+
+            var electron = panel.Model.Shell(0).GetChild(0);
+            var before = electron.position;
+            yield return Frames(10);
+            Assert.Greater(Vector3.Distance(before, electron.position), 1e-4f, "Electrons orbit");
+
+            table.Inspect(Element.H);
+            yield return null;
+            Assert.AreEqual("Hydrogen", panel.Title, "Tapping another tile switches the panel");
+            Assert.AreEqual(1, panel.Model.ShellCount);
+            Assert.AreEqual(1, panel.Model.ElectronCount);
+
+            // CHEM11: the panel chooses the state a tile's atoms are taken in; metals start as cations.
+            Assert.AreEqual(2, panel.StateButtons.Count(b => b.gameObject.activeSelf), "H and H-");
+            Assert.AreEqual(1, table.DispenseCharge(Element.Na));
+            table.Inspect(Element.Cl);
+            yield return null;
+            Assert.AreEqual(0, table.DispenseCharge(Element.Cl));
+            var chloride = panel.StateButtons.First(b => b.gameObject.activeSelf && b.Text.EndsWith("Cl<sup>-</sup>"));
+            chloride.Press();
+            Assert.AreEqual(-1, table.DispenseCharge(Element.Cl));
+            StringAssert.StartsWith("\u2022", chloride.Text, "Chosen state is marked");
+            table.Inspect(71);
+            yield return null;
+            Assert.AreEqual(0, panel.StateButtons.Count(b => b.gameObject.activeSelf), "Reference-only elements have no states");
+
+            _kit.PutAway(ToolId.PeriodicTable);
+            yield return null;
+            Assert.IsFalse(panel.gameObject.activeInHierarchy, "Stows with the table");
+            _kit.TakeOut(ToolId.PeriodicTable);
+            yield return null;
+            panel.CloseButton.Press();
+            Assert.IsFalse(panel.IsOpen);
         }
     }
 }

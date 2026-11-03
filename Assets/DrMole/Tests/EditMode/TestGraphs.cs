@@ -35,6 +35,15 @@ namespace DrMole.Tests
             return ids;
         }
 
+        // Adds atoms in explicit charge states (CHEM11 ions) and returns their ids.
+        public static string[] AddIons(GraphEditor editor, params (Element element, int charge)[] atoms)
+        {
+            var ids = new string[atoms.Length];
+            for (int i = 0; i < atoms.Length; i++)
+                ids[i] = editor.Apply(new GraphCommand.AddAtom(atoms[i].element, atoms[i].charge), editor.Current.Revision).CreatedIds[0];
+            return ids;
+        }
+
         public static EditResult Bond(GraphEditor editor, string a, string b) =>
             editor.Apply(new GraphCommand.AddBond(a, b), editor.Current.Revision);
 

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using DrMole.Application;
+using DrMole.Domain;
 using UnityEngine;
 
 namespace DrMole.Platform.Common
@@ -58,9 +59,10 @@ namespace DrMole.Platform.Common
                 return StoreStatus.Corrupt;
             }
             if (dto == null || dto.schemaVersion < 1) return StoreStatus.Corrupt;
-            if (dto.schemaVersion > LabSessionRecord.CurrentSchemaVersion) return StoreStatus.NewerVersion;
+            if (dto.schemaVersion > LabSessionRecord.CurrentSchemaVersion || dto.ruleVersion > LocalStates.RuleVersion)
+                return StoreStatus.NewerVersion;
 
-            var experiment = FileDiscoveryStore.FromDto(dto.experiment);
+            var experiment = FileDiscoveryStore.FromDto(dto.experiment, dto.schemaVersion < LabSessionRecord.FirstChargeSchema);
             if (experiment == null) return StoreStatus.Corrupt;
             session = new LabSessionRecord { SavedUtc = dto.savedUtc, Experiment = experiment };
             foreach (var t in dto.tools ?? new ToolDto[0])
@@ -77,6 +79,7 @@ namespace DrMole.Platform.Common
             var dto = new SessionDto
             {
                 schemaVersion = LabSessionRecord.CurrentSchemaVersion,
+                ruleVersion = LocalStates.RuleVersion,
                 savedUtc = session.SavedUtc,
                 experiment = FileDiscoveryStore.ToDto(session.Experiment),
                 tools = new ToolDto[session.Tools.Count],
@@ -105,6 +108,8 @@ namespace DrMole.Platform.Common
         [Serializable] class SessionDto
         {
             public int schemaVersion;
+            // Schema 3: LocalStates.RuleVersion (CHEM11).
+            public int ruleVersion;
             public string savedUtc;
             public FileDiscoveryStore.EntryDto experiment;
             public ToolDto[] tools;

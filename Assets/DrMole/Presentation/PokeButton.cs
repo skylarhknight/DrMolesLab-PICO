@@ -80,18 +80,24 @@ namespace DrMole.Presentation
             var hovering = _interactable.interactorsHovering;
             for (var i = 0; i < hovering.Count; i++)
             {
-                var press = hovering[i] switch
-                {
-                    NearFarInteractor nearFar => nearFar.uiPressInput,
-                    XRRayInteractor ray => ray.uiPressInput,
-                    _ => null,
-                };
-                if (press != null && press.ReadWasPerformedThisFrame())
+                if (TriggerPressed(hovering[i]))
                 {
                     Press();
                     return;
                 }
             }
+        }
+
+        // Trigger (UI Press) on a pointing ray this frame; shared with other trigger-pressable targets.
+        public static bool TriggerPressed(IXRHoverInteractor interactor)
+        {
+            var press = interactor switch
+            {
+                NearFarInteractor nearFar => nearFar.uiPressInput,
+                XRRayInteractor ray => ray.uiPressInput,
+                _ => null,
+            };
+            return press != null && press.ReadWasPerformedThisFrame();
         }
 
         // Also used by editor smoke tests.

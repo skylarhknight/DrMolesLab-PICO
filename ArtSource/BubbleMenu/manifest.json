@@ -1,0 +1,762 @@
+{
+  "schemaVersion": 1,
+  "generator": "tools/art/bubble_icons.py",
+  "fps": 30,
+  "coordinateSystem": "Blender Z up, front -Y; FBX export forward -Z, up Y",
+  "bubbleRadius": 0.5,
+  "iconRestRadius": 0.325,
+  "iconAnimatedRadiusMaximum": 0.43,
+  "intendedBubbleDiameterMeters": 0.065,
+  "materials": [
+    {
+      "name": "Bubble_Cream",
+      "color": [
+        0.82,
+        0.71,
+        0.51,
+        1
+      ]
+    },
+    {
+      "name": "Bubble_Coral",
+      "color": [
+        0.78,
+        0.3,
+        0.22,
+        1
+      ]
+    },
+    {
+      "name": "Bubble_Teal",
+      "color": [
+        0.075,
+        0.43,
+        0.37,
+        1
+      ]
+    },
+    {
+      "name": "Bubble_Mustard",
+      "color": [
+        0.91,
+        0.61,
+        0.22,
+        1
+      ]
+    },
+    {
+      "name": "Bubble_Ink",
+      "color": [
+        0.1,
+        0.14,
+        0.14,
+        1
+      ]
+    },
+    {
+      "name": "Bubble_Mint",
+      "color": [
+        0.37,
+        0.68,
+        0.47,
+        1
+      ]
+    },
+    {
+      "name": "Bubble_Paper",
+      "color": [
+        0.97,
+        0.9,
+        0.75,
+        1
+      ]
+    }
+  ],
+  "animationNotes": [
+    "Idle and Hover have matching endpoint poses; no skeletal animation is used.",
+    "Activate includes miniature shrink; shell pop and audio are presenter effects.",
+    "Trash Ready holds the lid open; Cancel reseats it without disposing anything.",
+    "Trash Dispose reserves its first half for external held-object shrink/suction.",
+    "Electron icon is decorative, not a scientific depiction of an atom."
+  ],
+  "icons": [
+    {
+      "name": "Home",
+      "description": "Leaning cream paper cottage with an oversized offset coral roof, clipped mustard door and tiny porch plant",
+      "hoverAction": "The large hinged door opens invitingly, pauses, and closes",
+      "sourcePath": "ArtSource/BubbleMenu/Home.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Home.fbx",
+      "triangles": 256,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3672500446752001,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Toolkit",
+      "description": "Bellied coral paper toolcase with a broad hipped mustard lid, oversized angular handle and tilted teal spanner",
+      "hoverAction": "Lid opens while the spanner peeks out",
+      "sourcePath": "ArtSource/BubbleMenu/Toolkit.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Toolkit.fbx",
+      "triangles": 264,
+      "meshCount": 3,
+      "restRadius": 0.325,
+      "animatedRadius": 0.4043548019577622,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "ConfirmBench",
+      "description": "Miniature cream workbench carrying a raised golden check",
+      "hoverAction": "Check stamps down onto the confirmed bench",
+      "sourcePath": "ArtSource/BubbleMenu/ConfirmBench.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/ConfirmBench.fbx",
+      "triangles": 232,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.35911959436617824,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Experiments",
+      "description": "Broad folded flask with an off-center neck, teal contents and mint bubbles",
+      "hoverAction": "Flask swirls gently as three reagent bubbles rise",
+      "sourcePath": "ArtSource/BubbleMenu/Experiments.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Experiments.fbx",
+      "triangles": 332,
+      "meshCount": 4,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3694864384563434,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Hint",
+      "description": "Warm faceted idea bulb with three cream sparkle rays",
+      "hoverAction": "Bulb nods and its idea sparkles twinkle in sequence",
+      "sourcePath": "ArtSource/BubbleMenu/Hint.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Hint.fbx",
+      "triangles": 296,
+      "meshCount": 4,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3693950298119316,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "EndExperiment",
+      "description": "Coral results clipboard with a paper sheet and teal completion tick",
+      "hoverAction": "Completed result receives a confident check-mark stamp",
+      "sourcePath": "ArtSource/BubbleMenu/EndExperiment.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/EndExperiment.fbx",
+      "triangles": 204,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.36346790782816385,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Workbench",
+      "description": "Cream and teal workbench with a flask and mustard notebook",
+      "hoverAction": "Flask gives a little welcoming hop and notebook tilts",
+      "sourcePath": "ArtSource/BubbleMenu/Workbench.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Workbench.fbx",
+      "triangles": 444,
+      "meshCount": 3,
+      "restRadius": 0.325,
+      "animatedRadius": 0.37230384492027413,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Electrons",
+      "description": "Sculptural coral nucleus with three cream electrons on teal paths",
+      "hoverAction": "Electrons orbit the nucleus at staggered phases; decorative symbol, not a scientific model",
+      "sourcePath": "ArtSource/BubbleMenu/Electrons.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Electrons.fbx",
+      "triangles": 588,
+      "meshCount": 7,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3555907108019926,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Undo",
+      "description": "Chunky teal curl turning back with a mustard trailing bead",
+      "hoverAction": "Arrow winds backward and gently returns",
+      "sourcePath": "ArtSource/BubbleMenu/Undo.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Undo.fbx",
+      "triangles": 230,
+      "meshCount": 1,
+      "restRadius": 0.325,
+      "animatedRadius": 0.35812966009121777,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Redo",
+      "description": "Chunky coral forward curl with a mustard trailing bead",
+      "hoverAction": "Arrow winds forward and gently returns",
+      "sourcePath": "ArtSource/BubbleMenu/Redo.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Redo.fbx",
+      "triangles": 230,
+      "meshCount": 1,
+      "restRadius": 0.325,
+      "animatedRadius": 0.35490145256434846,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Reset",
+      "description": "Folded mustard reset ribbon around two creased angular mint leaves",
+      "hoverAction": "Loop completes one turn as the fresh sprout grows",
+      "sourcePath": "ArtSource/BubbleMenu/Reset.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Reset.fbx",
+      "triangles": 224,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.34681470082134336,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Undock",
+      "description": "Coral molecular sculpture lifting from a cream and teal docking cradle",
+      "hoverAction": "Sample lifts clear of its cradle beneath an upward arrow",
+      "sourcePath": "ArtSource/BubbleMenu/Undock.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Undock.fbx",
+      "triangles": 332,
+      "meshCount": 3,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3693825586313549,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Compare",
+      "description": "Two differently shaped specimens on a shared cream stand",
+      "hoverAction": "The two specimens take alternating turns presenting themselves",
+      "sourcePath": "ArtSource/BubbleMenu/Compare.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Compare.fbx",
+      "triangles": 280,
+      "meshCount": 3,
+      "restRadius": 0.325,
+      "animatedRadius": 0.34969413019004164,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "SaveDiscovery",
+      "description": "Teal discovery archive receiving a cream star-marked specimen card",
+      "hoverAction": "Discovery card settles into the archive then rises for the next loop",
+      "sourcePath": "ArtSource/BubbleMenu/SaveDiscovery.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/SaveDiscovery.fbx",
+      "triangles": 204,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3484718514838005,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "SkipTour",
+      "description": "Two thick coral and mustard chevrons with a visible central paper fold",
+      "hoverAction": "Chevrons step forward in a quick sequential invitation",
+      "sourcePath": "ArtSource/BubbleMenu/SkipTour.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/SkipTour.fbx",
+      "triangles": 40,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.36417439319885075,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "WaterTour",
+      "description": "Leaning teal water droplet with broad cut planes and a folded paper glint",
+      "hoverAction": "Water droplet bounces softly and squashes on its mint ripple",
+      "sourcePath": "ArtSource/BubbleMenu/WaterTour.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/WaterTour.fbx",
+      "triangles": 172,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3544315378902369,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Hints",
+      "description": "V-fold teal hint book with thick creased paper, uneven covers and a golden guiding star",
+      "hoverAction": "Book pages fan open while its guiding star twinkles",
+      "sourcePath": "ArtSource/BubbleMenu/Hints.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Hints.fbx",
+      "triangles": 300,
+      "meshCount": 4,
+      "restRadius": 0.325,
+      "animatedRadius": 0.36900698769549317,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "MoveBench",
+      "description": "A miniature workbench between two mustard directional arrows",
+      "hoverAction": "Bench glides left then right to demonstrate repositioning",
+      "sourcePath": "ArtSource/BubbleMenu/MoveBench.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/MoveBench.fbx",
+      "triangles": 260,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3641225879261319,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "SwapHands",
+      "description": "Coral and teal sculpted hands with tapered palms, curled paper fingers and opposing swap arrows",
+      "hoverAction": "Left and right hands wave in alternating greeting",
+      "sourcePath": "ArtSource/BubbleMenu/SwapHands.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/SwapHands.fbx",
+      "triangles": 640,
+      "meshCount": 3,
+      "restRadius": 0.325,
+      "animatedRadius": 0.36909836612050245,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Trash",
+      "description": "Tall bellied eight-plane teal paper bin with a deep cavity, four folded ribs, compact handles and a cream dome lid",
+      "hoverAction": "The hinged dome tips open invitingly, then reseats; Ready/Cancel/Dispose are separate actions",
+      "sourcePath": "ArtSource/BubbleMenu/Trash.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Trash.fbx",
+      "triangles": 324,
+      "meshCount": 2,
+      "restRadius": 0.2604138347544654,
+      "animatedRadius": 0.43,
+      "animationFit": 0.8012733377060473,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        },
+        {
+          "name": "Ready",
+          "firstFrame": 231,
+          "lastFrame": 240,
+          "loop": false
+        },
+        {
+          "name": "Cancel",
+          "firstFrame": 251,
+          "lastFrame": 260,
+          "loop": false
+        },
+        {
+          "name": "Dispose",
+          "firstFrame": 271,
+          "lastFrame": 300,
+          "loop": false
+        }
+      ]
+    }
+  ]
+}

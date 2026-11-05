@@ -228,6 +228,10 @@ ionic `order` 0) and file `ruleVersion` (`LocalStates.RuleVersion`). Older files
 once on read (ids/poses kept; legacy partial assemblies keep their old charge, e.g. Mg+ with one Cl-, and
 analysis reports them Unsupported until the user edits them); a newer schema or rule version is NewerVersion.
 Bundled content schema 2 stores the same explicit fields; schema 1 content migrates on load.
+Rule version 2 (2026-11-04): bond `kind` may also be `Coordinate` (order 1, `a` the donor, `b` the Lewis acid);
+local states may have several rows per element and charge (expanded octets gated by partner element), and d-block
+ions coordinate instead of forming ionic links. Rule-version-1 files read unchanged (they hold none of these); a
+rule-version-2 file is NewerVersion to a rule-version-1 build.
 Discovery schema v5 / lab session v4 (G3, 2026-10-31): each model may carry `stereo[{kind, atoms[4], sign}]`;
 older files read as unspecified. A malformed entry marks the file corrupt; one that no longer fits its graph is dropped.
 

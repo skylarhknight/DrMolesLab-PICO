@@ -2,7 +2,7 @@
 
 <summary>
 Revised 2026-10-30. Confirmed: complete polished XR application due 2026-11-15, custom CLI,
-PICO primary and Meta Quest delivery path. FEATURES F01-F18 define the product; there are no
+PICO primary and Meta Quest delivery path. FEATURES F01-F19 define the product; there are no
 partial-build checkpoints. The app centers on the molecule sandbox; F10 lessons are deferred to a
 later version. ROADMAP lists the features being built; the water tour becomes optional help.
 New direction: a shared chemistry model generates sandbox geometry/interaction assistance;
@@ -539,5 +539,102 @@ confirming; Access settings rescale text, reduce motion, move tools closer and p
 cooldown, so a repeated letter needs a short pause; voiced lines (D07), separate volume channels (F14), a full
 controller-path audit and progressive help levels are not done.
 
+2026-11-04 | F02 | IMPLEMENTED (shared tests only): whole periodic table buildable; table numbers, colors, hover delay |
+`Element` now lists all 118 elements (the CHEM01-08 21 keep their values and hand-written rows; the other 97 appended in
+atomic-number order). New `Domain/ElementData` (generated from periodic-table.json, S18) supplies period, group, family
+and cation charges: noble gases form no bonds; metals are isolated atoms or join only as cations of their listed positive
+oxidation states from +1 to +6 (p-block capped at group valence with an even electron count, so no Fl+; Nh has none);
+Sb, Po, At and Ts follow the octet rule by group, and At/Ts also take a halide. Pyykko covalent radii (C09) for the 97
+(GeometryParameters v4; the 21 existing values matched the fetched table exactly); element cards from S18; Jmol CPK atom
+colors (jmol_constants.js) up to Mt, gray beyond. Join rejection says when an atom is a noble gas; the element panel
+holds up to eight states in two rows. Periodic table: atomic numbers on every tile, category colors, no heading, cards
+only after a 3 s hover on the same tile (`Tooltip.Dwell`). Passed (CLI, project closed): EditMode
+`artifacts/tests/elements-editmode.xml` 295/295 (new whole-table rules, noble-gas rejection, FeCl3 ionic limit); PlayMode
+`artifacts/tests/elements-playmode.xml` 34/34 (numbers, colors, no title, 118 takeable tiles, Lu states). Not run: device;
+118 grab tiles' frame cost on PICO. Limits: no catalog compounds use the new elements yet, so they never get a name;
+multiple oxidation states are offered as choices, not predicted; transition-metal covalent bonding is outside the model.
+
+2026-11-04 | CHEM12 | IMPLEMENTED (shared tests only): whole-table bonding model, coordination, rule-based names |
+Local states may now have several rows per element and charge; `LocalStates.Resolve` picks the smallest valence that
+holds an atom's bonds with its current partners. Expanded octets for period 3+ centers only with electronegative
+partners (P/As/Sb 5; S/Se/Te/Po 4 and 6; Cl/Br/I/At 3, 5, 7; F, Cl, O, with F and O for the highest) [C06, C17];
+noble-gas compounds as sourced: KrF2, RnF2, Xe 2/4/6 with F or O and 8 with O; He, Ne, Ar none [C16]; Be, Al, Ga,
+In covalent and Lewis acids, Sn/Pb 2 and 4; CO and CN- formal-charge states [C02]. New `BondKind.Coordinate`
+(donor first): a finished nonmetal with a lone pair gives it to B/Al (BF3-NH3) or to a transition-metal ion, which now
+takes up to six ligands instead of ionic links; neutral d-block atoms take carbonyls only (Ni(CO)4) [C14]. Shapes for
+5-7 domains and coordination (TBP, seesaw, T, octahedral, square pyramidal, square planar for d8, pentagonal
+bipyramid) with per-pair solver targets matched to the starting pose. `Nomenclature` names unknown finished models
+by rule (calcium chloride, iron(III) chloride, sulfur hexafluoride, dichlorine monoxide, hexaaquairon(III) ion,
+diamminedichloroplatinum(II), tetracarbonylnickel(0)) and suggests the cation charge or anion count that balances
+an assembly. Periodic table: group and period numbers, a family color key that dims the other families, ray-only
+tile cards (fewer per-frame checks); `[DrMole] Frames:` logs fps and worst frame every 30 s. Rule version 2.
+Passed (CLI, project closed): EditMode `artifacts/tests/bonding-editmode.xml` 315/315 (new `BondingModelTests`:
+expanded octets and shapes, ligand gating, SO3, noble gases, BF3-NH3, Cu/Fe/Pt/Ni complexes, names, octahedral
+relaxation); PlayMode `artifacts/tests/bonding-playmode.xml` 34/34 (axes, key filter). Not modeled: oxidation states
+above +6 (MnO4-, OsO4), metal-metal bonds, bridging and chelating ligands, radicals (NO, O2 triplet), resonance,
+crystal structures; d-block CN4 other than d8 is drawn tetrahedral; names cover binary, AXn and simple-ligand complexes
+only. Not run: device.
+
+2026-11-04 | F19 | IN_PROGRESS: electron view (Domain/Electrons.cs ledger + diff, Presentation/ElectronView.cs overlay, Settings/palm toggle) | Editor CLI: EditMode 333/333 (artifacts/tests/electrons-editmode.xml, 18 ElectronLedgerTests), PlayMode 35/35 (artifacts/tests/electrons-playmode.xml, ElectronView_TogglesAndAnimatesBondFormation). 2026-11-05: Why Lens card gains an electron line (`ElectronLedger.Summary`: valence, shared/pi pairs, lone pairs, available-for-bonding, unpaired, d/f group, core; "not counted" for an inconsistent atom) on live and read-only cards; EditMode 334/334 (artifacts/tests/electron-line-editmode.xml); PlayMode 64/65 (artifacts/tests/electron-line-playmode.xml): the one failure is `BubbleVisualTests.SoapShader_ChangesTheRenderedSilhouette_AndReducedMotionFreezesIt` (silhouette change 0, expected >6), also failing alone, unrelated to this change. Not done: visual review, instanced rendering, 128-atom profiling, headset evidence. |
+
+2026-11-05 | F13/F15 BUBBLE ART | IMPLEMENTED (shared Editor evidence): requested model/animation stage for the palm menu and contextual trash |
+Twenty original faceted Blender sources, FBX models and Unity prefabs cover the 22 existing conditional
+palm actions plus trash (toggle pairs share geometry); 63 imported clips, a stereo-aware URP bubble-film
+shader, cosmetic hover/ready/cancel/intake/pop presentation, two original audio cues and an isolated
+circle/catalog/trash review scene. Current exported art: 5,852 icon triangles total, maximum 640 per icon.
+Blender export and Unity asset-reference/clip checks PASSED; focused CLI PlayMode tests PASSED 26/26
+(`artifacts/tests/bubble-visual-playmode.xml`). Unity camera renders and a six-second motion reel are in
+`artifacts/bubble-menu/`. This is shared Editor evidence only. Both target APK builds and all headset
+stereo/interaction/performance gates NOT_RUN. Live HandMenu replacement and real trash commit/cancel
+remain integration work; the preview only moves a dummy object and never changes application data.
+Final visual-review fixes (animated-bounds fit for the opened lid, glyph winding, water ripple,
+preview camera pitch) were re-exported after explicit user approval. `BubbleAssetBuilder.BuildAndRender`
+PASSED; final PlayMode rerun PASSED 26/26. Blender samples every authored animation frame and bounds
+all icon geometry within radius 0.43 inside the 0.5-radius shell. Final Unity renders reviewed: the Home
+door opens, arrows face correctly, decorative surfaces are visible, and the trash cavity and open lid
+fit inside the bubble. Approval-review timeouts are resolved. This completes the requested art stage,
+not F13/F15 product integration or device acceptance. Source, clip map and commands:
+`ArtSource/BubbleMenu/README.md`.
+
+2026-11-05 soap-film follow-up to the supplied image references: clear centers, pastel
+cyan/pink/yellow reflection ribbons and white glints replace the plain glass appearance.
+All 20 prefabs use one shared smooth 3,968-triangle shell; slow shader deformation is bounded
+at 1.2% of radius. Its clock stays continuous through state transitions, freezes at the
+current shape under either reduced-motion setting, and resets on reuse. Renderer bounds
+cover the deformation. Final `BubbleAssetBuilder.BuildAndRender` PASSED; focused CLI
+PlayMode tests PASSED 30/30 (`artifacts/tests/bubble-visual-playmode.xml`), including actual
+rendered-contour deformation and reduced-motion freezing. This supersedes the earlier
+soap-silhouette failure observed while the shader change was still in progress. Final
+catalog/circle/trash PNGs and the 1280x720 motion reel regenerated and visually reviewed.
+PICO and Quest builds/device/stereo/GPU checks remain NOT_RUN; live integration scope is unchanged.
+
+2026-11-05 miniature-style follow-up: all 20 editable Blender sources and FBX models now use
+broader paper folds, chunky tapered volumes, asymmetry and matte color blocks, following the
+requested Sneepsnorp3D reference direction. Home/Toolkit/Trash silhouettes were rebuilt;
+arrows, book, hands, leaves, droplet, flasks and other symbols have sculpted paper geometry.
+The trash can was made taller/narrower after review to preserve its standalone meaning.
+Its intake target now lives inside the authored model and follows fitting/animation.
+Blender export and Unity `BuildAndRender` PASSED; final focused CLI PlayMode tests PASSED
+30/30. All 63 clips and asset IDs retained; all baked geometry fits radius 0.43. Refreshed
+catalog, circular layout, trash-state sheet and six-second motion reel visually reviewed.
+PICO/Quest APK and headset readability/stereo/GPU evidence remain NOT_RUN; small hand-icon
+readability still requires the normal device acceptance check. Commands/source notes:
+`ArtSource/BubbleMenu/README.md`.
+
+2026-11-05 | CONTENT FREEZE | ALL SHIPPED CHEMISTRY VERIFIED; release gate covers every content file |
+`ContentReleaseCheck` and `LabContent.DraftEntries` checked only `lab-content.json`. They now also read the whole-file
+review state of `periodic-table.json` and `geometry-parameters.json` (`file:<name>` entries; a file without one is Draft;
+Verified needs verifiedBy/verifiedUtc). Periodic table: Verified (S18; added the missing `verifiedUtc` 2026-10-28).
+Geometry parameters: Verified 2026-11-05. C09: all 118 x 3 covalent radii match exactly the Pyykko values on the
+WebElements (University of Sheffield) per-element pages, read in Chrome; previously only a Wikipedia copy had been
+checked. The primary papers (Wiley 2005/2009, ACS 2015 summary) are paywalled for the browser's institution and were not
+read; the author's Radii09.pdf 404s. C12: Bondi van der Waals radii confirmed in Mantina et al. 2009 (open access; H 1.2 Å
+is Bondi's standard, Rowland-Taylor/Mantina recommend 1.10 Å). C17 (expanded octets only with electronegative partners,
+used by `LocalStates`) re-sourced from Wikipedia to Dunning et al., Acc. Chem. Res. 2013 (open access, PMC3589100;
+computational, halides), with OpenStax examples in new C19. No Wikipedia-only source remains. All 102 lab-content entries
+were already Verified (not re-fetched). Evidence: EditMode `artifacts/tests/content-freeze-editmode.xml` 335/335 (+1
+review-state gate test; bundled content has no Draft entries); PICO release build (`--args "-release"`, debug-signed: no
+signing env vars) `artifacts/pico/release-gate/dr-mole.apk` succeeded through `ContentReleaseCheck`. Not run: Quest
+release build, signed release builds, device.
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

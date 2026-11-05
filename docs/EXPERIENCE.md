@@ -37,7 +37,7 @@ locomotion must respect system boundaries and reduced-motion settings.
 | Intent | Action and commitment | Feedback/recovery |
 | --- | --- | --- |
 | Take atom | Pinch (or grab) a buildable periodic-table tile and pull, up close or along the hand ray; the atom appears in the hand only while pulled; dispense once per completed take. The element panel's "Take as" buttons choose the supported state (Cl or Cl-, O, O- or O2-); metals start as their cation. Ionic links join only atoms taken as opposite ions. | Socket replenishes; cancel returns the preview without duplicating atoms. |
-| Inspect element | Point a ray at any periodic-table tile or bring a fingertip near it. | Tooltip card; hides shortly after the hand leaves. Non-buildable elements say "Reference only". |
+| Inspect element | Point a ray at any periodic-table tile or bring a fingertip near it. | Tooltip card after 3 s on the same tile; hides shortly after the hand leaves. Every element can be taken; the card states its rule in this lab (noble gases form no bonds; metals join as cations). |
 | Element panel | Tap any tile with a fingertip, trigger-point it with a ray, or pinch a bright tile and release without pulling. | Panel beside the table: animated simplified Bohr model (shells from the sourced configuration, nucleus capped at 60 spheres) and S18 facts; tapping another tile switches it; X closes; stows with the table. |
 | Explain object | Ray hover or fingertip within ~6 cm of a station (ray only on work surfaces: cradle, Matter Maker pad). | Tooltip with name, how to use it, and live status; results flash briefly. Keep persistent text for essential conditions, safety/recovery and accessibility when needed; avoid visual clutter. |
 | Lab actions | Turn the menu palm (left by default, right when sides are swapped) toward the face; controllers press the menu button or turn the controller palm side up; the bench-corner Menu button opens it with any input (runtimes without hand joints, e.g. PICO Emulator). | Prioritize Toolkit, Undo/Redo, recovery, Save, settings and help. Preserve Workbench on/off, Reset, Undock, comparison, Water tour / Skip tour, Hide/Show hints, Move bench, Swap hands and Main menu in legible groups. F10 library visibility is D08; do not add it as a required release flow. |
@@ -118,6 +118,39 @@ Dr. Mole points and demonstrates instead of lecturing. Short settling sounds and
 animation mark successful actions; effects never obscure a target or imply hand haptics.
 </visual_direction>
 
+<bubble_menu_art>
+2026-11-05 user direction: the palm menu becomes a circle of bubbles above the palm;
+contextual trash appears in front of the user while moving a tool or molecule. Each bubble
+contains a small original paper-fold 3D sculpture, with warm cream/coral/teal/mustard colors.
+The icon art uses broad structural planes, chunky tapered volumes, asymmetric proportions
+and matte color blocks, following the requested Sneepsnorp3D direction. Creases are actual
+geometry: folded arrows/pages/leaves, sculpted hands, an offset cottage roof and a hollow
+faceted bin. Each symbol must remain recognizable at its menu size.
+The shell follows the supplied soap-bubble references: a mostly clear center, broken pastel
+cyan/pink/yellow reflection ribbons and curved white highlights. Its smooth surface has a
+very slight, slow distortion (at most 1.2% of radius), rather than staying perfectly spherical.
+Hover enlarges both shell and sculpture slightly, adds a teal glow and gentle pulse, and
+plays the sculpture's action (Home opens its door). A tooltip appears only after more than
+two seconds of continuous hover. Selection pops the bubble with a short sound.
+
+Trash contains a slowly turning/bobbing, hollow lidded can. A valid held item in range opens
+the lid and enlarges/tints the bubble red. Retreat cancels and returns to idle without deleting
+anything. A confirmed disposal shrinks a visual copy into the can with a swoosh, closes the
+lid, then pops the shell. Tracking loss, focus loss and cancelled selection cannot confirm
+disposal. Tools must use their existing return/stow ownership; molecule removal must remain
+an explicit application/domain command. Cosmetic animation never authorizes a deletion.
+
+The first delivery is the model/animation asset stage: 20 authored icon concepts cover the
+existing 22 conditional menu actions plus trash, with on/off pairs sharing geometry. Source,
+clip map and regeneration instructions: `ArtSource/BubbleMenu/README.md`. Unity prefabs and
+an isolated art-review scene: `Assets/DrMole/Art/BubbleMenu/`. The circular preview uses at
+most eight slots per page; final reach, paging, target sizes and placement require integration
+and device testing. Live `HandMenu` replacement and trash hit-testing/commit behavior remain
+integration work. Reduced motion retains static hover/ready cues and suppresses continuous
+motion, including freezing the current soap-film deformation without a shape jump; audio
+respects the user's volume. These art assets are not headset verification.
+</bubble_menu_art>
+
 <complete_journey>
 Implemented start screen (2026-10-25): "Dr. Mole's Lab" with New Lab (intro per Settings; asks before
 replacing a saved lab), Load Lab (shown only when an auto-saved lab exists, with its time) and Settings
@@ -176,6 +209,12 @@ recalculate the appropriate geometry; plain movement and scale do not alter iden
 connector strain remains a detach affordance, not a temperature, energy or stability indicator.
 The optional attraction overlay is visually distinct from editable covalent connectors, never
 steals the user's grip, and never auto-joins nearby models. Save accepts unnamed/unfinished work.
+
+F19 electron view (Settings > Electrons, palm menu Electrons on/off; off by default): atom spheres
+shrink toward nuclei, shared and lone-pair clouds appear with drifting electron dots, and a join
+preview lights the electrons the bond would use. Committed edits fly the moved electrons (about
+0.6 s) into their new groups. Reduced motion stops the drift and skips the flight. Grab colliders
+keep full size, so interaction is unchanged.
 </chemistry_feedback>
 
 <polish_acceptance>

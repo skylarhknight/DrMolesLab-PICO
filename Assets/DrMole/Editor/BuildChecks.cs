@@ -31,8 +31,9 @@ namespace DrMole.Editor
 
         public void OnPreprocessBuild(BuildReport report)
         {
-            var path = "Assets/DrMole/Content/Resources/" + ContentLoader.ResourcePath + ".json";
-            var content = ContentLoader.Parse(File.ReadAllText(path));
+            // Every shipped content file, not only lab-content: the periodic table and geometry parameters too.
+            var content = ContentLoader.Parse(Read(ContentLoader.ResourcePath), Read(ContentLoader.PeriodicTablePath),
+                Read(ContentLoader.GeometryPath));
             var drafts = content.DraftEntries();
             bool development = (report.summary.options & BuildOptions.Development) != 0;
             if (drafts.Count == 0) return;
@@ -43,6 +44,8 @@ namespace DrMole.Editor
             }
             throw new BuildFailedException("[DrMole] Release build blocked: Draft content " + string.Join(", ", drafts));
         }
+
+        static string Read(string resource) => File.ReadAllText("Assets/DrMole/Content/Resources/" + resource + ".json");
     }
 
     // Quest builds strip scene objects that call PICO-native APIs from the built scene copy only.

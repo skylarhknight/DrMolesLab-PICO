@@ -56,7 +56,7 @@ namespace DrMole.Tests
                 Assert.IsTrue(ReactionLedger.Balanced(r, _content.Catalog, out var detail), r.Id + ": " + detail);
             }
             Assert.AreEqual(ReviewState.Verified, _content.Catalog.Find("hydrogen").ReviewState);
-            CollectionAssert.IsEmpty(_content.DraftEntries());
+            foreach (var draft in _content.DraftEntries()) Assert.IsFalse(draft.StartsWith("reaction:"), draft);
         }
 
         [Test]

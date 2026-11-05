@@ -1,6 +1,9 @@
 {
  "schemaVersion": 1,
  "parameterVersion": 4,
+ "reviewState": "Verified",
+ "verifiedBy": "Covalent radii (C09): all 118 x 3 values match the Pyykko tables as reproduced by WebElements (University of Sheffield) per-element pages, fetched 2026-11-05, and the earlier Wikipedia check; van der Waals radii (C12) match Bondi in Mantina et al. 2009; polar difference C10 (OpenStax); hydrogen-bond angle C13. associationLength and overlapFactor are tuning, not sourced facts.",
+ "verifiedUtc": "2026-11-05",
  "note": "CHEM11 geometry environment parameters. Bond target = sum of the two atoms' covalent radii for the bond order; a missing order (0) falls back to the next lower listed order. associationLength and overlapFactor are implementation tuning, not measured constants. polarBondDifference is the electronegativity difference from which the Why Lens calls a covalent bond polar (C10, a general guide). Radii cover all 118 elements (v4). A hydrogen-bond hint needs H...acceptor shorter than the sum of their van der Waals radii (C12) and a donor-H...acceptor angle of at least hydrogenBondMinAngle degrees (C13).",
  "radiusUnit": "pm",
  "radiusSourceRef": "C09",

@@ -73,8 +73,11 @@ namespace DrMole.Content
 
             var table = periodicTableJson == null ? null : ParsePeriodicTable(periodicTableJson);
             var geometry = geometryJson == null ? null : ParseGeometry(geometryJson);
+            var dataFiles = new List<(string, ReviewState)>();
+            if (periodicTableJson != null) dataFiles.Add(("periodic-table", FileReview(periodicTableJson, "periodic-table")));
+            if (geometryJson != null) dataFiles.Add(("geometry-parameters", FileReview(geometryJson, "geometry-parameters")));
             return new LabContent(elements, catalog, profiles, new CaptionSet(captions), table,
-                experiments, reactions, geometry);
+                experiments, reactions, geometry, dataFiles);
         }
 
         // CHEMISTRY "Implementation": one parameter family, explicit units, no duplicate or missing keys.
@@ -374,6 +377,17 @@ namespace DrMole.Content
             return new Verification(by, utc);
         }
 
+        // Whole-file review state for the periodic table and geometry parameters (CONTRACTS <content_verification>:
+        // reusable parameters are verified like entries). A file without one is Draft.
+        static ReviewState FileReview(string json, string id)
+        {
+            var file = JsonUtility.FromJson<FileReviewDto>(json);
+            if (file == null || string.IsNullOrEmpty(file.reviewState)) return ReviewState.Draft;
+            var state = ParseReview(file.reviewState, id);
+            Verification(state, file.verifiedBy, file.verifiedUtc, id);
+            return state;
+        }
+
         static ReviewState ParseReview(string value, string id)
         {
             if (Enum.TryParse(value, out ReviewState state)) return state;
@@ -413,6 +427,8 @@ namespace DrMole.Content
             public RadiusDto[] radii;
             public VanDerWaalsDto[] vanDerWaalsRadii;
         }
+
+        [Serializable] class FileReviewDto { public string reviewState, verifiedBy, verifiedUtc; }
 
         [Serializable] class VanDerWaalsDto { public string symbol; public double radius; }
 

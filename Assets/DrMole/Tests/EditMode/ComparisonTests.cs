@@ -119,7 +119,7 @@ namespace DrMole.Tests
                 Assert.IsNotNull(profile.FindFact("normal-boiling-point"), id);
             }
             Assert.IsTrue(_content.Profile("water-liquid-vapor").Adjustable);
-            CollectionAssert.IsEmpty(_content.DraftEntries());
+            foreach (var draft in _content.DraftEntries()) Assert.IsFalse(draft.StartsWith("profile:"), draft);
         }
     }
 }

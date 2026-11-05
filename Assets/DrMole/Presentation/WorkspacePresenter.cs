@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DrMole.Application;
 using DrMole.Domain;
 using DrMole.Interaction;
 using UnityEngine;
@@ -52,6 +53,17 @@ namespace DrMole.Presentation
         }
 
         public bool StereoMarked => _stereoMark != null && _stereoMark.activeSelf;
+
+        // F19 electron view: the sphere shrinks toward a nucleus so electron clouds show; the grab collider keeps
+        // its full world size.
+        public float NucleusScale { get; private set; } = 1f;
+
+        public void SetNucleusScale(float scale)
+        {
+            NucleusScale = scale;
+            transform.localScale = Vector3.one * LabMetrics.AtomRadius(Element) * 2f * scale;
+            Collider.radius = 0.5f / scale;
+        }
 
         // CHEM11: an atom shows its explicit charge (Na+, Mg2+, Cl-, O2-, N+), linked or not.
         public void SetCharge(int charge)
@@ -126,6 +138,8 @@ namespace DrMole.Presentation
         public AtomView HeldAtom { get; set; }
         // Floating name above the model (Settings > Name labels); null when the model has no name yet.
         public TMPro.TextMeshPro NameTag { get; set; }
+        // F19 electron view; null while the view is off.
+        public ElectronOverlay Electrons { get; set; }
         public double SelectTime { get; set; }
         // Where a one-hand grab started, to tell a deliberate move from a pick-up and put-back (F09 Move hint).
         public Vector3 GrabStart { get; set; }
@@ -246,6 +260,50 @@ namespace DrMole.Presentation
                     if (m.NameTag != null) m.NameTag.gameObject.SetActive(value);
             }
         }
+
+        // F19 electron view. The ledger is rebuilt on every sync, on or off, so the next change can be diffed.
+        bool _showElectrons;
+        ElectronLedger _ledger;
+        string _electronJoinPair;
+        (string atomId, ElectronGroupKind kind) _electronJoinA, _electronJoinB;
+
+        // Settings > Electrons / palm menu: electron clouds and dots on every model.
+        public bool ShowElectrons
+        {
+            get => _showElectrons;
+            set
+            {
+                if (_showElectrons == value) return;
+                _showElectrons = value;
+                foreach (var atom in _atoms.Values) atom.SetNucleusScale(value ? ElectronOverlay.NucleusScale : 1f);
+                var ws = _ctx.Editor.Current;
+                if (_ledger == null) _ledger = BuildLedger(ws);
+                foreach (var model in _models)
+                {
+                    if (model.Electrons != null) Destroy(model.Electrons.gameObject);
+                    model.Electrons = null;
+                    if (value && model.Atoms.Count > 0)
+                        model.Electrons = ElectronOverlay.Create(model, ws.ComponentOf(model.Atoms[0].AtomId), _ledger, AtomViewOf,
+                            _ctx.Theme, null, null);
+                }
+                _electronJoinPair = null;
+            }
+        }
+
+        public IEnumerable<ElectronOverlay> ElectronOverlays
+        {
+            get
+            {
+                foreach (var m in _models) if (m.Electrons != null) yield return m.Electrons;
+            }
+        }
+
+        public ElectronLedger Electrons => _ledger;
+
+        ElectronLedger BuildLedger(MolecularGraph graph) =>
+            ElectronLedger.Build(graph, _ctx.Content.Electronegativity, _ctx.Content.Geometry.PolarBondDifference);
+
+        AtomView AtomViewOf(string id) => _atoms.TryGetValue(id, out var view) ? view : null;
 
         PullState _pull;
         RetainedGrip _retainedGrip;
@@ -476,8 +534,45 @@ namespace DrMole.Presentation
             if (_showNames && viewer != null)
                 foreach (var model in _models) PlaceNameTag(model, viewer.transform);
             // Update after XRI and geometry settling so previews follow the final displayed poses.
-            if (preview?.Kind == PreviewKind.Join && _joinModel != null && _joinHeldAtom != null && _joinOtherAtom != null)
-                ShowJoin();
+            bool joining = preview?.Kind == PreviewKind.Join && _joinModel != null && _joinHeldAtom != null && _joinOtherAtom != null;
+            if (joining) ShowJoin();
+            if (_showElectrons)
+            {
+                UpdateElectronJoin(joining);
+                foreach (var model in _models) if (model.Electrons != null) model.Electrons.Place();
+            }
+        }
+
+        // F19: during a join preview, light the electrons the bond would use, by the same rule the editor validates.
+        void UpdateElectronJoin(bool joining)
+        {
+            string pair = joining ? _joinHeldAtom.AtomId + "|" + _joinOtherAtom.AtomId : null;
+            if (pair == _electronJoinPair) return;
+            _electronJoinPair = pair;
+            _electronJoinA = _electronJoinB = (null, ElectronGroupKind.Available);
+            if (joining)
+            {
+                var ws = _ctx.Editor.Current;
+                string a = _joinHeldAtom.AtomId, b = _joinOtherAtom.AtomId;
+                if (ChemistryRules.JoinKind(ws, a, b, out var kind, out _) == ErrorCode.None)
+                {
+                    if (kind == BondKind.Covalent)
+                    {
+                        _electronJoinA = (a, ElectronGroupKind.Available);
+                        _electronJoinB = (b, ElectronGroupKind.Available);
+                    }
+                    else if (kind == BondKind.Coordinate)
+                        _electronJoinA = (ChemistryRules.Donor(ws, a, b), ElectronGroupKind.LonePair);
+                }
+            }
+            foreach (var model in _models)
+            {
+                if (model.Electrons == null) continue;
+                var target = _electronJoinA.atomId != null && model.Contains(_electronJoinA.atomId) ? _electronJoinA
+                    : _electronJoinB.atomId != null && model.Contains(_electronJoinB.atomId) ? _electronJoinB
+                    : (null, ElectronGroupKind.Available);
+                model.Electrons.Highlight(target.atomId, target.kind);
+            }
         }
 
         // ---------- Synchronization ----------
@@ -494,6 +589,9 @@ namespace DrMole.Presentation
             foreach (var pair in _atoms) _poses[pair.Key] = frame.InverseTransformPoint(pair.Value.transform.position);
             foreach (var pair in _pending) _poses[pair.Key] = pair.Value;
             _pending.Clear();
+            var electronCenters = new Dictionary<string, Vector3>();
+            foreach (var m in _models)
+                if (m.Electrons != null) m.Electrons.CollectCenters(electronCenters);
             foreach (var m in _models)
             {
                 foreach (var a in m.Atoms)
@@ -532,6 +630,7 @@ namespace DrMole.Presentation
                     continue;
                 }
                 var view = AtomView.Create(atom.Id, atom.Element, transform, _ctx.Theme);
+                if (_showElectrons) view.SetNucleusScale(ElectronOverlay.NucleusScale);
                 view.transform.position = _poses.TryGetValue(atom.Id, out var local)
                     ? frame.TransformPoint(local)
                     : frame.TransformPoint(DefaultSlot());
@@ -539,6 +638,14 @@ namespace DrMole.Presentation
             }
 
             if (_dockAnchor != null && ws.FindAtom(_dockAnchor) == null) _dockAnchor = null;
+
+            // F19: what each electron did since the last sync (bond formed, broken, charge changed, undo).
+            var ledger = BuildLedger(ws);
+            if (!ledger.Conserved)
+                Debug.LogWarning($"[DrMole] Electron bookkeeping: {ledger.Total} placed, {ledger.Expected} expected.");
+            var electronMoves = ElectronLedger.Diff(_ledger, ledger);
+            _ledger = ledger;
+            _electronJoinPair = null;
 
             var settled = new HashSet<string>();
             foreach (var component in ws.Components())
@@ -575,6 +682,8 @@ namespace DrMole.Presentation
                 // Recognition only names the model; geometry comes from the chemistry rules alone.
                 var recognition = component.Atoms.Count > 1 ? _ctx.Content.Catalog.Recognize(component) : null;
                 AddNameTag(model, component, recognition);
+                if (_showElectrons)
+                    model.Electrons = ElectronOverlay.Create(model, component, ledger, AtomViewOf, _ctx.Theme, electronMoves, electronCenters);
                 if (component.Atoms.Count > 1)
                 {
                     var key = GeometryKey(component);
@@ -612,10 +721,14 @@ namespace DrMole.Presentation
                 Root = Shapes.Empty("Bond " + bond.Id, parent),
             };
             int parts = ionic ? IonicDots : bond.Order;
+            // A coordinate bond (shared lone pair) is one stick in a paler blue; its tooltip names the donor.
+            var material = bond.Kind == BondKind.Coordinate
+                ? _ctx.Theme.Tint(_ctx.Theme.Connection, "Coordinate connector", new Color(0.62f, 0.84f, 0.96f))
+                : _ctx.Theme.Connection;
             for (int i = 0; i < parts; i++)
             {
                 var part = Shapes.Primitive(ionic ? PrimitiveType.Sphere : PrimitiveType.Cylinder, "Part " + i,
-                    visual.Root.transform, Vector3.zero, Vector3.one, _ctx.Theme.Connection).transform;
+                    visual.Root.transform, Vector3.zero, Vector3.one, material).transform;
                 visual.Parts.Add(part);
                 visual.Renderers.Add(part.GetComponent<Renderer>());
             }
@@ -644,6 +757,8 @@ namespace DrMole.Presentation
             var ws = _ctx.Editor.Current;
             var bond = ws.FindBond(bondId);
             if (bond == null) return null;
+            if (bond.Kind == BondKind.Coordinate)
+                return $"<b>Coordinate bond</b>\n{ws.FindAtom(bond.AtomA).Element} shares a lone pair with {ws.FindAtom(bond.AtomB).Element}.";
             int next = GraphEditor.NextBondOrder(ws, bondId);
             return next == 0
                 ? $"<b>{OrderNames[bond.Order]} bond</b>\nBoth atoms are full; free a connection to change it."
@@ -743,7 +858,12 @@ namespace DrMole.Presentation
             }
             // Only stereoisomer entries fit: name nothing until the stereocentre is set.
             else if (recognition.Status == RecognitionStatus.StereoUnspecified) name = component.Formula() + " · which isomer?";
-            else name = component.Formula();
+            else
+            {
+                // Not in the catalog: a name from the naming rules when one applies (no sourced facts with it).
+                var systematic = Nomenclature.Name(component, ElementName);
+                name = systematic?.Name != null ? Capitalized(systematic.Name) + " · " + component.Formula() : component.Formula();
+            }
             // Author TMP at normal point sizes then scale into meters; sub-point fonts lose SDF detail.
             var tag = Shapes.Label("Name Tag", model.transform, Vector3.zero, name, 16f, 32f);
             tag.rectTransform.sizeDelta = new Vector2(32f, 5f);
@@ -752,6 +872,10 @@ namespace DrMole.Presentation
             tag.gameObject.SetActive(_showNames);
             model.NameTag = tag;
         }
+
+        string ElementName(Element element) => _ctx.Content.Card(element)?.Name ?? element.ToString();
+
+        static string Capitalized(string text) => string.IsNullOrEmpty(text) ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
 
         // Just above the model's highest atom, turned to the viewer.
         static void PlaceNameTag(ModelView model, Transform viewer)
@@ -874,13 +998,13 @@ namespace DrMole.Presentation
             float best = LabMetrics.JoinRadius;
             foreach (var a in held.Atoms)
             {
-                if (!ws.HasOpenSite(a.AtomId)) continue;
+                if (!ws.CanJoinMore(a.AtomId)) continue;
                 foreach (var other in _models)
                 {
                     if (other == held) continue;
                     foreach (var b in other.Atoms)
                     {
-                        if (!ws.HasOpenSite(b.AtomId)) continue;
+                        if (!ws.CanJoinMore(b.AtomId)) continue;
                         float d = Vector3.Distance(a.transform.position, b.transform.position);
                         // Same rule the editor validates with, so an incompatible nearer atom cannot hide a valid join.
                         if (d < best && ChemistryRules.JoinKind(ws, a.AtomId, b.AtomId, out _, out _) == ErrorCode.None)
@@ -958,10 +1082,10 @@ namespace DrMole.Presentation
             {
                 var neighbors = new List<Vec3>();
                 foreach (var bond in ws.Bonds)
-                    if (bond.Kind == BondKind.Covalent && bond.Touches(partner.AtomId))
+                    if (bond.Kind != BondKind.Ionic && bond.Touches(partner.AtomId))
                         neighbors.Add(ToVec(frame.InverseTransformPoint(_atoms[bond.Other(partner.AtomId)].transform.position) - center));
                 var info = ChemistryAnalysis.Analyze(ws).Atom(partner.AtomId);
-                int domains = GeometryParameters.Domains(info.State, neighbors.Count, info.OpenUnits);
+                int domains = GeometryParameters.Domains(info.State, neighbors.Count, info.OpenUnits, ws.Donated(partner.AtomId));
                 direction = GeometryParameters.FreeSite(neighbors, domains, hint);
                 length = geometry.BondLength(incoming.Element, partner.Element, 1);
             }

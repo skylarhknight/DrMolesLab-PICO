@@ -5,7 +5,7 @@ namespace DrMole.Presentation
 {
     // Start screen Settings, remembered between launches (PlayerPrefs). Unreadable or unwritable prefs fall
     // back to the defaults: workbench off, right-handed (menu on the left palm), New Lab opens the sandbox
-    // (the water tour is optional), hints on, name labels on, full volume, normal text, full motion, standing,
+    // (the water tour is optional), hints on, name labels on, electron view off, full volume, normal text, full motion, standing,
     // normal reach.
     public sealed class LabSettings
     {
@@ -14,6 +14,7 @@ namespace DrMole.Presentation
         public const string IntroKey = "drmole.intro";
         public const string VolumeKey = "drmole.volume";
         public const string NameLabelsKey = "drmole.namelabels";
+        public const string ElectronViewKey = "drmole.electrons";
         public const string HintsKey = "drmole.hints";
         public const string HintsDoneKey = "drmole.hintsdone";
         public const string LargeTextKey = "drmole.largetext";
@@ -45,6 +46,13 @@ namespace DrMole.Presentation
         {
             get => GetInt(NameLabelsKey, 1) == 1;
             set => SetInt(NameLabelsKey, value ? 1 : 0);
+        }
+
+        // F19: electron clouds and dots on every model (off by default).
+        public bool ElectronView
+        {
+            get => GetInt(ElectronViewKey, 0) == 1;
+            set => SetInt(ElectronViewKey, value ? 1 : 0);
         }
 
         // F09: New Lab plays the water tour only when chosen; otherwise it opens the sandbox with hints.

@@ -23,7 +23,7 @@ namespace DrMole.Tests
         const string ScenePath = "Assets/Scenes/LabMain.unity";
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey,
             LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.ReducedMotionKey,
-            LabSettings.SeatedKey, LabSettings.ShortReachKey };
+            LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey };
 
         SimulatedSurface _savedSurface;
         int[] _savedPrefs;
@@ -598,6 +598,52 @@ namespace DrMole.Tests
                 Assert.IsFalse(model.NameTag.gameObject.activeSelf, "Tags hidden when the setting is off");
         }
 
+        // F19: Settings > Electrons shows clouds and dots on every model; joining moves one electron from each atom
+        // into the new shared pair; turning it off removes the overlay and restores atom size.
+        [UnityTest]
+        public IEnumerator ElectronView_TogglesAndAnimatesBondFormation()
+        {
+            yield return BootToTitle(SimulatedSurface.Denied);
+            Button("Title Settings").Press();
+            Assert.AreEqual("Off", Button("Settings Electrons").Text);
+            Button("Settings Electrons").Press();
+            Assert.IsTrue(_lab.Settings.ElectronView);
+            Button("Settings Back").Press();
+            _lab.NewLab();
+            yield return null;
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            Assert.IsTrue(ctx.Workspace.ShowElectrons);
+            var o = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision).CreatedIds[0];
+            var h1 = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.H), ctx.Editor.Current.Revision).CreatedIds[0];
+            var h2 = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.H), ctx.Editor.Current.Revision).CreatedIds[0];
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(o, h1), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddBond(o, h2), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+
+            ElectronOverlay water = null;
+            foreach (var model in ctx.Workspace.Models)
+                if (model.Contains(o)) water = model.Electrons;
+            Assert.IsNotNull(water, "Overlay on the model");
+            Assert.AreEqual(8, water.DotCount, "Water: 8 valence electrons");
+            Assert.AreEqual(1, water.CoreShells, "Only O has core electrons");
+            Assert.AreEqual(2, water.Moving, "One electron from O and one from H fly into the new O-H pair");
+            yield return new WaitForSeconds(ElectronOverlay.MoveDuration + 0.2f);
+            Assert.AreEqual(0, water.Moving, "Transition completes");
+            foreach (var model in ctx.Workspace.Models)
+                foreach (var atom in model.Atoms) Assert.AreEqual(ElectronOverlay.NucleusScale, atom.NucleusScale);
+
+            _lab.Settings.ElectronView = false;
+            yield return null;
+            Assert.IsFalse(ctx.Workspace.ShowElectrons);
+            foreach (var model in ctx.Workspace.Models)
+            {
+                Assert.IsNull(model.Electrons, "Overlay removed");
+                foreach (var atom in model.Atoms) Assert.AreEqual(1f, atom.NucleusScale);
+            }
+        }
+
         [UnityTest]
         public IEnumerator MainMenu_SavesAndLoadLabRestoresToolsAndModel()
         {
@@ -925,6 +971,47 @@ namespace DrMole.Tests
         }
 
         [UnityTest]
+        public IEnumerator PeriodicTable_ShowsNumbersAndCategoryColorsWithoutTitle()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var table = _kit.Get(ToolId.PeriodicTable).GetComponent<PeriodicTable>();
+            var board = table.transform.Find("Board");
+            Assert.IsNull(board.Find("Title"), "No heading above the table");
+
+            var numbers = board.Find("Numbers 1").GetComponent<TMPro.TextMeshPro>().text;
+            StringAssert.Contains(">1<", numbers, "Hydrogen's atomic number");
+            StringAssert.Contains(">2<", numbers, "Helium's atomic number");
+            StringAssert.Contains(">118<", board.Find("Numbers 7").GetComponent<TMPro.TextMeshPro>().text);
+
+            var categories = new System.Collections.Generic.HashSet<string>();
+            foreach (var e in _lab.Context.Content.PeriodicTable) categories.Add(e.Category);
+            var gray = new Color(0.5f, 0.5f, 0.5f);
+            foreach (var category in categories)
+                Assert.AreNotEqual(gray, PeriodicTable.CategoryColor(category), category + " has a family color");
+            var halogens = board.Find("Buildable Halogen Tiles").GetComponent<Renderer>().sharedMaterial;
+            var expected = PeriodicTable.CategoryColor("Halogen");
+            var actual = halogens.GetColor("_BaseColor");
+            Assert.AreEqual(expected.g, actual.g, 1e-3f, "Halogen family color");
+            Assert.AreEqual(expected.r, actual.r, 1e-3f, "Halogen family color");
+            foreach (Transform child in board) Assert.IsFalse(child.name.StartsWith("Reference "), child.name);
+            Assert.AreEqual(118, table.GetComponentsInChildren<AtomTile>(true).Length, "Every element can be taken");
+
+            StringAssert.Contains(">18", board.Find("Groups").GetComponent<TMPro.TextMeshPro>().text, "Group numbers");
+            Assert.IsNotNull(board.Find("Period 7"), "Period numbers");
+            var key = board.GetComponentsInChildren<PokeButton>(true).Where(b => b.name.StartsWith("Key ")).ToList();
+            Assert.AreEqual(PeriodicTable.Families.Length, key.Count, "One key entry per family");
+            key.First(b => b.name == "Key Halogen").Press();
+            Assert.AreEqual("Halogen", table.Filter);
+            var nonmetals = board.Find("Buildable Nonmetal Tiles").GetComponent<Renderer>().sharedMaterial.GetColor("_BaseColor");
+            Assert.Less(nonmetals.b, PeriodicTable.CategoryColor("Nonmetal").b * 0.5f, "Other families dim");
+            Assert.AreEqual(expected.g, halogens.GetColor("_BaseColor").g, 1e-3f, "The chosen family keeps its color");
+            table.SetFilter(null);
+            Assert.AreEqual(PeriodicTable.CategoryColor("Nonmetal").b,
+                board.Find("Buildable Nonmetal Tiles").GetComponent<Renderer>().sharedMaterial.GetColor("_BaseColor").b, 1e-3f, "All shown again");
+            Assert.AreEqual(3f, PeriodicTable.HoverSeconds);
+        }
+
+        [UnityTest]
         public IEnumerator PeriodicTable_TapOpensElementPanelWithBohrModel()
         {
             yield return Boot(SimulatedSurface.Denied);
@@ -966,7 +1053,7 @@ namespace DrMole.Tests
             StringAssert.StartsWith("\u2022", chloride.Text, "Chosen state is marked");
             table.Inspect(71);
             yield return null;
-            Assert.AreEqual(0, panel.StateButtons.Count(b => b.gameObject.activeSelf), "Reference-only elements have no states");
+            Assert.AreEqual(2, panel.StateButtons.Count(b => b.gameObject.activeSelf), "Lu and Lu3+ (whole-table metals join as cations)");
 
             _kit.PutAway(ToolId.PeriodicTable);
             yield return null;

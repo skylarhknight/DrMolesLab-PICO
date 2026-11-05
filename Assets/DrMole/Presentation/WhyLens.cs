@@ -210,7 +210,8 @@ namespace DrMole.Presentation
             var conformer = compound.Conformer.Positions;
             var inspection = ModelInspection.Inspect(compound.Graph, conformer, ctx.Content.Electronegativity, ctx.Content.Geometry, true);
             var card = InspectionCard.Text(compound.DisplayName + " (read-only copy)", compound.Graph, inspection, null,
-                conformer, null, string.Join(", ", compound.SourceRefs));
+                conformer, null, string.Join(", ", compound.SourceRefs), electrons:
+                ElectronLedger.Build(compound.Graph, ctx.Content.Electronegativity, ctx.Content.Geometry.PolarBondDifference));
             return card + "\n<size=70%>One representative molecule, enlarged. Bring back to the lens to return.</size>";
         }
     }

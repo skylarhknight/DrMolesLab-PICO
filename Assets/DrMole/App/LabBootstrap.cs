@@ -296,6 +296,7 @@ namespace DrMole.App
             _kit.Seated = _settings.Seated;
             _kit.ShortReach = _settings.ShortReach;
             _ctx.Workspace.ShowNames = _settings.NameLabels;
+            _ctx.Workspace.ShowElectrons = _settings.ElectronView;
             _settings.Apply();
             if (_hints != null) _hints.Enabled = _settings.Hints;
         }
@@ -388,6 +389,8 @@ namespace DrMole.App
             }, () => experiments.Current != null);
             menu.Add("Workbench on", () => SetWorkbench(true), () => Ready() && !_bench.IsOn);
             menu.Add("Workbench off", () => SetWorkbench(false), () => _bench.IsOn);
+            menu.Add("Electrons on", () => _settings.ElectronView = true, () => Ready() && !_settings.ElectronView);
+            menu.Add("Electrons off", () => _settings.ElectronView = false, () => _settings.ElectronView);
             menu.Add("Undo", () => _guide.Edit(new GraphCommand.Undo()), Ready);
             menu.Add("Redo", () => _guide.Edit(new GraphCommand.Redo()), () => Ready() && _ctx.Editor.CanRedo);
             menu.Add("Reset", () => _guide.Edit(new GraphCommand.Reset()), Ready);
@@ -597,17 +600,33 @@ namespace DrMole.App
             _frame.rotation = rotation;
         }
 
+        float _worstFrame;
+
+        // Frame timing for device checks (logcat "[DrMole] Frames:"), e.g. with the 118-tile periodic table out.
+        void Update() => _worstFrame = Mathf.Max(_worstFrame, Time.unscaledDeltaTime);
+
         IEnumerator MonitorCapabilities()
         {
             var wait = new WaitForSeconds(1f);
             yield return wait;
             int tick = 0;
+            int frames = Time.frameCount;
+            float since = Time.unscaledTime;
             while (true)
             {
                 if (++tick == 10 && Camera.main != null)
                 {
                     Debug.Log($"[DrMole] 10s check: head={Camera.main.transform.position} frame={_frame.position} workbench={_bench.IsOn}");
                     Debug.Log("[DrMole] Input: " + InputProbe.Describe());
+                }
+                if (tick % 30 == 0)
+                {
+                    float seconds = Mathf.Max(0.001f, Time.unscaledTime - since);
+                    Debug.Log($"[DrMole] Frames: {(Time.frameCount - frames) / seconds:0.0} fps average, worst {_worstFrame * 1000f:0} ms over {seconds:0} s; " +
+                              $"periodic table out={_kit.IsOut(ToolId.PeriodicTable)}");
+                    frames = Time.frameCount;
+                    since = Time.unscaledTime;
+                    _worstFrame = 0f;
                 }
                 var messages = new List<string>();
                 if (Runtime != TargetRuntime.None)

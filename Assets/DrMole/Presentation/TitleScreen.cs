@@ -36,6 +36,7 @@ namespace DrMole.Presentation
         PokeButton _hand;
         PokeButton _intro;
         PokeButton _names;
+        PokeButton _electrons;
         TextMeshPro _volume;
 
         public event Action NewLabChosen;
@@ -89,8 +90,10 @@ namespace DrMole.Presentation
             _intro.Pressed += () => _settings.SetIntro(!IntroOn);
             _names = Row("Name labels", "Names above molecules and atoms", -0.034f);
             _names.Pressed += () => _settings.NameLabels = !_settings.NameLabels;
+            _electrons = Row("Electrons", "Electron clouds on every model", -0.077f);
+            _electrons.Pressed += () => _settings.ElectronView = !_settings.ElectronView;
 
-            const float soundY = -0.077f;
+            const float soundY = -0.12f;
             RowLabel("Sound", "Volume of lab sounds", soundY);
             var quieter = PokeButton.Create("Settings Volume Down", _settingsPage.transform, new Vector3(0.07f, soundY, -0.01f), StepButton, "-", _ctx.Theme);
             quieter.Pressed += () => _settings.Volume -= LabSettings.VolumeStep;
@@ -98,9 +101,9 @@ namespace DrMole.Presentation
             var louder = PokeButton.Create("Settings Volume Up", _settingsPage.transform, new Vector3(0.19f, soundY, -0.01f), StepButton, "+", _ctx.Theme);
             louder.Pressed += () => _settings.Volume += LabSettings.VolumeStep;
 
-            var back = PokeButton.Create("Settings Back", _settingsPage.transform, new Vector3(-0.1f, -0.135f, -0.01f), HalfButton, "Back", _ctx.Theme);
+            var back = PokeButton.Create("Settings Back", _settingsPage.transform, new Vector3(-0.1f, -0.165f, -0.01f), HalfButton, "Back", _ctx.Theme);
             back.Pressed += () => Show(_main);
-            var access = PokeButton.Create("Settings Access", _settingsPage.transform, new Vector3(0.1f, -0.135f, -0.01f), HalfButton, "Access", _ctx.Theme);
+            var access = PokeButton.Create("Settings Access", _settingsPage.transform, new Vector3(0.1f, -0.165f, -0.01f), HalfButton, "Access", _ctx.Theme);
             access.Pressed += () => Show(_accessPage);
         }
 
@@ -207,6 +210,7 @@ namespace DrMole.Presentation
             _hand.Text = _settings.LeftHanded ? "Right palm" : "Left palm";
             _intro.Text = IntroOn ? "On" : "Off";
             _names.Text = _settings.NameLabels ? "On" : "Off";
+            _electrons.Text = _settings.ElectronView ? "On" : "Off";
             _volume.text = Mathf.RoundToInt(_settings.Volume * 100f) + "%";
             _textSize.Text = _settings.LargeText ? "Large" : "Normal";
             _motion.Text = _settings.ReducedMotion ? "On" : "Off";

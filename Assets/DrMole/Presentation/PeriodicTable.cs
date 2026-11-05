@@ -11,9 +11,10 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace DrMole.Presentation
 {
-    // F02: the full periodic table is the atom source. Tiles of buildable elements (CHEM01/CHEM06) are grabbable
-    // (grab and pull to take an atom); every other element is dimmed and reference-only. Hovering any tile shows its card;
-    // tapping it (fingertip poke or ray trigger) opens the element panel beside the table.
+    // F02: the full periodic table is the atom source. Tiles carry the atomic number and symbol and are colored by
+    // category like a classroom table. Every element is buildable: its tile is raised and grabbable (grab and pull to take
+    // an atom). An entry outside Element would be drawn dimmed and reference-only. Hovering a tile for HoverSeconds shows its
+    // card; tapping it (fingertip poke or ray trigger) opens the element panel beside the table.
     public sealed class PeriodicTable : MonoBehaviour
     {
         public const float Pitch = 0.025f;
@@ -23,6 +24,9 @@ namespace DrMole.Presentation
         const int Columns = 18;
         const int MainRows = 7;
         const float HighlightBorder = 0.0025f;
+        // Cards wait for a deliberate hover so reaching across the table does not flash a card per tile.
+        public const float HoverSeconds = 3f;
+        const float ReferenceDim = 0.45f;
 
         LabContext _ctx;
         Transform _board;
@@ -30,6 +34,19 @@ namespace DrMole.Presentation
         XRSimpleInteractable _select;
         Transform _highlight;
         readonly Dictionary<Element, int> _dispenseCharges = new Dictionary<Element, int>();
+        // Tile materials by category with their full colors, so the key can dim the other families.
+        readonly Dictionary<string, List<(Material material, Color color)>> _families = new Dictionary<string, List<(Material, Color)>>();
+
+        // Families in the order of the color key (lighter metals to nonmetals, then the f-block rows).
+        public static readonly string[] Families =
+        {
+            "Alkali metal", "Alkaline earth metal", "Transition metal", "Post-transition metal", "Metalloid",
+            "Nonmetal", "Halogen", "Noble gas", "Lanthanide", "Actinide",
+        };
+        const float KeyDim = 0.3f;
+
+        // The family the key highlights, or null for all.
+        public string Filter { get; private set; }
 
         public ElementPanel Panel { get; private set; }
 
@@ -69,10 +86,10 @@ namespace DrMole.Presentation
 
         void Build()
         {
-            var backing = new List<CombineInstance>();
-            var buildable = new List<CombineInstance>();
+            var groups = new Dictionary<(string, bool), List<CombineInstance>>();
             var cube = CubeMesh();
             var rows = new Dictionary<int, StringBuilder>();
+            var numbers = new Dictionary<int, StringBuilder>();
             var tile = new Vector3(Pitch - TileGap, Pitch - TileGap, 0.004f);
 
             foreach (var e in _ctx.Content.PeriodicTable)
@@ -81,40 +98,122 @@ namespace DrMole.Presentation
                 bool canBuild = e.TryGetBuildable(out var element);
                 var center = CellCenter(e.Row, e.Column) + new Vector3(0, 0, canBuild ? -0.003f : 0f);
                 var instance = new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(center, Quaternion.identity, tile) };
-                (canBuild ? buildable : backing).Add(instance);
+                if (!groups.TryGetValue((e.Category, canBuild), out var group)) groups[(e.Category, canBuild)] = group = new List<CombineInstance>();
+                group.Add(instance);
 
                 if (!rows.TryGetValue(e.Row, out var line)) rows[e.Row] = line = new StringBuilder();
+                if (!numbers.TryGetValue(e.Row, out var numberLine)) numbers[e.Row] = numberLine = new StringBuilder();
                 float left = (e.Column - 1) / (float)Columns * 100f;
                 line.Append($"<pos={left + 0.9f:0.##}%>");
-                line.Append(canBuild ? $"<b><color=#FFFFFF>{e.Symbol}</color></b>" : $"<color=#9AA3AD>{e.Symbol}</color>");
+                line.Append(canBuild ? $"<b><color=#FFFFFF>{e.Symbol}</color></b>" : $"<color=#C4CAD1>{e.Symbol}</color>");
+                numberLine.Append($"<pos={left + 0.7f:0.##}%>");
+                numberLine.Append(canBuild ? $"<color=#FFFFFF>{e.AtomicNumber}</color>" : $"<color=#AEB5BD>{e.AtomicNumber}</color>");
 
                 if (canBuild) AtomTile.Create(_ctx, this, _board, center + new Vector3(0, 0, -0.008f), element);
             }
 
-            Combined("Reference Tiles", backing, _ctx.Theme.enamel);
-            Combined("Buildable Tiles", buildable, _ctx.Theme.button);
+            foreach (var pair in groups)
+            {
+                var (category, canBuild) = pair.Key;
+                var color = CategoryColor(category);
+                if (!canBuild) color = Color.Lerp(Color.black, color, ReferenceDim);
+                string name = (canBuild ? "Buildable " : "Reference ") + category;
+                var material = _ctx.Theme.Tint(canBuild ? _ctx.Theme.button : _ctx.Theme.enamel, "Table " + name, color);
+                Combined(name + " Tiles", pair.Value, material);
+                if (!_families.TryGetValue(category, out var list)) _families[category] = list = new List<(Material, Color)>();
+                list.Add((material, color));
+            }
+            BuildAxes();
+            BuildKey();
 
-            // One symbol label per row keeps the table to a handful of text meshes.
+            // One symbol label and one number label per row keep the table to a handful of text meshes.
             foreach (var pair in rows)
             {
                 var y = CellCenter(pair.Key, 1).y;
-                var label = Shapes.Label("Row " + pair.Key, _board, new Vector3(0, y, -0.0055f), pair.Value.ToString(), 0.085f,
+                var label = Shapes.Label("Row " + pair.Key, _board, new Vector3(0, y - 0.0025f, -0.0055f), pair.Value.ToString(), 0.085f,
                     Columns * Pitch, TextAlignmentOptions.MidlineLeft);
                 label.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch);
+                var number = Shapes.Label("Numbers " + pair.Key, _board, new Vector3(0, y + 0.0072f, -0.0055f), numbers[pair.Key].ToString(), 0.042f,
+                    Columns * Pitch, TextAlignmentOptions.MidlineLeft);
+                number.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch / 2f);
             }
 
             var hover = Shapes.Primitive(PrimitiveType.Cube, "Hover", _board, new Vector3(0, Height / 2f, 0.001f),
                 new Vector3(Columns * Pitch, Height, 0.006f), null, keepCollider: true);
             hover.GetComponent<Renderer>().enabled = false;
             CreateSelect(hover);
-            Tooltip.AddAt(hover, Describe);
+            Tooltip.AddAt(hover, Describe).Dwell(HoverSeconds);
 
             _highlight = Shapes.Primitive(PrimitiveType.Cube, "Selected Tile", _board, Vector3.zero,
                 new Vector3(Pitch - TileGap + 2 * HighlightBorder, Pitch - TileGap + 2 * HighlightBorder, 0.003f), _ctx.Theme.hover).transform;
             _highlight.gameObject.SetActive(false);
+        }
 
-            var title = Shapes.Label("Title", _board, new Vector3(0, Height + 0.012f, -0.002f), "Periodic table", 0.08f, 0.2f);
-            title.alignment = TextAlignmentOptions.Center;
+        // Group numbers over the columns and period numbers beside the rows, as on a printed table.
+        void BuildAxes()
+        {
+            var groups = new StringBuilder();
+            for (int column = 1; column <= Columns; column++)
+                groups.Append($"<pos={(column - 1) / (float)Columns * 100f + 1.2f:0.##}%>{column}");
+            var top = Shapes.Label("Groups", _board, new Vector3(0, Height + 0.006f, -0.0055f), groups.ToString(), 0.045f,
+                Columns * Pitch, TextAlignmentOptions.MidlineLeft);
+            top.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch / 2f);
+            top.color = new Color(0.75f, 0.8f, 0.86f);
+            for (int period = 1; period <= MainRows; period++)
+            {
+                var label = Shapes.Label("Period " + period, _board, new Vector3(-Columns * Pitch / 2f - 0.008f, CellCenter(period, 1).y, -0.0055f),
+                    period.ToString(), 0.06f, 0.012f);
+                label.color = new Color(0.75f, 0.8f, 0.86f);
+            }
+        }
+
+        // Color key under the table; poking a family highlights it and dims the rest, poking it again shows all.
+        void BuildKey()
+        {
+            const int perRow = 5;
+            float width = Columns * Pitch / perRow;
+            for (int i = 0; i < Families.Length; i++)
+            {
+                string family = Families[i];
+                float x = -Columns * Pitch / 2f + width * (i % perRow + 0.5f);
+                float y = -0.016f - 0.026f * (i / perRow);
+                Shapes.Primitive(PrimitiveType.Cube, "Key Swatch " + family, _board, new Vector3(x - width / 2f + 0.009f, y, -0.003f),
+                    new Vector3(0.012f, 0.012f, 0.004f), _ctx.Theme.Tint(_ctx.Theme.button, "Table Key " + family, CategoryColor(family)));
+                var button = PokeButton.Create("Key " + family, _board, new Vector3(x + 0.007f, y, -0.008f),
+                    new Vector2(width - 0.022f, 0.02f), family, _ctx.Theme);
+                button.Pressed += () => SetFilter(Filter == family ? null : family);
+            }
+        }
+
+        public void SetFilter(string family)
+        {
+            Filter = family;
+            foreach (var pair in _families)
+                foreach (var (material, color) in pair.Value)
+                {
+                    var shown = family == null || pair.Key == family ? color : Color.Lerp(Color.black, color, KeyDim);
+                    if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", shown);
+                    if (material.HasProperty("_Color")) material.SetColor("_Color", shown);
+                }
+        }
+
+        // Category colors in the usual classroom-table families; buildable tiles are also raised and bold (not color alone).
+        public static Color CategoryColor(string category)
+        {
+            switch (category)
+            {
+                case "Alkali metal": return new Color(0.84f, 0.33f, 0.31f);
+                case "Alkaline earth metal": return new Color(0.88f, 0.56f, 0.24f);
+                case "Transition metal": return new Color(0.76f, 0.62f, 0.22f);
+                case "Post-transition metal": return new Color(0.40f, 0.60f, 0.46f);
+                case "Metalloid": return new Color(0.27f, 0.60f, 0.60f);
+                case "Nonmetal": return new Color(0.29f, 0.52f, 0.84f);
+                case "Halogen": return new Color(0.47f, 0.68f, 0.24f);
+                case "Noble gas": return new Color(0.57f, 0.42f, 0.80f);
+                case "Lanthanide": return new Color(0.80f, 0.40f, 0.62f);
+                case "Actinide": return new Color(0.68f, 0.34f, 0.44f);
+                default: return new Color(0.5f, 0.5f, 0.5f);
+            }
         }
 
         void Combined(string name, List<CombineInstance> parts, Material material)
@@ -269,17 +368,37 @@ namespace DrMole.Presentation
         // CHEM11 local states: covalent valence units (a double bond uses two) and ionic links for charged states.
         public static string RuleLine(Element element, int charge)
         {
-            var state = LocalStates.Find(element, charge);
+            var variants = LocalStates.Variants(element, charge);
             string label = LocalStates.Label(element, charge);
-            if (state == null) return $"{label} is not a supported state in this lab";
-            if (state.ValenceUnits == 0 && state.IonicSlots == 0)
-                return $"In this lab: a lone {label} atom does not connect; take it as an ion to make ionic links";
+            if (variants.Count == 0) return $"{label} is not a supported state in this lab";
+            var state = variants[0];
             var parts = new List<string>();
             if (state.ValenceUnits > 0)
                 parts.Add($"{state.ValenceUnits} connection{(state.ValenceUnits == 1 ? "" : "s")}" +
                           (state.ValenceUnits > 1 ? "; a double or triple bond uses 2 or 3" : ""));
+            // Expanded octets and the covalent states of electron-deficient metals, grouped by partner set.
+            var expanded = new List<string>();
+            for (int i = 1; i < variants.Count; i++)
+            {
+                var v = variants[i];
+                string partners = v.Ligands == null ? "" : " with " + string.Join(", ", v.Ligands);
+                expanded.Add(v.ValenceUnits + partners);
+            }
+            if (expanded.Count > 0) parts.Add((state.ValenceUnits > 0 ? "or " : "covalent: ") + string.Join("; ", expanded));
             if (state.IonicSlots > 0)
                 parts.Add($"ionic links to {(charge > 0 ? "anions" : "cations")} (up to {state.IonicSlots})");
+            int coordination = 0;
+            foreach (var v in variants) coordination = Mathf.Max(coordination, v.CoordinationSlots);
+            if (coordination > 0)
+                parts.Add(state.Donors != null && charge == 0
+                    ? $"takes up to {coordination} carbonyl ligands (CO)"
+                    : $"accepts up to {coordination} lone pair{(coordination == 1 ? "" : "s")} as coordinate bonds");
+            if (parts.Count == 0)
+                return ElementData.FamilyOf(element) == ElementData.Family.NobleGas
+                    ? $"In this lab: {label} is a noble gas and forms no bonds"
+                    : LocalStates.Charges(element).Count > 1
+                        ? $"In this lab: a lone {label} atom does not connect; take it as an ion"
+                        : $"In this lab: {label} has no connecting state (the source lists no oxidation state)";
             return $"In this lab, {label}: " + string.Join("; ", parts);
         }
 
@@ -308,7 +427,10 @@ namespace DrMole.Presentation
             _symbolText.color = LabTheme.SymbolColor(_element);
             _symbol = _symbolText.gameObject;
             ShowAtom(false);
-            Tooltip.Add(go, () => _dispenser.isSelected ? null : CardText(_ctx, _element, _table.DispenseCharge(_element)));
+            // Rays only: the board's own card already answers a nearby fingertip, and 118 proximity checks per frame
+            // would cost frame time on the headset.
+            Tooltip.Add(go, () => _dispenser.isSelected ? null : CardText(_ctx, _element, _table.DispenseCharge(_element)))
+                .Dwell(PeriodicTable.HoverSeconds).HoverOnly();
         }
 
         // Idle, the grab target is an invisible sphere over the tile; held, it is the atom at its lab size.

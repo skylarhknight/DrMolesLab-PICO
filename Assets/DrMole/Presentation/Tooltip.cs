@@ -35,6 +35,9 @@ namespace DrMole.Presentation
         float _flashUntil = -10f;
         string _flashText;
         bool _nearHand = true;
+        float _dwell;
+        float _sensedSince = -1f;
+        string _dwellText;
 
         public static void Init(LabTheme theme) => _theme = theme;
 
@@ -80,6 +83,13 @@ namespace DrMole.Presentation
             return this;
         }
 
+        // The card appears only after the same target (for AddAt, the same pointed-at text) has been hovered this long.
+        public Tooltip Dwell(float seconds)
+        {
+            _dwell = seconds;
+            return this;
+        }
+
         // Shows a message briefly even without hover, e.g. the result of an action.
         public void Flash(string text)
         {
@@ -91,17 +101,26 @@ namespace DrMole.Presentation
 
         void Update()
         {
+            float now = Time.unscaledTime;
             if (Sensed(out var point))
             {
-                _lastSeen = Time.unscaledTime;
+                if (_sensedSince < 0f) _sensedSince = now;
+                _lastSeen = now;
                 _point = point;
             }
-            bool flashing = Time.unscaledTime < _flashUntil;
-            bool show = flashing || Time.unscaledTime - _lastSeen < HideDelay;
-            string text = !show ? null
-                : flashing ? _flashText
+            else if (now - _lastSeen >= HideDelay) _sensedSince = -1f;
+            bool flashing = now < _flashUntil;
+            bool hovered = _sensedSince >= 0f;
+            string text = flashing ? _flashText
+                : !hovered ? null
                 : _textAt != null ? _textAt(_point)
                 : _text?.Invoke();
+            if (!flashing && _dwell > 0f && text != null)
+            {
+                // Pointing at a different cell restarts the wait.
+                if (text != _dwellText) { _dwellText = text; _sensedSince = now; }
+                if (now - _sensedSince < _dwell) text = null;
+            }
             if (string.IsNullOrEmpty(text))
             {
                 if (_card != null && _card.gameObject.activeSelf) _card.gameObject.SetActive(false);

@@ -20,7 +20,9 @@ namespace DrMole.Presentation
         const float FactsFont = 0.07f;
         const float Depth = 0.004f;
         const float StateButtonHeight = 0.022f;
-        const int MaxStates = 4;
+        // Whole-table metals can have up to six states (Hs: neutral and five cations); two rows of four.
+        const int MaxStates = 8;
+        const int StatesPerRow = 4;
 
         LabContext _ctx;
         PeriodicTable _table;
@@ -91,7 +93,7 @@ namespace DrMole.Presentation
             _facts = Shapes.Label("Facts", transform, Vector3.zero, "", FactsFont, Width - 2 * Margin, TextAlignmentOptions.TopLeft);
 
             _statesTitle = Shapes.Label("Take As", transform, Vector3.zero, "Take as:", FactsFont, 0.04f, TextAlignmentOptions.Left);
-            float buttonWidth = (Width - 2 * Margin - 0.04f) / MaxStates - 0.004f;
+            float buttonWidth = (Width - 2 * Margin - 0.04f) / StatesPerRow - 0.004f;
             for (int i = 0; i < MaxStates; i++)
             {
                 int index = i;
@@ -166,14 +168,17 @@ namespace DrMole.Presentation
             float height = -factsTop + size.y + Margin;
             if (_stateCharges.Count > 0)
             {
-                // One row of state buttons under the facts.
+                // Rows of state buttons under the facts.
                 float rowY = -height - StateButtonHeight / 2f;
                 float left = -Width / 2f + Margin;
                 _statesTitle.transform.localPosition = new Vector3(left + 0.02f, rowY, -Depth);
-                float pitch = (Width - 2 * Margin - 0.04f) / MaxStates;
+                float pitch = (Width - 2 * Margin - 0.04f) / StatesPerRow;
+                const float rowPitch = StateButtonHeight + 0.004f;
                 for (int i = 0; i < _stateCharges.Count; i++)
-                    _states[i].transform.localPosition = new Vector3(left + 0.04f + pitch * (i + 0.5f), rowY, -0.01f);
-                height += StateButtonHeight + Margin;
+                    _states[i].transform.localPosition = new Vector3(left + 0.04f + pitch * (i % StatesPerRow + 0.5f),
+                        rowY - rowPitch * (i / StatesPerRow), -0.01f);
+                int rows = (_stateCharges.Count + StatesPerRow - 1) / StatesPerRow;
+                height += StateButtonHeight + rowPitch * (rows - 1) + Margin;
             }
             _back.localPosition = new Vector3(0, -height / 2f, 0);
             _back.localScale = new Vector3(Width, height, Depth);

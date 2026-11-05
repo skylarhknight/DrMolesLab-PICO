@@ -91,13 +91,34 @@ namespace DrMole.Domain
         }
 
         // Steric domains around a center: neighbors + open covalent units (each provisionally one future
-        // neighbor) + lone pairs of the completed state. 0 when the state has no lone-pair description.
-        public static int Domains(LocalState state, int neighbors, int openUnits)
+        // neighbor) + lone pairs of the completed state, less lone pairs already shared as coordinate bonds (the
+        // donated pair is counted as its neighbor). 0 when the state has no lone-pair description.
+        public static int Domains(LocalState state, int neighbors, int openUnits, int donated = 0)
         {
             if (state == null) return 0;
             int nonbonding = state.NonbondingElectrons;
             if (nonbonding < 0 || nonbonding % 2 != 0) return 0;
-            return neighbors + openUnits + nonbonding / 2;
+            return neighbors + openUnits + nonbonding / 2 - donated;
+        }
+
+        // Bond directions of an ideal shape with five or more domains, or square planar [C01, C14]: trigonal
+        // bipyramid lone pairs equatorial, octahedral lone pairs opposite. Null for shapes with one ideal angle.
+        public static Vec3[] Slots(ShapeClass shape)
+        {
+            var up = new Vec3(0, 0, 1);
+            var down = new Vec3(0, 0, -1);
+            Vec3 Eq(int i, int n) => new Vec3(Math.Cos(2 * Math.PI * i / n), Math.Sin(2 * Math.PI * i / n), 0);
+            switch (shape)
+            {
+                case ShapeClass.TrigonalBipyramidal: return new[] { up, down, Eq(0, 3), Eq(1, 3), Eq(2, 3) };
+                case ShapeClass.Seesaw: return new[] { up, down, Eq(0, 3), Eq(1, 3) };
+                case ShapeClass.TShaped: return new[] { up, down, Eq(0, 3) };
+                case ShapeClass.Octahedral: return new[] { up, down, Eq(0, 4), Eq(1, 4), Eq(2, 4), Eq(3, 4) };
+                case ShapeClass.SquarePyramidal: return new[] { up, Eq(0, 4), Eq(1, 4), Eq(2, 4), Eq(3, 4) };
+                case ShapeClass.SquarePlanar: return new[] { Eq(0, 4), Eq(1, 4), Eq(2, 4), Eq(3, 4) };
+                case ShapeClass.PentagonalBipyramidal: return new[] { up, down, Eq(0, 5), Eq(1, 5), Eq(2, 5), Eq(3, 5), Eq(4, 5) };
+                default: return null;
+            }
         }
 
         // Unit direction for a new neighbor of a center, from its existing (covalent) neighbor directions and its
@@ -168,6 +189,9 @@ namespace DrMole.Domain
         readonly double[] _rho = new double[Memory], _alpha = new double[Memory];
 
         struct Pair { public int A, B; public double Target; }
+        // A center whose pair angles come from an ideal shape's slots; Terms index its angle terms pair by pair.
+        struct Template { public int Center; public int[] Neighbors; public Vec3[] Slots; public List<int> Terms; }
+        readonly List<Template> _templates = new List<Template>();
         struct Angle { public int Center, A, B; public double Cos; public bool Linear; }
         // Substituents a-B=C-d of a double bond between trigonal centers; Scale normalizes the triple product.
         struct Planar { public int A, B, C, D; public double Scale; }
@@ -221,7 +245,8 @@ namespace DrMole.Domain
                     : parameters.BondLength(ea, eb, bond.Order);
                 _bonds.Add(new Pair { A = a, B = b, Target = target });
                 linked.Add(Key(a, b));
-                if (bond.Kind == BondKind.Covalent) { covalent[a].Add(b); covalent[b].Add(a); }
+                // Coordinate bonds are neighbor directions like covalent ones (a shared lone pair).
+                if (bond.Kind != BondKind.Ionic) { covalent[a].Add(b); covalent[b].Add(a); }
             }
 
             var bonded = new HashSet<long>(linked);
@@ -230,9 +255,29 @@ namespace DrMole.Domain
             for (int c = 0; c < _n; c++)
             {
                 var info = Analysis.Atom(_ids[c]);
-                int domains = GeometryParameters.Domains(info.State, covalent[c].Count, info.OpenUnits);
+                int domains = GeometryParameters.Domains(info.State, covalent[c].Count, info.OpenUnits, graph.Donated(_ids[c]));
+                // Coordination centers and five-domain linear centers (XeF2) take the domain count of their shape.
+                if (info.Shape == ShapeClass.Linear) domains = 2;
+                else if (graph.Accepted(_ids[c]) > 0 && ConnectionRules.IsMetal(graph.Atoms[c].Element))
+                    domains = info.Shape == ShapeClass.TrigonalPlanar ? 3 : info.Shape == ShapeClass.Tetrahedral ? 4 : 0;
                 domainsOf[c] = domains;
                 if (covalent[c].Count < 2) continue;
+                var slots = GeometryParameters.Slots(info.Shape);
+                if (slots != null && slots.Length == covalent[c].Count)
+                {
+                    // Angles differ by pair (90, 120, 180 degrees); which neighbor takes which slot is matched to
+                    // the starting pose in Start.
+                    var template = new Template { Center = c, Neighbors = covalent[c].ToArray(), Slots = slots, Terms = new List<int>() };
+                    for (int i = 0; i < template.Neighbors.Length; i++)
+                        for (int j = i + 1; j < template.Neighbors.Length; j++)
+                        {
+                            template.Terms.Add(_angles.Count);
+                            _angles.Add(new Angle { Center = c, A = template.Neighbors[i], B = template.Neighbors[j], Cos = 0 });
+                            linked.Add(Key(template.Neighbors[i], template.Neighbors[j]));
+                        }
+                    _templates.Add(template);
+                    continue;
+                }
                 double ideal = GeometryParameters.IdealAngle(domains);
                 if (double.IsNaN(ideal)) continue;
                 var list = covalent[c];
@@ -394,6 +439,7 @@ namespace DrMole.Domain
             if (_anchor >= 0) { _ax = _x[_anchor * 3]; _ay = _x[_anchor * 3 + 1]; _az = _x[_anchor * 3 + 2]; }
             _before = Centroid(_x);
             Seed(_x);
+            AssignTemplates(_x);
             _score = Evaluate(_x, _g);
             _history = 0;
             _newest = -1;
@@ -625,6 +671,108 @@ namespace DrMole.Domain
                     x[k] -= 2 * hi * nx; x[k + 1] -= 2 * hi * ny; x[k + 2] -= 2 * hi * nz;
                 }
             }
+        }
+
+        // Matches each template center's neighbors to its ideal slots: every choice of two slots for the first two
+        // neighbors fixes a rotation; the others take the free slot nearest them; the best total alignment wins.
+        void AssignTemplates(double[] x)
+        {
+            foreach (var t in _templates)
+            {
+                int n = t.Neighbors.Length;
+                var u = new Vec3[n];
+                for (int i = 0; i < n; i++)
+                {
+                    int a = t.Neighbors[i] * 3, c = t.Center * 3;
+                    u[i] = UnitOr(new Vec3(x[a] - x[c], x[a + 1] - x[c + 1], x[a + 2] - x[c + 2]), new Vec3(Math.Cos(i), Math.Sin(i), 0.3));
+                }
+                int[] best = null;
+                double bestScore = double.NegativeInfinity;
+                Vec3 be1 = default, be2 = default, be3 = default, bf1 = default, bf2 = default, bf3 = default;
+                var assign = new int[n];
+                var used = new bool[n];
+                for (int s0 = 0; s0 < n; s0++)
+                    for (int s1 = 0; s1 < n; s1++)
+                    {
+                        if (s1 == s0) continue;
+                        Frame(t.Slots[s0], t.Slots[s1], out var e1, out var e2, out var e3);
+                        Frame(u[0], u[1], out var f1, out var f2, out var f3);
+                        Array.Clear(used, 0, n);
+                        assign[0] = s0; assign[1] = s1; used[s0] = used[s1] = true;
+                        double score = 0;
+                        for (int i = 0; i < n; i++)
+                        {
+                            if (i >= 2)
+                            {
+                                int pick = -1;
+                                double near = double.NegativeInfinity;
+                                for (int k = 0; k < n; k++)
+                                {
+                                    if (used[k]) continue;
+                                    double d = Dot3(Rotate(t.Slots[k], e1, e2, e3, f1, f2, f3), u[i]);
+                                    if (d > near) { near = d; pick = k; }
+                                }
+                                assign[i] = pick;
+                                used[pick] = true;
+                            }
+                            score += Dot3(Rotate(t.Slots[assign[i]], e1, e2, e3, f1, f2, f3), u[i]);
+                        }
+                        if (score > bestScore)
+                        {
+                            bestScore = score;
+                            best = (int[])assign.Clone();
+                            be1 = e1; be2 = e2; be3 = e3; bf1 = f1; bf2 = f2; bf3 = f3;
+                        }
+                    }
+                // A neighbor far from its matched slot (more than 60 degrees) starts on it: the trans term has no slope
+                // when two neighbors point the same way, so they would never separate.
+                for (int i = 0; i < n; i++)
+                {
+                    var slot = Rotate(t.Slots[best[i]], be1, be2, be3, bf1, bf2, bf3);
+                    if (Dot3(slot, u[i]) > 0.5) continue;
+                    int a = t.Neighbors[i] * 3, c = t.Center * 3;
+                    double dx = x[a] - x[c], dy = x[a + 1] - x[c + 1], dz = x[a + 2] - x[c + 2];
+                    double length = Math.Max(0.5, Math.Sqrt(dx * dx + dy * dy + dz * dz));
+                    x[a] = x[c] + slot.X * length; x[a + 1] = x[c + 1] + slot.Y * length; x[a + 2] = x[c + 2] + slot.Z * length;
+                }
+                int term = 0;
+                for (int i = 0; i < n; i++)
+                    for (int j = i + 1; j < n; j++)
+                    {
+                        double cos = Dot3(t.Slots[best[i]], t.Slots[best[j]]);
+                        int k = t.Terms[term++];
+                        _angleTerms[k].Cos = cos;
+                        _angleTerms[k].Linear = cos < -0.999;
+                    }
+            }
+        }
+
+        static double Dot3(Vec3 a, Vec3 b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+
+        static Vec3 UnitOr(Vec3 a, Vec3 fallback)
+        {
+            double l = Math.Sqrt(Dot3(a, a));
+            return l < 1e-9 ? fallback : new Vec3(a.X / l, a.Y / l, a.Z / l);
+        }
+
+        static Vec3 Cross3(Vec3 a, Vec3 b) => new Vec3(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
+
+        // Orthonormal frame from two directions (the second made perpendicular; any perpendicular when parallel).
+        static void Frame(Vec3 a, Vec3 b, out Vec3 e1, out Vec3 e2, out Vec3 e3)
+        {
+            e1 = UnitOr(a, new Vec3(1, 0, 0));
+            double along = Dot3(b, e1);
+            var perp = new Vec3(b.X - along * e1.X, b.Y - along * e1.Y, b.Z - along * e1.Z);
+            if (Dot3(perp, perp) < 1e-8)
+                perp = Math.Abs(e1.X) < 0.9 ? Cross3(e1, new Vec3(1, 0, 0)) : Cross3(e1, new Vec3(0, 1, 0));
+            e2 = UnitOr(perp, new Vec3(0, 1, 0));
+            e3 = Cross3(e1, e2);
+        }
+
+        static Vec3 Rotate(Vec3 s, Vec3 e1, Vec3 e2, Vec3 e3, Vec3 f1, Vec3 f2, Vec3 f3)
+        {
+            double a = Dot3(s, e1), b = Dot3(s, e2), c = Dot3(s, e3);
+            return new Vec3(a * f1.X + b * f2.X + c * f3.X, a * f1.Y + b * f2.Y + c * f3.Y, a * f1.Z + b * f2.Z + c * f3.Z);
         }
 
         // Tetrahedral: (a-X).((c-X)x(d-X)) with X = B. Alkene: (a-B).(d-C). Unnormalized.

@@ -36,6 +36,7 @@ namespace DrMole.Presentation
 
         readonly Dictionary<Element, Material> _variants = new Dictionary<Element, Material>();
         readonly Dictionary<string, Material> _reveals = new Dictionary<string, Material>();
+        readonly Dictionary<string, Material> _tints = new Dictionary<string, Material>();
         Material _connection;
         Shader _moleculeShader;
         Mesh _atomMesh;
@@ -104,6 +105,19 @@ namespace DrMole.Presentation
             return mat;
         }
 
+        // A recolored copy of a theme material, cached by label (periodic-table category tiles).
+        public Material Tint(Material source, string label, Color color)
+        {
+            if (!_tints.TryGetValue(label, out var mat) || mat == null)
+            {
+                mat = new Material(source) { name = label };
+                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+                if (mat.HasProperty("_Color")) mat.SetColor("_Color", color);
+                _tints[label] = mat;
+            }
+            return mat;
+        }
+
         public Material Atom(Element element)
         {
             if (!_variants.TryGetValue(element, out var mat) || mat == null)
@@ -142,7 +156,96 @@ namespace DrMole.Presentation
                 case Element.K: return new Color(0.56f, 0.25f, 0.83f);
                 case Element.Mg: return new Color(0.54f, 1f, 0f);
                 case Element.Al: return new Color(0.75f, 0.65f, 0.65f);
-                default: return Color.magenta;
+                // Jmol CPK colors (jmol_constants.js) for the rest of the table; Jmol lists none past Mt.
+                case Element.He: return new Color(0.851f, 1f, 1f);
+                case Element.Be: return new Color(0.761f, 1f, 0f);
+                case Element.Ne: return new Color(0.702f, 0.89f, 0.961f);
+                case Element.Ar: return new Color(0.502f, 0.82f, 0.89f);
+                case Element.Ca: return new Color(0.239f, 1f, 0f);
+                case Element.Sc: return new Color(0.902f, 0.902f, 0.902f);
+                case Element.Ti: return new Color(0.749f, 0.761f, 0.78f);
+                case Element.V: return new Color(0.651f, 0.651f, 0.671f);
+                case Element.Cr: return new Color(0.541f, 0.6f, 0.78f);
+                case Element.Mn: return new Color(0.612f, 0.478f, 0.78f);
+                case Element.Fe: return new Color(0.878f, 0.4f, 0.2f);
+                case Element.Co: return new Color(0.941f, 0.565f, 0.627f);
+                case Element.Ni: return new Color(0.314f, 0.816f, 0.314f);
+                case Element.Cu: return new Color(0.784f, 0.502f, 0.2f);
+                case Element.Zn: return new Color(0.49f, 0.502f, 0.69f);
+                case Element.Ga: return new Color(0.761f, 0.561f, 0.561f);
+                case Element.Kr: return new Color(0.361f, 0.722f, 0.82f);
+                case Element.Rb: return new Color(0.439f, 0.18f, 0.69f);
+                case Element.Sr: return new Color(0f, 1f, 0f);
+                case Element.Y: return new Color(0.58f, 1f, 1f);
+                case Element.Zr: return new Color(0.58f, 0.878f, 0.878f);
+                case Element.Nb: return new Color(0.451f, 0.761f, 0.788f);
+                case Element.Mo: return new Color(0.329f, 0.71f, 0.71f);
+                case Element.Tc: return new Color(0.231f, 0.62f, 0.62f);
+                case Element.Ru: return new Color(0.141f, 0.561f, 0.561f);
+                case Element.Rh: return new Color(0.0392f, 0.49f, 0.549f);
+                case Element.Pd: return new Color(0f, 0.412f, 0.522f);
+                case Element.Ag: return new Color(0.753f, 0.753f, 0.753f);
+                case Element.Cd: return new Color(1f, 0.851f, 0.561f);
+                case Element.In: return new Color(0.651f, 0.459f, 0.451f);
+                case Element.Sn: return new Color(0.4f, 0.502f, 0.502f);
+                case Element.Sb: return new Color(0.62f, 0.388f, 0.71f);
+                case Element.Xe: return new Color(0.259f, 0.62f, 0.69f);
+                case Element.Cs: return new Color(0.341f, 0.0902f, 0.561f);
+                case Element.Ba: return new Color(0f, 0.788f, 0f);
+                case Element.La: return new Color(0.439f, 0.831f, 1f);
+                case Element.Ce: return new Color(1f, 1f, 0.78f);
+                case Element.Pr: return new Color(0.851f, 1f, 0.78f);
+                case Element.Nd: return new Color(0.78f, 1f, 0.78f);
+                case Element.Pm: return new Color(0.639f, 1f, 0.78f);
+                case Element.Sm: return new Color(0.561f, 1f, 0.78f);
+                case Element.Eu: return new Color(0.38f, 1f, 0.78f);
+                case Element.Gd: return new Color(0.271f, 1f, 0.78f);
+                case Element.Tb: return new Color(0.188f, 1f, 0.78f);
+                case Element.Dy: return new Color(0.122f, 1f, 0.78f);
+                case Element.Ho: return new Color(0f, 1f, 0.612f);
+                case Element.Er: return new Color(0f, 0.902f, 0.459f);
+                case Element.Tm: return new Color(0f, 0.831f, 0.322f);
+                case Element.Yb: return new Color(0f, 0.749f, 0.22f);
+                case Element.Lu: return new Color(0f, 0.671f, 0.141f);
+                case Element.Hf: return new Color(0.302f, 0.761f, 1f);
+                case Element.Ta: return new Color(0.302f, 0.651f, 1f);
+                case Element.W: return new Color(0.129f, 0.58f, 0.839f);
+                case Element.Re: return new Color(0.149f, 0.49f, 0.671f);
+                case Element.Os: return new Color(0.149f, 0.4f, 0.588f);
+                case Element.Ir: return new Color(0.0902f, 0.329f, 0.529f);
+                case Element.Pt: return new Color(0.816f, 0.816f, 0.878f);
+                case Element.Au: return new Color(1f, 0.82f, 0.137f);
+                case Element.Hg: return new Color(0.722f, 0.722f, 0.816f);
+                case Element.Tl: return new Color(0.651f, 0.329f, 0.302f);
+                case Element.Pb: return new Color(0.341f, 0.349f, 0.38f);
+                case Element.Bi: return new Color(0.62f, 0.31f, 0.71f);
+                case Element.Po: return new Color(0.671f, 0.361f, 0f);
+                case Element.At: return new Color(0.459f, 0.31f, 0.271f);
+                case Element.Rn: return new Color(0.259f, 0.51f, 0.588f);
+                case Element.Fr: return new Color(0.259f, 0f, 0.4f);
+                case Element.Ra: return new Color(0f, 0.49f, 0f);
+                case Element.Ac: return new Color(0.439f, 0.671f, 0.98f);
+                case Element.Th: return new Color(0f, 0.729f, 1f);
+                case Element.Pa: return new Color(0f, 0.631f, 1f);
+                case Element.U: return new Color(0f, 0.561f, 1f);
+                case Element.Np: return new Color(0f, 0.502f, 1f);
+                case Element.Pu: return new Color(0f, 0.42f, 1f);
+                case Element.Am: return new Color(0.329f, 0.361f, 0.949f);
+                case Element.Cm: return new Color(0.471f, 0.361f, 0.89f);
+                case Element.Bk: return new Color(0.541f, 0.31f, 0.89f);
+                case Element.Cf: return new Color(0.631f, 0.212f, 0.831f);
+                case Element.Es: return new Color(0.702f, 0.122f, 0.831f);
+                case Element.Fm: return new Color(0.702f, 0.122f, 0.729f);
+                case Element.Md: return new Color(0.702f, 0.051f, 0.651f);
+                case Element.No: return new Color(0.741f, 0.051f, 0.529f);
+                case Element.Lr: return new Color(0.78f, 0f, 0.4f);
+                case Element.Rf: return new Color(0.8f, 0f, 0.349f);
+                case Element.Db: return new Color(0.82f, 0f, 0.31f);
+                case Element.Sg: return new Color(0.851f, 0f, 0.271f);
+                case Element.Bh: return new Color(0.878f, 0f, 0.22f);
+                case Element.Hs: return new Color(0.902f, 0f, 0.18f);
+                case Element.Mt: return new Color(0.922f, 0f, 0.149f);
+                default: return new Color(0.62f, 0.62f, 0.66f);
             }
         }
 
@@ -192,8 +295,13 @@ namespace DrMole.Presentation
                 case Element.B:
                 case Element.Li: return 0.032f;
                 case Element.K: return 0.042f;
-                default: return 0.037f;
             }
+            // Whole table: the same qualitative steps by period, with the heavier alkali and alkaline-earth metals largest.
+            int period = ElementData.Period(element), group = ElementData.Group(element);
+            if (period == 1) return 0.02f;
+            if (period == 2) return 0.032f;
+            if (period >= 4 && (group == 1 || group == 2)) return 0.042f;
+            return 0.037f;
         }
     }
 }

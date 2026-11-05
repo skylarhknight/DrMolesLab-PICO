@@ -37,14 +37,18 @@ namespace DrMole.Presentation
             var recognition = ctx.Content.Catalog.Recognize(component);
             int open = 0;
             foreach (var atom in component.Atoms) open += ws.FreeConnections(atom.Id);
+            var systematic = recognition.Status == RecognitionStatus.Recognized ? null
+                : Nomenclature.Name(component, e => ctx.Content.Card(e)?.Name ?? e.ToString());
             string name = component.Atoms.Count == 1 ? component.Atoms[0].Element.ToString()
                 : recognition.Status == RecognitionStatus.Recognized ? recognition.Compound.DisplayName + " (" + component.Formula() + ")"
+                : systematic?.Name != null ? systematic.Name + " (" + component.Formula() + ", named by rule)"
                 : component.Formula();
             string text = $"<b>Holding {name}.</b> ";
             if (open > 0)
                 text += $"{open} open connection site{(open == 1 ? "" : "s")}: bring one near another atom until the connector shows, then let go to join.";
             else
                 text += "Complete: no open sites. To change it, hold it with both hands and pull an atom away, or dock it on the cradle.";
+            if (systematic?.Suggestion != null) text += " " + systematic.Suggestion;
             if (recognition.Status == RecognitionStatus.StereoUnspecified)
                 text += " Dock it and tap its stereocentre to choose which isomer it is.";
             return text;

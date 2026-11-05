@@ -510,7 +510,7 @@ namespace DrMole.Tests
         {
             var p = ContentLoader.LoadBundled().Geometry;
             Assert.IsNotNull(p);
-            Assert.AreEqual(3, p.Version);
+            Assert.AreEqual(4, p.Version);
             Assert.AreEqual(0.95, p.BondLength(Element.O, Element.H, 1), 1e-9);
             Assert.AreEqual(1.24, p.BondLength(Element.C, Element.O, 2), 1e-9);
             Assert.AreEqual(1.14, p.BondLength(Element.C, Element.N, 3), 1e-9);

@@ -14,13 +14,14 @@ namespace DrMole.Tests
         [Test]
         public void EveryRow_HasConsistentElectronBookkeeping()
         {
-            var keys = new HashSet<(Element, int)>();
+            var keys = new HashSet<(Element, int, int)>();
             foreach (var state in LocalStates.All)
             {
-                Assert.IsTrue(keys.Add((state.Element, state.Charge)), $"Duplicate {state.Element} {state.Charge}");
+                Assert.IsTrue(keys.Add((state.Element, state.Charge, state.ValenceUnits)), $"Duplicate {state.Element} {state.Charge} {state.ValenceUnits}");
                 Assert.GreaterOrEqual(state.NonbondingElectrons, 0, $"{state.Element} {state.Charge}");
                 bool isolatedMetal = ConnectionRules.IsMetal(state.Element) && state.Charge == 0;
-                if (!isolatedMetal) Assert.AreEqual(0, state.NonbondingElectrons % 2, $"{state.Element} {state.Charge}: no radicals");
+                // d- and f-block ions can be open-shell (Fe3+ is d5).
+                if (!isolatedMetal && !ElementData.OpenShellIons(state.Element)) Assert.AreEqual(0, state.NonbondingElectrons % 2, $"{state.Element} {state.Charge}: no radicals");
                 Assert.IsFalse(string.IsNullOrEmpty(state.Source), $"{state.Element} {state.Charge}");
             }
         }
@@ -36,7 +37,9 @@ namespace DrMole.Tests
                 {
                     Assert.AreEqual(0, neutral.ValenceUnits + neutral.IonicSlots, e.ToString());
                     var cation = LocalStates.Find(e, ConnectionRules.MaxConnections(e));
-                    Assert.AreEqual(ConnectionRules.MaxConnections(e), cation.IonicSlots, e.ToString());
+                    // Transition-metal ions bond to ligands by coordination (C14), not ionic links.
+                    if (ElementData.IsDBlock(e)) Assert.AreEqual(6, cation.CoordinationSlots, e.ToString());
+                    else Assert.AreEqual(ConnectionRules.MaxConnections(e), cation.IonicSlots, e.ToString());
                     Assert.AreEqual(cation.Charge, LocalStates.DefaultCharge(e));
                 }
                 else

@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "parameterVersion": 3,
- "note": "CHEM11 geometry environment parameters. Bond target = sum of the two atoms' covalent radii for the bond order; a missing order (0) falls back to the next lower listed order. associationLength and overlapFactor are implementation tuning, not measured constants. polarBondDifference is the electronegativity difference from which the Why Lens calls a covalent bond polar (C10, a general guide). A hydrogen-bond hint needs H...acceptor shorter than the sum of their van der Waals radii (C12) and a donor-H...acceptor angle of at least hydrogenBondMinAngle degrees (C13).",
+ "parameterVersion": 4,
+ "note": "CHEM11 geometry environment parameters. Bond target = sum of the two atoms' covalent radii for the bond order; a missing order (0) falls back to the next lower listed order. associationLength and overlapFactor are implementation tuning, not measured constants. polarBondDifference is the electronegativity difference from which the Why Lens calls a covalent bond polar (C10, a general guide). Radii cover all 118 elements (v4). A hydrogen-bond hint needs H...acceptor shorter than the sum of their van der Waals radii (C12) and a donor-H...acceptor angle of at least hydrogenBondMinAngle degrees (C13).",
  "radiusUnit": "pm",
  "radiusSourceRef": "C09",
  "associationUnit": "illustration",
@@ -145,6 +145,588 @@
    "singleBond": 126,
    "doubleBond": 113,
    "tripleBond": 111
+  },
+  {
+   "symbol": "He",
+   "singleBond": 46,
+   "doubleBond": 0,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Be",
+   "singleBond": 102,
+   "doubleBond": 90,
+   "tripleBond": 85
+  },
+  {
+   "symbol": "Ne",
+   "singleBond": 67,
+   "doubleBond": 96,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Ar",
+   "singleBond": 96,
+   "doubleBond": 107,
+   "tripleBond": 96
+  },
+  {
+   "symbol": "Ca",
+   "singleBond": 171,
+   "doubleBond": 147,
+   "tripleBond": 133
+  },
+  {
+   "symbol": "Sc",
+   "singleBond": 148,
+   "doubleBond": 116,
+   "tripleBond": 114
+  },
+  {
+   "symbol": "Ti",
+   "singleBond": 136,
+   "doubleBond": 117,
+   "tripleBond": 108
+  },
+  {
+   "symbol": "V",
+   "singleBond": 134,
+   "doubleBond": 112,
+   "tripleBond": 106
+  },
+  {
+   "symbol": "Cr",
+   "singleBond": 122,
+   "doubleBond": 111,
+   "tripleBond": 103
+  },
+  {
+   "symbol": "Mn",
+   "singleBond": 119,
+   "doubleBond": 105,
+   "tripleBond": 103
+  },
+  {
+   "symbol": "Fe",
+   "singleBond": 116,
+   "doubleBond": 109,
+   "tripleBond": 102
+  },
+  {
+   "symbol": "Co",
+   "singleBond": 111,
+   "doubleBond": 103,
+   "tripleBond": 96
+  },
+  {
+   "symbol": "Ni",
+   "singleBond": 110,
+   "doubleBond": 101,
+   "tripleBond": 101
+  },
+  {
+   "symbol": "Cu",
+   "singleBond": 112,
+   "doubleBond": 115,
+   "tripleBond": 120
+  },
+  {
+   "symbol": "Zn",
+   "singleBond": 118,
+   "doubleBond": 120,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Ga",
+   "singleBond": 124,
+   "doubleBond": 117,
+   "tripleBond": 121
+  },
+  {
+   "symbol": "Kr",
+   "singleBond": 117,
+   "doubleBond": 121,
+   "tripleBond": 108
+  },
+  {
+   "symbol": "Rb",
+   "singleBond": 210,
+   "doubleBond": 202,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Sr",
+   "singleBond": 185,
+   "doubleBond": 157,
+   "tripleBond": 139
+  },
+  {
+   "symbol": "Y",
+   "singleBond": 163,
+   "doubleBond": 130,
+   "tripleBond": 124
+  },
+  {
+   "symbol": "Zr",
+   "singleBond": 154,
+   "doubleBond": 127,
+   "tripleBond": 121
+  },
+  {
+   "symbol": "Nb",
+   "singleBond": 147,
+   "doubleBond": 125,
+   "tripleBond": 116
+  },
+  {
+   "symbol": "Mo",
+   "singleBond": 138,
+   "doubleBond": 121,
+   "tripleBond": 113
+  },
+  {
+   "symbol": "Tc",
+   "singleBond": 128,
+   "doubleBond": 120,
+   "tripleBond": 110
+  },
+  {
+   "symbol": "Ru",
+   "singleBond": 125,
+   "doubleBond": 114,
+   "tripleBond": 103
+  },
+  {
+   "symbol": "Rh",
+   "singleBond": 125,
+   "doubleBond": 110,
+   "tripleBond": 106
+  },
+  {
+   "symbol": "Pd",
+   "singleBond": 120,
+   "doubleBond": 117,
+   "tripleBond": 112
+  },
+  {
+   "symbol": "Ag",
+   "singleBond": 128,
+   "doubleBond": 139,
+   "tripleBond": 137
+  },
+  {
+   "symbol": "Cd",
+   "singleBond": 136,
+   "doubleBond": 144,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "In",
+   "singleBond": 142,
+   "doubleBond": 136,
+   "tripleBond": 146
+  },
+  {
+   "symbol": "Sn",
+   "singleBond": 140,
+   "doubleBond": 130,
+   "tripleBond": 132
+  },
+  {
+   "symbol": "Sb",
+   "singleBond": 140,
+   "doubleBond": 133,
+   "tripleBond": 127
+  },
+  {
+   "symbol": "Xe",
+   "singleBond": 131,
+   "doubleBond": 135,
+   "tripleBond": 122
+  },
+  {
+   "symbol": "Cs",
+   "singleBond": 232,
+   "doubleBond": 209,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Ba",
+   "singleBond": 196,
+   "doubleBond": 161,
+   "tripleBond": 149
+  },
+  {
+   "symbol": "La",
+   "singleBond": 180,
+   "doubleBond": 139,
+   "tripleBond": 139
+  },
+  {
+   "symbol": "Ce",
+   "singleBond": 163,
+   "doubleBond": 137,
+   "tripleBond": 131
+  },
+  {
+   "symbol": "Pr",
+   "singleBond": 176,
+   "doubleBond": 138,
+   "tripleBond": 128
+  },
+  {
+   "symbol": "Nd",
+   "singleBond": 174,
+   "doubleBond": 137,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Pm",
+   "singleBond": 173,
+   "doubleBond": 135,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Sm",
+   "singleBond": 172,
+   "doubleBond": 134,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Eu",
+   "singleBond": 168,
+   "doubleBond": 134,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Gd",
+   "singleBond": 169,
+   "doubleBond": 135,
+   "tripleBond": 132
+  },
+  {
+   "symbol": "Tb",
+   "singleBond": 168,
+   "doubleBond": 135,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Dy",
+   "singleBond": 167,
+   "doubleBond": 133,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Ho",
+   "singleBond": 166,
+   "doubleBond": 133,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Er",
+   "singleBond": 165,
+   "doubleBond": 133,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Tm",
+   "singleBond": 164,
+   "doubleBond": 131,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Yb",
+   "singleBond": 170,
+   "doubleBond": 129,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Lu",
+   "singleBond": 162,
+   "doubleBond": 131,
+   "tripleBond": 131
+  },
+  {
+   "symbol": "Hf",
+   "singleBond": 152,
+   "doubleBond": 128,
+   "tripleBond": 122
+  },
+  {
+   "symbol": "Ta",
+   "singleBond": 146,
+   "doubleBond": 126,
+   "tripleBond": 119
+  },
+  {
+   "symbol": "W",
+   "singleBond": 137,
+   "doubleBond": 120,
+   "tripleBond": 115
+  },
+  {
+   "symbol": "Re",
+   "singleBond": 131,
+   "doubleBond": 119,
+   "tripleBond": 110
+  },
+  {
+   "symbol": "Os",
+   "singleBond": 129,
+   "doubleBond": 116,
+   "tripleBond": 109
+  },
+  {
+   "symbol": "Ir",
+   "singleBond": 122,
+   "doubleBond": 115,
+   "tripleBond": 107
+  },
+  {
+   "symbol": "Pt",
+   "singleBond": 123,
+   "doubleBond": 112,
+   "tripleBond": 110
+  },
+  {
+   "symbol": "Au",
+   "singleBond": 124,
+   "doubleBond": 121,
+   "tripleBond": 123
+  },
+  {
+   "symbol": "Hg",
+   "singleBond": 133,
+   "doubleBond": 142,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Tl",
+   "singleBond": 144,
+   "doubleBond": 142,
+   "tripleBond": 150
+  },
+  {
+   "symbol": "Pb",
+   "singleBond": 144,
+   "doubleBond": 135,
+   "tripleBond": 137
+  },
+  {
+   "symbol": "Bi",
+   "singleBond": 151,
+   "doubleBond": 141,
+   "tripleBond": 135
+  },
+  {
+   "symbol": "Po",
+   "singleBond": 145,
+   "doubleBond": 135,
+   "tripleBond": 129
+  },
+  {
+   "symbol": "At",
+   "singleBond": 147,
+   "doubleBond": 138,
+   "tripleBond": 138
+  },
+  {
+   "symbol": "Rn",
+   "singleBond": 142,
+   "doubleBond": 145,
+   "tripleBond": 133
+  },
+  {
+   "symbol": "Fr",
+   "singleBond": 223,
+   "doubleBond": 218,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Ra",
+   "singleBond": 201,
+   "doubleBond": 173,
+   "tripleBond": 159
+  },
+  {
+   "symbol": "Ac",
+   "singleBond": 186,
+   "doubleBond": 153,
+   "tripleBond": 140
+  },
+  {
+   "symbol": "Th",
+   "singleBond": 175,
+   "doubleBond": 143,
+   "tripleBond": 136
+  },
+  {
+   "symbol": "Pa",
+   "singleBond": 169,
+   "doubleBond": 138,
+   "tripleBond": 129
+  },
+  {
+   "symbol": "U",
+   "singleBond": 170,
+   "doubleBond": 134,
+   "tripleBond": 118
+  },
+  {
+   "symbol": "Np",
+   "singleBond": 171,
+   "doubleBond": 136,
+   "tripleBond": 116
+  },
+  {
+   "symbol": "Pu",
+   "singleBond": 172,
+   "doubleBond": 135,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Am",
+   "singleBond": 166,
+   "doubleBond": 135,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Cm",
+   "singleBond": 166,
+   "doubleBond": 136,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Bk",
+   "singleBond": 168,
+   "doubleBond": 139,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Cf",
+   "singleBond": 168,
+   "doubleBond": 140,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Es",
+   "singleBond": 165,
+   "doubleBond": 140,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Fm",
+   "singleBond": 167,
+   "doubleBond": 0,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Md",
+   "singleBond": 173,
+   "doubleBond": 139,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "No",
+   "singleBond": 176,
+   "doubleBond": 0,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Lr",
+   "singleBond": 161,
+   "doubleBond": 141,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Rf",
+   "singleBond": 157,
+   "doubleBond": 140,
+   "tripleBond": 131
+  },
+  {
+   "symbol": "Db",
+   "singleBond": 149,
+   "doubleBond": 136,
+   "tripleBond": 126
+  },
+  {
+   "symbol": "Sg",
+   "singleBond": 143,
+   "doubleBond": 128,
+   "tripleBond": 121
+  },
+  {
+   "symbol": "Bh",
+   "singleBond": 141,
+   "doubleBond": 128,
+   "tripleBond": 119
+  },
+  {
+   "symbol": "Hs",
+   "singleBond": 134,
+   "doubleBond": 125,
+   "tripleBond": 118
+  },
+  {
+   "symbol": "Mt",
+   "singleBond": 129,
+   "doubleBond": 125,
+   "tripleBond": 113
+  },
+  {
+   "symbol": "Ds",
+   "singleBond": 128,
+   "doubleBond": 116,
+   "tripleBond": 112
+  },
+  {
+   "symbol": "Rg",
+   "singleBond": 121,
+   "doubleBond": 116,
+   "tripleBond": 118
+  },
+  {
+   "symbol": "Cn",
+   "singleBond": 122,
+   "doubleBond": 137,
+   "tripleBond": 130
+  },
+  {
+   "symbol": "Nh",
+   "singleBond": 136,
+   "doubleBond": 0,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Fl",
+   "singleBond": 143,
+   "doubleBond": 0,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Mc",
+   "singleBond": 162,
+   "doubleBond": 0,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Lv",
+   "singleBond": 175,
+   "doubleBond": 0,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Ts",
+   "singleBond": 165,
+   "doubleBond": 0,
+   "tripleBond": 0
+  },
+  {
+   "symbol": "Og",
+   "singleBond": 157,
+   "doubleBond": 0,
+   "tripleBond": 0
   }
  ]
 }

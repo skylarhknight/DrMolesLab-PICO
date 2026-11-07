@@ -29,8 +29,8 @@ a target, flag its risk in STATUS, and do not claim the catalog-driven solver al
 | Feature | Have | Build |
 | --- | --- | --- |
 | F03 Model construction | Join/detach feedback, multiple bonds, legacy ionic links, undo and redo, chemistry-specific join rejection reasons, expanded octets with electronegative partners, coordinate bonds (Lewis adducts, transition-metal complexes, metal carbonyls) with 5-7 domain and coordination shapes, rule-based names (ionic, binary molecular, complexes) with charge-balance suggestions, labels; any multi-atom model relaxes through the G2 solver (ideal VSEPR classes, sourced radii from content, double-bond planarity, small-ring angles; edited models only; joins snap to a free site); cradle ring close/remove; specified stereo (tap to fix/mirror/clear) | CHEMISTRY G1/G2: local-state validation, explicit charge/ionic migration, cached open sites, bounded general geometry and catalog-independent settling; G3: torsion/rings/stereo. Distinct whole-model rotation/inspection-scale and conformation controls; one-handed alternatives; presets through the same solver; device tuning (D04). Never overload two-hand detach with scaling. |
-| F02 Periodic table | 118-element table with atomic numbers, group and period numbers, category colors and a color key that highlights one family; every element buildable under whole-table rules (S18, C06, C14, C16, C17); element panel with animated Bohr model and up to eight states; cards after a 3 s hover | Text search by name or symbol; device check of the 118-tile frame cost (log line "[DrMole] Frames:") |
-| F01 XR laboratory | Free-floating workspace, palm-menu bench toggle, PICO table detection with digital-bench fallback, Toolkit free placement | Immersive VR laboratory environment; explicit MR/VR switch that preserves the workspace; tools rest cleanly on bench or table; recenter keeps layout |
+| F02 Periodic table | 118-element table with atomic numbers, group and period numbers, category colors and a color key that highlights one family; every element buildable under whole-table rules (S18, C06, C14, C16, C17); element panel with animated Bohr model and up to eight states; cards after a 3 s hover; search by name, symbol or atomic number (11-07) | Device check of the 118-tile frame cost (log line "[DrMole] Frames:") |
+| F01 XR laboratory | Free-floating workspace, palm-menu bench toggle, PICO table detection with digital-bench fallback, Toolkit free placement; virtual lab room and Settings > Access > Surroundings MR/VR switch preserving the workspace; Load Lab restores the bench; Toolkit Tidy up (11-07) | Palm-menu switch (needs a bubble icon); VR comfort on device; recenter keeps layout |
 | F15 Interaction access | Settings for workbench, menu hand, water tour, labels, volume; Access page: large text, reduced motion, seated posture, short reach, hints | Full controller path for every sandbox action; handedness, seated/standing, height/reach, text and caption size, reduced motion, non-color cues everywhere |
 
 </core_sandbox>
@@ -41,11 +41,11 @@ Due: feature complete 11-09; content Verified by 11-12.
 | Feature | Have | Build |
 | --- | --- | --- |
 | Chemistry coverage and reference catalog | 42 Verified compounds, 4 authored reactions; fixed legacy rules and sourced conformers | Inventory shipped local environments first; complete G3 coverage and held-out model validation. Catalog entries provide names, measured facts and reference geometry for FEATURES families (shape, isomer/chiral comparisons and authored reactions). Additions must not add compound-specific solver branches. Source entries and parameters separately (CONTRACTS). |
-| F04 Matter Maker | Samples from recognized catalog models | Samples for every catalog compound; clear "not in catalog" explanation with what the model is |
-| F05 Conditions chamber | Temperature with phase changes for water and 8 catalog liquids boiling inside the 10-110 °C dial; the field draws the sample's own molecule | Pressure control with stated apparatus assumptions and verified envelopes (e.g. water boiling point at reduced pressure) |
+| F04 Matter Maker | Samples from recognized catalog models; samples for every catalog compound; not-in-catalog explanation with formula, name and same-formula compounds (11-07) | Device check |
+| F05 Conditions chamber | Temperature with phase changes for water and 8 catalog liquids boiling inside the 10-110 °C dial; the field draws the sample's own molecule; water pressure 25-101.325 kPa from NIST Antoine fits with a sealed-chamber assumption and 1 atm reset (11-07) | Pressure for other liquids once their fits are sourced |
 | F06 Why Lens | Stereo sample inspection, motion, dock/pluck/return; live inspection of any workspace model (lone pairs, polar bonds, qualitative polarity, attraction types, hydrogen-bond hints, est. vs ref. angles) | Device check of the stencil overlays in both eyes and card readability (D04/D05). Numeric partial charges or electron density require a validated model/data; schematic illustrations are labeled. Follow CHEMISTRY coverage. |
-| F07 Structural comparison | Ethanol vs dimethyl ether stand | Compare any two catalog models; isomer and mirror-image comparison with explicit R/S identity |
-| F11 Reactions | Reaction station: 4 equations, atom ledger, react/undo | Every new catalog reaction; animated bond breaking and re-forming instead of an instant swap; clear contrast with a phase change |
+| F07 Structural comparison | Ethanol vs dimethyl ether stand; any two catalog compounds, same-formula pairs, mirror images with CIP R/S and E/Z (11-07) | Chiral catalog entries with sourced data |
+| F11 Reactions | Reaction station: 4 equations, atom ledger, react/undo; animated bond breaking and re-forming (11-07) | Every new catalog reaction |
 
 </sandbox_tools>
 
@@ -54,10 +54,10 @@ Due: feature complete 11-08.
 
 | Feature | Have | Build |
 | --- | --- | --- |
-| Compound log (new, under F08) | Recognition of catalog compounds | Optional short recognition celebration and collection entry; browsing can suggest discoveries. Never lock tools, emphasize a completion checklist over building, or make unnamed/unfinished work less saveable. |
+| Compound log (new, under F08) | Recognition of catalog compounds; compound log with first-build celebration and start-screen progress (11-07) | Device check |
 | F08 Discovery Cabinet | Up to 60 discoveries in pages of six (newest first), Find, Edit mode rename and confirmed delete via a poke keyboard, save/restore, unsaved-work prompt, corrupt-file recovery | Device check of keyboard and card reach; replay of a discovery's conditions beyond reopening |
-| F12 Return visits | Auto-saved lab, Load Lab on the start screen | Resume or start fresh without loss; show compound log progress on return |
-| F16 Session reliability | Atomic discovery saves, corrupt-file handling | Pause/resume, focus and tracking-loss recovery mid-build, save migration, low-storage handling, safe exit |
+| F12 Return visits | Auto-saved lab, Load Lab on the start screen; compound log progress on the start screen; saved bench (11-07) | Device check |
+| F16 Session reliability | Atomic discovery saves, corrupt-file handling; visible autosave failures, lasting notices, startup problem board (11-07) | Device pause/resume and tracking-loss runs |
 
 </collection_and_return>
 
@@ -66,9 +66,9 @@ Due: character and audio integrated 11-09; final assets by 11-12.
 
 | Feature | Have | Build |
 | --- | --- | --- |
-| F09 Dr. Mole guidance | New Lab opens the sandbox; in-sandbox hints for take/join/move/detach/undo with cues and a take demonstration; contextual help for the held model; water tour optional (palm menu, setting); tooltips, palm menu | Voiced lines with captions (needs D07); progressive help levels beyond hide/show |
+| F09 Dr. Mole guidance | New Lab opens the sandbox; in-sandbox hints for take/join/move/detach/undo with cues and a take demonstration; contextual help for the held model; water tour optional (palm menu, setting); tooltips, palm menu; progressive help levels (11-07) | Voiced lines with captions (needs D07) |
 | F13 Visual identity | Functional materials and theme | Dr. Mole character with idle, point, talk, celebrate and demonstrate animations; finished lab art, element colors, lighting, particles for phase changes and reactions, readable spatial typography; no placeholder or debug visuals |
-| F14 Audio and feedback | Some molecule feedback, master volume | Sounds for snap, break, rejected join, sample, boil, react; ambience; controller haptics; independent volumes and mute; no required information carried by audio or haptics alone |
+| F14 Audio and feedback | Some molecule feedback, master volume; cues for reject, sample, boil, react, save, buttons; room tone; controller haptics; effects/ambience levels, mute, vibration (11-07) | Character voice (D07); device audio and haptics check |
 
 </presentation>
 
@@ -77,8 +77,8 @@ Due: F17 by 11-10; F18 by 11-14.
 
 | Feature | Have | Build |
 | --- | --- | --- |
-| F17 Spatial integration | PICO surface placement | Depth occlusion where supported; remembered bench/tool layout with reset/forget and stale-room recovery; manual placement always works |
-| F18 Release and support | Signed PICO and Quest release builds | Device, performance and comfort evidence per target; signed install and update; credits/licenses, privacy and help; distribution metadata (D06) |
+| F17 Spatial integration | PICO surface placement; bench pose in the saved lab, table re-search on load (11-07) | Depth occlusion; spatial anchors with forget and stale-room recovery |
+| F18 Release and support | Signed PICO and Quest release builds; Help, privacy, credits and sources pages (11-07) | Device, performance and comfort evidence per target; signed install and update; distribution metadata (D06) |
 
 </spatial_and_release>
 

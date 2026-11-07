@@ -688,5 +688,39 @@ were already Verified (not re-fetched). Evidence: EditMode `artifacts/tests/cont
 review-state gate test; bundled content has no Draft entries); PICO release build (`--args "-release"`, debug-signed: no
 signing env vars) `artifacts/pico/release-gate/dr-mole.apk` succeeded through `ContentReleaseCheck`. Not run: Quest
 release build, signed release builds, device.
+
+2026-11-07 | F01/F02/F04/F05/F07/F09/F11/F12/F14/F16/F17/F18 | IMPLEMENTED (shared Editor evidence); DEVICE ACCEPTANCE NOT_RUN |
+F14: procedural cues for rejected join, sample, reaction, save, button press and first-build celebration through a pooled
+spatial source set; boiling loop in the chamber; room tone while a lab is open; controller haptics on join, break and
+rejected join via the rig's HapticImpulsePlayer (hands skipped); Settings > Sound: effects and ambience levels, mute,
+vibration, new-compound chime. Every cue repeats something shown on screen.
+F02: periodic-table Search (poke keyboard) by symbol, name or atomic number; matching tiles ringed, best match opens.
+F07: comparison stand chooses any two catalog compounds, steps through same-formula catalog pairs (ethanol/dimethyl ether,
+cis/trans-but-2-ene) and sets a fixed stereocenter beside its mirror image; states identical / mirror images /
+stereoisomers / structural isomers / different formulas from connectivity and specified stereo. Domain `Cip`: R/S and
+E/Z by CIP rule 1a over the hierarchical digraph (duplicates for multiple bonds and ring closures; no descriptor when
+tied); checked on L-alanine (S), D-glyceraldehyde (R), but-2-ene (Z/E). Name tags carry descriptors.
+F04: every catalog compound makes a sample; reference-phase samples sit in the chamber fixed at 25 °C/101.325 kPa (dial
+off, solids packed); a complete uncatalogued model is described with formula, rule-based name and same-formula catalog
+compounds. F11: cosmetic replay over the committed reaction edit (bonds retract, each atom travels to the nearest
+same-element product atom, product bonds grow; real models hidden meanwhile; reduced motion skips; any edit stops it).
+F12: compound log (discovery schema 6) with first-build note and chime; start screen Compound log (count, paged list,
+formulas only for unbuilt compounds). F16: failed autosave stays visible on the guide panel until a save succeeds; one-off
+notices last 12 s; content load failure shows a board with the reason. F18: start screen Help and about (Help, Privacy,
+Credits, Sources); credits generated from SOURCES.xml (103 cited sources). F05: water pressure 25-101.325 kPa in the chamber
+with a 1 atm reset; boiling point from the NIST (S14) Bridgeman and Aldrich Antoine fits anchored to 373.17 K at 1 atm
+(the 344-373 K fit is used 0.15 K past its stated limit at 1 atm; at most 0.5 K is allowed); water profile re-verified
+2026-11-07 and kept at version 1 because behavior at every previously savable condition (101.325 kPa) is unchanged.
+F01: Settings > Access > Surroundings switches to a cosmetic virtual lab room (passthrough off, opaque background, bench
+digital) and back (table search resumes); workspace, tools and samples are untouched; in MR the passthrough pause keeps
+the palm menu usable and says how to switch. No palm-menu entry: it would need a new authored bubble icon. F17: lab
+session schema 5 stores the bench; Load Lab restores a digital bench at its pose; Toolkit Tidy up resets tool slots.
+F09: a tip left undone gains step-by-step detail after 25 s and the controller way after 50 s.
+Evidence: CLI EditMode 370/370 (`artifacts/tests/final-editmode.xml`), PlayMode 104/104 (`artifacts/tests/final-playmode.xml`);
+Editor review renders `artifacts/release-features/*.png` (start-screen pages, stand, pressure gauge, table search,
+virtual lab), with text-size and overlap fixes from that review. Not run: headset stereo/readability, haptics and audio
+on device, VR comfort, signed release builds for this change. Not done: occlusion and spatial anchors, one-handed model
+rotation/scale and height controls, G4, 128-atom profiling.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

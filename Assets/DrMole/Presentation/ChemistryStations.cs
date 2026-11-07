@@ -314,13 +314,14 @@ namespace DrMole.Presentation
             }
             // Reference-phase samples have one sourced condition; only liquid-vapor profiles have a temperature range.
             string conditions = profile.PressureAdjustable
-                ? $"{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\nPressure {c.PressurePa / 1000.0:0.0} kPa: boils at about {profile.TransitionAt(c.PressurePa) - 273.15:0} °C" +
-                  "\n<size=65%>Sealed chamber with a pump. Boiling point estimated from NIST vapor-pressure data.</size>"
+                ? $"{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\nPressure {c.PressurePa / 1000.0:0.0} kPa: boils at about {profile.TransitionAt(c.PressurePa) - 273.15:0} °C"
                 : profile.Adjustable
                 ? $"{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\nPressure fixed at {c.PressurePa / 1000.0:0.000} kPa"
                 : $"Reference sample: {c.TemperatureC:0} °C, {c.PressurePa / 1000.0:0.000} kPa\n<size=80%>The dial works only for liquid-vapor samples.</size>";
-            _readout.text = $"<b>{name} sample</b>\n{conditions}\n{state}\n" +
-                            "<size=65%>Molecules stay intact. Motion sped up, not to scale.</size>";
+            string note = profile.PressureAdjustable
+                ? "Sealed chamber with a pump; boiling point estimated from NIST vapor-pressure data. Molecules stay intact. Motion sped up, not to scale."
+                : "Molecules stay intact. Motion sped up, not to scale.";
+            _readout.text = $"<b>{name} sample</b>\n{conditions}\n{state}\n<size=65%>{note}</size>";
         }
 
         void Update()

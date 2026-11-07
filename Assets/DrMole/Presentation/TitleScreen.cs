@@ -223,13 +223,10 @@ namespace DrMole.Presentation
                 var button = PokeButton.Create("About " + tab, page, new Vector3(-0.165f + i * 0.11f, 0.15f, -0.01f), new Vector2(0.1f, 0.036f), tab, _ctx.Theme);
                 button.Pressed += () => OpenAbout(tab);
             }
-            _aboutBody = Shapes.Label("Body", page, new Vector3(0, 0.0f, 0), "", 0.075f, Width - 0.05f, TextAlignmentOptions.TopLeft);
+            _aboutBody = Shapes.Label("Body", page, new Vector3(0, 0.0f, 0), "", 0.11f, Width - 0.05f, TextAlignmentOptions.TopLeft);
             _aboutBody.rectTransform.sizeDelta = new Vector2(Width - 0.05f, 0.24f);
             _aboutBody.transform.localPosition = new Vector3(0, 0.005f, 0);
-            // Long pages shrink to fit the board rather than run off it.
-            _aboutBody.enableAutoSizing = true;
-            _aboutBody.fontSizeMin = 0.04f;
-            _aboutBody.fontSizeMax = 0.08f;
+
             _aboutPaging = Shapes.Empty("Paging", page);
             var previous = PokeButton.Create("About Previous", _aboutPaging.transform, new Vector3(-0.17f, -0.155f, -0.01f), StepButton, "<", _ctx.Theme);
             previous.Pressed += () => TurnSourcePage(-1);
@@ -276,7 +273,7 @@ namespace DrMole.Presentation
             if (_credits == null) return "Credits could not be loaded. " + _creditsProblem;
             var text = new System.Text.StringBuilder("<b>" + GameTitle + "</b>\n" + _credits.art + "\n\n<b>Software</b>\n");
             foreach (var s in _credits.software)
-                text.Append($"{s.name}. {s.by}. <size=80%>{s.license}{(string.IsNullOrEmpty(s.target) ? "" : " (" + s.target + " build only)")}</size>\n");
+                text.Append($"{s.name}. {s.by.TrimEnd('.')}. <size=80%>{s.license}{(string.IsNullOrEmpty(s.target) ? "" : " (" + s.target + " build only)")}</size>\n");
             text.Append("\n<size=85%>Chemistry facts and parameters were checked against the public references under Sources.</size>");
             return text.ToString();
         }

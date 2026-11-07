@@ -1293,6 +1293,92 @@ namespace DrMole.Tests
             }
         }
 
+        // Editor review renders of the 2026-11-07 screens (artifacts/release-features/*.png); not headset evidence.
+        [UnityTest]
+        public IEnumerator Review_RendersNewScreensForVisualCheck()
+        {
+            var folder = Path.GetFullPath("artifacts/release-features");
+            Directory.CreateDirectory(folder);
+            yield return BootToTitle(SimulatedSurface.Denied);
+            var title = _lab.Title.transform;
+            void Shot(string name, Transform target, float distance, Vector3 offset = default, float pitch = 0f)
+            {
+                var go = new GameObject("Review Camera");
+                var cam = go.AddComponent<Camera>();
+                cam.stereoTargetEye = StereoTargetEyeMask.None;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.12f, 0.13f, 0.15f);
+                cam.fieldOfView = 50f;
+                cam.nearClipPlane = 0.01f;
+                var look = target.position + target.TransformVector(offset);
+                var dir = Quaternion.AngleAxis(pitch, target.right) * target.forward;
+                go.transform.position = look - dir * distance;
+                go.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+                var rt = new RenderTexture(1200, 900, 24);
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                var tex = new Texture2D(1200, 900, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0);
+                RenderTexture.active = null;
+                File.WriteAllBytes(Path.Combine(folder, name + ".png"), tex.EncodeToPNG());
+                Object.Destroy(go);
+                Object.Destroy(rt);
+                Object.Destroy(tex);
+            }
+            yield return Frames(2);
+            Shot("title-main", title, 0.55f);
+            Button("Title Settings").Press(); yield return Frames(2);
+            Shot("title-settings", title, 0.55f);
+            Button("Settings Sound").Press(); yield return Frames(2);
+            Shot("title-sound", title, 0.55f);
+            Button("Sound Back").Press(); yield return new WaitForSecondsRealtime(0.4f);
+            Button("Settings Access").Press(); yield return Frames(2);
+            Shot("title-access", title, 0.55f);
+            _lab.Title.Open(); yield return new WaitForSecondsRealtime(0.4f);
+            Button("Title Compound Log").Press(); yield return Frames(2);
+            Shot("title-log", title, 0.55f);
+            foreach (var tab in new[] { "Help", "Privacy", "Credits", "Sources" })
+            {
+                _lab.Title.OpenAbout(tab);
+                yield return Frames(2);
+                Shot("title-about-" + tab.ToLowerInvariant(), title, 0.55f);
+            }
+
+            _lab.NewLab();
+            yield return Frames(2);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            _kit.Ensure(ToolId.ComparisonStand);
+            var stand = _kit.Get(ToolId.ComparisonStand).GetComponent<ComparisonStand>();
+            stand.Choose("cis-but-2-ene", "trans-but-2-ene");
+            stand.Load();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Shot("comparison-stand", stand.transform, 0.55f, new Vector3(0, 0.08f, -0.05f), 25f);
+            _kit.Ensure(ToolId.ThermalChamber);
+            var chamber = _kit.Get(ToolId.ThermalChamber).GetComponent<ThermalChamber>();
+            var water = ctx.Content.Catalog.Find("water").Graph;
+            chamber.Show(ctx.Samples.Create(new ModelSnapshot(water.Atoms, water.Bonds), "room").Sample.Id);
+            chamber.SetPressure(40000);
+            yield return Frames(3);
+            Shot("chamber-pressure", chamber.transform, 0.5f, new Vector3(0.05f, 0.1f, -0.05f), 15f);
+            var table = _kit.Get(ToolId.PeriodicTable).GetComponent<PeriodicTable>();
+            table.Search("ch");
+            yield return Frames(2);
+            Shot("table-search", table.transform, 0.6f, new Vector3(0, 0.12f, 0.05f), 30f);
+            _lab.Settings.VirtualLab = true;
+            yield return Frames(2);
+            var cam = Camera.main.transform;
+            var view = new GameObject("View").transform;
+            // The Editor camera sits at the tracking floor; a headset in floor mode puts the eyes about 1.5 m above it.
+            view.SetPositionAndRotation(cam.parent.position + Vector3.up * 1.5f, Quaternion.LookRotation(Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized, Vector3.up));
+            Shot("virtual-lab", view, 0.01f, new Vector3(0, 0, 0.01f), 8f);
+            view.rotation *= Quaternion.Euler(0, 150f, 0);
+            Shot("virtual-lab-behind", view, 0.01f, new Vector3(0, 0, 0.01f), 8f);
+            Object.Destroy(view.gameObject);
+            _lab.Settings.VirtualLab = false;
+        }
+
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and
         // only while Vibration is on.
         [Test]

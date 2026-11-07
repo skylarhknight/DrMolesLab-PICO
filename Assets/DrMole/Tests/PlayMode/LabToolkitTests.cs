@@ -532,6 +532,18 @@ namespace DrMole.Tests
             Assert.IsTrue(runner.IsComplete);
             Assert.IsTrue(ctx.Discoveries.IsExperimentCompleted("make-water"));
 
+            // F11: the edit is immediate; a cosmetic replay breaks the H-H and O=O bonds, moves all six atoms and
+            // grows the O-H bonds, with the real water models hidden until it lands.
+            var animation = _kit.Get(ToolId.ReactionStation).GetComponent<ReactionStation>().Animation;
+            Assert.IsTrue(animation.Playing, "Reaction replay plays");
+            Assert.AreEqual(6, animation.GhostCount, "Every reactant atom travels");
+            bool ProductsHidden() => ctx.Workspace.Models.Where(m => m.Atoms.Any(atom => atom.Element == Element.O))
+                .SelectMany(m => m.GetComponentsInChildren<Renderer>()).All(r => !r.enabled);
+            Assert.IsTrue(ProductsHidden(), "Water models hidden while the replay plays");
+            yield return new WaitForSeconds(ReactionAnimation.Duration + 0.2f);
+            Assert.IsFalse(animation.Playing);
+            Assert.IsFalse(ProductsHidden(), "Water models shown after the replay");
+
             Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.Undo(), ctx.Editor.Current.Revision).Ok);
             yield return Frames(2);
             Assert.AreEqual(4, ctx.Editor.Current.Components().Count, "One Undo restores the reactants");
@@ -940,6 +952,111 @@ namespace DrMole.Tests
             Assert.IsNull(table.Query, "Cleared");
             Assert.AreEqual(0, table.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Match ")));
             Assert.AreEqual("Search", Button("Table Search").Text);
+        }
+
+        // F07: the stand compares any two catalog compounds (arrows), steps through same-formula pairs (Isomers) and
+        // sets a fixed stereocenter beside its mirror image with opposite R/S.
+        [UnityTest]
+        public IEnumerator ComparisonStand_AnyPairIsomersAndMirror()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            _lab.Context.Guide.Skip();
+            _kit.Ensure(ToolId.ComparisonStand);
+            var stand = _kit.Get(ToolId.ComparisonStand).GetComponent<ComparisonStand>();
+            var ctx = _lab.Context;
+            Assert.AreEqual(new[] { "ethanol", "dimethyl-ether" }, stand.Chosen.ToArray(), "CHEM04 pair by default");
+            Assert.IsTrue(stand.IsomerPairs.Any(p => p.a == "cis-but-2-ene" && p.b == "trans-but-2-ene"));
+
+            Button("Stand Load").Press();
+            yield return Frames(3);
+            Assert.AreEqual(StructureRelation.StructuralIsomers, stand.Relation);
+            Assert.AreEqual(2, ctx.Editor.Current.Components().Count);
+
+            // Any catalog pair: the arrows choose, Load replaces the stand's earlier models.
+            stand.Choose("water", "methane");
+            stand.Load();
+            yield return Frames(3);
+            Assert.AreEqual(StructureRelation.Different, stand.Relation);
+            Assert.AreEqual(2, ctx.Editor.Current.Components().Count, "Earlier stand models replaced");
+            foreach (var id in stand.SampleIds) Assert.IsNotNull(ctx.Samples.Find(id), "A sample per slot");
+            var before = stand.Chosen[1];
+            Button("Stand B Next").Press();
+            Assert.AreNotEqual(before, stand.Chosen[1]);
+
+            stand.Choose("cis-but-2-ene", "trans-but-2-ene");
+            stand.Load();
+            yield return Frames(3);
+            Assert.AreEqual(StructureRelation.Stereoisomers, stand.Relation);
+            StringAssert.Contains("(Z)", stand.Status);
+            StringAssert.Contains("(E)", stand.Status);
+
+            // Mirror: a fixed stereocenter and its mirror image.
+            ctx.Editor.Apply(new GraphCommand.Reset(), ctx.Editor.Current.Revision);
+            var chiral = new MolecularGraph(
+                new[] { new Atom("C", Element.C), new Atom("H", Element.H), new Atom("F", Element.F), new Atom("Cl", Element.Cl), new Atom("Br", Element.Br) },
+                new[] { new Bond("1", "C", "H"), new Bond("2", "C", "F"), new Bond("3", "C", "Cl"), new Bond("4", "C", "Br") },
+                new[] { new StereoSpec(StereoKind.Tetrahedral, new[] { "C", "Br", "Cl", "F" }, 1) });
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(chiral), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(3);
+            Button("Stand Mirror").Press();
+            yield return Frames(3);
+            Assert.AreEqual(StructureRelation.MirrorImages, stand.Relation, stand.Status);
+            var descriptors = ctx.Editor.Current.Components().Select(m => WorkspacePresenter.StereoDescriptors(m)).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "(R)", "(S)" }, descriptors);
+            StringAssert.Contains("Mirror images", stand.Status);
+        }
+
+        // F04: every catalog compound makes a sample (reference-phase ones stay at 25 °C in the chamber, dial off), and a
+        // complete model outside the catalog is described with its formula and any catalog compound with the same atoms.
+        [UnityTest]
+        public IEnumerator MatterMaker_ReferenceSamplesAndNotInCatalog()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            _kit.Ensure(ToolId.MatterMaker);
+            _kit.Ensure(ToolId.ThermalChamber);
+            var maker = _kit.Get(ToolId.MatterMaker).GetComponent<MatterMaker>();
+            var chamber = _kit.Get(ToolId.ThermalChamber).GetComponent<ThermalChamber>();
+            yield return Frames(2);
+
+            IEnumerator RestOnPad(MolecularGraph graph)
+            {
+                ctx.Editor.Apply(new GraphCommand.Reset(), ctx.Editor.Current.Revision);
+                var added = ctx.Editor.Apply(new GraphCommand.AddModel(graph), ctx.Editor.Current.Revision);
+                Assert.IsTrue(added.Ok, added.Detail);
+                var pad = maker.transform.position + maker.transform.up * 0.06f;
+                int i = 0;
+                foreach (var id in added.IdMap.Values) ctx.Workspace.SetPose(id, pad + new Vector3(0.01f * (i++ % 3), 0.01f * (i / 3), 0));
+                yield return new WaitForSecondsRealtime(1.5f);
+            }
+
+            var methane = ctx.Content.Catalog.Find("methane").Graph;
+            yield return RestOnPad(methane);
+            Assert.IsNotNull(maker.SampleId, maker.Status);
+            Assert.AreEqual("methane", ctx.Samples.Find(maker.SampleId).CompoundId);
+            StringAssert.Contains("Reference sample", chamber.ReadoutText);
+            StringAssert.Contains("gas", maker.Status);
+
+            var sulfur = ctx.Content.Catalog.Find("sulfur").Graph;
+            yield return RestOnPad(sulfur);
+            Assert.AreEqual("sulfur", ctx.Samples.Find(maker.SampleId).CompoundId);
+            StringAssert.Contains("Solid", chamber.ReadoutText);
+            Assert.IsTrue(chamber.Field.Solid, "Packed solid in the chamber");
+
+            // Propanal, CH3-CH2-CHO: complete, not in the catalog, same atoms as acetone.
+            var propanal = new MolecularGraph(
+                new[] { new Atom("C1", Element.C), new Atom("C2", Element.C), new Atom("C3", Element.C), new Atom("O", Element.O),
+                        new Atom("a", Element.H), new Atom("b", Element.H), new Atom("c", Element.H), new Atom("d", Element.H),
+                        new Atom("e", Element.H), new Atom("f", Element.H) },
+                new[] { new Bond("1", "C1", "C2"), new Bond("2", "C2", "C3"), new Bond("3", "C3", "O", 2), new Bond("4", "C1", "a"),
+                        new Bond("5", "C1", "b"), new Bond("6", "C1", "c"), new Bond("7", "C2", "d"), new Bond("8", "C2", "e"), new Bond("9", "C3", "f") });
+            var before = maker.SampleId;
+            yield return RestOnPad(propanal);
+            StringAssert.Contains("Not in the catalog", maker.Status);
+            StringAssert.Contains("C3H6O", maker.Status);
+            StringAssert.Contains("Acetone", maker.Status);
+            Assert.AreEqual(before, maker.SampleId, "No sample from an uncatalogued model");
         }
 
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and

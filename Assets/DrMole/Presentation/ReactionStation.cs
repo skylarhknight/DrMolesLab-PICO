@@ -30,6 +30,8 @@ namespace DrMole.Presentation
         string _statusText = "Rest reactants in the tray, or press Load reactants.";
         float _nextLedger;
 
+        public ReactionAnimation Animation { get; private set; }
+
         public Reaction Selected => _reactions.Count > 0 ? _reactions[_index] : null;
 
         public static ReactionStation Create(LabContext ctx, Transform parent)
@@ -79,6 +81,7 @@ namespace DrMole.Presentation
                 new Vector2(0.12f, 0.03f), "React", ctx.Theme);
             react.Pressed += station.React;
 
+            station.Animation = ReactionAnimation.Create(ctx, go.transform);
             station.Refresh();
             return station;
         }
@@ -156,15 +159,41 @@ namespace DrMole.Presentation
         {
             var reaction = Selected;
             if (reaction == null) return;
-            var outcome = _ctx.Reactions.Run(reaction, Candidates());
+            var candidates = Candidates();
+            // Poses of every tray atom before the edit, for the animation; only the matched reactants are removed.
+            var before = new Dictionary<string, ReactionAnimation.AtomPose>();
+            var beforeBonds = new List<(string, string)>();
+            foreach (var model in candidates)
+            {
+                foreach (var atom in model.Atoms)
+                    before[atom.Id] = new ReactionAnimation.AtomPose { Id = atom.Id, Element = atom.Element, Position = _ctx.Workspace.AtomPosition(atom.Id) };
+                foreach (var bond in model.Bonds) beforeBonds.Add((bond.AtomA, bond.AtomB));
+            }
+            var outcome = _ctx.Reactions.Run(reaction, candidates);
             if (!outcome.Ok)
             {
                 Say(outcome.Detail + " Rest them in the tray or press Load reactants.");
                 LabAudio.Play(SoundCue.Reject, transform.position);
                 return;
             }
+            var after = new List<ReactionAnimation.AtomPose>();
+            var afterBonds = new List<(string, string)>();
             for (int i = 0; i < outcome.Products.Count; i++)
-                Place(outcome.Products[i], outcome.IdMaps[i], Spot(i, outcome.Products.Count));
+            {
+                var placed = Place(outcome.Products[i], outcome.IdMaps[i], Spot(i, outcome.Products.Count));
+                foreach (var atom in outcome.Products[i].Graph.Atoms)
+                {
+                    var id = outcome.IdMaps[i][atom.Id];
+                    after.Add(new ReactionAnimation.AtomPose { Id = id, Element = atom.Element, Position = placed[id] });
+                }
+                foreach (var bond in outcome.Products[i].Graph.Bonds)
+                    afterBonds.Add((outcome.IdMaps[i][bond.AtomA], outcome.IdMaps[i][bond.AtomB]));
+            }
+            var ws = _ctx.Editor.Current;
+            var reactants = new List<ReactionAnimation.AtomPose>();
+            foreach (var pose in before.Values) if (ws.FindAtom(pose.Id) == null) reactants.Add(pose);
+            var removedBonds = beforeBonds.FindAll(b => ws.FindAtom(b.Item1) == null);
+            Animation.Play(reactants, removedBonds, after, afterBonds);
             Say("<b>New substances.</b> " + reaction.Explanation + " Undo restores the reactants.");
             LabAudio.Play(SoundCue.React, transform.position);
         }
@@ -179,10 +208,17 @@ namespace DrMole.Presentation
             return new Vector3(x, SpotY, z);
         }
 
-        void Place(CompoundDefinition compound, IReadOnlyDictionary<string, string> idMap, Vector3 spot)
+        // Returns the world pose given to each new atom id.
+        Dictionary<string, Vector3> Place(CompoundDefinition compound, IReadOnlyDictionary<string, string> idMap, Vector3 spot)
         {
+            var placed = new Dictionary<string, Vector3>();
             foreach (var pair in ComparisonStand.LayOut(compound, spot))
-                _ctx.Workspace.SetPose(idMap[pair.Key], transform.TransformPoint(pair.Value));
+            {
+                var world = transform.TransformPoint(pair.Value);
+                _ctx.Workspace.SetPose(idMap[pair.Key], world);
+                placed[idMap[pair.Key]] = world;
+            }
+            return placed;
         }
 
         // Shown on the board; a flashed tooltip would cover the tray.

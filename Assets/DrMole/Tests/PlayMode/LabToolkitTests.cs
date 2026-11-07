@@ -1399,6 +1399,32 @@ namespace DrMole.Tests
             Assert.AreEqual(frameY, frame.position.y, 1e-4f, "Back down");
         }
 
+        // F15: a controller thumbstick turns a held model about the grab point; small stick noise is ignored.
+        [Test]
+        public void ControllerTwist_TurnsAboutTheGrabPoint()
+        {
+            var twist = ControllerTwistTransformer.Step(Quaternion.identity, new Vector2(1f, 0f), Vector3.up, Vector3.right, 0.5f);
+            Assert.AreEqual(ControllerTwistTransformer.DegreesPerSecond * 0.5f, Quaternion.Angle(Quaternion.identity, twist), 0.01f);
+            Assert.AreEqual(twist, ControllerTwistTransformer.Step(twist, new Vector2(0.1f, -0.15f), Vector3.up, Vector3.right, 1f), "Dead zone");
+            var pivot = new Vector3(0, 1, 0);
+            var pose = ControllerTwistTransformer.Apply(new Pose(pivot + Vector3.forward * 0.1f, Quaternion.identity), pivot, twist);
+            Assert.AreEqual(0.1f, Vector3.Distance(pose.position, pivot), 1e-5f, "Stays the same distance from the hand");
+            Assert.AreEqual(0.05f, Vector3.Dot(pose.position - pivot, Vector3.forward), 1e-4f, "Turned 60 degrees about the vertical");
+            Assert.AreEqual(0.0866f, Mathf.Abs(Vector3.Dot(pose.position - pivot, Vector3.right)), 1e-3f);
+        }
+
+        [UnityTest]
+        public IEnumerator HeldModels_HaveTheControllerTwist()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("water").Graph), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(3);
+            var model = ctx.Workspace.Models.First();
+            Assert.AreEqual(2, model.Grab.singleGrabTransformersCount, "General follow plus twist");
+            Assert.IsNotNull(model.GetComponent<ControllerTwistTransformer>());
+        }
+
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and
         // only while Vibration is on.
         [Test]

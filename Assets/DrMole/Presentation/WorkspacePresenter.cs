@@ -127,6 +127,78 @@ namespace DrMole.Presentation
         }
     }
 
+    // F15 one-handed rotation with a controller: while one controller holds a model, its thumbstick turns the model
+    // about the grab point (left/right around the vertical, up/down around the view's horizontal). Hands have no
+    // thumbstick and keep turning the model with the wrist; the stick input is read from the interactor's
+    // controller only (a HapticImpulsePlayer marks the starter rig's controllers).
+    public sealed class ControllerTwistTransformer : XRBaseGrabTransformer
+    {
+        public const float DegreesPerSecond = 120f;
+        const float DeadZone = 0.2f;
+        // Test hook: stick input per interactor instead of the XR device.
+        public static System.Func<IXRSelectInteractor, Vector2> StickOverride;
+
+        protected override RegistrationMode registrationMode => RegistrationMode.None;
+        Quaternion _twist = Quaternion.identity;
+        IXRSelectInteractor _holder;
+
+        public override void OnGrab(XRGrabInteractable grab)
+        {
+            base.OnGrab(grab);
+            _twist = Quaternion.identity;
+            _holder = null;
+        }
+
+        public override void Process(XRGrabInteractable grab, XRInteractionUpdateOrder.UpdatePhase phase,
+            ref Pose pose, ref Vector3 scale)
+        {
+            if (grab.interactorsSelecting.Count != 1) return;
+            var holder = grab.interactorsSelecting[0];
+            if (holder != _holder) { _holder = holder; _twist = Quaternion.identity; }
+            if (phase == XRInteractionUpdateOrder.UpdatePhase.Dynamic)
+            {
+                var stick = Stick(holder);
+                var cam = Camera.main;
+                var right = cam != null ? cam.transform.right : Vector3.right;
+                _twist = Step(_twist, stick, Vector3.up, right, Time.deltaTime);
+            }
+            var pivot = holder.GetAttachTransform(grab).position;
+            pose = Apply(pose, pivot, _twist);
+        }
+
+        // Accumulates stick input (dead zone applied) into a world-space rotation.
+        public static Quaternion Step(Quaternion twist, Vector2 stick, Vector3 up, Vector3 right, float dt)
+        {
+            float x = Mathf.Abs(stick.x) > DeadZone ? stick.x : 0f;
+            float y = Mathf.Abs(stick.y) > DeadZone ? stick.y : 0f;
+            if (x == 0f && y == 0f) return twist;
+            var delta = Quaternion.AngleAxis(-x * DegreesPerSecond * dt, up) * Quaternion.AngleAxis(y * DegreesPerSecond * dt, right);
+            return delta * twist;
+        }
+
+        public static Pose Apply(Pose pose, Vector3 pivot, Quaternion twist) =>
+            new Pose(pivot + twist * (pose.position - pivot), twist * pose.rotation);
+
+        static Vector2 Stick(IXRSelectInteractor holder)
+        {
+            if (StickOverride != null) return StickOverride(holder);
+            var component = holder as Component;
+            if (component == null || component.GetComponentInParent<UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics.HapticImpulsePlayer>() == null)
+                return Vector2.zero;
+            var side = holder.handedness == InteractorHandedness.Left ? UnityEngine.XR.InputDeviceCharacteristics.Left
+                : holder.handedness == InteractorHandedness.Right ? UnityEngine.XR.InputDeviceCharacteristics.Right
+                : UnityEngine.XR.InputDeviceCharacteristics.None;
+            if (side == UnityEngine.XR.InputDeviceCharacteristics.None) return Vector2.zero;
+            Devices.Clear();
+            UnityEngine.XR.InputDevices.GetDevicesWithCharacteristics(UnityEngine.XR.InputDeviceCharacteristics.Controller | side, Devices);
+            foreach (var device in Devices)
+                if (device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis, out var axis)) return axis;
+            return Vector2.zero;
+        }
+
+        static readonly List<UnityEngine.XR.InputDevice> Devices = new List<UnityEngine.XR.InputDevice>();
+    }
+
     // One connected component; grabbed and moved as a unit. Movement never edits topology.
     public sealed class ModelView : MonoBehaviour
     {
@@ -170,6 +242,9 @@ namespace DrMole.Presentation
             grab.useDynamicAttach = true;
             grab.selectMode = InteractableSelectMode.Multiple;
             grab.AddMultipleGrabTransformer(go.AddComponent<MoleculeAnchorTransformer>());
+            // Single grabs keep XRI's general follow, then the controller twist on top of it.
+            grab.AddSingleGrabTransformer(go.AddComponent<XRGeneralGrabTransformer>());
+            grab.AddSingleGrabTransformer(go.AddComponent<ControllerTwistTransformer>());
             foreach (var atom in atoms) grab.colliders.Add(atom.Collider);
             grab.enabled = !docked;
             view.Grab = grab;

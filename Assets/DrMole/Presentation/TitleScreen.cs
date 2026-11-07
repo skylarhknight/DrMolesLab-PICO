@@ -50,6 +50,7 @@ namespace DrMole.Presentation
         PokeButton _posture;
         PokeButton _reach;
         PokeButton _hints;
+        PokeButton _surroundings;
         GameObject _confirm;
         PokeButton _load;
         TextMeshPro _savedLabel;
@@ -186,7 +187,9 @@ namespace DrMole.Presentation
             _reach.Pressed += () => _settings.ShortReach = !_settings.ShortReach;
             _hints = Row(page, "Hints", "Dr. Mole's tips for taking, joining and moving", -0.077f);
             _hints.Pressed += () => _settings.Hints = !_settings.Hints;
-            var back = PokeButton.Create("Access Back", page, new Vector3(0, -0.135f, -0.01f), MainButton, "Back", _ctx.Theme);
+            _surroundings = Row(page, "Surroundings", "Your room (passthrough) or Dr. Mole's virtual lab", -0.12f);
+            _surroundings.Pressed += () => _settings.VirtualLab = !_settings.VirtualLab;
+            var back = PokeButton.Create("Access Back", page, new Vector3(0, -0.165f, -0.01f), MainButton, "Back", _ctx.Theme);
             back.Pressed += () => Show(_settingsPage);
         }
 
@@ -450,6 +453,7 @@ namespace DrMole.Presentation
             _posture.Text = _settings.Seated ? "Seated" : "Standing";
             _reach.Text = _settings.ShortReach ? "Short" : "Normal";
             _hints.Text = _settings.Hints ? "On" : "Off";
+            _surroundings.Text = _settings.VirtualLab ? "Virtual lab" : "My room";
         }
     }
 }

@@ -23,7 +23,7 @@ namespace DrMole.Tests
         const string ScenePath = "Assets/Scenes/LabMain.unity";
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey,
             LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.ReducedMotionKey,
-            LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey, LabSettings.CelebrationsKey };
+            LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey, LabSettings.CelebrationsKey, LabSettings.VirtualLabKey };
         static readonly string[] Levels = { LabSettings.EffectsVolumeKey, LabSettings.AmbienceVolumeKey };
         float[] _savedLevels;
 
@@ -47,6 +47,7 @@ namespace DrMole.Tests
             PlayerPrefs.DeleteKey(LabSettings.MutedKey);
             PlayerPrefs.DeleteKey(LabSettings.HapticsKey);
             PlayerPrefs.DeleteKey(LabSettings.CelebrationsKey);
+            PlayerPrefs.DeleteKey(LabSettings.VirtualLabKey);
             SimulatedSurfaceSource.EditorMode = surface;
             PlayerPrefs.SetInt(LabSettings.WorkbenchKey, 0);
             PlayerPrefs.SetInt(LabSettings.LeftHandedKey, 0);
@@ -1185,6 +1186,39 @@ namespace DrMole.Tests
             yield return null;
             Assert.IsFalse(gauge.gameObject.activeSelf, "Fixed pressure for methanol");
             StringAssert.Contains("Pressure fixed", chamber.ReadoutText);
+        }
+
+        // F01 (Settings > Access > Surroundings): the virtual lab swaps the surroundings and makes the bench digital; the workspace and tools stay; back
+        // in my room the table search resumes. Remembered as a setting.
+        [UnityTest]
+        public IEnumerator VirtualLab_SwitchKeepsTheWorkspace()
+        {
+            yield return Boot(SimulatedSurface.Table);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            Assert.IsFalse(_lab.VirtualLab);
+            Assert.IsFalse(_lab.Environment.gameObject.activeSelf, "Passthrough room by default");
+            _lab.SetWorkbench(true);
+            yield return Frames(2);
+            Assert.AreEqual(BenchMode.Scanning, _kit.Bench.Mode, "Looking for a real table");
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("water").Graph), ctx.Editor.Current.Revision).Ok);
+            var tablePosition = _kit.Get(ToolId.PeriodicTable).transform.position;
+
+            _lab.Settings.VirtualLab = true;
+            yield return Frames(2);
+            Assert.IsTrue(_lab.VirtualLab);
+            Assert.AreEqual(1, PlayerPrefs.GetInt(LabSettings.VirtualLabKey));
+            Assert.IsTrue(_lab.Environment.gameObject.activeSelf, "Virtual room shown");
+            Assert.AreEqual(BenchMode.Digital, _kit.Bench.Mode, "Digital bench in VR");
+            Assert.AreEqual(1, ctx.Editor.Current.Components().Count, "Workspace kept");
+            Assert.AreEqual(tablePosition, _kit.Get(ToolId.PeriodicTable).transform.position, "Tools stay put");
+
+            _lab.Settings.VirtualLab = false;
+            yield return Frames(2);
+            Assert.IsFalse(_lab.VirtualLab);
+            Assert.IsFalse(_lab.Environment.gameObject.activeSelf);
+            Assert.AreEqual(BenchMode.Scanning, _kit.Bench.Mode, "Table search resumes");
+            Assert.AreEqual(1, ctx.Editor.Current.Components().Count);
         }
 
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and

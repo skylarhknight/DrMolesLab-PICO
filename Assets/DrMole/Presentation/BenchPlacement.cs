@@ -95,9 +95,26 @@ namespace DrMole.Presentation
         }
 
         // Starts (or restarts) the table search with the bench previewed in front of the user.
+        // F01 virtual lab: real tables cannot be seen, so the bench is always the digital one there.
+        public bool Virtual { get; private set; }
+
+        public void SetVirtual(bool on)
+        {
+            if (on == Virtual) return;
+            Virtual = on;
+            if (!_bench.IsOn) return;
+            if (on) Fallback("In the virtual lab the bench is digital.");
+            else Begin();
+        }
+
         public void Begin()
         {
             if (!_bench.IsOn) return;
+            if (Virtual)
+            {
+                Fallback("In the virtual lab the bench is digital.");
+                return;
+            }
             if (_paused)
             {
                 _resumeScan = true;
@@ -286,7 +303,7 @@ namespace DrMole.Presentation
         }
 
         // A denied or unsupported source is never retried, so the user is not prompted again.
-        bool CanScan() => _source != null && _source.State.Availability != Availability.Denied
+        bool CanScan() => !Virtual && _source != null && _source.State.Availability != Availability.Denied
                                           && _source.State.Availability != Availability.Unavailable;
 
         void StopScan()

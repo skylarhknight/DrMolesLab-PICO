@@ -26,6 +26,7 @@ namespace DrMole.Presentation
         public const string MutedKey = "drmole.muted";
         public const string HapticsKey = "drmole.haptics";
         public const string CelebrationsKey = "drmole.celebrations";
+        public const string VirtualLabKey = "drmole.virtuallab";
         public const float VolumeStep = 0.1f;
         // F15 large text multiplies every lab label's size.
         public const float LargeTextScale = 1.3f;
@@ -144,6 +145,13 @@ namespace DrMole.Presentation
         {
             get => GetInt(HapticsKey, 1) == 1;
             set => SetInt(HapticsKey, value ? 1 : 0);
+        }
+
+        // F01: the immersive virtual laboratory instead of passthrough (mixed reality is the default).
+        public bool VirtualLab
+        {
+            get => GetInt(VirtualLabKey, 0) == 1;
+            set => SetInt(VirtualLabKey, value ? 1 : 0);
         }
 
         // F12: a short chime and note the first time each catalog compound is built.

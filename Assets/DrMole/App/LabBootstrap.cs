@@ -52,6 +52,11 @@ namespace DrMole.App
         DiscoveryCabinet _cabinet;
         TitleScreen _title;
         LabAmbience _ambience;
+        LabEnvironment _environment;
+        // F01: the mode currently shown (null until first applied).
+        bool? _virtual;
+        public bool VirtualLab => _virtual == true;
+        public LabEnvironment Environment => _environment;
         readonly LabSettings _settings = new LabSettings();
         ILabSessionStore _session;
         string _savedLab;
@@ -170,8 +175,8 @@ namespace DrMole.App
 
             ConfigureCamera();
             Tooltip.Init(theme);
-            BuildLab(content);
             _passthrough = CreatePassthrough();
+            BuildLab(content);
             StartCoroutine(StartWhenTracked());
             StartCoroutine(MonitorCapabilities());
             StartCoroutine(Autosave());
@@ -320,6 +325,8 @@ namespace DrMole.App
             _menu.AddToggle(_guide.transform, new Vector3(0.19f, -0.105f, -0.005f));
             _menu.gameObject.SetActive(false);
             _ambience = LabAmbience.Create(root);
+            var trackingSpace = Camera.main != null ? Camera.main.transform.parent : null;
+            _environment = LabEnvironment.Create(theme, trackingSpace);
             _ctx.Trash = BubbleTrash.Create(_ctx);
             _ctx.Trash.gameObject.SetActive(false);
             _pausable.Add(_ctx.Workspace.gameObject);
@@ -344,8 +351,31 @@ namespace DrMole.App
             _kit.ShortReach = _settings.ShortReach;
             _ctx.Workspace.ShowNames = _settings.NameLabels;
             _ctx.Workspace.ShowElectrons = _settings.ElectronView;
+            ApplyMode(_settings.VirtualLab);
             _settings.Apply();
             if (_hints != null) _hints.Enabled = _settings.Hints;
+        }
+
+        // F01 MR/VR switch: the same lab, tools, models and samples in both; only the surroundings, passthrough and the
+        // bench's table option change. Transient previews are canceled so nothing commits across the switch.
+        void ApplyMode(bool vr)
+        {
+            if (_virtual == vr) return;
+            bool first = _virtual == null;
+            _virtual = vr;
+            if (!first) CancelInteractions();
+            _environment.gameObject.SetActive(vr);
+            _placement.SetVirtual(vr);
+            var cam = Camera.main;
+            if (cam != null && Runtime != TargetRuntime.None)
+            {
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = vr ? LabEnvironment.Background : new Color(0, 0, 0, 0);
+            }
+            _passthrough?.Request(!vr);
+            // Leaving MR for VR clears any passthrough pause: the virtual lab needs no camera view.
+            if (vr) SetPaused(false);
+            Debug.Log($"[DrMole] Mode: {(vr ? "virtual lab" : "mixed reality")}");
         }
 
         ToolBody Tool(GameObject root, ToolId id, string title, string blurb, Vector3 slot, Vector3 grip, float gripWidth,
@@ -424,7 +454,7 @@ namespace DrMole.App
             var menu = HandMenu.Create(_ctx);
             bool Ready() => guide.Step != GuideStep.PlaceBench;
             menu.Add("Confirm bench", _bench.ConfirmPlacement, () => _bench.IsOn && _bench.CanConfirm);
-            menu.Add("Toolkit", _toolkitPanel.Open, () => Ready() && !_toolkitPanel.IsOpen);
+            menu.Add("Toolkit", _toolkitPanel.Open, () => Ready() && !_paused && !_toolkitPanel.IsOpen);
             var experiments = _ctx.Experiments;
             menu.Add("Experiments", _library.Open, () => Ready() && !_library.IsOpen);
             menu.Add("Hint", experiments.RequestHint,
@@ -611,7 +641,8 @@ namespace DrMole.App
             _frame.SetPositionAndRotation(position, rotation);
             _inLab = true;
             _ambience.SetPlaying(true);
-            _menu.gameObject.SetActive(!_paused);
+            // The palm menu stays usable while passthrough is missing, so the virtual lab is one choice away.
+            _menu.gameObject.SetActive(true);
             _ctx.Trash.gameObject.SetActive(!_paused);
             if (_settings.Workbench) _placement.SetEnabled(true);
         }
@@ -748,10 +779,14 @@ namespace DrMole.App
                     if (hands.Availability == Availability.Unavailable)
                         messages.Add("Hand tracking is off or unsupported. Turn it on in system settings; this lab is built for hands.");
 
-                    var passthrough = _passthrough != null ? _passthrough.Request(true) : new CapabilityState(Availability.Unknown);
-                    bool missing = passthrough.Availability == Availability.Unavailable || passthrough.Availability == Availability.Denied;
-                    SetPaused(missing);
-                    if (missing) messages.Add("Passthrough is unavailable, so the tabletop lab is paused. " + passthrough.Reason);
+                    if (!VirtualLab)
+                    {
+                        var passthrough = _passthrough != null ? _passthrough.Request(true) : new CapabilityState(Availability.Unknown);
+                        bool missing = passthrough.Availability == Availability.Unavailable || passthrough.Availability == Availability.Denied;
+                        SetPaused(missing);
+                        if (missing) messages.Add("Passthrough is unavailable, so the tabletop lab is paused. " + passthrough.Reason +
+                                                  " To use Dr. Mole's virtual lab instead: palm menu Main menu, Settings, Access, Surroundings.");
+                    }
                 }
                 _guide.SetStatus(string.Join("\n", messages));
                 yield return wait;
@@ -768,7 +803,7 @@ namespace DrMole.App
             _kit.SetPaused(paused);
             if (paused) _toolkitPanel.Close();
             foreach (var go in _pausable) go.SetActive(!paused);
-            _menu.gameObject.SetActive(!paused && _inLab);
+            _menu.gameObject.SetActive(_inLab);
             _ctx.Trash.gameObject.SetActive(!paused && _inLab);
         }
     }

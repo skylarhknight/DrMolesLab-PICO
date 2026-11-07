@@ -1127,6 +1127,32 @@ namespace DrMole.Tests
             }
         }
 
+        // F18: Help and about on the start screen: help, privacy, software credits and paged chemistry sources.
+        [UnityTest]
+        public IEnumerator StartScreen_HelpPrivacyCreditsAndSources()
+        {
+            yield return BootToTitle(SimulatedSurface.Denied);
+            Button("Title About").Press();
+            yield return null;
+            StringAssert.Contains("Take an atom", _lab.Title.AboutText);
+            Button("About Privacy").Press();
+            yield return null;
+            StringAssert.Contains("sends nothing over the internet", _lab.Title.AboutText);
+            Button("About Credits").Press();
+            yield return null;
+            StringAssert.Contains("Liberation Sans", _lab.Title.AboutText);
+            Button("About Sources").Press();
+            yield return null;
+            var first = _lab.Title.AboutText;
+            StringAssert.Contains("C01", first);
+            Button("About Next").Press();
+            yield return null;
+            Assert.AreNotEqual(first, _lab.Title.AboutText, "Sources page");
+            Button("About Back").Press();
+            yield return null;
+            Assert.IsNotNull(Button("Title New Lab"), "Back on the main page");
+        }
+
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and
         // only while Vibration is on.
         [Test]

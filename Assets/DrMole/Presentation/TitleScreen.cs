@@ -31,6 +31,15 @@ namespace DrMole.Presentation
         TextMeshPro _logPageLabel;
         int _logPageIndex;
         const int LogPerPage = 12;
+        GameObject _aboutPage;
+        TextMeshPro _aboutBody;
+        TextMeshPro _aboutPageLabel;
+        GameObject _aboutPaging;
+        string _aboutTab = "Help";
+        int _sourcePage;
+        const int SourcesPerPage = 7;
+        DrMole.Content.CreditsData _credits;
+        string _creditsProblem;
         TextMeshPro _effects;
         TextMeshPro _ambience;
         PokeButton _mute;
@@ -73,6 +82,7 @@ namespace DrMole.Presentation
             screen.BuildAccess();
             screen.BuildSound();
             screen.BuildLog();
+            screen.BuildAbout();
             screen.BuildConfirm();
             settings.Changed += screen.Refresh;
             return screen;
@@ -88,9 +98,11 @@ namespace DrMole.Presentation
             _load = PokeButton.Create("Title Load Lab", _main.transform, new Vector3(0, LoadY, -0.01f), MainButton, "Load Lab", _ctx.Theme);
             _load.Pressed += () => LoadLabChosen?.Invoke();
             _savedLabel = Shapes.Label("Saved Lab", _main.transform, new Vector3(0, SavedLabelY, 0), "", 0.085f, Width - 0.06f);
-            var settings = PokeButton.Create("Title Settings", _main.transform, new Vector3(-0.105f, -0.115f, -0.01f), SideButton, "Settings", _ctx.Theme);
+            var settings = PokeButton.Create("Title Settings", _main.transform, new Vector3(-0.16f, -0.115f, -0.01f), ThirdButton, "Settings", _ctx.Theme);
             settings.Pressed += () => Show(_settingsPage);
-            _logButton = PokeButton.Create("Title Compound Log", _main.transform, new Vector3(0.105f, -0.115f, -0.01f), SideButton, "Compound log", _ctx.Theme);
+            var about = PokeButton.Create("Title About", _main.transform, new Vector3(0.16f, -0.115f, -0.01f), ThirdButton, "Help and about", _ctx.Theme);
+            about.Pressed += () => OpenAbout("Help");
+            _logButton = PokeButton.Create("Title Compound Log", _main.transform, new Vector3(0f, -0.115f, -0.01f), ThirdButton, "Compound log", _ctx.Theme);
             _logButton.Pressed += () =>
             {
                 _logPageIndex = 0;
@@ -179,7 +191,112 @@ namespace DrMole.Presentation
         }
 
         static readonly Vector2 ThirdButton = new Vector2(0.145f, 0.045f);
-        static readonly Vector2 SideButton = new Vector2(0.19f, 0.045f);
+
+        // F18 help, privacy, software credits and chemistry sources, all readable without a network.
+        const string HelpText =
+            "<b>Take an atom:</b> pinch a bright tile on the periodic table and pull. With a controller, point and hold grip.\n" +
+            "<b>Join:</b> hold one model and bring an atom near another; dashed lines show a fit. Let go to bond.\n" +
+            "<b>Take apart:</b> rest a model on the cradle, then pull one atom away until its bond turns red, and let go.\n" +
+            "<b>Lab menu:</b> turn your palm up (or poke Menu on the guide panel) for Toolkit, Undo, Redo and more.\n" +
+            "<b>Tools:</b> Matter Maker makes samples, the chamber changes temperature, the Why Lens explains shape and polarity, " +
+            "the stand compares structures, the cabinet keeps discoveries.\n" +
+            "<b>Controllers:</b> point at a button and pull the trigger to press it; grip grabs.";
+
+        const string PrivacyText =
+            "Dr. Mole's Lab has no account and sends nothing over the internet; release builds do not ask for network access.\n" +
+            "Your discoveries, compound log, saved lab and settings stay in the app's private storage on this headset. " +
+            "Uninstalling the app deletes them.\n" +
+            "Hand tracking, passthrough and (on PICO) table detection come from the headset for live interaction only. " +
+            "The lab does not record or keep camera images, hand data or room data.";
+
+        void BuildAbout()
+        {
+            _aboutPage = Shapes.Empty("About", transform);
+            var page = _aboutPage.transform;
+            string[] tabs = { "Help", "Privacy", "Credits", "Sources" };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                var tab = tabs[i];
+                var button = PokeButton.Create("About " + tab, page, new Vector3(-0.165f + i * 0.11f, 0.15f, -0.01f), new Vector2(0.1f, 0.036f), tab, _ctx.Theme);
+                button.Pressed += () => OpenAbout(tab);
+            }
+            _aboutBody = Shapes.Label("Body", page, new Vector3(0, 0.0f, 0), "", 0.075f, Width - 0.05f, TextAlignmentOptions.TopLeft);
+            _aboutBody.rectTransform.sizeDelta = new Vector2(Width - 0.05f, 0.24f);
+            _aboutBody.transform.localPosition = new Vector3(0, 0.005f, 0);
+            // Long pages shrink to fit the board rather than run off it.
+            _aboutBody.enableAutoSizing = true;
+            _aboutBody.fontSizeMin = 0.04f;
+            _aboutBody.fontSizeMax = 0.08f;
+            _aboutPaging = Shapes.Empty("Paging", page);
+            var previous = PokeButton.Create("About Previous", _aboutPaging.transform, new Vector3(-0.17f, -0.155f, -0.01f), StepButton, "<", _ctx.Theme);
+            previous.Pressed += () => TurnSourcePage(-1);
+            _aboutPageLabel = Shapes.Label("Page", _aboutPaging.transform, new Vector3(-0.1f, -0.155f, 0), "", 0.08f, 0.08f);
+            var next = PokeButton.Create("About Next", _aboutPaging.transform, new Vector3(-0.03f, -0.155f, -0.01f), StepButton, ">", _ctx.Theme);
+            next.Pressed += () => TurnSourcePage(1);
+            var back = PokeButton.Create("About Back", page, new Vector3(0.12f, -0.155f, -0.01f), new Vector2(0.15f, 0.04f), "Back", _ctx.Theme);
+            back.Pressed += () => Show(_main);
+            try { _credits = DrMole.Content.CreditsData.LoadBundled(); }
+            catch (DrMole.Content.ContentException e) { _creditsProblem = e.Message; }
+        }
+
+        public string AboutText => _aboutBody.text;
+
+        public void OpenAbout(string tab)
+        {
+            _aboutTab = tab;
+            _sourcePage = 0;
+            Show(_aboutPage);
+        }
+
+        int SourcePages => _credits == null ? 1 : Mathf.Max(1, (_credits.sources.Length + SourcesPerPage - 1) / SourcesPerPage);
+
+        public void TurnSourcePage(int delta)
+        {
+            _sourcePage = Mathf.Clamp(_sourcePage + delta, 0, SourcePages - 1);
+            Refresh();
+        }
+
+        void RefreshAbout()
+        {
+            _aboutPaging.SetActive(_aboutTab == "Sources");
+            switch (_aboutTab)
+            {
+                case "Privacy": _aboutBody.text = PrivacyText; return;
+                case "Credits": _aboutBody.text = CreditsText(); return;
+                case "Sources": _aboutBody.text = SourcesText(); return;
+                default: _aboutBody.text = HelpText; return;
+            }
+        }
+
+        string CreditsText()
+        {
+            if (_credits == null) return "Credits could not be loaded. " + _creditsProblem;
+            var text = new System.Text.StringBuilder("<b>" + GameTitle + "</b>\n" + _credits.art + "\n\n<b>Software</b>\n");
+            foreach (var s in _credits.software)
+                text.Append($"{s.name}. {s.by}. <size=80%>{s.license}{(string.IsNullOrEmpty(s.target) ? "" : " (" + s.target + " build only)")}</size>\n");
+            text.Append("\n<size=85%>Chemistry facts and parameters were checked against the public references under Sources.</size>");
+            return text.ToString();
+        }
+
+        string SourcesText()
+        {
+            if (_credits == null) return "Sources could not be loaded. " + _creditsProblem;
+            _aboutPageLabel.text = $"{_sourcePage + 1}/{SourcePages}";
+            var text = new System.Text.StringBuilder($"<b>Sources</b> <size=80%>({_credits.sources.Length})</size>\n");
+            for (int i = _sourcePage * SourcesPerPage; i < Mathf.Min(_credits.sources.Length, (_sourcePage + 1) * SourcesPerPage); i++)
+            {
+                var s = _credits.sources[i];
+                var title = s.title.Length > 110 ? s.title.Substring(0, 107) + "..." : s.title;
+                text.Append($"<size=85%><b>{s.id}</b> {title} <color=#9AA3AD>{Host(s.url)}</color></size>\n");
+            }
+            return text.ToString();
+        }
+
+        static string Host(string url)
+        {
+            if (!System.Uri.TryCreate(url ?? "", System.UriKind.Absolute, out var uri)) return "";
+            return uri.Host.StartsWith("www.") ? uri.Host.Substring(4) : uri.Host;
+        }
 
         // F12: what the user has built so far, without blocking anything. Found compounds show their names; the rest
         // show only a formula to aim for. Twelve per page, in catalog order.
@@ -302,6 +419,7 @@ namespace DrMole.Presentation
             _accessPage.SetActive(page == _accessPage);
             _soundPage.SetActive(page == _soundPage);
             _logPage.SetActive(page == _logPage);
+            _aboutPage.SetActive(page == _aboutPage);
             _confirm.SetActive(page == _confirm);
             if (page != _main) SetMessage(null);
             Refresh();
@@ -326,6 +444,7 @@ namespace DrMole.Presentation
             _haptics.Text = _settings.Haptics ? "On" : "Off";
             _celebrations.Text = _settings.Celebrations ? "On" : "Off";
             RefreshLog();
+            RefreshAbout();
             _textSize.Text = _settings.LargeText ? "Large" : "Normal";
             _motion.Text = _settings.ReducedMotion ? "On" : "Off";
             _posture.Text = _settings.Seated ? "Seated" : "Standing";

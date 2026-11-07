@@ -1,0 +1,545 @@
+{
+  "schemaVersion": 1,
+  "art": "Original models, sounds and icons made for Dr. Mole's Lab (sources in ArtSource/).",
+  "software": [
+    {
+      "name": "Unity engine and Unity packages (Universal Render Pipeline, XR Interaction Toolkit, XR Hands, OpenXR Plugin, XR Plug-in Management, Input System, TextMeshPro)",
+      "by": "Unity Technologies",
+      "license": "Unity Terms of Service and Unity Companion License"
+    },
+    {
+      "name": "PICO Unity Integration SDK",
+      "by": "PICO Technology Co., Ltd.",
+      "license": "Proprietary; used under PICO's developer terms",
+      "target": "pico"
+    },
+    {
+      "name": "Meta XR Core SDK",
+      "by": "Meta Platforms, Inc.",
+      "license": "Oculus SDK License Agreement",
+      "target": "quest"
+    },
+    {
+      "name": "Liberation Sans font",
+      "by": "Red Hat, Inc.",
+      "license": "SIL Open Font License 1.1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "C01",
+      "title": "OpenStax Chemistry 2e: Molecular Structure and Polarity",
+      "url": "https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity"
+    },
+    {
+      "id": "C02",
+      "title": "OpenStax Chemistry 2e: Formal Charges and Resonance",
+      "url": "https://openstax.org/books/chemistry-2e/pages/7-4-formal-charges-and-resonance"
+    },
+    {
+      "id": "C06",
+      "title": "OpenStax Chemistry 2e: Lewis Symbols and Structures",
+      "url": "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures"
+    },
+    {
+      "id": "C07",
+      "title": "OpenStax Chemistry 2e: Hybrid Atomic Orbitals",
+      "url": "https://openstax.org/books/chemistry-2e/pages/8-2-hybrid-atomic-orbitals"
+    },
+    {
+      "id": "C08",
+      "title": "OpenStax Chemistry 2e: Intermolecular Forces",
+      "url": "https://openstax.org/books/chemistry-2e/pages/10-1-intermolecular-forces"
+    },
+    {
+      "id": "C09",
+      "title": "Pyykko and Atsumi, Molecular Single-Bond Covalent Radii for Elements 1-118 (Chem. Eur. J. 2009, 15, 186-197); companion double-bond (doi:10.1002/chem.200901472) and triple-bond (Pyykko, Riedel, Patzschke, doi:10.1002/chem.200401299) radii",
+      "url": "https://doi.org/10.1002/chem.200800987"
+    },
+    {
+      "id": "C10",
+      "title": "OpenStax Chemistry 2e, 7.2 Covalent Bonding (Figure 7.8, Table 7.1)",
+      "url": "https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding"
+    },
+    {
+      "id": "C12",
+      "title": "Bondi, van der Waals Volumes and Radii (J. Phys. Chem. 1964, 68, 441-451; doi:10.1021/j100785a001), as reproduced in Mantina, Chamberlin, Valero, Cramer, Truhlar, Consistent van der Waals Radii for the Whole Main Group (J. Phys. Chem. A 2009, 113, 5806-5812; doi:10.1021/jp8111556, open access)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3658832/"
+    },
+    {
+      "id": "C13",
+      "title": "Szczygiel, Derewenda, Scheiner, Minor, Derewenda, A structural role for tryptophan in proteins (Acta Cryst. D 2024, 80, 551-562; open access PMC11220837), applying Arunan et al., Definition of the hydrogen bond (IUPAC Recommendations 2011, Pure Appl. Chem. 83, 1637-1641, doi:10.1351/PAC-REC-10-01-02)",
+      "url": "https://doi.org/10.1107/S2059798324005515"
+    },
+    {
+      "id": "C14",
+      "title": "OpenStax Chemistry 2e, 19.2 Coordination Chemistry of Transition Metals",
+      "url": "https://openstax.org/books/chemistry-2e/pages/19-2-coordination-chemistry-of-transition-metals"
+    },
+    {
+      "id": "C15",
+      "title": "OpenStax Chemistry 2e, 2.7 Chemical Nomenclature",
+      "url": "https://openstax.org/books/chemistry-2e/pages/2-7-chemical-nomenclature"
+    },
+    {
+      "id": "C16",
+      "title": "OpenStax Chemistry 2e, 18.12 Occurrence, Preparation, and Properties of the Noble Gases",
+      "url": "https://openstax.org/books/chemistry-2e/pages/18-12-occurrence-preparation-and-properties-of-the-noble-gases"
+    },
+    {
+      "id": "C17",
+      "title": "Dunning, Woon, Leiding, Chen, The First Row Anomaly and Recoupled Pair Bonding in the Halides of the Late p-Block Elements (Acc. Chem. Res. 2013, 46, 359-368; doi:10.1021/ar300154a; open access, PMC3589100)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3589100/"
+    },
+    {
+      "id": "C18",
+      "title": "OpenStax Chemistry 2e: Valence bond theory",
+      "url": "https://openstax.org/books/chemistry-2e/pages/8-1-valence-bond-theory"
+    },
+    {
+      "id": "S11",
+      "title": "NIST WebBook: ethanol phase change data",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&Mask=4"
+    },
+    {
+      "id": "S12",
+      "title": "NIST WebBook: dimethyl ether phase change data",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C115106&Mask=4"
+    },
+    {
+      "id": "S14",
+      "title": "NIST WebBook: water phase change data",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=4"
+    },
+    {
+      "id": "S15",
+      "title": "NIST CCCBDB: water experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7732185"
+    },
+    {
+      "id": "S16",
+      "title": "OpenStax Chemistry 2e: phase transitions",
+      "url": "https://openstax.org/books/chemistry-2e/pages/10-3-phase-transitions"
+    },
+    {
+      "id": "S17",
+      "title": "OpenStax Chemistry 2e: intermolecular forces",
+      "url": "https://openstax.org/books/chemistry-2e/pages/10-1-intermolecular-forces"
+    },
+    {
+      "id": "S18",
+      "title": "PubChem periodic table",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV"
+    },
+    {
+      "id": "S19",
+      "title": "NIST CCCBDB: ethanol experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=64175"
+    },
+    {
+      "id": "S20",
+      "title": "NIST CCCBDB: dimethyl ether experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=115106"
+    },
+    {
+      "id": "S21",
+      "title": "OpenStax Chemistry 2e: Lewis symbols and structures",
+      "url": "https://openstax.org/books/chemistry-2e/pages/7-3-lewis-symbols-and-structures"
+    },
+    {
+      "id": "S22",
+      "title": "PubChem (HSDB): ammonia phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/222#section=Boiling-Point"
+    },
+    {
+      "id": "S23",
+      "title": "PubChem (HSDB): phosphine phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/24404#section=Boiling-Point"
+    },
+    {
+      "id": "S24",
+      "title": "NIST WebBook: hydrogen sulfide phase change data",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7783064&Mask=4"
+    },
+    {
+      "id": "S25",
+      "title": "PubChem (HSDB): hydrogen selenide phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/533#section=Boiling-Point"
+    },
+    {
+      "id": "S26",
+      "title": "NIST WebBook: hydrogen fluoride phase change data",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664393&Mask=4"
+    },
+    {
+      "id": "S27",
+      "title": "PubChem (HSDB): hydrogen chloride phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/313#section=Boiling-Point"
+    },
+    {
+      "id": "S28",
+      "title": "PubChem (HSDB): hydrogen bromide phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/260#section=Boiling-Point"
+    },
+    {
+      "id": "S29",
+      "title": "PubChem (HSDB): hydrogen iodide phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/24841#section=Boiling-Point"
+    },
+    {
+      "id": "S30",
+      "title": "PubChem (HSDB): silane phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/23953#section=Boiling-Point"
+    },
+    {
+      "id": "S31",
+      "title": "PubChem (HSDB): boron trifluoride phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6356#section=Boiling-Point"
+    },
+    {
+      "id": "S32",
+      "title": "PubChem (HSDB): bromine phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/24408#section=Boiling-Point"
+    },
+    {
+      "id": "S33",
+      "title": "NIST WebBook: carbon tetrachloride phase change data",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C56235&Mask=4"
+    },
+    {
+      "id": "S34",
+      "title": "NIST CCCBDB: ammonia experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7664417"
+    },
+    {
+      "id": "S35",
+      "title": "NIST CCCBDB: phosphine experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7803512"
+    },
+    {
+      "id": "S36",
+      "title": "NIST CCCBDB: hydrogen sulfide experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7783064"
+    },
+    {
+      "id": "S37",
+      "title": "NIST CCCBDB: hydrogen selenide experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7783075"
+    },
+    {
+      "id": "S38",
+      "title": "NIST CCCBDB: hydrogen fluoride experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7664393"
+    },
+    {
+      "id": "S39",
+      "title": "NIST CCCBDB: hydrogen chloride experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7647010"
+    },
+    {
+      "id": "S40",
+      "title": "NIST CCCBDB: hydrogen bromide experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=10035106"
+    },
+    {
+      "id": "S41",
+      "title": "NIST CCCBDB: hydrogen iodide experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=10034852"
+    },
+    {
+      "id": "S42",
+      "title": "NIST CCCBDB: silane experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7803625"
+    },
+    {
+      "id": "S43",
+      "title": "NIST CCCBDB: boron trifluoride experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7637072"
+    },
+    {
+      "id": "S44",
+      "title": "NIST CCCBDB: bromine experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7726956"
+    },
+    {
+      "id": "S45",
+      "title": "NIST CCCBDB: carbon tetrachloride experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=56235"
+    },
+    {
+      "id": "S46",
+      "title": "PubChem (HSDB): arsine phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/23969#section=Boiling-Point"
+    },
+    {
+      "id": "S47",
+      "title": "NIST CCCBDB: arsine experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7784421"
+    },
+    {
+      "id": "S48",
+      "title": "PubChem (HSDB): methane phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/297#section=Boiling-Point"
+    },
+    {
+      "id": "S49",
+      "title": "NIST CCCBDB: methane experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=74828"
+    },
+    {
+      "id": "S50",
+      "title": "PubChem (HSDB): methanol phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/887#section=Boiling-Point"
+    },
+    {
+      "id": "S51",
+      "title": "NIST CCCBDB: methanol experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=67561"
+    },
+    {
+      "id": "S52",
+      "title": "PubChem (HSDB): hydrogen peroxide phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/784#section=Boiling-Point"
+    },
+    {
+      "id": "S53",
+      "title": "NIST CCCBDB: hydrogen peroxide experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7722841"
+    },
+    {
+      "id": "S54",
+      "title": "PubChem (HSDB): hydrazine phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/9321#section=Boiling-Point"
+    },
+    {
+      "id": "S55",
+      "title": "NIST CCCBDB: hydrazine experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=302012"
+    },
+    {
+      "id": "S56",
+      "title": "PubChem (HSDB): chloroform phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6212#section=Boiling-Point"
+    },
+    {
+      "id": "S57",
+      "title": "NIST CCCBDB: chloroform experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=67663"
+    },
+    {
+      "id": "S58",
+      "title": "PubChem (HSDB): methylamine phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6329#section=Boiling-Point"
+    },
+    {
+      "id": "S59",
+      "title": "NIST CCCBDB: methylamine experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=74895"
+    },
+    {
+      "id": "S60",
+      "title": "PubChem (HSDB): white phosphorus phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5462309#section=Boiling-Point"
+    },
+    {
+      "id": "S61",
+      "title": "NIST CCCBDB: white phosphorus experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=12185103"
+    },
+    {
+      "id": "S62",
+      "title": "PubChem (HSDB): sulfur (s8) phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5362487#section=Boiling-Point"
+    },
+    {
+      "id": "S63",
+      "title": "NIST CCCBDB: sulfur (s8) experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=10544500"
+    },
+    {
+      "id": "S64",
+      "title": "PubChem (HSDB): iodine phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/807#section=Boiling-Point"
+    },
+    {
+      "id": "S65",
+      "title": "NIST CCCBDB: iodine experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7553562"
+    },
+    {
+      "id": "S66",
+      "title": "PubChem (HSDB): oxygen phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/977#section=Boiling-Point"
+    },
+    {
+      "id": "S67",
+      "title": "NIST CCCBDB: oxygen experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7782447"
+    },
+    {
+      "id": "S68",
+      "title": "PubChem (HSDB): nitrogen phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/947#section=Boiling-Point"
+    },
+    {
+      "id": "S69",
+      "title": "NIST CCCBDB: nitrogen experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=7727379"
+    },
+    {
+      "id": "S70",
+      "title": "PubChem (HSDB): carbon dioxide phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/280#section=Boiling-Point"
+    },
+    {
+      "id": "S71",
+      "title": "NIST CCCBDB: carbon dioxide experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=124389"
+    },
+    {
+      "id": "S72",
+      "title": "PubChem (HSDB): ethene phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6325#section=Boiling-Point"
+    },
+    {
+      "id": "S73",
+      "title": "NIST CCCBDB: ethene experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=74851"
+    },
+    {
+      "id": "S74",
+      "title": "PubChem (HSDB): acetylene phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6326#section=Boiling-Point"
+    },
+    {
+      "id": "S75",
+      "title": "NIST CCCBDB: acetylene experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=74862"
+    },
+    {
+      "id": "S76",
+      "title": "PubChem (HSDB): formaldehyde phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/712#section=Boiling-Point"
+    },
+    {
+      "id": "S77",
+      "title": "NIST CCCBDB: formaldehyde experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=50000"
+    },
+    {
+      "id": "S78",
+      "title": "PubChem (HSDB): hydrogen cyanide phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/768#section=Boiling-Point"
+    },
+    {
+      "id": "S79",
+      "title": "NIST CCCBDB: hydrogen cyanide experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=74908"
+    },
+    {
+      "id": "S80",
+      "title": "PubChem (HSDB): formic acid phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/284#section=Boiling-Point"
+    },
+    {
+      "id": "S81",
+      "title": "NIST CCCBDB: formic acid experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=64186"
+    },
+    {
+      "id": "S82",
+      "title": "PubChem (HSDB): acetone phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/180#section=Boiling-Point"
+    },
+    {
+      "id": "S83",
+      "title": "NIST CCCBDB: acetone experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=67641"
+    },
+    {
+      "id": "S84",
+      "title": "PubChem (HSDB): sodium chloride phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234#section=Boiling-Point"
+    },
+    {
+      "id": "S85",
+      "title": "PubChem (HSDB): potassium chloride phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4873#section=Boiling-Point"
+    },
+    {
+      "id": "S86",
+      "title": "PubChem (HSDB): lithium fluoride phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/224478#section=Boiling-Point"
+    },
+    {
+      "id": "S87",
+      "title": "PubChem (HSDB): potassium bromide phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/253877#section=Boiling-Point"
+    },
+    {
+      "id": "S88",
+      "title": "PubChem (HSDB): magnesium oxide phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/14792#section=Boiling-Point"
+    },
+    {
+      "id": "S89",
+      "title": "PubChem (HSDB): magnesium chloride phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5360315#section=Boiling-Point"
+    },
+    {
+      "id": "S90",
+      "title": "PubChem (HSDB): sodium hydroxide phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/14798#section=Boiling-Point"
+    },
+    {
+      "id": "S91",
+      "title": "NIST CCCBDB: hydrogen experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=1333740"
+    },
+    {
+      "id": "S92",
+      "title": "PubChem: hydrogen phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/783#section=Boiling-Point"
+    },
+    {
+      "id": "S93",
+      "title": "OpenStax Chemistry 2e, 4.1 Writing and Balancing Chemical Equations",
+      "url": "https://openstax.org/books/chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations"
+    },
+    {
+      "id": "S94",
+      "title": "OpenStax Chemistry 2e, 18.5 Occurrence, Preparation, and Compounds of Hydrogen",
+      "url": "https://openstax.org/books/chemistry-2e/pages/18-5-occurrence-preparation-and-compounds-of-hydrogen"
+    },
+    {
+      "id": "S95",
+      "title": "OpenStax Chemistry 2e, 4.5 Quantitative Chemical Analysis",
+      "url": "https://openstax.org/books/chemistry-2e/pages/4-5-quantitative-chemical-analysis"
+    },
+    {
+      "id": "S96",
+      "title": "PubChem (HSDB): cis-2-butene phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5287573#section=Boiling-Point"
+    },
+    {
+      "id": "S97",
+      "title": "NIST CCCBDB: (Z)-but-2-ene experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=590181"
+    },
+    {
+      "id": "S98",
+      "title": "PubChem (HSDB): trans-2-butene phase change data",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/62695#section=Boiling-Point"
+    },
+    {
+      "id": "S99",
+      "title": "NIST CCCBDB: (E)-but-2-ene experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=624646"
+    },
+    {
+      "id": "S100",
+      "title": "NIST CCCBDB: ethane experimental geometry",
+      "url": "https://cccbdb.nist.gov/exp2x.asp?casno=74840"
+    }
+  ]
+}

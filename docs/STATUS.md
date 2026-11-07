@@ -581,7 +581,7 @@ only. Not run: device.
 Twenty original faceted Blender sources, FBX models and Unity prefabs cover the 22 existing conditional
 palm actions plus trash (toggle pairs share geometry); 63 imported clips, a stereo-aware URP bubble-film
 shader, cosmetic hover/ready/cancel/intake/pop presentation, two original audio cues and an isolated
-circle/catalog/trash review scene. Current exported art: 5,852 icon triangles total, maximum 640 per icon.
+circle/catalog/trash review scene. Current exported art: 6,266 icon triangles total, maximum 640 per icon.
 Blender export and Unity asset-reference/clip checks PASSED; focused CLI PlayMode tests PASSED 26/26
 (`artifacts/tests/bubble-visual-playmode.xml`). Unity camera renders and a six-second motion reel are in
 `artifacts/bubble-menu/`. This is shared Editor evidence only. Both target APK builds and all headset
@@ -620,6 +620,58 @@ catalog, circular layout, trash-state sheet and six-second motion reel visually 
 PICO/Quest APK and headset readability/stereo/GPU evidence remain NOT_RUN; small hand-icon
 readability still requires the normal device acceptance check. Commands/source notes:
 `ArtSource/BubbleMenu/README.md`.
+
+2026-11-05 Undo/Redo/Reset correction: connected, beveled arrow outlines replace the
+oversized detached heads. Undo points left, Redo is its exact right-pointing mirror;
+both hover with a small directional turn and return. Reset uses a separate clockwise
+ring with clear space around the smaller sprout. Only these three Blender/FBX sources
+were re-exported; all asset IDs and clip ranges retained. Blender export and Unity
+`BuildAndRender` PASSED; focused CLI PlayMode tests PASSED 30/30 at 20:36 UTC.
+Idle/hover PNGs visually reviewed; isolated three-second arrow motion preview generated.
+PICO/Quest APK and headset checks NOT_RUN. Commands: `ArtSource/BubbleMenu/README.md`.
+
+2026-11-06 | F13/F15 bubble runtime integration | IMPLEMENTED; DEVICE ACCEPTANCE NOT_RUN |
+`LabMain` now composes the circular bubble hand menu and contextual trash. All twenty
+existing prefabs are included through `Resources/BubbleAssets.asset`, validated by build
+preflight. Eight 65 mm actions per page preserve the existing palm/controller/guide paths;
+actual XRI hover/poke/select drives tint, icon action, strict two-second tooltip dwell,
+pop sound and delayed action. Trash supports workspace molecules, toolkit grips and the
+handheld Why Lens: approach opens/red-tints the can, retreat cancels, and deliberate release
+commits before the intake/lid/pop animation. Molecules use revision-checked, undoable
+`GraphCommand.RemoveModel`; tools return through their existing toolkit ownership.
+Focus/pause/tracking loss, recenter, stale graph, canceled release and multiple owners do
+not commit. Live app renders were inspected; guide fallback occlusion was corrected.
+Shared CLI EditMode PASSED 345/345; PlayMode PASSED 86/86, including fourteen actual-XRI
+trash cases and real LabMain menu actions. PICO and Quest ARM64 development APK builds
+PASSED; package IDs and opposite-vendor native plugin exclusion checked. No connected
+device (`adb devices -l`): palm/poke/ray comfort, stereo/readability, audio and GPU/device
+acceptance remain NOT_RUN. Store-signed release builds NOT_RUN for this slice.
+Commands/changed-source map: `ArtSource/BubbleMenu/README.md`; test XML:
+`artifacts/tests/bubble-integration-{editmode,playmode}.xml`; renders/build logs/hashes:
+`artifacts/bubble-menu/integration/verification.md`; APKs:
+`artifacts/{pico,quest}/bubble-integration/dr-mole.apk`.
+
+2026-11-06 | F13 chemistry tool art | IMPLEMENTED; DEVICE ACCEPTANCE NOT_RUN |
+Fifteen original sculpted models now replace the primitive tool housings in the actual
+`LabMain` factories: guide, periodic table, cradle, Matter Maker, thermal chamber/dial,
+Why Lens/dock, comparison stand/vials, reaction station, discovery cabinet, recovery
+tray, grips and digital workbench. Editable Blender sources, FBX exports and cosmetic
+prefabs share seven matte palette materials (4,120 triangles across all fifteen models).
+Runtime catalog/build preflight includes the complete set in both target players.
+Existing colliders, XRI selection, chemistry data, live samples, labels and lens mask
+remain authoritative. Toolkit cards use static render-only miniatures of the real tools.
+Visual review corrected lens dock clearance, periodic-table base contact/grip placement
+and long family-key labels. Five new real-app tests cover these cases plus tool
+grab/release/cancel/stow/reuse, control behavior, sample data and physical-table hiding.
+Blender source/Unity import audits PASSED all 15. Shared CLI EditMode PASSED 345/345;
+final PlayMode PASSED 91/91. PICO and Quest ARM64 development APK builds PASSED;
+package IDs and opposite-vendor native plugin exclusion checked. No connected headset
+(`adb devices -l`): target alignment, stereo/text readability, hand/controller comfort,
+audio and GPU/frame-time acceptance remain NOT_RUN. Store-signed release NOT_RUN.
+Source/changed-file notes and CLI commands: `ArtSource/ChemistryTools/README.md`;
+tests: `artifacts/tests/chemistry-tools-{editmode,playmode}.xml`; live-app renders,
+build logs, package audits and hashes: `artifacts/chemistry-tools/verification.md`;
+APKs: `artifacts/{pico,quest}/chemistry-tools/dr-mole.apk`.
 
 2026-11-05 | CONTENT FREEZE | ALL SHIPPED CHEMISTRY VERIFIED; release gate covers every content file |
 `ContentReleaseCheck` and `LabContent.DraftEntries` checked only `lab-content.json`. They now also read the whole-file

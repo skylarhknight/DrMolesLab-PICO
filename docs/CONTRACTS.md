@@ -113,7 +113,7 @@ contracts; current operations below are not an exhaustive ceiling on supported f
 
 | Operation | Result and behavior |
 | --- | --- |
-| GraphEditor.Apply(command, expectedRevision) | EditResult: new workspace or typed failure. Commands: AddAtom, RemoveAtom, AddBond, RemoveBond, AddModel, Restore, Undo, Reset. Restore replaces the whole workspace with a validated saved graph in one revision (fresh IDs, undoable). |
+| GraphEditor.Apply(command, expectedRevision) | EditResult: new workspace or typed failure. Commands include AddAtom, RemoveAtom, RemoveModel, AddBond, RemoveBond, AddModel, Restore, Undo, Redo, Reset. Restore replaces the whole workspace with a validated saved graph in one revision (fresh IDs, undoable). RemoveModel(atomId) removes the entire connected component containing that atom in one undoable revision. |
 | CompoundCatalog.Recognize(model) | Recognition plus mapping from runtime atom IDs to catalog atom IDs. Graph-isomorphic copies match regardless of order or pose. |
 | SampleService.Create(model, presetId) | New independent SampleSnapshot only for a recognized model and a compatible profile allowed by the build mode (Verified in release). |
 | SampleService.SetTemperature(sampleId, temperatureK) | Updated conditions/behavior, or UnsupportedOperation/OutOfRange. Does not edit model topology. |
@@ -129,6 +129,11 @@ model's verified rule set. CHEM11 moves validation to shared local-state analysi
 rules retain their meaning through versioned migration. Preview uses this same analysis,
 including bond-order/charge restrictions, and commits revalidate the expected revision.
 RemoveAtom also removes incident bonds in the same transaction.
+RemoveModel resolves component membership from the graph only after checking the expected
+revision captured by the disposal interaction. Missing anchors and stale revisions change
+nothing; unrelated components retain their identities. Undo restores the removed atoms,
+charges, bonds and stereo exactly. A trash effect runs only after this command succeeds.
+Tools use Toolkit.PutAway instead of graph deletion and remain available to take out again.
 Incomplete models are allowed; structural validity is separate from catalog recognition.
 Joining preserves existing IDs. Cutting splits connectivity without destroying atoms.
 AddModel loads an in-app preset, validates its graph, and remaps IDs to avoid collisions;

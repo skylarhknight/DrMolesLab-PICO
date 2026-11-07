@@ -118,6 +118,32 @@ Dr. Mole points and demonstrates instead of lecturing. Short settling sounds and
 animation mark successful actions; effects never obscure a target or imply hand haptics.
 </visual_direction>
 
+<chemistry_tool_art>
+The chemistry toolkit shares the bubble icons' sculpted miniature direction: broad planes,
+chunky beveled edges, tapered housings, small asymmetries and matte cream, teal, coral and
+mustard color blocks. The complete set includes the guide and periodic-table frames,
+construction cradle, Matter Maker, thermal chamber and dial, Why Lens and dock, comparison
+stand and reference vials, reaction station, discovery cabinet, recovery tray, grip bars and
+digital workbench. Decorative geometry must leave working areas and reading surfaces clear.
+
+Tool art is cosmetic. Existing roots, grips, hit targets, sample/docking coordinates, live
+temperature pointer rotation and return-to-toolkit ownership remain authoritative. The
+thermal vessel, lens stencil and vial contents stay live; element category colors, molecule
+geometry, chemical labels and measurements are not replaced by decorative representations.
+The physical-table mode continues to hide the digital workbench surface and legs.
+The lens's docked pose clears its support surface and is the center of its redock radius.
+Bench placement accounts for the authored housing's lowest point so the periodic table's
+tilted lower key remains above the work surface. Its grip clears the key. Toolkit cards
+use non-interactive miniatures of the same tool geometry.
+
+Editable Blender sources: `ArtSource/ChemistryTools/`; generator:
+`tools/art/chemistry_tools.py`. FBX models, shared URP materials and cosmetic prefabs:
+`Assets/DrMole/Art/ChemistryTools/`. `Resources/ChemistryToolAssets.asset` includes all fifteen
+models in both players. Unity's builder validates source units, axes, bounds, triangle
+budgets and absence of behavior/collider components before saving prefabs. Headset checks
+for target alignment, stereo/readability and frame time remain part of T11/T7.
+</chemistry_tool_art>
+
 <bubble_menu_art>
 2026-11-05 user direction: the palm menu becomes a circle of bubbles above the palm;
 contextual trash appears in front of the user while moving a tool or molecule. Each bubble
@@ -140,15 +166,28 @@ lid, then pops the shell. Tracking loss, focus loss and cancelled selection cann
 disposal. Tools must use their existing return/stow ownership; molecule removal must remain
 an explicit application/domain command. Cosmetic animation never authorizes a deletion.
 
-The first delivery is the model/animation asset stage: 20 authored icon concepts cover the
+The initial model/animation asset stage provided 20 authored icon concepts covering the
 existing 22 conditional menu actions plus trash, with on/off pairs sharing geometry. Source,
 clip map and regeneration instructions: `ArtSource/BubbleMenu/README.md`. Unity prefabs and
-an isolated art-review scene: `Assets/DrMole/Art/BubbleMenu/`. The circular preview uses at
-most eight slots per page; final reach, paging, target sizes and placement require integration
-and device testing. Live `HandMenu` replacement and trash hit-testing/commit behavior remain
-integration work. Reduced motion retains static hover/ready cues and suppresses continuous
+an isolated art-review scene: `Assets/DrMole/Art/BubbleMenu/`. The live `HandMenu` now uses
+65 mm action bubbles on a 115 mm-radius ring above the palm, with at most eight actions per
+page and separate 50 mm previous/next controls. Existing palm/controller opening and the
+guide's Menu fallback remain. Actions execute after the selection pop; closing, focus loss,
+pause or tracking loss cancels a pending selection. Tooltips require more than two continuous
+seconds of hover. Conditional visibility is rechecked before an action executes.
+
+Contextual trash stays fixed in front of the user for each grab, adjusted for handedness,
+seated mode and short reach. The held atom or tool grip must move at least 4 cm and enter
+the target's 55 mm ready radius; the ready state must be displayed before release. Release
+rechecks position, owner, tracking and space revision; molecule removal also rechecks the
+captured workspace revision. Merely entering the target does not delete anything. Tool
+disposal returns the existing instance and companions to the Toolkit. Molecular disposal
+removes one complete connected component through `GraphCommand.RemoveModel`, and Undo
+restores its identity. The suction effect uses a non-interactive render copy after a successful
+commit. Reduced motion retains static hover/ready cues and suppresses continuous
 motion, including freezing the current soap-film deformation without a shape jump; audio
-respects the user's volume. These art assets are not headset verification.
+respects the user's volume. Physical reach, two-eye rendering and interaction comfort still
+require device testing; Editor evidence is not headset verification.
 </bubble_menu_art>
 
 <complete_journey>

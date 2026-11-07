@@ -1265,6 +1265,34 @@ namespace DrMole.Tests
 
         ToolkitPanel _toolkitPanel() => Object.FindFirstObjectByType<ToolkitPanel>(FindObjectsInactive.Include);
 
+        // F09 progressive help: a tip left undone gains step-by-step detail, then the controller way.
+        [UnityTest]
+        public IEnumerator SandboxHints_GrowMoreDetailedOverTime()
+        {
+            float saved = SandboxHelp.LevelSeconds;
+            SandboxHelp.LevelSeconds = 0.4f;
+            try
+            {
+                yield return BootToTitle(SimulatedSurface.Denied);
+                _lab.Settings.SetIntro(false);
+                _lab.NewLab();
+                yield return Frames(3);
+                var guide = _kit.Get(ToolId.Guide).GetComponent<GuidePanel>();
+                StringAssert.Contains("Take an atom", guide.Caption);
+                StringAssert.DoesNotContain("thumb and finger", guide.Caption, "Level 1: short tip");
+                yield return new WaitForSecondsRealtime(0.6f);
+                Assert.AreEqual(2, guide.HintLevel);
+                StringAssert.Contains("thumb and finger", guide.Caption, "Level 2: step by step");
+                yield return new WaitForSecondsRealtime(0.5f);
+                Assert.AreEqual(3, guide.HintLevel);
+                StringAssert.Contains("controller", guide.Caption, "Level 3: controller way");
+            }
+            finally
+            {
+                SandboxHelp.LevelSeconds = saved;
+            }
+        }
+
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and
         // only while Vibration is on.
         [Test]

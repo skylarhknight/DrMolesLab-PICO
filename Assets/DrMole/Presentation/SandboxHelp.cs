@@ -19,6 +19,30 @@ namespace DrMole.Presentation
             }
         }
 
+        // F09 progressive help: after LevelSeconds on the same tip, more step-by-step detail (level 2), then the
+        // controller way and where to see it done (level 3). Level 1 is Hint alone.
+        public static float LevelSeconds = 25f;
+        public const int Levels = 3;
+
+        public static string More(HintSkill skill, int level)
+        {
+            if (level < 2) return null;
+            string detail;
+            switch (skill)
+            {
+                case HintSkill.Take: detail = "Bright tiles can be built with. Hold your thumb and finger together on the tile, then move your hand away about a hand's width."; break;
+                case HintSkill.Join: detail = "Atoms with a free site show it. Hold your model, touch its atom to another model's atom: a dashed line means they fit. Open your hand to bond."; break;
+                case HintSkill.Move: detail = "Grab the model by any atom, carry it a little way and open your hand."; break;
+                case HintSkill.Detach: detail = "Easiest with one hand: put a model in the cradle (it docks), pinch one atom and pull until the bond turns red, then let go."; break;
+                default: detail = "Turn your palm up to open the bubble menu, then poke the arrow pointing left."; break;
+            }
+            if (level >= 3)
+                detail += skill == HintSkill.Undo
+                    ? " With a controller, press its menu button instead."
+                    : " With a controller, point at it and hold grip. Start screen Help and about lists every gesture.";
+            return detail;
+        }
+
         // Tool the hint points at (GuideCue), or null; Undo points at the menu palm instead.
         public static string Target(HintSkill skill)
         {

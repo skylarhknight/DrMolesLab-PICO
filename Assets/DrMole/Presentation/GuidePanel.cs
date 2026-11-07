@@ -90,9 +90,21 @@ namespace DrMole.Presentation
             if (next == null) return _ctx.Content.Captions.For(GuideStep.Sandbox);
             int index = 0;
             foreach (var s in _ctx.Hints.Skills) { index++; if (s == next.Value) break; }
-            return SandboxHelp.Hint(next.Value) +
+            if (_hintShown != next)
+            {
+                _hintShown = next;
+                _hintSince = Time.unscaledTime;
+            }
+            var more = SandboxHelp.More(next.Value, HintLevel);
+            return SandboxHelp.Hint(next.Value) + (more != null ? $"\n<size=80%>{more}</size>" : "") +
                    $"\n<size=75%>Tip {index} of {_ctx.Hints.Skills.Count}. Palm up: Hide hints to turn these off.</size>";
         }
+
+        // F09: how much help the current tip shows, rising the longer it stays undone.
+        HintSkill? _hintShown;
+        float _hintSince;
+        public int HintLevel => _hintShown == null ? 1
+            : Mathf.Min(SandboxHelp.Levels, 1 + (int)((Time.unscaledTime - _hintSince) / Mathf.Max(0.01f, SandboxHelp.LevelSeconds)));
 
         // The held model changes without an application event, so the sandbox caption is checked a few times a second.
         float _nextCheck;

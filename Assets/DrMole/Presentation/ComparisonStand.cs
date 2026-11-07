@@ -32,6 +32,8 @@ namespace DrMole.Presentation
             var stand = go.AddComponent<ComparisonStand>();
             stand._ctx = ctx;
             var bed = Shapes.Primitive(PrimitiveType.Cube, "Base", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.3f, 0.01f, 0.09f), ctx.Theme.enamel, keepCollider: true);
+            bed.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("ComparisonStand", go.transform);
             stand._tip = Tooltip.Add(bed, () => "<b>Same atoms, different structure</b>\n" + stand._status);
             for (int i = 0; i < 2; i++)
                 stand._vials[i] = ReferenceVial.Create(ctx, go.transform, new Vector3(i == 0 ? -0.075f : 0.075f, 0.01f, 0.015f), SlotNames[i]);
@@ -203,6 +205,7 @@ namespace DrMole.Presentation
             var vial = go.AddComponent<ReferenceVial>();
             vial._ctx = ctx;
             var glass = Shapes.Primitive(PrimitiveType.Cylinder, "Glass", go.transform, new Vector3(0, Height / 2f, 0), new Vector3(Radius * 2f, Height / 2f, Radius * 2f), ctx.Theme.glass, keepCollider: true);
+            ChemistryToolAssets.Create("ReferenceVial", go.transform);
             vial._fill = Shapes.Primitive(PrimitiveType.Cylinder, "Fill", go.transform, new Vector3(0, 0.015f, 0),
                 new Vector3(Radius * 1.8f, 0.015f, Radius * 1.8f), ctx.Theme.liquid).transform;
             vial._molecules = Shapes.Empty("Molecules", go.transform).transform;

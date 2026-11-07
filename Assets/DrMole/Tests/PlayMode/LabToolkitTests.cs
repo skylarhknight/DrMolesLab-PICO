@@ -527,10 +527,100 @@ namespace DrMole.Tests
             yield return new WaitForSecondsRealtime(0.6f);
             Button("Menu Toggle").Press();
             yield return Frames(2);
-            var entry = Button("Menu " + label);
+            var menu = Object.FindFirstObjectByType<HandMenu>();
+            BubbleButton entry = null;
+            for (int page = 0; page < menu.PageCount; page++)
+            {
+                entry = menu.GetComponentsInChildren<BubbleButton>().FirstOrDefault(b => b.name == "Menu " + label);
+                if (entry != null) break;
+                menu.NextPage();
+                yield return Frames(1);
+            }
             Assert.IsNotNull(entry, label + " shown on the palm menu");
             entry.Press();
-            yield return Frames(1);
+            yield return new WaitForSecondsRealtime(.4f);
+        }
+
+        [UnityTest]
+        public IEnumerator BubbleMenu_UsesShippedArtAndPages_AndInvokesRealUndoRedoReset()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            yield return Frames(2);
+            Assert.IsNotNull(ctx.Trash, "Contextual trash is composed into the running app.");
+            Assert.IsTrue(ctx.Trash.gameObject.activeInHierarchy);
+            Button("Menu Toggle").Press();
+            yield return Frames(2);
+            var menu = Object.FindFirstObjectByType<HandMenu>();
+            Assert.Greater(menu.PageCount, 1, "All contextual actions remain reachable at readable target sizes.");
+            var visibleNames = new System.Collections.Generic.HashSet<string>();
+            CaptureBubbleMenu(menu);
+            for (int page = 0; page < menu.PageCount; page++)
+            {
+                var buttons = menu.GetComponentsInChildren<BubbleButton>();
+                Assert.LessOrEqual(buttons.Length, 10, "At most eight actions plus two paging controls.");
+                foreach (var button in buttons)
+                {
+                    Assert.IsNotNull(button.Visual);
+                    visibleNames.Add(button.name);
+                }
+                menu.NextPage();
+                yield return Frames(1);
+            }
+            foreach (var label in new[] { "Toolkit", "Undo", "Reset", "Save discovery", "Main menu", "Swap hands" })
+                Assert.Contains("Menu " + label, visibleNames.ToArray());
+            menu.Close();
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(2);
+            yield return Menu("Undo");
+            Assert.IsTrue(ctx.Editor.Current.IsEmpty);
+            yield return Menu("Redo");
+            Assert.AreEqual(1, ctx.Editor.Current.Atoms.Count);
+            yield return Menu("Reset");
+            Assert.IsTrue(ctx.Editor.Current.IsEmpty);
+            _lab.ReturnToTitle();
+            Assert.IsFalse(ctx.Trash.gameObject.activeInHierarchy, "No deletion target on the title screen.");
+        }
+
+        static void CaptureBubbleMenu(HandMenu menu)
+        {
+            var buttons = menu.GetComponentsInChildren<BubbleButton>();
+            var bounds = new Bounds(buttons[0].transform.position, Vector3.one * .08f);
+            foreach (var button in buttons) bounds.Encapsulate(new Bounds(button.transform.position, Vector3.one * .08f));
+            var go = new GameObject("Live bubble menu evidence camera");
+            var camera = go.AddComponent<Camera>();
+            camera.enabled = false;
+            camera.stereoTargetEye = StereoTargetEyeMask.None;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(.025f, .04f, .05f);
+            camera.orthographic = true;
+            camera.orthographicSize = Mathf.Max(bounds.extents.y + .06f, .22f);
+            camera.nearClipPlane = .01f;
+            camera.farClipPlane = 2f;
+            camera.transform.position = bounds.center - buttons[0].transform.forward * .65f;
+            camera.transform.LookAt(bounds.center);
+            var target = new RenderTexture(1280, 900, 24);
+            var texture = new Texture2D(1280, 900, TextureFormat.RGB24, false);
+            var previous = RenderTexture.active;
+            try
+            {
+                camera.targetTexture = target;
+                camera.Render();
+                RenderTexture.active = target;
+                texture.ReadPixels(new Rect(0, 0, 1280, 900), 0, 0);
+                texture.Apply();
+                Directory.CreateDirectory("artifacts/bubble-menu/integration");
+                File.WriteAllBytes("artifacts/bubble-menu/integration/live-menu.png", texture.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                camera.targetTexture = null;
+                Object.DestroyImmediate(texture);
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(go);
+            }
         }
 
         static TMPro.TextMeshPro GuideCaption() =>
@@ -596,6 +686,35 @@ namespace DrMole.Tests
             _lab.Settings.NameLabels = false;
             foreach (var model in ctx.Workspace.Models)
                 Assert.IsFalse(model.NameTag.gameObject.activeSelf, "Tags hidden when the setting is off");
+        }
+
+        // F19 performance harness: the 128-atom load is built and measured with electrons off then on.
+        [UnityTest]
+        public IEnumerator StressRun_Builds128AtomsAndReportsElectronsOffAndOn()
+        {
+            yield return BootToTitle(SimulatedSurface.Denied);
+            var run = _lab.gameObject.AddComponent<StressRun>();
+            run.Lab = _lab;
+            run.PhaseWarmup = 0.2f;
+            run.PhaseSeconds = 0.5f;
+            run.Cycles = 1;
+            run.ReportFolder = _sessionDir;
+            for (float t = 0f; t < 60f && !run.Done; t += Time.unscaledDeltaTime) yield return null;
+            Assert.IsTrue(run.Done, "Stress run finished");
+            Assert.IsTrue(File.Exists(run.ReportPath), "Report written");
+            Assert.AreEqual(2, run.PhaseCount);
+            var off = run.Phase(0);
+            var on = run.Phase(1);
+            Assert.AreEqual("electrons-off", off.phase);
+            Assert.AreEqual("electrons-on", on.phase);
+            Assert.AreEqual(128, on.atoms, "CHEMISTRY engineering load");
+            Assert.AreEqual(4, on.models);
+            Assert.AreEqual(0, off.dots, "No overlay while off");
+            // Two C10H22 (62 valence electrons) and two C10H20O2 (72); core shells on every C and O.
+            Assert.AreEqual(2 * 62 + 2 * 72, on.dots);
+            Assert.AreEqual(44, on.coreShells);
+            Assert.Greater(on.frames, 0);
+            Assert.IsFalse(_lab.Context.Workspace.ShowElectrons, "Run ends with the view off");
         }
 
         // F19: Settings > Electrons shows clouds and dots on every model; joining moves one electron from each atom

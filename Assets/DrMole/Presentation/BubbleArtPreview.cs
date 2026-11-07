@@ -231,6 +231,40 @@ namespace DrMole.Presentation
             else { trash.Advance(time - 4.6f); _trashCaption.text = "TRASH / IDLE"; }
         }
 
+        public void PrepareArrowReview()
+        {
+            Clear();
+            _mode = 4;
+            _camera.orthographicSize = .23f;
+            Label("UNDO, REDO & RESET", new Vector3(0, .187f, 0), 1.05f, new Color(.62f, .94f, .86f));
+            Label("Three folded arrows, each with its own motion", new Vector3(0, .158f, 0), .58f, new Color(.72f, .79f, .82f));
+            for (int i = 0; i < 3; i++)
+            {
+                int index = 8 + i;
+                float x = (i - 1) * .25f;
+                Place(_bubbles[index], new Vector3(x, .005f, 0), .21f);
+                Label(Labels[index], new Vector3(x, -.132f, 0), .82f, Color.white, .22f);
+            }
+            Label("Idle  ·  hover  ·  return to rest", new Vector3(0, -.182f, 0), .55f, new Color(.58f, .70f, .75f));
+        }
+
+        public void SampleArrowReview(float time)
+        {
+            for (int index = 8; index <= 10; index++)
+            {
+                var bubble = _bubbles[index];
+                bubble.PreviewIdle();
+                if (time < .5f) bubble.Advance(time);
+                else if (time < 2.5f)
+                {
+                    bubble.Advance(.5f);
+                    bubble.SetHovered(true);
+                    bubble.Advance(time - .5f);
+                }
+                else bubble.Advance(time - 2.5f);
+            }
+        }
+
         void Update()
         {
             if (_mode >= 2 || _camera == null || Mouse.current == null) return;

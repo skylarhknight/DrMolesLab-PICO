@@ -19,6 +19,14 @@ namespace DrMole.Domain
             public RemoveAtom(string atomId) { AtomId = atomId; }
         }
 
+        // Explicit disposal of the complete connected model containing this atom. The caller retains
+        // the revision from its confirmed interaction; poses and animation never decide membership.
+        public sealed class RemoveModel : GraphCommand
+        {
+            public string AtomId { get; }
+            public RemoveModel(string atomId) { AtomId = atomId; }
+        }
+
         public sealed class AddBond : GraphCommand
         {
             public string AtomA { get; }
@@ -214,6 +222,16 @@ namespace DrMole.Domain
                     var bonds = new List<Bond>();
                     foreach (var b in ws.Bonds) if (!b.Touches(remove.AtomId)) bonds.Add(b);
                     return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds, ws.Stereo));
+                }
+                case GraphCommand.RemoveModel removeModel:
+                {
+                    var model = ws.ComponentOf(removeModel.AtomId);
+                    if (model == null)
+                        return EditResult.Fail(ErrorCode.NotFound, $"Atom {removeModel.AtomId} not found.", ws);
+                    var ids = new string[model.Atoms.Count];
+                    for (int i = 0; i < model.Atoms.Count; i++) ids[i] = model.Atoms[i].Id;
+                    // Reuse atomic filtering and stereo retention; Apply records RemoveModel as one edit.
+                    return EvaluateReplace(ws, new GraphCommand.Replace(ids, null), next);
                 }
                 case GraphCommand.AddBond addBond:
                 {

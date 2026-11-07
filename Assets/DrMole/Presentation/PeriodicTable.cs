@@ -59,6 +59,8 @@ namespace DrMole.Presentation
             table._board = Shapes.Empty("Board", go.transform).transform;
             table._board.localRotation = Quaternion.Euler(Tilt, 0, 0);
             table.Build();
+            // Authored frame surrounds the existing data-driven tiles, labels and atom dispensers.
+            ChemistryToolAssets.Create("PeriodicTable", go.transform);
             // Upright beside the board's right edge, turned toward the user; its top sits above the board.
             float right = Columns * Pitch / 2f + 0.015f + ElementPanel.Width / 2f;
             table.Panel = ElementPanel.Create(ctx, table, go.transform, new Vector3(right, 0.36f, 0.12f), Quaternion.Euler(10f, 20f, 0f));
@@ -181,6 +183,18 @@ namespace DrMole.Presentation
                     new Vector3(0.012f, 0.012f, 0.004f), _ctx.Theme.Tint(_ctx.Theme.button, "Table Key " + family, CategoryColor(family)));
                 var button = PokeButton.Create("Key " + family, _board, new Vector3(x + 0.007f, y, -0.008f),
                     new Vector2(width - 0.022f, 0.02f), family, _ctx.Theme);
+                // Two lines need the font's ascender/descender room; 24 mm leaves 2 mm between key rows.
+                var label = button.GetComponentInChildren<TextMeshPro>(true);
+                label.rectTransform.sizeDelta = new Vector2(label.rectTransform.sizeDelta.x, 0.024f);
+                label.enableAutoSizing = false;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.text = family switch
+                {
+                    "Alkaline earth metal" => "<size=75%>Alkaline earth\nmetal</size>",
+                    "Transition metal" => "<size=75%>Transition\nmetal</size>",
+                    "Post-transition metal" => "<size=75%>Post-transition\nmetal</size>",
+                    _ => family,
+                };
                 button.Pressed += () => SetFilter(Filter == family ? null : family);
             }
         }

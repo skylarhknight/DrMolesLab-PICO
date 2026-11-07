@@ -1084,24 +1084,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -5866722051866778680, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
+    - target: {fileID: 25127548954968692, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -5866722051866778680, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
+    - target: {fileID: 25127548954968692, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -5866722051866778680, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
+    - target: {fileID: 25127548954968692, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -2703204540816135092, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -2703204540816135092, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
-      propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
@@ -1122,6 +1114,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3036475043499571924, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
       propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147321481509627297, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147321481509627297, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}
+      propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8443437688485993077, guid: 9591414ea272e43e3a3f8bf23d386dd9, type: 3}

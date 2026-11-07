@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DrMole.Domain;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -15,6 +16,9 @@ namespace DrMole.Presentation
         // Atom spheres shrink to this fraction while the view is on, so shared clouds between them stay visible.
         public const float NucleusScale = 0.4f;
         public const float MoveDuration = 0.6f;
+        // Profiler marker around Place, read by the development stress run.
+        public const string PlaceMarkerName = "ElectronOverlay.Place";
+        static readonly ProfilerMarker PlaceMarker = new ProfilerMarker(PlaceMarkerName);
         // Display offset of a polar shared pair toward the more electronegative atom, as a fraction of bond length.
         // Qualitative cue only (two levels: polar / not), not a partial charge.
         const float PolarShift = 0.12f;
@@ -218,6 +222,7 @@ namespace DrMole.Presentation
         // Positions every cloud and dot from the current atom poses; called once per frame after the atoms move.
         public void Place()
         {
+            using var _ = PlaceMarker.Auto();
             float world = transform.lossyScale.x;
             float inv = world > 1e-6f ? 1f / world : 1f;
             float time = LabMotion.Reduced ? 0f : Time.time * DriftSpeed;

@@ -41,15 +41,20 @@ namespace DrMole.Presentation
 
             var tray = Shapes.Primitive(PrimitiveType.Cube, "Tray", go.transform, new Vector3(0, 0.005f, -0.03f),
                 new Vector3(0.46f, 0.01f, 0.22f), ctx.Theme.enamel, keepCollider: true);
-            Shapes.Primitive(PrimitiveType.Cube, "Tray Rim", go.transform, new Vector3(0, 0.002f, -0.03f),
+            tray.GetComponent<MeshRenderer>().enabled = false;
+            var rim = Shapes.Primitive(PrimitiveType.Cube, "Tray Rim", go.transform, new Vector3(0, 0.002f, -0.03f),
                 new Vector3(0.475f, 0.004f, 0.235f), ctx.Theme.trim);
+            rim.GetComponent<MeshRenderer>().enabled = false;
             station._tip = Tooltip.Add(tray, () => "<b>Reaction station</b>\n" + station._statusText).HoverOnly();
 
             const float boardZ = 0.1f, face = boardZ - 0.006f;
-            Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0.26f, boardZ),
+            var board = Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0.26f, boardZ),
                 new Vector3(0.42f, 0.22f, 0.01f), ctx.Theme.trim);
-            Shapes.Primitive(PrimitiveType.Cube, "Post", go.transform, new Vector3(0, 0.075f, boardZ + 0.004f),
+            var post = Shapes.Primitive(PrimitiveType.Cube, "Post", go.transform, new Vector3(0, 0.075f, boardZ + 0.004f),
                 new Vector3(0.02f, 0.15f, 0.01f), ctx.Theme.trim);
+            board.GetComponent<MeshRenderer>().enabled = false;
+            post.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("ReactionStation", go.transform);
 
             station._equation = Shapes.Label("Equation", go.transform, new Vector3(0, 0.345f, face), "", 0.11f, 0.3f);
             var footer = Shapes.Label("Footer", go.transform, new Vector3(0, 0.318f, face), Footer, 0.055f, 0.36f);

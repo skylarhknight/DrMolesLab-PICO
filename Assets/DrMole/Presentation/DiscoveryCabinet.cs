@@ -54,16 +54,20 @@ namespace DrMole.Presentation
             cabinet._stand = stand;
 
             var back = Shapes.Primitive(PrimitiveType.Cube, "Back", go.transform, new Vector3(0, 0.12f, 0.012f), new Vector3(0.18f, 0.24f, 0.01f), ctx.Theme.enamel, keepCollider: true);
+            back.GetComponent<MeshRenderer>().enabled = false;
             cabinet._tip = Tooltip.Add(back, () => "<b>Discovery Cabinet</b>\n" + cabinet._status);
-            Shapes.Primitive(PrimitiveType.Cube, "Top Trim", go.transform, new Vector3(0, 0.243f, 0), new Vector3(0.19f, 0.008f, 0.03f), ctx.Theme.trim);
+            var trim = Shapes.Primitive(PrimitiveType.Cube, "Top Trim", go.transform, new Vector3(0, 0.243f, 0), new Vector3(0.19f, 0.008f, 0.03f), ctx.Theme.trim);
+            trim.GetComponent<MeshRenderer>().enabled = false;
             cabinet._slots = new Transform[ShelfSize];
             for (int i = 0; i < cabinet._slots.Length; i++)
             {
                 var p = new Vector3(i % 2 == 0 ? -0.042f : 0.042f, 0.18f - (i / 2) * 0.055f, 0);
                 cabinet._slots[i] = Shapes.Empty("Slot " + (i + 1), go.transform, p).transform;
-                Shapes.Primitive(PrimitiveType.Cube, "Rail", cabinet._slots[i], new Vector3(0, -CardSize.y / 2f - 0.003f, 0.004f),
+                var rail = Shapes.Primitive(PrimitiveType.Cube, "Rail", cabinet._slots[i], new Vector3(0, -CardSize.y / 2f - 0.003f, 0.004f),
                     new Vector3(CardSize.x + 0.006f, 0.003f, 0.012f), ctx.Theme.trim);
+                rail.GetComponent<MeshRenderer>().enabled = false;
             }
+            ChemistryToolAssets.Create("DiscoveryCabinet", go.transform);
             cabinet.BuildPrompt();
             cabinet.BuildControls();
             cabinet._keyboard = PokeKeyboard.Create(ctx, go.transform, new Vector3(0, 0.2f, -0.08f));

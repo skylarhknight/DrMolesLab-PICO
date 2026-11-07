@@ -20,6 +20,7 @@ namespace DrMole.Presentation
         public WorkspacePresenter Workspace { get; set; }
         public RecoveryTray Tray { get; set; }
         public Toolkit Toolkit { get; set; }
+        public BubbleTrash Trash { get; set; }
         public DiscoveryService Discoveries { get; set; }
         public ExperimentRunner Experiments { get; set; }
         public ReactionService Reactions { get; set; }
@@ -53,6 +54,8 @@ namespace DrMole.Presentation
         {
             var go = Shapes.Empty("Recovery Tray", parent);
             var tray = Shapes.Primitive(PrimitiveType.Cube, "Tray", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.18f, 0.01f, 0.12f), ctx.Theme.enamel, keepCollider: true);
+            tray.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("RecoveryTray", go.transform);
             Tooltip.Add(tray, "<b>Recovery tray</b>\nAtoms dropped out of reach come back here.");
             var recovery = go.AddComponent<RecoveryTray>();
             recovery._ctx = ctx;

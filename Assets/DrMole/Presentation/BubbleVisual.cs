@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace DrMole.Presentation
 {
-    // Asset-stage presentation only. None of these methods select, delete, or modify a lab object.
+    // Cosmetic presentation only. None of these methods select, delete, or modify a lab object.
     // Icon is an unanimated wrapper around the imported model; shell/pop transforms are siblings.
     [DisallowMultipleComponent]
     public sealed class BubbleVisual : MonoBehaviour
@@ -43,6 +43,9 @@ namespace DrMole.Presentation
         Color _tint = Pearl;
         VisualState _state;
         bool _captured, _hovered;
+        bool _runtimePresentation;
+        Transform _disposalCopy;
+        Vector3 _copyPosition, _copyScale;
 
         public VisualState State => _state;
         public float StateTime => _stateTime;
@@ -167,13 +170,35 @@ namespace DrMole.Presentation
             Render(0f);
         }
 
-        // PreviewItem is an authored, disposable-looking dummy. A caller must never pass a live model.
+        // Live presentation never displays the authored gallery dummy.
+        public void UseRuntimePresentation()
+        {
+            _runtimePresentation = true;
+            if (_previewItem != null) _previewItem.gameObject.SetActive(false);
+        }
+
+        // The caller owns this non-interactive mesh snapshot and must destroy it after the effect.
+        // The application's deletion/stow command must already have succeeded before this is called.
+        public void PlayDisposal(Transform cosmeticCopy)
+        {
+            if (_state == VisualState.Dispose || _state == VisualState.Pop || _state == VisualState.Hidden) return;
+            _disposalCopy = cosmeticCopy;
+            if (_disposalCopy != null)
+            {
+                _copyPosition = _disposalCopy.localPosition;
+                _copyScale = _disposalCopy.localScale;
+                _disposalCopy.gameObject.SetActive(true);
+            }
+            PlayDisposal();
+        }
+
+        // Without a supplied snapshot, the art gallery uses its authored dummy only.
         public void PlayDisposal()
         {
             if (!_captured) Capture();
             if (_state == VisualState.Dispose || _state == VisualState.Pop || _state == VisualState.Hidden) return;
             SetState(VisualState.Dispose, "Dispose");
-            if (_previewItem != null)
+            if (_previewItem != null && !_runtimePresentation)
             {
                 _previewItem.localPosition = _previewPosition;
                 _previewItem.localScale = _previewScale;
@@ -250,15 +275,16 @@ namespace DrMole.Presentation
                     : DisposalIntakeFraction + Mathf.Clamp01((_stateTime - intake) / close) * (1f - DisposalIntakeFraction);
                 SampleClip(_clip != null ? fraction * _clip.length : 0f);
                 float t = Mathf.Clamp01(_stateTime / intake);
-                if (_previewItem != null)
+                var item = _disposalCopy != null ? _disposalCopy : _runtimePresentation ? null : _previewItem;
+                if (item != null)
                 {
                     Vector3 target = _disposalTarget != null ? _disposalTarget.position
                         : _icon != null ? _icon.TransformPoint(Vector3.up * 0.10f) : transform.position;
-                    if (_previewItem.parent != null) target = _previewItem.parent.InverseTransformPoint(target);
+                    if (item.parent != null) target = item.parent.InverseTransformPoint(target);
                     float eased = t * t * (3f - 2f * t);
-                    _previewItem.localPosition = Vector3.Lerp(_previewPosition, target, eased);
-                    _previewItem.localScale = _previewScale * (1f - eased);
-                    _previewItem.gameObject.SetActive(t < 1f);
+                    item.localPosition = Vector3.Lerp(_disposalCopy != null ? _copyPosition : _previewPosition, target, eased);
+                    item.localScale = (_disposalCopy != null ? _copyScale : _previewScale) * (1f - eased);
+                    item.gameObject.SetActive(t < 1f);
                 }
             }
             else if (_state == VisualState.Idle) SampleClip(Reduced ? 0f : LoopTime(_stateTime));
@@ -298,6 +324,7 @@ namespace DrMole.Presentation
         {
             SetState(VisualState.Pop, "Activate");
             if (_previewItem != null) _previewItem.gameObject.SetActive(false);
+            if (_disposalCopy != null) _disposalCopy.gameObject.SetActive(false);
             if (_popRoot != null) _popRoot.gameObject.SetActive(!Reduced);
             PlaySound(_popSound);
         }
@@ -331,6 +358,8 @@ namespace DrMole.Presentation
 
         void ResetVisuals()
         {
+            if (_disposalCopy != null) _disposalCopy.gameObject.SetActive(false);
+            _disposalCopy = null;
             _hovered = false;
             _hoverSeconds = 0f;
             _stateTime = 0f;

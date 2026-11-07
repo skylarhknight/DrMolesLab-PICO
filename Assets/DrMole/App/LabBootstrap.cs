@@ -95,6 +95,15 @@ namespace DrMole.App
             }
 
             Runtime = DetectRuntime();
+            // Development stress run (StressRun): separate session and discovery folders keep the user's lab untouched.
+            bool stress = StressRun.Requested();
+            if (stress)
+            {
+                SessionDirectoryOverride = System.IO.Path.Combine(StressRun.Folder, "session");
+                DiscoveryDirectoryOverride = System.IO.Path.Combine(StressRun.Folder, "discoveries");
+                System.IO.Directory.CreateDirectory(SessionDirectoryOverride);
+                System.IO.Directory.CreateDirectory(DiscoveryDirectoryOverride);
+            }
             if (Runtime == TargetRuntime.Quest)
                 foreach (var name in PicoOnlyObjects)
                 {
@@ -131,7 +140,7 @@ namespace DrMole.App
             _ctx.Reactions = new ReactionService(editor, content);
             _ctx.Experiments = new ExperimentRunner(editor, samples, content, discoveries, _ctx.Reactions);
             _hints = new SandboxHints(editor, _settings.HintsDone) { Enabled = _settings.Hints };
-            _hints.Changed += () => { if (_settings.HintsDone != _hints.DoneMask) _settings.HintsDone = _hints.DoneMask; };
+            _hints.Changed += () => { if (!stress && _settings.HintsDone != _hints.DoneMask) _settings.HintsDone = _hints.DoneMask; };
             _ctx.Hints = _hints;
             _session = SessionDirectoryOverride != null
                 ? new FileLabSessionStore(SessionDirectoryOverride)
@@ -145,6 +154,7 @@ namespace DrMole.App
             StartCoroutine(StartWhenTracked());
             StartCoroutine(MonitorCapabilities());
             StartCoroutine(Autosave());
+            if (stress) gameObject.AddComponent<StressRun>().Lab = this;
         }
 
         void OnDestroy()
@@ -156,12 +166,23 @@ namespace DrMole.App
         // Headsets suspend or kill apps without a clean quit, so the session is also saved on pause and focus loss.
         void OnApplicationPause(bool paused)
         {
-            if (paused) SaveSession();
+            if (!paused) return;
+            CancelInteractions();
+            SaveSession();
         }
 
         void OnApplicationFocus(bool focused)
         {
-            if (!focused) SaveSession();
+            if (focused) return;
+            CancelInteractions();
+            SaveSession();
+        }
+
+        void CancelInteractions()
+        {
+            _ctx?.Gate.InvalidateSpace();
+            _ctx?.Trash?.Cancel();
+            _menu?.Close();
         }
 
         void OnApplicationQuit() => SaveSession();
@@ -226,7 +247,7 @@ namespace DrMole.App
 
             var table = PeriodicTable.Create(_ctx, root);
             Tool(table.gameObject, ToolId.PeriodicTable, "Periodic table", "Pinch a bright tile and pull to take an atom.",
-                new Vector3(-0.25f, 0.005f, -0.2f), new Vector3(0, 0.004f, -0.012f), 0.3f);
+                new Vector3(-0.25f, 0.005f, -0.2f), new Vector3(0, 0.006f, -0.105f), 0.3f);
 
             var cradle = _ctx.Workspace.CreateCradle(root);
             var cradleTool = Tool(cradle, ToolId.Cradle, "Construction cradle", "Dock a model to pull atoms off it.",
@@ -275,6 +296,8 @@ namespace DrMole.App
             // Menu button for runtimes without hand joints or controllers; the guide panel is always at hand.
             _menu.AddToggle(_guide.transform, new Vector3(0.19f, -0.105f, -0.005f));
             _menu.gameObject.SetActive(false);
+            _ctx.Trash = BubbleTrash.Create(_ctx);
+            _ctx.Trash.gameObject.SetActive(false);
             _pausable.Add(_ctx.Workspace.gameObject);
             _pausable.Add(GuideCue.Create(_ctx, _menu).gameObject);
             _ctx.Guide.GuidanceStepChanged += TakeOutForStep;
@@ -504,6 +527,7 @@ namespace DrMole.App
             _ctx.Guide.Suspend();
             _menu.Close();
             _menu.gameObject.SetActive(false);
+            _ctx.Trash.gameObject.SetActive(false);
             _title.Open();
         }
 
@@ -515,12 +539,14 @@ namespace DrMole.App
             _frame.SetPositionAndRotation(position, rotation);
             _inLab = true;
             _menu.gameObject.SetActive(!_paused);
+            _ctx.Trash.gameObject.SetActive(!_paused);
             if (_settings.Workbench) _placement.SetEnabled(true);
         }
 
         // Empty workspace, no samples, every tool stored and the workbench off (its setting is kept).
         void ClearLab()
         {
+            _ctx.Trash.Cancel();
             _toolkitPanel.Close();
             if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock();
             if (!_ctx.Editor.Current.IsEmpty) _ctx.Editor.Apply(new GraphCommand.Reset(), _ctx.Editor.Current.Revision);
@@ -594,6 +620,7 @@ namespace DrMole.App
         // Recenter: the lab follows so it is in front of the user again.
         void OnSpaceChanged()
         {
+            _ctx.Trash.Cancel();
             if (_title.IsOpen) _title.PlaceInFront();
             PlaceFrame(out var position, out var rotation);
             _kit.Shift(position - _frame.position);
@@ -656,6 +683,7 @@ namespace DrMole.App
             if (paused) _toolkitPanel.Close();
             foreach (var go in _pausable) go.SetActive(!paused);
             _menu.gameObject.SetActive(!paused && _inLab);
+            _ctx.Trash.gameObject.SetActive(!paused && _inLab);
         }
     }
 }

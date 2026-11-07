@@ -1105,12 +1105,12 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2147041243757942062, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -8.5280025e-17
+      propertyPath: m_LocalRotation.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2147041243757942062, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 8.5280025e-17
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2223639932434330405, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
       propertyPath: m_PlayAutomatically
@@ -1128,28 +1128,32 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5016772279673111621, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
+    - target: {fileID: 3767341430090710979, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3767341430090710979, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5708697317212387725, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5708697317212387725, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6896030990986501380, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5016772279673111621, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
+    - target: {fileID: 6896030990986501380, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6896030990986501380, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5708697317212387725, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5708697317212387725, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
-      propertyPath: m_ReceiveShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7455464934456519146, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7455464934456519146, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}
-      propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8971543750321321928, guid: fabc47dde90b94967b2dffd6a695756a, type: 3}

@@ -68,6 +68,8 @@ public static class ProjectBuilder
         bool prevPicoLoader = HasLoader(settings, PicoLoader);
         bool prevOpenXRLoader = HasLoader(settings, OpenXRLoader);
         bool prevPlaneDetection = PicoPlaneDetection;
+        // Development builds report GPU frame time to the stress run (StressRun); release builds skip the overhead.
+        bool prevFrameTiming = PlayerSettings.enableFrameTimingStats;
         // Signing comes from env vars per build; keep the keystore path and alias out of ProjectSettings.asset.
         bool prevCustomKeystore = PlayerSettings.Android.useCustomKeystore;
         string prevKeystore = KeystoreSetting("AndroidKeystoreName");
@@ -82,6 +84,7 @@ public static class ProjectBuilder
             if (target.Name == "pico") DrMole.Editor.QuestXRSetup.ResetMetaManifest();
             // PICO table placement (F01). Adds SPATIAL_DATA + enable_plane_detection to the PICO manifest only.
             PicoPlaneDetection = target.Name == "pico";
+            PlayerSettings.enableFrameTimingStats = !release;
             ApplySigning();
 
             if (target.Name == "quest")
@@ -117,6 +120,7 @@ public static class ProjectBuilder
             PlayerSettings.Android.targetSdkVersion = prevTargetSdk;
             DrMole.Editor.QuestXRSetup.ResetMetaManifest();
             PicoPlaneDetection = prevPlaneDetection;
+            PlayerSettings.enableFrameTimingStats = prevFrameTiming;
             PlayerSettings.Android.useCustomKeystore = prevCustomKeystore;
             KeystoreSetting("AndroidKeystoreName", prevKeystore);
             KeystoreSetting("AndroidKeyaliasName", prevKeyAlias);

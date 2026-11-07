@@ -7,8 +7,10 @@ editable .blend files deliberately live outside Assets; Unity imports the FBX
 exports. Materials and motion are intentionally simple enough for mobile XR.
 """
 
+import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 import bpy
@@ -374,72 +376,62 @@ def electrons():
     return "Sculptural coral nucleus with three cream electrons on teal paths", "Electrons orbit the nucleus at staggered phases; decorative symbol, not a scientific model"
 
 
-def arrow_icon(name, mirrored=False, color="Teal", trail=True):
-    p=empty(name,(0,0,0))
-    # Sweep a chamfered cardboard section through a handful of intentional bends.
-    # Its broad front, shoulders and side walls read as folded volume from either eye.
-    vertices=[]
-    steps=10
-    for i in range(steps+1):
-        t=i/steps
-        angle=rad(-52+257*t)
-        radius=.184+.009*math.sin(t*math.pi)
-        width=.042+.009*math.sin(t*math.pi)
-        depth=.038+.006*math.cos(t*math.pi)
-        bevel=.011
-        section=((width-bevel,-depth),(width,-depth+bevel),(width,depth-bevel),
-                 (width-bevel,depth),(-width+bevel,depth),(-width,depth-bevel),
-                 (-width,-depth+bevel),(-width+bevel,-depth))
-        fold=.016*math.sin(t*math.tau)
-        for across,thickness in section:
-            x=(radius+across)*math.cos(angle)
-            vertices.append((-x if mirrored else x,fold+thickness,(radius+across)*math.sin(angle)))
-    faces=[tuple(reversed(range(8))),tuple(steps*8+i for i in range(8))]
-    for j in range(steps):
-        for i in range(8):
-            a=j*8+i;b=j*8+(i+1)%8
-            faces.append((a,b,b+8,a+8))
-    if mirrored:faces=[tuple(reversed(face)) for face in faces]
-    mesh=bpy.data.meshes.new("Folded arrow ribbon mesh")
-    mesh.from_pydata(vertices,[],faces);mesh.update()
-    obj=bpy.data.objects.new("Curving arrow ribbon",mesh);bpy.context.collection.objects.link(obj)
-    finish(obj,obj.name,color,p)
+def curved_arrow_mesh(name, parent, color, start, end, radius, half_width,
+                      head_length, head_half_width, center_z=0, mirrored=False):
+    """One continuous outline: the arrowhead joins the shaft on its final tangent."""
+    steps=18
+    angles=[rad(start+(end-start)*i/steps) for i in range(steps+1)]
+    outer=[((radius+half_width)*math.cos(a),center_z+(radius+half_width)*math.sin(a)) for a in angles]
+    inner=[((radius-half_width)*math.cos(a),center_z+(radius-half_width)*math.sin(a)) for a in reversed(angles)]
+    a=angles[-1]
+    direction=1 if end>start else -1
+    tangent=Vector((-math.sin(a)*direction,math.cos(a)*direction))
+    radial=Vector((math.cos(a),math.sin(a)))
+    base=Vector((radius*math.cos(a),center_z+radius*math.sin(a)))
+    points=outer+[tuple(base+radial*head_half_width),tuple(base+tangent*head_length),
+                  tuple(base-radial*head_half_width)]+inner
+    if mirrored: points=[(-x,z) for x,z in points]
+    obj=prism(name,points,.065,color,parent)
+    # A single watertight mesh, with broad front/side planes and a slim folded edge.
+    # The head is part of the same perimeter, so it cannot float over or cut into the stem.
+    bpy.context.view_layer.objects.active=obj
+    obj.select_set(True)
+    bevel=obj.modifiers.new("Folded arrow edge","BEVEL")
+    bevel.width=.007
+    bevel.segments=1
+    bevel.limit_method="ANGLE"
+    bevel.angle_limit=rad(30)
+    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    for polygon in obj.data.polygons: polygon.use_smooth=False
+    return obj
 
-    # A raised fold across the arrowhead replaces a thin, uniformly extruded triangle.
-    outline=[(-.295,-.017),(-.12,.112),(-.062,-.106)]
-    vertices=[(x,-.032,z) for x,z in outline]+[(x,.043,z) for x,z in outline]
-    vertices.append((-.155,-.080,-.003))
-    faces=[(1,0,6),(2,1,6),(0,2,6),(3,4,5),
-           (1,4,3,0),(2,5,4,1),(0,3,5,2)]
-    if mirrored:
-        vertices=[(-x,y,z) for x,y,z in vertices]
-        faces=[tuple(reversed(face)) for face in faces]
-    mesh=bpy.data.meshes.new("Folded arrowhead mesh")
-    mesh.from_pydata(vertices,[],faces);mesh.update()
-    obj=bpy.data.objects.new("Broad arrow head",mesh);bpy.context.collection.objects.link(obj)
-    finish(obj,obj.name,color,p)
-    if trail:
-        sphere("Trailing punctuation bead",(-.12 if mirrored else .12,-.008,-.185),.032,"Mustard",p,
-               scale=(1,.85,1.15))
+
+def arrow_icon(name, mirrored=False, color="Teal"):
+    p=empty(name,(0,0,0))
+    # A return hook: curved tail at the bottom, horizontal arrow pointing left at the top.
+    # Redo mirrors the complete silhouette rather than rotating or overlaying a second head.
+    curved_arrow_mesh("Continuous return arrow",p,color,-145,90,.17,.033,.14,.065,
+                      center_z=-.02,mirrored=mirrored)
     return p
 
 
 def undo():
     p=arrow_icon("UndoCurl")
-    animate(p,"rock",-28,1)
-    return "Chunky teal curl turning back with a mustard trailing bead", "Arrow winds backward and gently returns"
+    animate(p,"turn_return",-12,1)
+    return "Continuous teal return arrow with a clear left-pointing head", "Arrow turns slightly backward and gently returns"
 
 
 def redo():
     p=arrow_icon("RedoCurl",True,"Coral")
-    animate(p,"rock",28,1)
-    return "Chunky coral forward curl with a mustard trailing bead", "Arrow winds forward and gently returns"
+    animate(p,"turn_return",12,1)
+    return "Continuous coral return arrow, exactly mirroring Undo with a right-pointing head", "Arrow turns slightly forward and gently returns"
 
 
 def reset():
-    p=arrow_icon("ResetLoop",color="Mustard",trail=False)
-    p.rotation_euler[1]=rad(-110)
+    p=empty("ResetLoop",(0,0,0))
+    curved_arrow_mesh("Continuous reset ring",p,"Mustard",25,-270,.19,.028,.118,.057)
     sprout=empty("FreshSprout",(0,0,-.025))
+    sprout.scale=(.68,)*3
     loft("Sprout stem",[(-.09,.018,.014,0,0),(.005,.015,.012,-.008,0),
                          (.09,.009,.009,.012,0)],"Teal",sprout,sides=5,phase=18)
     paper_leaf("Left new leaf",(-.038,-.008,.025),(.083,.023,.12),"Mint",sprout,
@@ -448,7 +440,7 @@ def reset():
                rot=(0,rad(52),rad(7)))
     animate(p,"orbit",360,1)
     animate(sprout,"grow",.16,2)
-    return "Folded mustard reset ribbon around two creased angular mint leaves", "Loop completes one turn as the fresh sprout grows"
+    return "Clockwise mustard circular arrow with a tangent head and a clear center around a small mint sprout", "Loop completes one clockwise turn while the separate sprout grows"
 
 
 def undock():
@@ -738,6 +730,7 @@ def author_animation(name, rig, rests, fit):
                     pulse=math.sin(t*math.pi)**2
                     if kind=="open":obj.rotation_euler[axis]+=rad(amount)*opening(t)
                     elif kind in ("rock","nod"):obj.rotation_euler[axis]+=rad(amount)*wave
+                    elif kind=="turn_return":obj.rotation_euler[axis]+=rad(amount)*pulse
                     elif kind=="orbit":obj.rotation_euler[axis]+=rad(amount)*t
                     elif kind in ("rise","hop"):obj.location[axis]+=amount*(math.sin(t*math.pi)**2 if not phase else math.sin(t*math.tau)**2)
                     elif kind=="bubble":
@@ -898,7 +891,17 @@ def main():
     EXPORT.mkdir(parents=True,exist_ok=True)
     # Do not create .blend1 churn on a deterministic regeneration.
     bpy.context.preferences.filepaths.save_version=0
-    records=[author(name,builder) for name,builder in BUILDERS.items()]
+    parser=argparse.ArgumentParser(description="Regenerate authored bubble miniatures")
+    parser.add_argument("--only",nargs="+",choices=list(BUILDERS),help="Regenerate selected models, retaining the rest of the existing manifest")
+    args=parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+    selected=set(args.only) if args.only else set(BUILDERS)
+    existing={}
+    if selected!=set(BUILDERS):
+        manifest_path=SOURCE/"manifest.json"
+        if not manifest_path.exists(): raise ValueError("Run a full generation before using --only")
+        existing={icon["name"]:icon for icon in json.loads(manifest_path.read_text())["icons"]}
+        if set(existing)!=set(BUILDERS): raise ValueError("Partial generation requires a complete existing icon manifest")
+    records=[author(name,builder) if name in selected else existing[name] for name,builder in BUILDERS.items()]
     manifest={
         "schemaVersion":1,"generator":"tools/art/bubble_icons.py","fps":FPS,
         "coordinateSystem":"Blender Z up, front -Y; FBX export forward -Z, up Y",
@@ -916,7 +919,8 @@ def main():
     }
     (SOURCE/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     print("BUBBLE_LIBRARY_COMPLETE "+json.dumps({
-        "icons":len(records),"triangles":sum(r["triangles"] for r in records),
+        "icons":len(records),"regeneratedIcons":[name for name in BUILDERS if name in selected],
+        "triangles":sum(r["triangles"] for r in records),
         "maxTriangles":max(r["triangles"] for r in records),
         "manifest":str(SOURCE/"manifest.json")}))
 

@@ -90,6 +90,155 @@ namespace DrMole.Tests
         }
 
         [Test]
+        public void RemoveModel_RemovesOneCompleteComponent_AndUndoRedoPreserveIdentity()
+        {
+            var chiral = new MolecularGraph(
+                new[] { new Atom("C", Element.C), new Atom("H", Element.H), new Atom("F", Element.F),
+                    new Atom("Cl", Element.Cl), new Atom("Br", Element.Br) },
+                new[] { new Bond("CH", "C", "H"), new Bond("CF", "C", "F"),
+                    new Bond("CCl", "C", "Cl"), new Bond("CBr", "C", "Br") },
+                new[] { new StereoSpec(StereoKind.Tetrahedral, new[] { "C", "Br", "Cl", "F" }, -1) });
+            var added = _editor.Apply(new GraphCommand.AddModel(chiral), _editor.Current.Revision);
+            Assert.IsTrue(added.Ok, added.Detail);
+            var ions = TestGraphs.AddIons(_editor, (Element.Na, 1), (Element.Cl, -1));
+            Assert.IsTrue(TestGraphs.Bond(_editor, ions[0], ions[1]).Ok);
+            var before = _editor.Current;
+            Assert.AreEqual(1, before.Stereo.Count);
+            _editor.ForgetHistory();
+            int raised = 0;
+            _editor.WorkspaceChanged += _ => raised++;
+            var command = new GraphCommand.RemoveModel(added.IdMap["H"]);
+
+            var removed = _editor.Apply(command, before.Revision);
+            Assert.IsTrue(removed.Ok, removed.Detail);
+            Assert.AreSame(command, _editor.LastCommand);
+            Assert.AreEqual(before.Revision + 1, _editor.Current.Revision);
+            Assert.AreEqual(1, raised, "The entire model is removed by one commit.");
+            Assert.AreEqual(2, _editor.Current.Atoms.Count, "The separate ionic model remains.");
+            Assert.AreEqual(1, _editor.Current.Bonds.Count);
+            Assert.AreEqual(BondKind.Ionic, _editor.Current.Bonds[0].Kind);
+            Assert.AreEqual(1, _editor.Current.FindAtom(ions[0]).Charge);
+            Assert.AreEqual(-1, _editor.Current.FindAtom(ions[1]).Charge);
+            Assert.AreEqual(0, _editor.Current.Stereo.Count, "Removed stereocenters leave no orphan configuration.");
+            Assert.IsEmpty(removed.CreatedIds);
+            var remaining = _editor.Current;
+
+            Assert.IsTrue(_editor.Apply(new GraphCommand.Undo(), remaining.Revision).Ok);
+            CollectionAssert.AreEqual(before.Atoms, _editor.Current.Atoms);
+            CollectionAssert.AreEqual(before.Bonds, _editor.Current.Bonds);
+            CollectionAssert.AreEqual(before.Stereo, _editor.Current.Stereo);
+            Assert.IsFalse(_editor.CanUndo, "One Undo restores the whole removed model.");
+            Assert.IsTrue(_editor.Apply(new GraphCommand.Redo(), _editor.Current.Revision).Ok);
+            CollectionAssert.AreEqual(remaining.Atoms, _editor.Current.Atoms);
+            CollectionAssert.AreEqual(remaining.Bonds, _editor.Current.Bonds);
+            Assert.IsEmpty(_editor.Current.Stereo);
+        }
+
+        [Test]
+        public void RemoveModel_IsolatedAtomIsOneModel()
+        {
+            var ids = TestGraphs.AddAtoms(_editor, Element.C, Element.O);
+            var result = _editor.Apply(new GraphCommand.RemoveModel(ids[1]), _editor.Current.Revision);
+            Assert.IsTrue(result.Ok);
+            Assert.AreEqual(1, _editor.Current.Atoms.Count);
+            Assert.AreEqual(ids[0], _editor.Current.Atoms[0].Id);
+        }
+
+        [TestCase(BondKind.Covalent)]
+        [TestCase(BondKind.Ionic)]
+        [TestCase(BondKind.Coordinate)]
+        public void RemoveModel_FollowsAllConnectionKinds_AndUndoRestoresThem(BondKind kind)
+        {
+            string anchor;
+            if (kind == BondKind.Ionic)
+            {
+                var ions = TestGraphs.AddIons(_editor, (Element.Na, 1), (Element.Cl, -1));
+                Assert.IsTrue(TestGraphs.Bond(_editor, ions[0], ions[1]).Ok);
+                anchor = ions[1];
+            }
+            else if (kind == BondKind.Coordinate)
+            {
+                var ids = TestGraphs.AddAtoms(_editor, Element.B, Element.F, Element.F, Element.F,
+                    Element.N, Element.H, Element.H, Element.H);
+                for (int i = 1; i <= 3; i++) Assert.IsTrue(TestGraphs.Bond(_editor, ids[0], ids[i]).Ok);
+                for (int i = 5; i <= 7; i++) Assert.IsTrue(TestGraphs.Bond(_editor, ids[4], ids[i]).Ok);
+                Assert.IsTrue(TestGraphs.Bond(_editor, ids[4], ids[0]).Ok);
+                Assert.AreEqual(BondKind.Coordinate, _editor.Current.FindBondBetween(ids[4], ids[0]).Kind);
+                anchor = ids[5];
+            }
+            else
+            {
+                var ids = TestGraphs.AddAtoms(_editor, Element.C, Element.C, Element.C);
+                Assert.IsTrue(TestGraphs.Bond(_editor, ids[0], ids[1]).Ok);
+                Assert.IsTrue(TestGraphs.Bond(_editor, ids[1], ids[2]).Ok);
+                Assert.IsTrue(TestGraphs.Bond(_editor, ids[2], ids[0]).Ok);
+                anchor = ids[2];
+            }
+            var before = _editor.Current;
+            Assert.IsTrue(_editor.Apply(new GraphCommand.RemoveModel(anchor), before.Revision).Ok);
+            Assert.IsTrue(_editor.Current.IsEmpty);
+            Assert.IsEmpty(_editor.Current.Components());
+            Assert.IsEmpty(_editor.Current.Bonds);
+            Assert.IsTrue(_editor.Apply(new GraphCommand.Undo(), _editor.Current.Revision).Ok);
+            CollectionAssert.AreEqual(before.Atoms, _editor.Current.Atoms, "Charges and ids survive disposal undo.");
+            CollectionAssert.AreEqual(before.Bonds, _editor.Current.Bonds, "Bond kinds, orders and ids survive disposal undo.");
+        }
+
+        [Test]
+        public void RemoveModel_StaleArmCannotDeleteANewlyJoinedComponent()
+        {
+            var ids = TestGraphs.AddAtoms(_editor, Element.C, Element.C, Element.C);
+            Assert.IsTrue(TestGraphs.Bond(_editor, ids[0], ids[1]).Ok);
+            int armedRevision = _editor.Current.Revision;
+            var command = new GraphCommand.RemoveModel(ids[0]);
+            Assert.IsTrue(TestGraphs.Bond(_editor, ids[1], ids[2]).Ok);
+            var joined = _editor.Current;
+            int raised = 0;
+            _editor.WorkspaceChanged += _ => raised++;
+
+            var result = _editor.Apply(command, armedRevision);
+            Assert.AreEqual(ErrorCode.StaleRevision, result.Error);
+            Assert.AreSame(joined, _editor.Current);
+            Assert.AreEqual(3, _editor.Current.Atoms.Count);
+            Assert.AreEqual(0, raised);
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("missing")]
+        public void RemoveModel_MissingAnchorPreservesWorkspaceAndRedo(string atomId)
+        {
+            TestGraphs.AddAtoms(_editor, Element.H, Element.O);
+            Assert.IsTrue(_editor.Apply(new GraphCommand.Undo(), _editor.Current.Revision).Ok);
+            var before = _editor.Current;
+            var previousCommand = _editor.LastCommand;
+            int raised = 0;
+            _editor.WorkspaceChanged += _ => raised++;
+            Assert.AreEqual(ErrorCode.NotFound, _editor.Validate(new GraphCommand.RemoveModel(atomId)));
+            var result = _editor.Apply(new GraphCommand.RemoveModel(atomId), before.Revision);
+            Assert.AreEqual(ErrorCode.NotFound, result.Error);
+            Assert.AreSame(before, _editor.Current);
+            Assert.AreSame(previousCommand, _editor.LastCommand);
+            Assert.IsTrue(_editor.CanRedo);
+            Assert.AreEqual(0, raised);
+        }
+
+        [Test]
+        public void RemoveModel_ValidationDoesNotDisposeOrCreateHistory()
+        {
+            var water = TestGraphs.BuildWater(_editor);
+            _editor.ForgetHistory();
+            var before = _editor.Current;
+            int raised = 0;
+            _editor.WorkspaceChanged += _ => raised++;
+            Assert.AreEqual(ErrorCode.None, _editor.Validate(new GraphCommand.RemoveModel(water.Atoms[0].Id)));
+            Assert.AreSame(before, _editor.Current);
+            Assert.IsFalse(_editor.CanUndo);
+            Assert.IsFalse(_editor.CanRedo);
+            Assert.AreEqual(0, raised);
+        }
+
+        [Test]
         public void Undo_RestoresContentButAdvancesRevision()
         {
             var ids = TestGraphs.AddAtoms(_editor, Element.O, Element.H);

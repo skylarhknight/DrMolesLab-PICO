@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 namespace DrMole.Editor
 {
     // Source art is authored in Blender. This uses Unity's import/serialization APIs;
-    // it never edits the live lab, build settings, vendor configuration or asset GUIDs.
+    // Runtime references are serialized separately; build settings, vendor configuration and GUIDs stay intact.
     public static class BubbleAssetBuilder
     {
         public const string Root = "Assets/DrMole/Art/BubbleMenu";
@@ -66,10 +66,35 @@ namespace DrMole.Editor
             ConfigureAudio();
             foreach (var icon in manifest.icons) Import(icon);
             foreach (var icon in manifest.icons) Prefab(icon, film, shellMesh);
+            BuildRuntimeCatalog();
             AssetDatabase.SaveAssets();
             BuildPreview(manifest);
             Validate(manifest);
             Debug.Log("[DrMole] Bubble art: 20 models, animated prefabs and isolated preview generated.");
+        }
+
+        [MenuItem("DrMole/Bubble Art/Build runtime catalog")]
+        public static void BuildRuntimeCatalog()
+        {
+            var manifest = JsonUtility.FromJson<Manifest>(File.ReadAllText(ManifestPath));
+            var names = manifest.icons.Select(icon => icon.name).ToArray();
+            var prefabs = names.Select(name =>
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/Bubble_" + name + ".prefab");
+                if (prefab == null) throw new InvalidDataException("Missing runtime bubble prefab: " + name);
+                return prefab.GetComponent<BubbleVisual>();
+            }).ToArray();
+            const string path = "Assets/DrMole/Resources/BubbleAssets.asset";
+            var catalog = AssetDatabase.LoadAssetAtPath<BubbleAssets>(path);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<BubbleAssets>();
+                AssetDatabase.CreateAsset(catalog, path);
+            }
+            catalog.Configure(names, prefabs);
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[DrMole] Runtime bubble catalog: all 20 prefabs included for PICO and Quest.");
         }
 
         static Material Material(string name, string shaderName)
@@ -373,6 +398,11 @@ namespace DrMole.Editor
                 Capture(gallery.PreviewCamera, Evidence + "/palm-circle.png", 1400, 1100);
                 gallery.ShowTrashSequence();
                 Capture(gallery.PreviewCamera, Evidence + "/trash-sequence.png", 1800, 800);
+                gallery.PrepareArrowReview();
+                gallery.SampleArrowReview(.3f);
+                Capture(gallery.PreviewCamera, Evidence + "/arrow-review.png", 1800, 1000);
+                gallery.SampleArrowReview(1f);
+                Capture(gallery.PreviewCamera, Evidence + "/arrow-review-hover.png", 1800, 1000);
             }
             finally { if (!batch && gallery != null) gallery.ShowCatalog(); }
             Debug.Log("[DrMole] Bubble art contact sheets rendered to " + Evidence);
@@ -398,6 +428,23 @@ namespace DrMole.Editor
         {
             Render();
             RenderMotion();
+            RenderArrowMotion();
+        }
+
+        public static void RenderArrowMotion()
+        {
+            if (!UnityEngine.Application.isBatchMode)
+                throw new InvalidOperationException("RenderArrowMotion is a batch CLI operation.");
+            Directory.CreateDirectory(Evidence + "/arrow-motion-frames");
+            var scene = EditorSceneManager.OpenScene(PreviewPath, OpenSceneMode.Single);
+            var gallery = scene.GetRootGameObjects().Select(g => g.GetComponent<BubbleArtPreview>()).First(g => g != null);
+            gallery.PrepareArrowReview();
+            for (int frame = 0; frame < 90; frame++)
+            {
+                gallery.SampleArrowReview(frame / 30f);
+                Capture(gallery.PreviewCamera, Evidence + "/arrow-motion-frames/" + frame.ToString("D4") + ".png", 1280, 720);
+            }
+            Debug.Log("[DrMole] Rendered 90 arrow motion frames at 30 fps.");
         }
 
         public static void BuildAndRender()

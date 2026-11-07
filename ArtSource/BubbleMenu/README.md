@@ -13,6 +13,15 @@ Regenerate all editable sources and Unity exports from the repository root:
 /Applications/Blender.app/Contents/MacOS/Blender --background --python tools/art/bubble_icons.py
 ```
 
+To regenerate only these three icons while retaining the complete existing manifest:
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender --background --python tools/art/bubble_icons.py -- --only Undo Redo Reset
+```
+
+Use full generation when changing shared geometry helpers or palette values that affect
+other icons. Targeted generation requires an existing complete twenty-icon manifest.
+
 The `.blend` files stay here so Unity does not invoke its Blender importer. Unity reads
 the individual FBX files in `Assets/DrMole/Art/BubbleMenu/Models`. Existing Unity `.meta`
 files are not changed by regeneration. `manifest.json` records the exact palette, mesh
@@ -57,9 +66,9 @@ selection, cancellation and destruction. These files do not delete application d
 | EndExperiment | The results clipboard receives a completion check |
 | Workbench | Flask gives a welcoming hop and notebook tilts |
 | Electrons | Three decorative electrons orbit a coral nucleus |
-| Undo | Teal arrow winds backward and returns |
-| Redo | Coral arrow winds forward and returns |
-| Reset | Mustard loop rotates around a growing sprout |
+| Undo | Continuous left-pointing teal arrow turns slightly backward and returns |
+| Redo | Mirrored right-pointing coral arrow turns slightly forward and returns |
+| Reset | Mustard circular arrow turns clockwise around a separate growing sprout |
 | Undock | Molecular sculpture lifts from its docking cradle |
 | Compare | Round and square specimens take turns presenting themselves |
 | SaveDiscovery | Star-marked specimen card settles into an archive |
@@ -116,7 +125,8 @@ at phase zero. Renderer bounds include the deformation. Models retain their face
 (0.20 seconds) and `TrashSwoosh.wav` (0.48 seconds), without downloaded recordings.
 
 The builder writes `artifacts/bubble-menu/asset-validation.txt`, three PNG contact
-sheets and 180 frames for a six-second Home/Trash motion reel. These are Unity Editor
+sheets, idle/hover arrow review PNGs, 180 frames for a six-second Home/Trash motion reel,
+and 90 frames for a three-second Undo/Redo/Reset hover study. These are Unity Editor
 renders. PICO/Quest APK, headset stereo, physical targeting, comfort and GPU-cost
 validation remain **NOT_RUN** for this asset stage. The 30 focused PlayMode cases
 verify references, visible model-state behavior, continuous surface time, reduced-motion
@@ -173,3 +183,96 @@ The exact Blender/build commands are listed above. Updated PNGs and the six-seco
 H.264/AAC motion reel were reviewed; original sound cues were retained. PICO and Quest
 builds/device checks remain **NOT_RUN**. In particular, final hand-icon readability at
 the 65 mm control size requires headset review. Live palm/trash integration is still separate.
+
+Arrow correction (2026-11-05): Undo and Redo now use one closed, beveled outline each,
+with a tangent arrowhead connected to the shaft and exact mirrored directions. Their
+hover actions turn 12 degrees in the indicated direction and return without an opposite
+swing. Reset has its own clockwise circular arrow and a smaller, separate mint sprout;
+the head stays outside the center throughout the full turn. Only these three Blender
+sources and FBX files were re-exported. The twenty-icon set now totals 6,266 triangles
+(maximum 640); all baked geometry still fits radius 0.43. Existing asset IDs and 63
+clip ranges remain unchanged.
+
+Commands actually run for this correction:
+
+```sh
+python3 -m py_compile tools/art/bubble_icons.py
+/Applications/Blender.app/Contents/MacOS/Blender --background --python tools/art/bubble_icons.py -- --only Undo Redo Reset
+unity run . --timeout 300 --log-file artifacts/bubble-menu/build-render.log --no-tail -- -executeMethod DrMole.Editor.BubbleAssetBuilder.BuildAndRender
+unity test . --mode PlayMode --filter DrMole.Tests.BubbleVisualTests --output artifacts/tests/bubble-visual-playmode.xml --timeout 240
+ffmpeg -hide_banner -loglevel error -y -framerate 30 -i artifacts/bubble-menu/arrow-motion-frames/%04d.png -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart -t 3 artifacts/bubble-menu/arrow-motion.mp4
+git diff --check
+```
+
+Blender export, Unity build/render and focused PlayMode tests **PASSED** (30/30,
+2026-11-05 20:36 UTC). Both arrow review PNGs passed visual inspection; the three-second
+H.264 preview is `artifacts/bubble-menu/arrow-motion.mp4`. PICO and Quest APK/device
+checks remain **NOT_RUN**; this correction was validated in the shared Editor only.
+The source/document whitespace check passed. The full `git diff --check` reported only
+Unity's generated blank `m_Name: ` fields in the preview scene; the serialized scene
+was left as written by Unity.
+
+## Live app integration (2026-11-06)
+
+The assets now have a player runtime path. `Assets/DrMole/Resources/BubbleAssets.asset`
+references all twenty existing prefabs, retaining their GUIDs and including their meshes,
+materials, shaders, animations and audio in both PICO and Quest builds. The existing Unity
+build preflight regenerates and validates this catalog. No Inspector wiring or package
+installation is required. The separate art-review scene stays outside shipping Build Settings.
+
+`Presentation/HandMenu.cs` uses eight 65 mm action bubbles per circular page, with two 50 mm
+paging bubbles and a page indicator. It preserves every conditional action, the palm/controller
+entry paths and the guide's Menu button. `BubbleButton.cs` routes actual XRI hover/poke/select
+and ray-trigger input into the art: hover enlarges/tints/animates, a tooltip waits for more
+than two continuous seconds, and selection pops before executing the existing action.
+Input is locked during the pop; close, disable, focus loss, pause and tracking loss cancel it.
+
+`Presentation/BubbleTrash.cs` appears for registered tool grips, the handheld Why Lens and
+workspace molecule grabs. The target stays fixed during each grab and accounts for short
+reach, seated mode and handedness. The grip/held atom must move at least 4 cm into the ready
+zone; release must follow a displayed ready frame. Retreat, cancellation, ownership changes,
+tracking loss, focus loss, pause, recentering and stale molecule revisions do not dispose.
+Tools return through `Toolkit.PutAway`, keeping the same reusable instance and companions;
+the handheld lens also returns its inspection copy. Molecules use the explicit undoable
+`GraphCommand.RemoveModel(atomId)` with the captured revision. A non-interactive renderer
+snapshot shrinks into the can only after the owning command succeeds, then the lid closes
+and bubble pops. Snapshots are cleaned up on completion and interruption.
+
+The composition root enables trash only during the active lab. Tooltip, volume and reduced
+motion settings remain shared with the rest of the app. Read-only inspection copies, saved
+cards, dispensers, panels and the workbench retain their existing ownership and interactions.
+
+Integration sources: `Assets/DrMole/Presentation/{BubbleAssets,BubbleButton,BubbleTrash,HandMenu,
+BubbleVisual,Toolkit,WhyLens,WorkspacePresenter,LabContext}.cs`, `Assets/DrMole/App/LabBootstrap.cs`,
+`Assets/DrMole/Domain/GraphEditor.cs`, and the existing bubble asset builder/build checks.
+Tests cover graph identity/undo, actual XRI callbacks and cancellation, the handheld lens,
+runtime art inclusion, and real `LabMain` menu actions. Latest evidence and target results
+are recorded in `docs/STATUS.md` and `artifacts/bubble-menu/integration/`.
+
+Commands run from the repository root for the integration:
+
+```sh
+unity run . --timeout 300 --log-file artifacts/bubble-menu/integration/catalog.log --no-tail -- -executeMethod DrMole.Editor.BubbleAssetBuilder.BuildRuntimeCatalog
+unity test . --mode EditMode --filter DrMole --output artifacts/tests/bubble-integration-editmode.xml --timeout 300
+unity test . --mode PlayMode --filter DrMole --output artifacts/tests/bubble-integration-playmode.xml --timeout 420
+unity build . --target Android --execute-method ProjectBuilder.BuildPico -o artifacts/pico/bubble-integration/dr-mole.apk --log-file artifacts/bubble-menu/integration/build-pico.log --no-tail
+unity build . --target Android --execute-method ProjectBuilder.BuildQuest -o artifacts/quest/bubble-integration/dr-mole.apk --log-file artifacts/bubble-menu/integration/build-quest.log --no-tail
+```
+
+Runtime catalog generation and compilation **PASSED**. Shared tests **PASSED**: 345/345
+EditMode and 86/86 PlayMode, including `LabMain` action execution and fourteen actual-XRI
+trash cases. Live menu and ready-trash renders in `artifacts/bubble-menu/integration/`
+were visually checked. The guide fallback popup was moved in front of its supporting panel
+after the first render exposed occlusion. Headset/emulator checks are **NOT_RUN** because
+`adb devices -l` returned no connected devices.
+
+PICO and Quest ARM64 development APK builds both **PASSED** using the existing build methods.
+APK inspection confirmed their target-specific package IDs and native plugin isolation:
+PICO contains its PXR runtime without Meta's OVR/MetaX plugins; Quest contains OVR/OpenXR
+without PICO/PXR native plugins. Build preflight validated all twenty runtime bubble entries
+for both targets. The build process restored source project settings and removed its temporary
+test resources. APK hashes, package inspection and exact commands are recorded in
+`artifacts/bubble-menu/integration/verification.md`. These are development builds, not
+store-signed release or on-device results. Palm activation, poke depth, controller rays,
+reach comfort, stereo rendering, tooltip readability, audio and frame time still need
+PICO/Quest headset acceptance.

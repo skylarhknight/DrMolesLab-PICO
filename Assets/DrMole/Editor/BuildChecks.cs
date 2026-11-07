@@ -11,6 +11,18 @@ using UnityEngine.SceneManagement;
 
 namespace DrMole.Editor
 {
+    public sealed class BubbleAssetBuildCheck : IPreprocessBuildWithReport
+    {
+        public int callbackOrder => -10;
+        public void OnPreprocessBuild(BuildReport report) => BubbleAssetBuilder.BuildRuntimeCatalog();
+    }
+
+    public sealed class ChemistryToolAssetBuildCheck : IPreprocessBuildWithReport
+    {
+        public int callbackOrder => -9;
+        public void OnPreprocessBuild(BuildReport report) => ChemistryToolAssetBuilder.BuildRuntimeCatalog();
+    }
+
     public static class BuildTargets
     {
         // The Quest profile runs on the OpenXR loader; the PICO profile on PXR_Loader (ProjectBuilder swaps them).

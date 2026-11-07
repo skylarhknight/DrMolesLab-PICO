@@ -381,8 +381,11 @@ namespace DrMole.Presentation
             _cradle = Shapes.Empty("Construction Cradle", root.transform, new Vector3(0, 0.1f, 0)).transform;
             var cradleBase = Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Base", _cradle, new Vector3(0, -0.095f, 0),
                 new Vector3(0.12f, 0.005f, 0.12f), _ctx.Theme.trim, keepCollider: true);
-            Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Post", _cradle, new Vector3(0, -0.05f, 0),
+            var post = Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Post", _cradle, new Vector3(0, -0.05f, 0),
                 new Vector3(0.01f, 0.045f, 0.01f), _ctx.Theme.trim);
+            cradleBase.GetComponent<MeshRenderer>().enabled = false;
+            post.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("Cradle", root.transform);
             Tooltip.Add(cradleBase, () => HasDocked
                 ? "<b>Construction cradle</b>\nPull an atom away to detach it. Pinch a bond to make it double or triple; hold the pinch to remove it. " +
                   "Tap two atoms with free sites to close a ring. Tap a stereocenter to fix its shape, again to mirror it, again to release it. Palm menu: Undock."
@@ -985,7 +988,7 @@ namespace DrMole.Presentation
                 if (m.IsHeld && m.Grab.interactorsSelecting.Count == 1 && m.SelectSpaceRevision == _ctx.Gate.SpaceRevision
                     && !_ctx.Tracking.LostSince(m.SelectTime)) { held = m; break; }
 
-            if (held == null)
+            if (held == null || _ctx.Trash?.IsReadyFor(held) == true)
             {
                 if (_joinModel != null && _ctx.Gate.Active?.Kind == PreviewKind.Join) _ctx.Gate.Cancel();
                 _joinModel = null;
@@ -1114,6 +1117,7 @@ namespace DrMole.Presentation
         {
             if (model.Grab.interactorsSelecting.Count > 1)
             {
+                _ctx.Trash?.Cancel(model);
                 BeginTwoHandPull(model, hand);
                 return;
             }
@@ -1121,12 +1125,14 @@ namespace DrMole.Presentation
             model.SelectSpaceRevision = _ctx.Gate.SpaceRevision;
             model.GrabStart = model.transform.position;
             model.HeldAtom = NearestAtom(model, hand.GetAttachTransform(model.Grab).position);
+            _ctx.Trash?.BeginModel(model, hand);
         }
 
         void OnSelectionEnded(ModelView model, SelectExitEventArgs args)
         {
             if (_pull != null && _pull.TwoHanded && _pull.Model == model)
             {
+                _ctx.Trash?.Cancel(model);
                 // Releasing the anchoring hand cancels. Only the pulling hand can confirm the cut.
                 EndPull(!args.isCanceled && args.interactorObject == _pull.Interactor);
                 if (model.Grab.interactorsSelecting.Count > 0)
@@ -1135,11 +1141,12 @@ namespace DrMole.Presentation
             }
             if (model.Grab.interactorsSelecting.Count > 0) return;
             if (args.isCanceled) CancelModelGesture(model);
-            else OnModelReleased(model);
+            else OnModelReleased(model, args.interactorObject);
         }
 
         void CancelModelGesture(ModelView model)
         {
+            _ctx.Trash?.Cancel(model);
             if (_joinModel != model) return;
             _ctx.Gate.Cancel();
             _joinModel = null;
@@ -1147,13 +1154,25 @@ namespace DrMole.Presentation
 
         const float MoveHintDistance = 0.05f;
 
-        void OnModelReleased(ModelView model)
+        void OnModelReleased(ModelView model, IXRSelectInteractor owner)
         {
-            if (_syncing || _dirty || !isActiveAndEnabled) return;
+            if (_syncing || _dirty || !isActiveAndEnabled)
+            {
+                _ctx.Trash?.Cancel(model);
+                return;
+            }
             var preview = _ctx.Gate.Active;
             if (_ctx.Tracking.LostSince(model.SelectTime) || model.SelectSpaceRevision != _ctx.Gate.SpaceRevision)
             {
                 // Release caused by tracking loss: never commit, never throw.
+                _ctx.Trash?.Cancel(model);
+                _ctx.Gate.Cancel();
+                _joinModel = null;
+                return;
+            }
+
+            if (_ctx.Trash?.ReleaseModel(model, owner, false) == true)
+            {
                 _ctx.Gate.Cancel();
                 _joinModel = null;
                 return;

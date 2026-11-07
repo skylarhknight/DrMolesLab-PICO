@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5572ad22faced41c998ceebcbea45fad, type: 3}
+  m_Name: BubbleAssets
+  m_EditorClassIdentifier: DrMole.Presentation::DrMole.Presentation.BubbleAssets
+  _names:
+  - Home
+  - Toolkit
+  - ConfirmBench
+  - Experiments
+  - Hint
+  - EndExperiment
+  - Workbench
+  - Electrons
+  - Undo
+  - Redo
+  - Reset
+  - Undock
+  - Compare
+  - SaveDiscovery
+  - SkipTour
+  - WaterTour
+  - Hints
+  - MoveBench
+  - SwapHands
+  - Trash
+  _prefabs:
+  - {fileID: 1553102610652123595, guid: 70084665971b5487184b8b12325d572b, type: 3}
+  - {fileID: 6810152847903976742, guid: f8811ddfbe57c4e849d3ce7240769984, type: 3}
+  - {fileID: 8491050970638311256, guid: 84a974dd329eb4331ba9cb3530ecb24d, type: 3}
+  - {fileID: 2378617270266172016, guid: 8ceeb5ee10e854e4691fd12dba7eebd4, type: 3}
+  - {fileID: 5724863664477680898, guid: 3ad88d8059797418d84171ec21c4d7c9, type: 3}
+  - {fileID: 3930978097459367900, guid: b4b7d65898a5a4f709385f9db19b1924, type: 3}
+  - {fileID: 7424499418175877739, guid: 7a262b3a75a8a44b1ba0fda13e24da1f, type: 3}
+  - {fileID: 7223186602811564631, guid: 7e356daaaeff243b298d514781e880d5, type: 3}
+  - {fileID: 2174598206192402712, guid: 9bf01a824172f4922801780f9d1949b9, type: 3}
+  - {fileID: 4203793021042852045, guid: e45ca4ccc5b0744b9ad059a272d8a401, type: 3}
+  - {fileID: 4670446274369377511, guid: 13d3fdda7e55d4a55ae007f587e57937, type: 3}
+  - {fileID: 9062899754274810114, guid: d73ae7da47a15452898a5d18054f9f46, type: 3}
+  - {fileID: 6567055673049082880, guid: f5e2f06d56f70464cbe4cc960a3dedd9, type: 3}
+  - {fileID: 3239973758209313742, guid: b2bdba0adebbc4664964d8927344bb39, type: 3}
+  - {fileID: 5073225515713981871, guid: a325d796654564154a9ef67868e38a55, type: 3}
+  - {fileID: 2439834353296579374, guid: 8ee68fd371f1b4ef9a92db86daa9209c, type: 3}
+  - {fileID: 1569609767405306043, guid: 721b379b8e024479eacde2cb7a5c4206, type: 3}
+  - {fileID: 5496427621183924794, guid: 19c8814df628247e99740d1447d6fea5, type: 3}
+  - {fileID: 4924631350341893286, guid: 3979c0c1722dc42ef8d5a65a822ec211, type: 3}
+  - {fileID: 7235835142044579625, guid: d71601ce997a940e49de0a0d69995f90, type: 3}

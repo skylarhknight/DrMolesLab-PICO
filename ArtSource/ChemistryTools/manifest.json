@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "generator": "tools/art/chemistry_tools.py",
+  "units": "meters; Grip is normalized to unit dimensions for per-axis runtime scaling",
+  "coordinateSystem": "Unity-local (x,y,z) mapped to Blender (x,z,y); FBX -Z forward/Y up; Unity presentation wrapper Y180; exported axis probes validate exact placement",
+  "materials": [
+    {
+      "name": "Tool_Cream",
+      "color": [
+        0.82,
+        0.71,
+        0.51,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Coral",
+      "color": [
+        0.78,
+        0.3,
+        0.22,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Teal",
+      "color": [
+        0.075,
+        0.43,
+        0.37,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Mustard",
+      "color": [
+        0.91,
+        0.61,
+        0.22,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Ink",
+      "color": [
+        0.1,
+        0.14,
+        0.14,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Mint",
+      "color": [
+        0.37,
+        0.68,
+        0.47,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Paper",
+      "color": [
+        0.97,
+        0.9,
+        0.75,
+        1
+      ]
+    }
+  ],
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0,
+        0.1,
+        0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0,
+        0,
+        0.1
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "Guide",
+      "description": "Matte ink caption clipboard in a broad teal folded frame with cream binding, asymmetric mustard tab and coral corner; root-space -15 degree face tilt preserves live captions.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/Guide.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/Guide.blend",
+      "triangles": 124,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.2525,
+        -0.0976025,
+        -0.028493
+      ],
+      "boundsMax": [
+        0.245,
+        0.0993888,
+        0.0463558
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "PeriodicTable",
+      "description": "Sloped ink-backed periodic-table lectern with folded teal housing, paper edge and asymmetric page tab; all 118 tiles, labels and family buttons remain runtime data.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/PeriodicTable.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/PeriodicTable.blend",
+      "triangles": 212,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.2515,
+        -0.059482,
+        -0.0605374
+      ],
+      "boundsMax": [
+        0.2525,
+        0.1512585,
+        0.2256806
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "Cradle",
+      "description": "Octagonal teal foot and leaning cream stem with broad mustard fork shoulders; the molecule docking anchor at (0,.1,0) remains open.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/Cradle.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/Cradle.blend",
+      "triangles": 220,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0563566,
+        0.0,
+        -0.0526611
+      ],
+      "boundsMax": [
+        0.0563566,
+        0.09,
+        0.0526611
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "MatterMaker",
+      "description": "Low coral bellied conversion pad with a clear cream landing surface, mint inset and substantial folded side grips; no decorative readouts or molecule props.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/MatterMaker.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/MatterMaker.blend",
+      "triangles": 344,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0875,
+        0.0,
+        -0.077
+      ],
+      "boundsMax": [
+        0.0875,
+        0.018,
+        0.074
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "ThermalChamber",
+      "description": "Open thermal vessel exoskeleton: teal plinth, cream shoulders and domed lid, two narrow rear supports and coral dial housing. Transparent glass, liquid, molecule field and readout stay unobscured and runtime-owned.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/ThermalChamber.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/ThermalChamber.blend",
+      "triangles": 664,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0714785,
+        0.0,
+        -0.116
+      ],
+      "boundsMax": [
+        0.0714785,
+        0.224,
+        0.0685807
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "LensDock",
+      "description": "Open-front twin-foot lens cradle with inward folded teal shoulders and a mustard registration tab; the central handle slot is genuinely open.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/LensDock.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/LensDock.blend",
+      "triangles": 296,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.05,
+        0.0,
+        -0.0315
+      ],
+      "boundsMax": [
+        0.05,
+        0.042,
+        0.0315
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "WhyLens",
+      "description": "Thick mustard twelve-sided magnifying rim around the live lens mask, with a tapered bellied teal handle and cream shoulder; aperture stays completely open.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/WhyLens.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/WhyLens.blend",
+      "triangles": 412,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0685807,
+        -0.14,
+        -0.0135
+      ],
+      "boundsMax": [
+        0.0685807,
+        0.0685807,
+        0.0110866
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "ComparisonStand",
+      "description": "Cream twin-well comparison deck over a folded teal plinth, coral and teal socket accents and a common mustard binding; live vials and workspace models remain independent.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/ComparisonStand.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/ComparisonStand.blend",
+      "triangles": 332,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.1545,
+        0.0,
+        -0.051
+      ],
+      "boundsMax": [
+        0.1545,
+        0.015,
+        0.053
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "ReferenceVial",
+      "description": "A small faceted cream foot and hollow mustard collar around the existing transparent reference vial; no opaque vessel body, invented content or data labels.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/ReferenceVial.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/ReferenceVial.blend",
+      "triangles": 184,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0323359,
+        0.0,
+        -0.033
+      ],
+      "boundsMax": [
+        0.0323359,
+        0.0855,
+        0.033
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "ReactionStation",
+      "description": "Broad lined reaction tray with substantial coral side folds and a teal rear ledger framed in cream; no fake gauges, arrows or contents compete with the live equations and controls.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/ReactionStation.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/ReactionStation.blend",
+      "triangles": 364,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.2405,
+        0.0,
+        -0.1495
+      ],
+      "boundsMax": [
+        0.2405,
+        0.3845,
+        0.119
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "DiscoveryCabinet",
+      "description": "Tall teal paper archive with cream open shelves, a folded mustard cap and one coral side tab; six specimen cards and all controls remain live and visible.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/DiscoveryCabinet.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/DiscoveryCabinet.blend",
+      "triangles": 392,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.103,
+        0.0,
+        -0.017
+      ],
+      "boundsMax": [
+        0.109,
+        0.256,
+        0.034
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "RecoveryTray",
+      "description": "A shallow lined teal recovery dish with broad folded walls, one mustard corner and a mint rear shoulder; the three recovery positions at y=.05 remain clear.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/RecoveryTray.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/RecoveryTray.blend",
+      "triangles": 148,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.095,
+        0.0,
+        -0.0655
+      ],
+      "boundsMax": [
+        0.095,
+        0.021,
+        0.066
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "TemperatureDial",
+      "description": "Chunky twelve-sided teal control knob with a cream face and one raised mustard direction ridge. The runtime dial rotates this whole static mesh; no fake scale or numerical state is baked.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/TemperatureDial.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/TemperatureDial.blend",
+      "triangles": 152,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0434667,
+        -0.0434667,
+        -0.0195
+      ],
+      "boundsMax": [
+        0.0434667,
+        0.0434667,
+        0.015
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "Grip",
+      "description": "Normalized unit-size folded teal grip with broad cream and mustard end wraps; scale to (gripWidth,.012,.014) meters without changing its center or collider.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/Grip.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/Grip.blend",
+      "triangles": 116,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "boundsMax": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "units": "normalized"
+    },
+    {
+      "name": "Workbench",
+      "description": "Full-size cream workbench top with a deep folded teal underside, paper front binding and restrained corner patches; surface stays exactly y=0 and adjustable legs remain runtime-owned.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/Workbench.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/Workbench.blend",
+      "triangles": 160,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.454,
+        -0.032,
+        -0.259
+      ],
+      "boundsMax": [
+        0.454,
+        0.0,
+        0.254
+      ],
+      "units": "meters"
+    }
+  ]
+}

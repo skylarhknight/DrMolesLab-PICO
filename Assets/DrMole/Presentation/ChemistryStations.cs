@@ -38,7 +38,10 @@ namespace DrMole.Presentation
             var maker = go.AddComponent<MatterMaker>();
             maker._ctx = ctx;
             var pad = Shapes.Primitive(PrimitiveType.Cylinder, "Pad", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.14f, 0.005f, 0.14f), ctx.Theme.enamel, keepCollider: true);
-            Shapes.Primitive(PrimitiveType.Cylinder, "Pad Ring", go.transform, new Vector3(0, 0.002f, 0), new Vector3(0.155f, 0.003f, 0.155f), ctx.Theme.trim);
+            pad.GetComponent<MeshRenderer>().enabled = false;
+            var ring = Shapes.Primitive(PrimitiveType.Cylinder, "Pad Ring", go.transform, new Vector3(0, 0.002f, 0), new Vector3(0.155f, 0.003f, 0.155f), ctx.Theme.trim);
+            ring.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("MatterMaker", go.transform);
             maker._padTop = Shapes.Empty("Pad Top", go.transform, new Vector3(0, 0.06f, 0)).transform;
             maker._tip = Tooltip.Add(pad, () => "<b>Matter Maker</b>\n" + maker._status).HoverOnly();
             return maker;
@@ -167,12 +170,15 @@ namespace DrMole.Presentation
             var go = Shapes.Empty("Thermal Chamber", parent);
             var chamber = go.AddComponent<ThermalChamber>();
             chamber._ctx = ctx;
-            Shapes.Primitive(PrimitiveType.Cylinder, "Base", go.transform, new Vector3(0, 0.006f, 0), new Vector3(Radius * 2.4f, 0.006f, Radius * 2.4f), ctx.Theme.trim);
+            var chamberBase = Shapes.Primitive(PrimitiveType.Cylinder, "Base", go.transform, new Vector3(0, 0.006f, 0), new Vector3(Radius * 2.4f, 0.006f, Radius * 2.4f), ctx.Theme.trim);
+            chamberBase.GetComponent<MeshRenderer>().enabled = false;
             chamber._liquid = Shapes.Primitive(PrimitiveType.Cylinder, "Liquid", go.transform, new Vector3(0, 0.012f, 0),
                 new Vector3(Radius * 1.9f, 0.001f, Radius * 1.9f), ctx.Theme.liquid).transform;
             Shapes.Primitive(PrimitiveType.Cylinder, "Glass", go.transform, new Vector3(0, Height / 2f + 0.012f, 0),
                 new Vector3(Radius * 2f, Height / 2f, Radius * 2f), ctx.Theme.glass);
-            Shapes.Primitive(PrimitiveType.Cylinder, "Lid", go.transform, new Vector3(0, Height + 0.014f, 0), new Vector3(Radius * 2.2f, 0.004f, Radius * 2.2f), ctx.Theme.trim);
+            var lid = Shapes.Primitive(PrimitiveType.Cylinder, "Lid", go.transform, new Vector3(0, Height + 0.014f, 0), new Vector3(Radius * 2.2f, 0.004f, Radius * 2.2f), ctx.Theme.trim);
+            lid.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("ThermalChamber", go.transform);
 
             chamber.Field = MoleculeField.Create(ctx, go.transform, chamber);
             chamber._readout = Shapes.Label("Readout", go.transform, new Vector3(0, Height + 0.07f, 0), "", 0.085f, 0.24f);
@@ -293,7 +299,15 @@ namespace DrMole.Presentation
             dial._knob = Shapes.Primitive(PrimitiveType.Cylinder, "Knob", go.transform, Vector3.zero,
                 new Vector3(0.09f, 0.015f, 0.09f), ctx.Theme.trim, keepCollider: true).transform;
             dial._knob.localRotation = Quaternion.Euler(-90f, 0, 0);
-            Shapes.Primitive(PrimitiveType.Cube, "Pointer", dial._knob, new Vector3(0, 1.05f, 0.3f), new Vector3(0.08f, 0.1f, 0.4f), ctx.Theme.button);
+            var pointer = Shapes.Primitive(PrimitiveType.Cube, "Pointer", dial._knob, new Vector3(0, 1.05f, 0.3f), new Vector3(0.08f, 0.1f, 0.4f), ctx.Theme.button);
+            dial._knob.GetComponent<MeshRenderer>().enabled = false;
+            pointer.GetComponent<MeshRenderer>().enabled = false;
+            // Cancel the primitive cylinder's nonuniform scale and orientation. The full-size art
+            // still inherits every subsequent Z rotation from the original knob and its collider.
+            var artSpace = Shapes.Empty("Knob Art Space", dial._knob).transform;
+            artSpace.localScale = new Vector3(1f / 0.09f, 1f / 0.015f, 1f / 0.09f);
+            var knobArt = ChemistryToolAssets.Create("TemperatureDial", artSpace).transform;
+            knobArt.localRotation = Quaternion.Euler(90f, 0, 0);
             Shapes.Label("Cold", go.transform, new Vector3(-0.06f, -0.045f, -0.02f), "cold", 0.07f, 0.06f);
             Shapes.Label("Hot", go.transform, new Vector3(0.06f, -0.045f, -0.02f), "hot", 0.07f, 0.06f);
 

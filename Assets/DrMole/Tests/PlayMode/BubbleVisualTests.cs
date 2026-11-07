@@ -221,6 +221,42 @@ namespace DrMole.Tests
         }
 
         [Test]
+        public void RuntimeCatalog_ContainsAllIcons_AndDisposalAnimatesOnlyTheSuppliedSnapshot()
+        {
+            var catalog = Resources.Load<BubbleAssets>("BubbleAssets");
+            Assert.IsNotNull(catalog, "Both players must include the serialized runtime art catalog.");
+            Assert.AreEqual(20, catalog.Count);
+            foreach (string icon in Icons)
+            {
+                var instance = BubbleAssets.Create(icon, _root.transform);
+                Assert.IsNotNull(instance);
+                Assert.That(instance.transform.localScale.x, Is.EqualTo(.065f).Within(.0001f));
+                Object.DestroyImmediate(instance.gameObject);
+            }
+            var trash = BubbleAssets.Create("Trash", _root.transform);
+            var original = new GameObject("Unchanged live item").transform;
+            original.SetParent(_root.transform, false);
+            original.position = new Vector3(.2f, .1f, 0f);
+            var copy = new GameObject("Cosmetic snapshot").transform;
+            copy.SetParent(_root.transform, false);
+            copy.position = original.position;
+            var initial = original.position;
+            trash.SetTrashReady(true);
+            trash.PlayDisposal(copy);
+            trash.Advance(.225f);
+            Assert.Less(copy.localScale.magnitude, 1f);
+            Assert.Less(Vector3.Distance(copy.position, trash.transform.position), initial.magnitude);
+            SameVector(initial, original.position, "Visual effects never move the actual lab object.");
+            SameVector(Vector3.one, original.localScale, "Visual effects never shrink the actual lab object.");
+            Assert.IsFalse(Part(trash, "PreviewItem").gameObject.activeSelf, "Runtime never shows the gallery dummy.");
+            trash.Advance(1f);
+            Assert.IsTrue(trash.IsPopped);
+            Assert.IsFalse(copy.gameObject.activeSelf);
+            trash.PreviewIdle();
+            Assert.IsFalse(copy.gameObject.activeSelf, "Reuse cannot resurrect a consumed snapshot.");
+        }
+
+        [Test]
         public void PreviewResetAndReenable_ClearCompletedPopAndHoverTimers()
         {
             var visual = Create("Trash");

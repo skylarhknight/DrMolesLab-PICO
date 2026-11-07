@@ -395,6 +395,10 @@ namespace DrMole.Presentation
 
         bool CradleOut => _cradle != null && _cradle.gameObject.activeInHierarchy;
 
+        // F12 compound log: a user construction edit (join, ring closure, bond order, stereo) committed on this atom's
+        // model. Prepared models (comparison, reactants, restores) never raise it.
+        public event System.Action<string> Built;
+
         public void SetPose(string atomId, Vector3 worldPos) => _pending[atomId] = transform.parent.InverseTransformPoint(worldPos);
 
         public IEnumerable<ModelView> Models => _models;
@@ -1218,6 +1222,7 @@ namespace DrMole.Presentation
                     _formationElapsed = 0;
                     _feedback.PlayJoin(a.transform.position, b.transform.position);
                     LabHaptics.Pulse(owner as Object, LabHaptics.Medium, 0.06f);
+                    Built?.Invoke(a.AtomId);
                 }
                 else model.transform.position = previousPosition;
                 _joinModel = null;
@@ -1265,6 +1270,7 @@ namespace DrMole.Presentation
             _formingBondId = result.Workspace.FindBondBetween(start, atomId).Id;
             _formationElapsed = 0;
             _feedback.PlayJoin(_atoms[start].transform.position, _atoms[atomId].transform.position);
+            Built?.Invoke(atomId);
         }
 
         void TapStereo(ModelView model, string atomId)
@@ -1300,7 +1306,7 @@ namespace DrMole.Presentation
                 _mirrored.Remove(unit.Key);
             }
             _ctx.Gate.Cancel();
-            _ctx.Editor.Apply(command, ws.Revision);
+            if (_ctx.Editor.Apply(command, ws.Revision).Ok) Built?.Invoke(atomId);
         }
 
         // Pinch on a docked bond (also used by tests). Release within TapSeconds changes the order; holding for
@@ -1369,6 +1375,7 @@ namespace DrMole.Presentation
             _formingBondId = bondId;
             _formationElapsed = 0;
             _feedback.PlayJoin(_atoms[bond.AtomA].transform.position, _atoms[bond.AtomB].transform.position);
+            Built?.Invoke(bond.AtomA);
         }
 
         void Dock(ModelView model)

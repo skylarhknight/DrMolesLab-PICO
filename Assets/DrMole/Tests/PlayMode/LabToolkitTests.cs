@@ -23,7 +23,7 @@ namespace DrMole.Tests
         const string ScenePath = "Assets/Scenes/LabMain.unity";
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey,
             LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.ReducedMotionKey,
-            LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey };
+            LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey, LabSettings.CelebrationsKey };
         static readonly string[] Levels = { LabSettings.EffectsVolumeKey, LabSettings.AmbienceVolumeKey };
         float[] _savedLevels;
 
@@ -46,6 +46,7 @@ namespace DrMole.Tests
             foreach (var key in Levels) PlayerPrefs.DeleteKey(key);
             PlayerPrefs.DeleteKey(LabSettings.MutedKey);
             PlayerPrefs.DeleteKey(LabSettings.HapticsKey);
+            PlayerPrefs.DeleteKey(LabSettings.CelebrationsKey);
             SimulatedSurfaceSource.EditorMode = surface;
             PlayerPrefs.SetInt(LabSettings.WorkbenchKey, 0);
             PlayerPrefs.SetInt(LabSettings.LeftHandedKey, 0);
@@ -1057,6 +1058,45 @@ namespace DrMole.Tests
             StringAssert.Contains("C3H6O", maker.Status);
             StringAssert.Contains("Acetone", maker.Status);
             Assert.AreEqual(before, maker.SampleId, "No sample from an uncatalogued model");
+        }
+
+        // F12: a compound made in the lab (here by a reaction) joins the compound log once, with a note and chime; the
+        // start screen shows the count and the log lists names for found compounds and formulas for the rest.
+        [UnityTest]
+        public IEnumerator CompoundLog_CelebratesOnceAndShowsOnStartScreen()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            _kit.Ensure(ToolId.ReactionStation);
+            yield return Frames(2);
+            Assert.IsFalse(ctx.Discoveries.IsFound("water"));
+            Button("Reaction Load").Press();
+            yield return Frames(3);
+            Assert.IsFalse(ctx.Discoveries.IsFound("hydrogen"), "Prepared reactants are not counted");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Button("Reaction Run").Press();
+            yield return Frames(4);
+            Assert.IsTrue(ctx.Discoveries.IsFound("water"), "Reaction product joins the log");
+            Assert.AreEqual(1, _lab.Celebrations, "One celebration");
+            Assert.AreEqual(SoundCue.Celebrate, LabAudio.LastCue);
+
+            ctx.Editor.Apply(new GraphCommand.Undo(), ctx.Editor.Current.Revision);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Button("Reaction Run").Press();
+            yield return Frames(4);
+            Assert.AreEqual(1, _lab.Celebrations, "Already found: no second celebration");
+
+            _lab.ReturnToTitle();
+            yield return Frames(2);
+            int total = ctx.Content.Catalog.Compounds.Count;
+            StringAssert.Contains($"1 of {total}", Button("Title Compound Log").Text);
+            Button("Title Compound Log").Press();
+            yield return Frames(2);
+            StringAssert.Contains($"1 of {total} compounds built", _lab.Title.LogSummary);
+            var entries = Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("Entry ")).Select(t => t.text).ToList();
+            Assert.IsTrue(entries.Any(t => t.Contains("<b>Water</b>")), "Water named");
+            Assert.IsTrue(entries.Any(t => t.Contains("Not yet built")), "Others show only a formula");
         }
 
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and

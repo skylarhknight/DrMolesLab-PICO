@@ -57,6 +57,8 @@ namespace DrMole.Platform.Common
             var file = new DiscoveryFile { SchemaVersion = dto.schemaVersion, IntroCompleted = dto.introCompleted };
             foreach (var id in dto.completedExperiments ?? new string[0])
                 if (!string.IsNullOrEmpty(id) && !file.CompletedExperiments.Contains(id)) file.CompletedExperiments.Add(id);
+            foreach (var id in dto.foundCompounds ?? new string[0])
+                if (!string.IsNullOrEmpty(id) && !file.FoundCompounds.Contains(id)) file.FoundCompounds.Add(id);
             bool legacy = dto.schemaVersion < DiscoveryFile.FirstChargeSchema;
             foreach (var e in dto.entries)
             {
@@ -140,6 +142,7 @@ namespace DrMole.Platform.Common
                 ruleVersion = LocalStates.RuleVersion,
                 introCompleted = file.IntroCompleted,
                 completedExperiments = file.CompletedExperiments.ToArray(),
+                foundCompounds = file.FoundCompounds.ToArray(),
                 entries = new EntryDto[file.Entries.Count],
             };
             for (int i = 0; i < file.Entries.Count; i++) dto.entries[i] = ToDto(file.Entries[i]);
@@ -257,6 +260,8 @@ namespace DrMole.Platform.Common
             public bool introCompleted;
             // Schema 3 (F10). Absent in older files: none completed.
             public string[] completedExperiments;
+            // Schema 6 (F12 compound log). Absent in older files: none found.
+            public string[] foundCompounds;
             public EntryDto[] entries;
         }
 

@@ -24,10 +24,18 @@ namespace DrMole.Presentation
         GameObject _settingsPage;
         GameObject _accessPage;
         GameObject _soundPage;
+        GameObject _logPage;
+        PokeButton _logButton;
+        TextMeshPro _logSummary;
+        readonly TextMeshPro[] _logEntries = new TextMeshPro[LogPerPage];
+        TextMeshPro _logPageLabel;
+        int _logPageIndex;
+        const int LogPerPage = 12;
         TextMeshPro _effects;
         TextMeshPro _ambience;
         PokeButton _mute;
         PokeButton _haptics;
+        PokeButton _celebrations;
         PokeButton _textSize;
         PokeButton _motion;
         PokeButton _posture;
@@ -64,6 +72,7 @@ namespace DrMole.Presentation
             screen.BuildSettings();
             screen.BuildAccess();
             screen.BuildSound();
+            screen.BuildLog();
             screen.BuildConfirm();
             settings.Changed += screen.Refresh;
             return screen;
@@ -79,8 +88,14 @@ namespace DrMole.Presentation
             _load = PokeButton.Create("Title Load Lab", _main.transform, new Vector3(0, LoadY, -0.01f), MainButton, "Load Lab", _ctx.Theme);
             _load.Pressed += () => LoadLabChosen?.Invoke();
             _savedLabel = Shapes.Label("Saved Lab", _main.transform, new Vector3(0, SavedLabelY, 0), "", 0.085f, Width - 0.06f);
-            var settings = PokeButton.Create("Title Settings", _main.transform, new Vector3(0, -0.115f, -0.01f), MainButton, "Settings", _ctx.Theme);
+            var settings = PokeButton.Create("Title Settings", _main.transform, new Vector3(-0.105f, -0.115f, -0.01f), SideButton, "Settings", _ctx.Theme);
             settings.Pressed += () => Show(_settingsPage);
+            _logButton = PokeButton.Create("Title Compound Log", _main.transform, new Vector3(0.105f, -0.115f, -0.01f), SideButton, "Compound log", _ctx.Theme);
+            _logButton.Pressed += () =>
+            {
+                _logPageIndex = 0;
+                Show(_logPage);
+            };
             _message = Shapes.Label("Message", transform, new Vector3(0, -0.162f, 0), "", 0.09f, Width - 0.06f);
         }
 
@@ -125,6 +140,8 @@ namespace DrMole.Presentation
             _mute.Pressed += () => _settings.Muted = !_settings.Muted;
             _haptics = Row(page, "Vibration", "Controller pulses on joins and breaks", -0.034f);
             _haptics.Pressed += () => _settings.Haptics = !_settings.Haptics;
+            _celebrations = Row(page, "New compounds", "A chime the first time you build each one", -0.077f);
+            _celebrations.Pressed += () => _settings.Celebrations = !_settings.Celebrations;
             var back = PokeButton.Create("Sound Back", page, new Vector3(0, -0.135f, -0.01f), MainButton, "Back", _ctx.Theme);
             back.Pressed += () => Show(_settingsPage);
         }
@@ -162,6 +179,63 @@ namespace DrMole.Presentation
         }
 
         static readonly Vector2 ThirdButton = new Vector2(0.145f, 0.045f);
+        static readonly Vector2 SideButton = new Vector2(0.19f, 0.045f);
+
+        // F12: what the user has built so far, without blocking anything. Found compounds show their names; the rest
+        // show only a formula to aim for. Twelve per page, in catalog order.
+        void BuildLog()
+        {
+            _logPage = Shapes.Empty("Compound Log", transform);
+            var page = _logPage.transform;
+            Shapes.Label("Heading", page, new Vector3(0, 0.15f, 0), "<b>Compound log</b>", 0.16f, Width - 0.04f);
+            _logSummary = Shapes.Label("Summary", page, new Vector3(0, 0.118f, 0), "", 0.09f, Width - 0.06f);
+            for (int i = 0; i < LogPerPage; i++)
+            {
+                float x = i < LogPerPage / 2 ? -0.115f : 0.115f;
+                float y = 0.08f - (i % (LogPerPage / 2)) * 0.032f;
+                _logEntries[i] = Shapes.Label("Entry " + i, page, new Vector3(x, y, 0), "", 0.085f, 0.22f, TextAlignmentOptions.MidlineLeft);
+                _logEntries[i].rectTransform.sizeDelta = new Vector2(0.22f, 0.03f);
+            }
+            var previous = PokeButton.Create("Log Previous", page, new Vector3(-0.17f, -0.135f, -0.01f), StepButton, "<", _ctx.Theme);
+            previous.Pressed += () => TurnLogPage(-1);
+            _logPageLabel = Shapes.Label("Page", page, new Vector3(-0.1f, -0.135f, 0), "", 0.08f, 0.08f);
+            var next = PokeButton.Create("Log Next", page, new Vector3(-0.03f, -0.135f, -0.01f), StepButton, ">", _ctx.Theme);
+            next.Pressed += () => TurnLogPage(1);
+            var back = PokeButton.Create("Log Back", page, new Vector3(0.12f, -0.135f, -0.01f), new Vector2(0.15f, 0.045f), "Back", _ctx.Theme);
+            back.Pressed += () => Show(_main);
+        }
+
+        int LogPages => Mathf.Max(1, (_ctx.Content.Catalog.Compounds.Count + LogPerPage - 1) / LogPerPage);
+
+        public void TurnLogPage(int delta)
+        {
+            _logPageIndex = Mathf.Clamp(_logPageIndex + delta, 0, LogPages - 1);
+            Refresh();
+        }
+
+        public string LogSummary => _logSummary.text;
+
+        void RefreshLog()
+        {
+            var compounds = _ctx.Content.Catalog.Compounds;
+            var discoveries = _ctx.Discoveries;
+            int found = 0;
+            foreach (var c in compounds) if (discoveries != null && discoveries.IsFound(c.Id)) found++;
+            int saved = discoveries?.Entries.Count ?? 0;
+            _logButton.Text = $"Compound log\n<size=70%>{found} of {compounds.Count}</size>";
+            _logSummary.text = $"{found} of {compounds.Count} compounds built · {saved} {(saved == 1 ? "discovery" : "discoveries")} saved";
+            for (int i = 0; i < LogPerPage; i++)
+            {
+                int index = _logPageIndex * LogPerPage + i;
+                if (index >= compounds.Count) { _logEntries[i].text = ""; continue; }
+                var compound = compounds[index];
+                var formula = new DrMole.Domain.ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds).Formula();
+                _logEntries[i].text = discoveries != null && discoveries.IsFound(compound.Id)
+                    ? $"<b>{compound.DisplayName}</b> <size=80%>{formula}</size>"
+                    : $"<color=#9AA3AD>Not yet built</color> <size=80%>{formula}</size>";
+            }
+            _logPageLabel.text = $"{_logPageIndex + 1}/{LogPages}";
+        }
 
         PokeButton Row(string name, string hint, float y) => Row(_settingsPage.transform, name, hint, y);
 
@@ -227,6 +301,7 @@ namespace DrMole.Presentation
             _settingsPage.SetActive(page == _settingsPage);
             _accessPage.SetActive(page == _accessPage);
             _soundPage.SetActive(page == _soundPage);
+            _logPage.SetActive(page == _logPage);
             _confirm.SetActive(page == _confirm);
             if (page != _main) SetMessage(null);
             Refresh();
@@ -249,6 +324,8 @@ namespace DrMole.Presentation
             _ambience.text = Mathf.RoundToInt(_settings.AmbienceVolume * 100f) + "%";
             _mute.Text = _settings.Muted ? "Muted" : "Off";
             _haptics.Text = _settings.Haptics ? "On" : "Off";
+            _celebrations.Text = _settings.Celebrations ? "On" : "Off";
+            RefreshLog();
             _textSize.Text = _settings.LargeText ? "Large" : "Normal";
             _motion.Text = _settings.ReducedMotion ? "On" : "Off";
             _posture.Text = _settings.Seated ? "Seated" : "Standing";

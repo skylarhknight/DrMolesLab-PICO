@@ -239,6 +239,8 @@ namespace DrMole.App
             _placement = BenchPlacement.Create(_ctx, _bench, CreateSurfaceSource(), head);
             _placement.SpaceChanged += OnSpaceChanged;
             _ctx.Workspace = WorkspacePresenter.Create(_ctx, _frame);
+            _ctx.Workspace.Built += OnBuilt;
+            _ctx.Reactions.ReactionRun += OnReactionRun;
 
             // Built at the lab origin, then stored; default slots are the old bench layout, relative to the frame.
             bool drafts = content.DraftEntries().Count > 0;
@@ -443,6 +445,53 @@ namespace DrMole.App
             menu.Add("Swap hands", () => _settings.LeftHanded = !_settings.LeftHanded, Ready);
             menu.Add("Main menu", ReturnToTitle, Ready);
             return menu;
+        }
+
+        // F12 compound log: the first time a user build is recognized as a catalog compound it joins the log, with a
+        // short chime and note when Settings allow. Building never waits on it.
+        void OnBuilt(string atomId)
+        {
+            var model = _ctx.Editor.Current.ComponentOf(atomId);
+            if (model == null) return;
+            var recognition = _ctx.Content.Catalog.Recognize(model);
+            if (recognition.Status == RecognitionStatus.Recognized) Found(recognition.Compound, atomId);
+        }
+
+        void OnReactionRun(string reactionId)
+        {
+            foreach (var reaction in _ctx.Content.Reactions)
+                if (reaction.Id == reactionId)
+                    foreach (var term in reaction.Products)
+                    {
+                        var compound = _ctx.Content.Catalog.Find(term.CompoundId);
+                        if (compound != null) Found(compound, null);
+                    }
+        }
+
+        void Found(CompoundDefinition compound, string atomId)
+        {
+            if (!_ctx.Discoveries.MarkFound(compound.Id)) return;
+            Debug.Log($"[DrMole] Compound log: {compound.Id} ({_ctx.Discoveries.FoundCompounds.Count} of {_ctx.Content.Catalog.Compounds.Count})");
+            if (_settings.Celebrations) StartCoroutine(Celebrate(compound, atomId));
+        }
+
+        public int Celebrations { get; private set; }
+
+        // After the model view is rebuilt for the edit, a note on it (or the guide panel) and one chime.
+        IEnumerator Celebrate(CompoundDefinition compound, string atomId)
+        {
+            yield return null;
+            yield return null;
+            Celebrations++;
+            string note = $"<b>New in your compound log:</b> {compound.DisplayName}\n<size=75%>{_ctx.Discoveries.FoundCompounds.Count} of {_ctx.Content.Catalog.Compounds.Count} found</size>";
+            GameObject target = _guide.gameObject;
+            if (atomId != null)
+                foreach (var view in _ctx.Workspace.Models)
+                    if (view != null && view.Atoms.Exists(a => a.AtomId == atomId)) { target = view.gameObject; break; }
+            var tip = target.GetComponent<Tooltip>();
+            if (tip == null) tip = Tooltip.Add(target, () => null);
+            tip.Flash(note);
+            LabAudio.Play(SoundCue.Celebrate, target.transform.position);
         }
 
         // Palm menu "Workbench on/off"; remembered for the next launch.

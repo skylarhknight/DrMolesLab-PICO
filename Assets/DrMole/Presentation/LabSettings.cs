@@ -25,6 +25,7 @@ namespace DrMole.Presentation
         public const string AmbienceVolumeKey = "drmole.ambiencevolume";
         public const string MutedKey = "drmole.muted";
         public const string HapticsKey = "drmole.haptics";
+        public const string CelebrationsKey = "drmole.celebrations";
         public const float VolumeStep = 0.1f;
         // F15 large text multiplies every lab label's size.
         public const float LargeTextScale = 1.3f;
@@ -143,6 +144,13 @@ namespace DrMole.Presentation
         {
             get => GetInt(HapticsKey, 1) == 1;
             set => SetInt(HapticsKey, value ? 1 : 0);
+        }
+
+        // F12: a short chime and note the first time each catalog compound is built.
+        public bool Celebrations
+        {
+            get => GetInt(CelebrationsKey, 1) == 1;
+            set => SetInt(CelebrationsKey, value ? 1 : 0);
         }
 
         void SetLevel(string key, float value)

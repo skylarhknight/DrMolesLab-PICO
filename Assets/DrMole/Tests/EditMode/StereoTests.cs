@@ -150,7 +150,7 @@ namespace DrMole.Tests
                     Workspace = DiscoveryService.ToRecord(result.Workspace),
                 });
                 Assert.IsTrue(new FileDiscoveryStore(dir).Write(file, out var detail), detail);
-                StringAssert.Contains("\"schemaVersion\": 5", File.ReadAllText(Path.Combine(dir, "discoveries.json")));
+                StringAssert.Contains("\"schemaVersion\": " + DiscoveryFile.CurrentSchemaVersion, File.ReadAllText(Path.Combine(dir, "discoveries.json")));
                 var read = new FileDiscoveryStore(dir).Read();
                 Assert.AreEqual(StoreStatus.Ok, read.Status);
                 var graph = DiscoveryService.ToSnapshot(read.File.Entries[0].Workspace);

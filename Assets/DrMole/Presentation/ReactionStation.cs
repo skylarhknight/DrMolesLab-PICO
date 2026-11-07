@@ -160,11 +160,13 @@ namespace DrMole.Presentation
             if (!outcome.Ok)
             {
                 Say(outcome.Detail + " Rest them in the tray or press Load reactants.");
+                LabAudio.Play(SoundCue.Reject, transform.position);
                 return;
             }
             for (int i = 0; i < outcome.Products.Count; i++)
                 Place(outcome.Products[i], outcome.IdMaps[i], Spot(i, outcome.Products.Count));
             Say("<b>New substances.</b> " + reaction.Explanation + " Undo restores the reactants.");
+            LabAudio.Play(SoundCue.React, transform.position);
         }
 
         // Two per row, front row first; a lone model in a row is centered.

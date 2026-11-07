@@ -146,6 +146,7 @@ namespace DrMole.Presentation
             MarkClean();
             RebuildCards();
             Say("Saved. Pull a card out of the cabinet to reopen it.");
+            LabAudio.Play(SoundCue.Save, transform.position);
             then?.Invoke();
             return true;
         }

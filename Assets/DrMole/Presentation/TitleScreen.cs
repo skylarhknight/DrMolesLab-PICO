@@ -23,6 +23,11 @@ namespace DrMole.Presentation
         GameObject _main;
         GameObject _settingsPage;
         GameObject _accessPage;
+        GameObject _soundPage;
+        TextMeshPro _effects;
+        TextMeshPro _ambience;
+        PokeButton _mute;
+        PokeButton _haptics;
         PokeButton _textSize;
         PokeButton _motion;
         PokeButton _posture;
@@ -58,6 +63,7 @@ namespace DrMole.Presentation
             screen.BuildMain();
             screen.BuildSettings();
             screen.BuildAccess();
+            screen.BuildSound();
             screen.BuildConfirm();
             settings.Changed += screen.Refresh;
             return screen;
@@ -94,17 +100,45 @@ namespace DrMole.Presentation
             _electrons.Pressed += () => _settings.ElectronView = !_settings.ElectronView;
 
             const float soundY = -0.12f;
-            RowLabel("Sound", "Volume of lab sounds", soundY);
-            var quieter = PokeButton.Create("Settings Volume Down", _settingsPage.transform, new Vector3(0.07f, soundY, -0.01f), StepButton, "-", _ctx.Theme);
-            quieter.Pressed += () => _settings.Volume -= LabSettings.VolumeStep;
-            _volume = Shapes.Label("Volume", _settingsPage.transform, new Vector3(0.13f, soundY, 0), "", 0.1f, 0.07f);
-            var louder = PokeButton.Create("Settings Volume Up", _settingsPage.transform, new Vector3(0.19f, soundY, -0.01f), StepButton, "+", _ctx.Theme);
-            louder.Pressed += () => _settings.Volume += LabSettings.VolumeStep;
+            _volume = LevelRow(_settingsPage.transform, "Sound", "Volume of all lab sound", soundY, "Settings Volume",
+                () => _settings.Volume, v => _settings.Volume = v);
 
-            var back = PokeButton.Create("Settings Back", _settingsPage.transform, new Vector3(-0.1f, -0.165f, -0.01f), HalfButton, "Back", _ctx.Theme);
+            var back = PokeButton.Create("Settings Back", _settingsPage.transform, new Vector3(-0.16f, -0.165f, -0.01f), ThirdButton, "Back", _ctx.Theme);
             back.Pressed += () => Show(_main);
-            var access = PokeButton.Create("Settings Access", _settingsPage.transform, new Vector3(0.1f, -0.165f, -0.01f), HalfButton, "Access", _ctx.Theme);
+            var sound = PokeButton.Create("Settings Sound", _settingsPage.transform, new Vector3(0f, -0.165f, -0.01f), ThirdButton, "Sound", _ctx.Theme);
+            sound.Pressed += () => Show(_soundPage);
+            var access = PokeButton.Create("Settings Access", _settingsPage.transform, new Vector3(0.16f, -0.165f, -0.01f), ThirdButton, "Access", _ctx.Theme);
             access.Pressed += () => Show(_accessPage);
+        }
+
+        // F14: separate effects and ambience levels, mute and controller haptics.
+        void BuildSound()
+        {
+            _soundPage = Shapes.Empty("Sound", transform);
+            var page = _soundPage.transform;
+            Shapes.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Sound and feel</b>", 0.16f, Width - 0.04f);
+            _effects = LevelRow(page, "Effects", "Joins, breaks, samples and buttons", 0.095f, "Sound Effects",
+                () => _settings.EffectsVolume, v => _settings.EffectsVolume = v);
+            _ambience = LevelRow(page, "Ambience", "The lab's quiet room tone", 0.052f, "Sound Ambience",
+                () => _settings.AmbienceVolume, v => _settings.AmbienceVolume = v);
+            _mute = Row(page, "Mute", "Silence all sound; everything is also shown", 0.009f);
+            _mute.Pressed += () => _settings.Muted = !_settings.Muted;
+            _haptics = Row(page, "Vibration", "Controller pulses on joins and breaks", -0.034f);
+            _haptics.Pressed += () => _settings.Haptics = !_settings.Haptics;
+            var back = PokeButton.Create("Sound Back", page, new Vector3(0, -0.135f, -0.01f), MainButton, "Back", _ctx.Theme);
+            back.Pressed += () => Show(_settingsPage);
+        }
+
+        // A level with - and + buttons named prefix + " Down" / " Up"; returns the value label.
+        TextMeshPro LevelRow(Transform page, string name, string hint, float y, string prefix, Func<float> get, Action<float> set)
+        {
+            RowLabel(page, name, hint, y);
+            var quieter = PokeButton.Create(prefix + " Down", page, new Vector3(0.07f, y, -0.01f), StepButton, "-", _ctx.Theme);
+            quieter.Pressed += () => set(get() - LabSettings.VolumeStep);
+            var value = Shapes.Label(name + " Level", page, new Vector3(0.13f, y, 0), "", 0.1f, 0.07f);
+            var louder = PokeButton.Create(prefix + " Up", page, new Vector3(0.19f, y, -0.01f), StepButton, "+", _ctx.Theme);
+            louder.Pressed += () => set(get() + LabSettings.VolumeStep);
+            return value;
         }
 
         // F15: comfort and access settings, plus F09 hints.
@@ -127,7 +161,7 @@ namespace DrMole.Presentation
             back.Pressed += () => Show(_settingsPage);
         }
 
-        static readonly Vector2 HalfButton = new Vector2(0.17f, 0.045f);
+        static readonly Vector2 ThirdButton = new Vector2(0.145f, 0.045f);
 
         PokeButton Row(string name, string hint, float y) => Row(_settingsPage.transform, name, hint, y);
 
@@ -136,8 +170,6 @@ namespace DrMole.Presentation
             RowLabel(page, name, hint, y);
             return PokeButton.Create("Settings " + name, page, new Vector3(0.13f, y, -0.01f), ValueButton, "", _ctx.Theme);
         }
-
-        void RowLabel(string name, string hint, float y) => RowLabel(_settingsPage.transform, name, hint, y);
 
         void RowLabel(Transform page, string name, string hint, float y)
         {
@@ -194,6 +226,7 @@ namespace DrMole.Presentation
             _main.SetActive(page == _main);
             _settingsPage.SetActive(page == _settingsPage);
             _accessPage.SetActive(page == _accessPage);
+            _soundPage.SetActive(page == _soundPage);
             _confirm.SetActive(page == _confirm);
             if (page != _main) SetMessage(null);
             Refresh();
@@ -212,6 +245,10 @@ namespace DrMole.Presentation
             _names.Text = _settings.NameLabels ? "On" : "Off";
             _electrons.Text = _settings.ElectronView ? "On" : "Off";
             _volume.text = Mathf.RoundToInt(_settings.Volume * 100f) + "%";
+            _effects.text = Mathf.RoundToInt(_settings.EffectsVolume * 100f) + "%";
+            _ambience.text = Mathf.RoundToInt(_settings.AmbienceVolume * 100f) + "%";
+            _mute.Text = _settings.Muted ? "Muted" : "Off";
+            _haptics.Text = _settings.Haptics ? "On" : "Off";
             _textSize.Text = _settings.LargeText ? "Large" : "Normal";
             _motion.Text = _settings.ReducedMotion ? "On" : "Off";
             _posture.Text = _settings.Seated ? "Seated" : "Standing";

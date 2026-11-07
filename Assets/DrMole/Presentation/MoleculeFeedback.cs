@@ -142,10 +142,12 @@ namespace DrMole.Presentation
             burst.Audio.rolloffMode = AudioRolloffMode.Linear;
             burst.Audio.minDistance = 0.2f;
             burst.Audio.maxDistance = 2f;
-            burst.Audio.volume = 0.16f;
+            burst.Audio.volume = SoundLevel;
             root.gameObject.SetActive(false);
             return burst;
         }
+
+        const float SoundLevel = 0.16f;
 
         public void PlayJoin(Vector3 a, Vector3 b) => Play(a, b, false);
         public void PlayBreak(Vector3 a, Vector3 b) => Play(a, b, true);
@@ -166,6 +168,7 @@ namespace DrMole.Presentation
             burst.Right.gameObject.SetActive(breaking);
             Animate(burst, 0);
             burst.Audio.clip = breaking ? _breakSound : _joinSound;
+            burst.Audio.volume = SoundLevel * LabAudio.Effects;
             burst.Audio.Play();
         }
 

@@ -51,6 +51,7 @@ namespace DrMole.App
         HandMenu _menu;
         DiscoveryCabinet _cabinet;
         TitleScreen _title;
+        LabAmbience _ambience;
         readonly LabSettings _settings = new LabSettings();
         ILabSessionStore _session;
         string _savedLab;
@@ -71,6 +72,7 @@ namespace DrMole.App
         public TitleScreen Title => _title;
         public ExperimentLibrary Library => _library;
         public LabSettings Settings => _settings;
+        public LabAmbience Ambience => _ambience;
         public bool InLab => _inLab;
 
         public static TargetRuntime DetectRuntime()
@@ -296,6 +298,7 @@ namespace DrMole.App
             // Menu button for runtimes without hand joints or controllers; the guide panel is always at hand.
             _menu.AddToggle(_guide.transform, new Vector3(0.19f, -0.105f, -0.005f));
             _menu.gameObject.SetActive(false);
+            _ambience = LabAmbience.Create(root);
             _ctx.Trash = BubbleTrash.Create(_ctx);
             _ctx.Trash.gameObject.SetActive(false);
             _pausable.Add(_ctx.Workspace.gameObject);
@@ -528,6 +531,7 @@ namespace DrMole.App
             _menu.Close();
             _menu.gameObject.SetActive(false);
             _ctx.Trash.gameObject.SetActive(false);
+            _ambience.SetPlaying(false);
             _title.Open();
         }
 
@@ -538,6 +542,7 @@ namespace DrMole.App
             PlaceFrame(out var position, out var rotation);
             _frame.SetPositionAndRotation(position, rotation);
             _inLab = true;
+            _ambience.SetPlaying(true);
             _menu.gameObject.SetActive(!_paused);
             _ctx.Trash.gameObject.SetActive(!_paused);
             if (_settings.Workbench) _placement.SetEnabled(true);

@@ -386,7 +386,7 @@ namespace DrMole.Presentation
         void PlaySound(AudioClip clip)
         {
             if (clip != null && _audio != null && _audio.isActiveAndEnabled && UnityEngine.Application.isPlaying)
-                _audio.PlayOneShot(clip);
+                _audio.PlayOneShot(clip, LabAudio.Effects);
         }
     }
 }

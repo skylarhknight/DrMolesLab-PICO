@@ -98,6 +98,7 @@ namespace DrMole.Presentation
             }
             // One chamber: the new sample replaces this station's older one. The model stays editable on the pad.
             Adopt(result.Sample.Id);
+            LabAudio.Play(SoundCue.Sample, transform.position);
             var compound = _ctx.Content.Catalog.Find(result.Sample.CompoundId);
             var hint = AfterMakeHint?.Invoke();
             Say($"Made a {compound.DisplayName.ToLowerInvariant()} sample from your model." +
@@ -159,8 +160,11 @@ namespace DrMole.Presentation
         TemperatureDial _dial;
         string _sampleId;
         float _progress;
+        AudioSource _boil;
 
         public MoleculeField Field { get; private set; }
+        // F14: the bubbling loop plays while the sample boils (the readout also says so).
+        public bool BoilSounding => _boil != null && _boil.isPlaying;
         public string ReadoutText => _readout.text;
         public Vector3 Center => transform.position + transform.up * (Height / 2f);
         public SampleSnapshot Sample => _ctx.Samples.Find(_sampleId);
@@ -187,6 +191,16 @@ namespace DrMole.Presentation
             var dialGo = Shapes.Empty("Dial Mount", go.transform, new Vector3(0, 0.07f, -0.13f));
             chamber._dial = TemperatureDial.Create(ctx, dialGo.transform);
             chamber._dial.ValueChanged += chamber.OnDial;
+
+            chamber._boil = go.AddComponent<AudioSource>();
+            chamber._boil.playOnAwake = false;
+            chamber._boil.loop = true;
+            chamber._boil.spatialBlend = 1f;
+            chamber._boil.dopplerLevel = 0f;
+            chamber._boil.rolloffMode = AudioRolloffMode.Linear;
+            chamber._boil.minDistance = 0.3f;
+            chamber._boil.maxDistance = 2.5f;
+            chamber._boil.clip = LabAudio.BoilLoop();
 
             ctx.Samples.SampleChanged += chamber.OnSampleChanged;
             chamber.Refresh();
@@ -267,6 +281,11 @@ namespace DrMole.Presentation
             _liquid.localScale = new Vector3(Radius * 1.9f, Mathf.Max(level, 0.001f) / 2f, Radius * 1.9f);
             _liquid.localPosition = new Vector3(0, 0.012f + level / 2f, 0);
             Field.SetState(sample != null, _progress, evaporating, level);
+
+            bool boiling = sample != null && sample.BehaviorState.Phase == Phase.Boiling;
+            _boil.volume = 0.1f * LabAudio.Effects;
+            if (boiling && !_boil.isPlaying) _boil.Play();
+            else if (!boiling && _boil.isPlaying) _boil.Stop();
         }
     }
 

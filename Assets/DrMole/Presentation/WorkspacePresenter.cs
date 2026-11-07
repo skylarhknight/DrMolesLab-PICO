@@ -1062,6 +1062,9 @@ namespace DrMole.Presentation
             var tip = held.GetComponent<Tooltip>();
             if (tip == null) tip = Tooltip.Add(held.gameObject, () => null);
             tip.Flash("<b>Can't join here</b>\n" + detail);
+            // F14: the tooltip carries the reason; the sound and pulse only draw attention to it.
+            LabAudio.Play(SoundCue.Reject, nearB.transform.position);
+            foreach (var holder in held.Grab.interactorsSelecting) LabHaptics.Pulse(holder as Object, LabHaptics.Light, 0.04f);
         }
 
         // Join assistance (CHEMISTRY G2): the incoming atom lands on a free local site of its partner at the parameter
@@ -1199,6 +1202,7 @@ namespace DrMole.Presentation
                     _formingBondId = result.Workspace.FindBondBetween(a.AtomId, b.AtomId).Id;
                     _formationElapsed = 0;
                     _feedback.PlayJoin(a.transform.position, b.transform.position);
+                    LabHaptics.Pulse(owner as Object, LabHaptics.Medium, 0.06f);
                 }
                 else model.transform.position = previousPosition;
                 _joinModel = null;
@@ -1558,6 +1562,7 @@ namespace DrMole.Presentation
             foreach (var visual in _bonds)
                 if (visual.BondId == bond.Id) visual.Root.SetActive(false);
             _feedback.PlayBreak(stretchedPosition, otherPosition);
+            LabHaptics.Pulse(pull.Interactor as Object, LabHaptics.Strong, 0.08f);
         }
 
         static HashSet<string> FragmentAfterCut(MolecularGraph graph, Bond cut, string start)

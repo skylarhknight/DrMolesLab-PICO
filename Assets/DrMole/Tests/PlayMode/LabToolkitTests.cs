@@ -23,7 +23,9 @@ namespace DrMole.Tests
         const string ScenePath = "Assets/Scenes/LabMain.unity";
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey,
             LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.ReducedMotionKey,
-            LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey };
+            LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey };
+        static readonly string[] Levels = { LabSettings.EffectsVolumeKey, LabSettings.AmbienceVolumeKey };
+        float[] _savedLevels;
 
         SimulatedSurface _savedSurface;
         int[] _savedPrefs;
@@ -40,6 +42,10 @@ namespace DrMole.Tests
             _savedPrefs = new int[Prefs.Length];
             for (int i = 0; i < Prefs.Length; i++) _savedPrefs[i] = PlayerPrefs.GetInt(Prefs[i], -1);
             _savedVolume = PlayerPrefs.GetFloat(LabSettings.VolumeKey, 1f);
+            _savedLevels = Levels.Select(k => PlayerPrefs.GetFloat(k, -1f)).ToArray();
+            foreach (var key in Levels) PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.DeleteKey(LabSettings.MutedKey);
+            PlayerPrefs.DeleteKey(LabSettings.HapticsKey);
             SimulatedSurfaceSource.EditorMode = surface;
             PlayerPrefs.SetInt(LabSettings.WorkbenchKey, 0);
             PlayerPrefs.SetInt(LabSettings.LeftHandedKey, 0);
@@ -75,6 +81,8 @@ namespace DrMole.Tests
             SimulatedSurfaceSource.EditorMode = _savedSurface;
             LabBootstrap.SessionDirectoryOverride = null;
             LabBootstrap.DiscoveryDirectoryOverride = null;
+            // Plain tests never booted the lab and saved nothing.
+            if (_savedPrefs == null) return;
             for (int i = 0; i < Prefs.Length; i++)
             {
                 if (_savedPrefs[i] < 0) PlayerPrefs.DeleteKey(Prefs[i]);
@@ -82,7 +90,16 @@ namespace DrMole.Tests
             }
             PlayerPrefs.SetFloat(LabSettings.VolumeKey, _savedVolume);
             AudioListener.volume = _savedVolume;
+            for (int i = 0; i < Levels.Length; i++)
+            {
+                if (_savedLevels[i] < 0) PlayerPrefs.DeleteKey(Levels[i]);
+                else PlayerPrefs.SetFloat(Levels[i], _savedLevels[i]);
+            }
+            LabAudio.Effects = 1f;
+            LabAudio.Ambience = 1f;
+            LabHaptics.Enabled = true;
             if (Directory.Exists(_sessionDir)) Directory.Delete(_sessionDir, true);
+            _savedPrefs = null;
         }
 
         static PokeButton Button(string name)
@@ -841,6 +858,87 @@ namespace DrMole.Tests
             yield return Frames(3);
             Assert.AreEqual(GuideStep.Sandbox, _lab.Context.Guide.Step, "Intro off: free play");
             Assert.IsTrue(_kit.Bench.IsOn, "Workbench setting on");
+        }
+
+        // F14: the Sound page sets effects and ambience levels, mute and vibration; lab actions play their cues and
+        // the room tone runs only while a lab is open.
+        [UnityTest]
+        public IEnumerator SoundSettings_LevelsMuteCuesAndAmbience()
+        {
+            yield return BootToTitle(SimulatedSurface.Denied);
+            Assert.IsFalse(_lab.Ambience.Playing, "No room tone on the start screen");
+            Button("Title Settings").Press();
+            yield return null;
+            Button("Settings Sound").Press();
+            yield return null;
+            Assert.AreEqual("Off", Button("Settings Mute").Text);
+            Assert.AreEqual("On", Button("Settings Vibration").Text);
+            Button("Sound Effects Down").Press();
+            Assert.AreEqual(0.9f, _lab.Settings.EffectsVolume, 1e-4f);
+            Assert.AreEqual(0.9f, LabAudio.Effects, 1e-4f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Button("Sound Ambience Down").Press();
+            Assert.AreEqual(0.9f, LabAudio.Ambience, 1e-4f);
+
+            float master = _lab.Settings.Volume;
+            Button("Settings Mute").Press();
+            Assert.AreEqual(0f, AudioListener.volume, "Muted");
+            Assert.AreEqual(master, _lab.Settings.Volume, 1e-4f, "Mute keeps the level");
+            Assert.AreEqual("Muted", Button("Settings Mute").Text);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Button("Settings Mute").Press();
+            Assert.AreEqual(master, AudioListener.volume, 1e-4f, "Unmuted");
+            Button("Settings Vibration").Press();
+            Assert.IsFalse(LabHaptics.Enabled);
+            Assert.AreEqual(0, PlayerPrefs.GetInt(LabSettings.HapticsKey));
+            Button("Sound Back").Press();
+            yield return new WaitForSecondsRealtime(0.4f);
+            Button("Settings Back").Press();
+            yield return null;
+
+            Button("Title New Lab").Press();
+            yield return Frames(3);
+            Assert.IsTrue(_lab.Ambience.Playing, "Room tone while the lab is open");
+            int played = LabAudio.Played;
+            LabAudio.Play(SoundCue.Sample, Vector3.zero);
+            Assert.AreEqual(SoundCue.Sample, LabAudio.LastCue);
+            Assert.Greater(LabAudio.Played, played);
+            foreach (SoundCue cue in System.Enum.GetValues(typeof(SoundCue)))
+                Assert.Greater(LabAudio.Clip(cue).length, 0f, cue + " has a sound");
+            Assert.AreEqual(8f, LabAudio.AmbienceLoop().length, 0.01f, "Seamless eight-second room tone");
+            _lab.ReturnToTitle();
+            yield return null;
+            Assert.IsFalse(_lab.Ambience.Playing, "Room tone stops at the start screen");
+        }
+
+        // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and
+        // only while Vibration is on.
+        [Test]
+        public void Haptics_OnlyControllersAndOnlyWhenEnabled()
+        {
+            var controller = new GameObject("Test Controller");
+            controller.AddComponent<UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics.HapticImpulsePlayer>();
+            var interactor = new GameObject("Interactor").transform;
+            interactor.SetParent(controller.transform);
+            var hand = new GameObject("Test Hand");
+            try
+            {
+                LabHaptics.Enabled = true;
+                int sent = LabHaptics.Sent;
+                LabHaptics.Pulse(interactor, LabHaptics.Medium);
+                Assert.AreEqual(sent + 1, LabHaptics.Sent, "Controller pulsed");
+                Assert.IsFalse(LabHaptics.Pulse(hand.transform, LabHaptics.Medium), "Hands have no haptics");
+                Assert.AreEqual(sent + 1, LabHaptics.Sent);
+                LabHaptics.Enabled = false;
+                Assert.IsFalse(LabHaptics.Pulse(interactor, LabHaptics.Medium), "Vibration off");
+                Assert.AreEqual(sent + 1, LabHaptics.Sent);
+            }
+            finally
+            {
+                LabHaptics.Enabled = true;
+                Object.DestroyImmediate(controller);
+                Object.DestroyImmediate(hand);
+            }
         }
 
         // F09: New Lab opens the sandbox directly; hints teach take, join, move, detach and undo in order.

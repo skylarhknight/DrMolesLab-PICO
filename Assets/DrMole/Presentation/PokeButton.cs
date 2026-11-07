@@ -106,6 +106,7 @@ namespace DrMole.Presentation
             if (Time.unscaledTime - _lastPress < Cooldown) return;
             _lastPress = Time.unscaledTime;
             Debug.Log("[DrMole] Pressed " + name);
+            LabAudio.Play(SoundCue.Press, transform.position);
             Pressed?.Invoke();
         }
     }

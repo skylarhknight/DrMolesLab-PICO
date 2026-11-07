@@ -6,7 +6,7 @@ namespace DrMole.Presentation
     // Start screen Settings, remembered between launches (PlayerPrefs). Unreadable or unwritable prefs fall
     // back to the defaults: workbench off, right-handed (menu on the left palm), New Lab opens the sandbox
     // (the water tour is optional), hints on, name labels on, electron view off, full volume, normal text, full motion, standing,
-    // normal reach.
+    // normal reach, effects and ambience at full level, sound not muted, controller haptics on.
     public sealed class LabSettings
     {
         public const string WorkbenchKey = "drmole.workbench";
@@ -21,6 +21,10 @@ namespace DrMole.Presentation
         public const string ReducedMotionKey = "drmole.reducedmotion";
         public const string SeatedKey = "drmole.seated";
         public const string ShortReachKey = "drmole.shortreach";
+        public const string EffectsVolumeKey = "drmole.effectsvolume";
+        public const string AmbienceVolumeKey = "drmole.ambiencevolume";
+        public const string MutedKey = "drmole.muted";
+        public const string HapticsKey = "drmole.haptics";
         public const float VolumeStep = 0.1f;
         // F15 large text multiplies every lab label's size.
         public const float LargeTextScale = 1.3f;
@@ -106,31 +110,65 @@ namespace DrMole.Presentation
 
         public void SetIntro(bool on) => SetInt(IntroKey, on ? 1 : 0);
 
+        // F14 master volume; effects and ambience are levels under it.
         public float Volume
         {
             get => Mathf.Clamp01(GetFloat(VolumeKey, 1f));
-            set
+            set => SetLevel(VolumeKey, value);
+        }
+
+        // Action sounds: joins, breaks, samples, reactions, buttons.
+        public float EffectsVolume
+        {
+            get => Mathf.Clamp01(GetFloat(EffectsVolumeKey, 1f));
+            set => SetLevel(EffectsVolumeKey, value);
+        }
+
+        // The lab's quiet room tone.
+        public float AmbienceVolume
+        {
+            get => Mathf.Clamp01(GetFloat(AmbienceVolumeKey, 1f));
+            set => SetLevel(AmbienceVolumeKey, value);
+        }
+
+        // Silences everything without losing the levels.
+        public bool Muted
+        {
+            get => GetInt(MutedKey, 0) == 1;
+            set => SetInt(MutedKey, value ? 1 : 0);
+        }
+
+        // Controller vibration on joins, breaks and rejected joins (hands have none).
+        public bool Haptics
+        {
+            get => GetInt(HapticsKey, 1) == 1;
+            set => SetInt(HapticsKey, value ? 1 : 0);
+        }
+
+        void SetLevel(string key, float value)
+        {
+            // Whole steps so repeated +/- presses land on round percentages.
+            float stepped = Mathf.Round(Mathf.Clamp01(value) / VolumeStep) * VolumeStep;
+            try
             {
-                // Whole steps so repeated +/- presses land on round percentages.
-                float stepped = Mathf.Round(Mathf.Clamp01(value) / VolumeStep) * VolumeStep;
-                try
-                {
-                    PlayerPrefs.SetFloat(VolumeKey, stepped);
-                    PlayerPrefs.Save();
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning("[DrMole] Could not save a setting: " + e.Message);
-                }
-                Apply();
-                Changed?.Invoke();
+                PlayerPrefs.SetFloat(key, stepped);
+                PlayerPrefs.Save();
             }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[DrMole] Could not save a setting: " + e.Message);
+            }
+            Apply();
+            Changed?.Invoke();
         }
 
         // Settings with an engine-wide effect.
         public void Apply()
         {
-            AudioListener.volume = Volume;
+            AudioListener.volume = Muted ? 0f : Volume;
+            LabAudio.Effects = EffectsVolume;
+            LabAudio.Ambience = AmbienceVolume;
+            LabHaptics.Enabled = Haptics;
             Shapes.TextScale = TextScale;
             LabMotion.Reduced = ReducedMotion;
         }

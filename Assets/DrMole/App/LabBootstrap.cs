@@ -352,8 +352,19 @@ namespace DrMole.App
             _ctx.Workspace.ShowNames = _settings.NameLabels;
             _ctx.Workspace.ShowElectrons = _settings.ElectronView;
             ApplyMode(_settings.VirtualLab);
+            ApplyWorkHeight();
             _settings.Apply();
             if (_hints != null) _hints.Enabled = _settings.Hints;
+        }
+
+        // F15 work height: a change moves the running lab (frame, models and floating tools) by the difference.
+        float _appliedHeight;
+        void ApplyWorkHeight()
+        {
+            float height = _settings.WorkHeight;
+            if (Mathf.Approximately(height, _appliedHeight)) return;
+            if (_inLab) _kit.Shift(Vector3.up * (height - _appliedHeight));
+            _appliedHeight = height;
         }
 
         // F01 MR/VR switch: the same lab, tools, models and samples in both; only the surroundings, passthrough and the
@@ -742,7 +753,7 @@ namespace DrMole.App
         }
 
         // Seated-or-standing working height: a little below the chest, within arm's reach, facing the user.
-        static void PlaceFrame(out Vector3 position, out Quaternion rotation)
+        void PlaceFrame(out Vector3 position, out Quaternion rotation)
         {
             position = Vector3.zero;
             rotation = Quaternion.identity;
@@ -751,7 +762,7 @@ namespace DrMole.App
             var forward = Vector3.ProjectOnPlane(head.forward, Vector3.up);
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;
             forward.Normalize();
-            position = head.position + forward * 0.5f + Vector3.down * 0.38f;
+            position = head.position + forward * 0.5f + Vector3.down * 0.38f + Vector3.up * _settings.WorkHeight;
             rotation = Quaternion.LookRotation(forward, Vector3.up);
         }
 

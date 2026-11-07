@@ -12,8 +12,8 @@ namespace DrMole.Presentation
         const float Width = 0.5f;
         const float Height = 0.38f;
         static readonly Vector2 MainButton = new Vector2(0.2f, 0.045f);
-        static readonly Vector2 ValueButton = new Vector2(0.14f, 0.036f);
-        static readonly Vector2 StepButton = new Vector2(0.04f, 0.036f);
+        static readonly Vector2 ValueButton = new Vector2(0.14f, 0.031f);
+        static readonly Vector2 StepButton = new Vector2(0.04f, 0.031f);
         const float LoadY = -0.03f;
         const float SavedLabelY = -0.069f;
 
@@ -51,6 +51,7 @@ namespace DrMole.Presentation
         PokeButton _reach;
         PokeButton _hints;
         PokeButton _surroundings;
+        TextMeshPro _workHeight;
         GameObject _confirm;
         PokeButton _load;
         TextMeshPro _savedLabel;
@@ -160,14 +161,15 @@ namespace DrMole.Presentation
         }
 
         // A level with - and + buttons named prefix + " Down" / " Up"; returns the value label.
-        TextMeshPro LevelRow(Transform page, string name, string hint, float y, string prefix, Func<float> get, Action<float> set)
+        TextMeshPro LevelRow(Transform page, string name, string hint, float y, string prefix, Func<float> get, Action<float> set,
+            float step = LabSettings.VolumeStep)
         {
             RowLabel(page, name, hint, y);
             var quieter = PokeButton.Create(prefix + " Down", page, new Vector3(0.07f, y, -0.01f), StepButton, "-", _ctx.Theme);
-            quieter.Pressed += () => set(get() - LabSettings.VolumeStep);
+            quieter.Pressed += () => set(get() - step);
             var value = Shapes.Label(name + " Level", page, new Vector3(0.13f, y, 0), "", 0.1f, 0.07f);
             var louder = PokeButton.Create(prefix + " Up", page, new Vector3(0.19f, y, -0.01f), StepButton, "+", _ctx.Theme);
-            louder.Pressed += () => set(get() + LabSettings.VolumeStep);
+            louder.Pressed += () => set(get() + step);
             return value;
         }
 
@@ -177,19 +179,21 @@ namespace DrMole.Presentation
             _accessPage = Shapes.Empty("Access", transform);
             var page = _accessPage.transform;
             Shapes.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Access and comfort</b>", 0.16f, Width - 0.04f);
-            _textSize = Row(page, "Text size", "Size of labels, cards and tips", 0.095f);
+            _textSize = Row(page, "Text size", "Size of labels, cards and tips", 0.1f);
             _textSize.Pressed += () => _settings.LargeText = !_settings.LargeText;
-            _motion = Row(page, "Reduced motion", "Less settling, bobbing and particle motion", 0.052f);
+            _motion = Row(page, "Reduced motion", "Less settling, bobbing and particle motion", 0.063f);
             _motion.Pressed += () => _settings.ReducedMotion = !_settings.ReducedMotion;
-            _posture = Row(page, "Posture", "Seated places tools higher and closer to you", 0.009f);
+            _posture = Row(page, "Posture", "Seated places tools higher and closer to you", 0.026f);
             _posture.Pressed += () => _settings.Seated = !_settings.Seated;
-            _reach = Row(page, "Reach", "Short reach brings new tools closer", -0.034f);
+            _reach = Row(page, "Reach", "Short reach brings new tools closer", -0.011f);
             _reach.Pressed += () => _settings.ShortReach = !_settings.ShortReach;
-            _hints = Row(page, "Hints", "Dr. Mole's tips for taking, joining and moving", -0.077f);
+            _hints = Row(page, "Hints", "Dr. Mole's tips for taking, joining and moving", -0.048f);
             _hints.Pressed += () => _settings.Hints = !_settings.Hints;
-            _surroundings = Row(page, "Surroundings", "Your room (passthrough) or Dr. Mole's virtual lab", -0.12f);
+            _surroundings = Row(page, "Surroundings", "Your room (passthrough) or Dr. Mole's virtual lab", -0.085f);
             _surroundings.Pressed += () => _settings.VirtualLab = !_settings.VirtualLab;
-            var back = PokeButton.Create("Access Back", page, new Vector3(0, -0.165f, -0.01f), MainButton, "Back", _ctx.Theme);
+            _workHeight = LevelRow(page, "Work height", "Raise or lower the lab around you", -0.122f, "Access Height",
+                () => _settings.WorkHeight, v => _settings.WorkHeight = v, LabSettings.WorkHeightStep);
+            var back = PokeButton.Create("Access Back", page, new Vector3(0, -0.162f, -0.01f), new Vector2(0.2f, 0.032f), "Back", _ctx.Theme);
             back.Pressed += () => Show(_settingsPage);
         }
 
@@ -451,6 +455,7 @@ namespace DrMole.Presentation
             _reach.Text = _settings.ShortReach ? "Short" : "Normal";
             _hints.Text = _settings.Hints ? "On" : "Off";
             _surroundings.Text = _settings.VirtualLab ? "Virtual lab" : "My room";
+            _workHeight.text = _settings.WorkHeight == 0f ? "0 cm" : $"{_settings.WorkHeight * 100f:+0;-0} cm";
         }
     }
 }

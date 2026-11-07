@@ -24,7 +24,7 @@ namespace DrMole.Tests
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey,
             LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.ReducedMotionKey,
             LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey, LabSettings.CelebrationsKey, LabSettings.VirtualLabKey };
-        static readonly string[] Levels = { LabSettings.EffectsVolumeKey, LabSettings.AmbienceVolumeKey };
+        static readonly string[] Levels = { LabSettings.EffectsVolumeKey, LabSettings.AmbienceVolumeKey, LabSettings.WorkHeightKey };
         float[] _savedLevels;
 
         SimulatedSurface _savedSurface;
@@ -42,7 +42,7 @@ namespace DrMole.Tests
             _savedPrefs = new int[Prefs.Length];
             for (int i = 0; i < Prefs.Length; i++) _savedPrefs[i] = PlayerPrefs.GetInt(Prefs[i], -1);
             _savedVolume = PlayerPrefs.GetFloat(LabSettings.VolumeKey, 1f);
-            _savedLevels = Levels.Select(k => PlayerPrefs.GetFloat(k, -1f)).ToArray();
+            _savedLevels = Levels.Select(k => PlayerPrefs.GetFloat(k, -999f)).ToArray();
             foreach (var key in Levels) PlayerPrefs.DeleteKey(key);
             PlayerPrefs.DeleteKey(LabSettings.MutedKey);
             PlayerPrefs.DeleteKey(LabSettings.HapticsKey);
@@ -94,7 +94,7 @@ namespace DrMole.Tests
             AudioListener.volume = _savedVolume;
             for (int i = 0; i < Levels.Length; i++)
             {
-                if (_savedLevels[i] < 0) PlayerPrefs.DeleteKey(Levels[i]);
+                if (_savedLevels[i] < -900f) PlayerPrefs.DeleteKey(Levels[i]);
                 else PlayerPrefs.SetFloat(Levels[i], _savedLevels[i]);
             }
             LabAudio.Effects = 1f;
@@ -1377,6 +1377,26 @@ namespace DrMole.Tests
             Shot("virtual-lab-behind", view, 0.01f, new Vector3(0, 0, 0.01f), 8f);
             Object.Destroy(view.gameObject);
             _lab.Settings.VirtualLab = false;
+        }
+
+        // F15 work height: Settings > Access raises or lowers the lab in 5 cm steps; a running lab moves at once.
+        [UnityTest]
+        public IEnumerator WorkHeight_MovesTheLabAndIsRemembered()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var frame = _kit.Frame;
+            var table = _kit.Get(ToolId.PeriodicTable).transform;
+            float frameY = frame.position.y, tableY = table.position.y;
+            _lab.Settings.WorkHeight = 0.1f;
+            yield return null;
+            Assert.AreEqual(frameY + 0.1f, frame.position.y, 1e-4f, "Frame raised");
+            Assert.AreEqual(tableY + 0.1f, table.position.y, 1e-4f, "Floating tool raised");
+            Assert.AreEqual(0.1f, PlayerPrefs.GetFloat(LabSettings.WorkHeightKey), 1e-4f);
+            _lab.Settings.WorkHeight = 0.5f;
+            Assert.AreEqual(LabSettings.WorkHeightLimit, _lab.Settings.WorkHeight, 1e-4f, "Clamped");
+            _lab.Settings.WorkHeight = 0f;
+            yield return null;
+            Assert.AreEqual(frameY, frame.position.y, 1e-4f, "Back down");
         }
 
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and

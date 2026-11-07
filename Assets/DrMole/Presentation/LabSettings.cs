@@ -27,6 +27,9 @@ namespace DrMole.Presentation
         public const string HapticsKey = "drmole.haptics";
         public const string CelebrationsKey = "drmole.celebrations";
         public const string VirtualLabKey = "drmole.virtuallab";
+        public const string WorkHeightKey = "drmole.workheight";
+        public const float WorkHeightStep = 0.05f;
+        public const float WorkHeightLimit = 0.2f;
         public const float VolumeStep = 0.1f;
         // F15 large text multiplies every lab label's size.
         public const float LargeTextScale = 1.3f;
@@ -152,6 +155,26 @@ namespace DrMole.Presentation
         {
             get => GetInt(VirtualLabKey, 0) == 1;
             set => SetInt(VirtualLabKey, value ? 1 : 0);
+        }
+
+        // F15: meters added to the height the lab is laid out at (-0.2 to +0.2 in 5 cm steps).
+        public float WorkHeight
+        {
+            get => Mathf.Clamp(GetFloat(WorkHeightKey, 0f), -WorkHeightLimit, WorkHeightLimit);
+            set
+            {
+                float stepped = Mathf.Round(Mathf.Clamp(value, -WorkHeightLimit, WorkHeightLimit) / WorkHeightStep) * WorkHeightStep;
+                try
+                {
+                    PlayerPrefs.SetFloat(WorkHeightKey, stepped);
+                    PlayerPrefs.Save();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[DrMole] Could not save a setting: " + e.Message);
+                }
+                Changed?.Invoke();
+            }
         }
 
         // F12: a short chime and note the first time each catalog compound is built.

@@ -6,25 +6,39 @@ using UnityEngine;
 
 namespace DrMole.Presentation
 {
-    // F07: same atoms, different structure. Loads prepared editable ethanol and dimethyl ether models,
-    // makes a separate reference-condition sample from each, and shows them side by side (CHEM04).
+    // F07: side-by-side structures. Slots A and B each choose any catalog compound (arrows), Isomers steps through
+    // catalog pairs with the same formula (ethanol and dimethyl ether first, CHEM04), and Mirror sets a workspace model
+    // with a fixed stereocenter beside its mirror image. Load places the editable models and makes a separate
+    // reference-condition sample from each catalog model; the stand states how the two relate.
     public sealed class ComparisonStand : MonoBehaviour
     {
         const string Preset = "room";
-        static readonly string[] CompoundIds = { "ethanol", "dimethyl-ether" };
+        static readonly string[] DefaultIds = { "ethanol", "dimethyl-ether" };
         static readonly string[] SlotNames = { "A", "B" };
         // Where each prepared model appears, relative to the stand: in front of it, A left and B right.
         static readonly Vector3[] ModelSpots = { new Vector3(-0.11f, 0.1f, -0.13f), new Vector3(0.11f, 0.1f, -0.13f) };
+        static readonly Vector2 ControlSize = new Vector2(0.036f, 0.022f);
 
         LabContext _ctx;
         Tooltip _tip;
-        string _status = "Turn your palm up and choose Load comparison.";
+        string _status = "Choose two compounds and press Load, or turn your palm up and choose Load comparison.";
         readonly ReferenceVial[] _vials = new ReferenceVial[2];
         // A workspace atom from each loaded model; its component is the model that slot samples.
         readonly string[] _anchors = new string[2];
         readonly string[] _sampleIds = new string[2];
+        // The catalog compound chosen for each slot (takes effect on Load).
+        readonly string[] _chosen = (string[])DefaultIds.Clone();
+        readonly TextMeshPro[] _choiceLabels = new TextMeshPro[2];
+        TextMeshPro _relation;
+        List<CompoundDefinition> _choices;
+        List<(string a, string b)> _isomerPairs;
+        int _pair;
 
         public IReadOnlyList<string> SampleIds => _sampleIds;
+        public IReadOnlyList<string> Chosen => _chosen;
+        public IReadOnlyList<(string a, string b)> IsomerPairs => _isomerPairs;
+        public StructureRelation? Relation { get; private set; }
+        public string Status => _status;
 
         public static ComparisonStand Create(LabContext ctx, Transform parent)
         {
@@ -34,11 +48,55 @@ namespace DrMole.Presentation
             var bed = Shapes.Primitive(PrimitiveType.Cube, "Base", go.transform, new Vector3(0, 0.005f, 0), new Vector3(0.3f, 0.01f, 0.09f), ctx.Theme.enamel, keepCollider: true);
             bed.GetComponent<MeshRenderer>().enabled = false;
             ChemistryToolAssets.Create("ComparisonStand", go.transform);
-            stand._tip = Tooltip.Add(bed, () => "<b>Same atoms, different structure</b>\n" + stand._status);
+            stand._tip = Tooltip.Add(bed, () => "<b>Compare structures</b>\n" + stand._status);
             for (int i = 0; i < 2; i++)
-                stand._vials[i] = ReferenceVial.Create(ctx, go.transform, new Vector3(i == 0 ? -0.075f : 0.075f, 0.01f, 0.015f), SlotNames[i]);
+            {
+                float x = i == 0 ? -0.075f : 0.075f;
+                stand._vials[i] = ReferenceVial.Create(ctx, go.transform, new Vector3(x, 0.01f, 0.015f), SlotNames[i]);
+                stand._choiceLabels[i] = Shapes.Label("Choice " + SlotNames[i], go.transform, new Vector3(x, 0.145f, 0.015f), "", 0.065f, 0.14f);
+            }
+            stand._relation = Shapes.Label("Relation", go.transform, new Vector3(0, 0.175f, 0.015f), "", 0.06f, 0.29f);
+            stand._choices = new List<CompoundDefinition>();
+            foreach (var compound in ctx.Content.Catalog.Compounds)
+                if (ctx.Content.Profile(compound.BehaviorProfileId) != null) stand._choices.Add(compound);
+            stand._isomerPairs = IsomerPairsOf(stand._choices);
+            stand.BuildControls(go.transform);
             ctx.Samples.SampleChanged += stand.OnSampleChanged;
+            stand.RefreshChoices();
             return stand;
+        }
+
+        // Catalog compounds with equal formulas, the CHEM04 pair first.
+        static List<(string, string)> IsomerPairsOf(List<CompoundDefinition> compounds)
+        {
+            var pairs = new List<(string, string)>();
+            for (int i = 0; i < compounds.Count; i++)
+                for (int j = i + 1; j < compounds.Count; j++)
+                {
+                    var a = new ModelSnapshot(compounds[i].Graph.Atoms, compounds[i].Graph.Bonds, compounds[i].Graph.Stereo);
+                    var b = new ModelSnapshot(compounds[j].Graph.Atoms, compounds[j].Graph.Bonds, compounds[j].Graph.Stereo);
+                    if (a.Formula() == b.Formula()) pairs.Add((compounds[i].Id, compounds[j].Id));
+                }
+            pairs.Sort((p, q) => (p.Item1 == DefaultIds[0] ? 0 : 1).CompareTo(q.Item1 == DefaultIds[0] ? 0 : 1));
+            return pairs;
+        }
+
+        // A strip of small poke buttons along the stand's front edge (hands poke, controller rays press with trigger).
+        void BuildControls(Transform parent)
+        {
+            string[] labels = { "< A", "A >", "Isomers", "Load", "Mirror", "< B", "B >" };
+            string[] names = { "Stand A Previous", "Stand A Next", "Stand Isomers", "Stand Load", "Stand Mirror", "Stand B Previous", "Stand B Next" };
+            System.Action[] actions =
+            {
+                () => Step(0, -1), () => Step(0, 1), NextIsomerPair, Load, LoadMirror, () => Step(1, -1), () => Step(1, 1),
+            };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var button = PokeButton.Create(names[i], parent, new Vector3(-0.129f + i * 0.043f, 0.022f, -0.058f), ControlSize, labels[i], _ctx.Theme);
+                var action = actions[i];
+                button.Pressed += () => action();
+                button.transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
+            }
         }
 
         void OnDestroy()
@@ -46,35 +104,184 @@ namespace DrMole.Presentation
             if (_ctx != null) _ctx.Samples.SampleChanged -= OnSampleChanged;
         }
 
-        // Places both prepared models and makes a reference sample from each (hand menu: Load comparison).
-        public void Load()
+        // Arrows: the next or previous catalog compound for one slot (takes effect on Load).
+        public void Step(int slot, int direction)
         {
-            if (FindModel(0) != null || FindModel(1) != null)
-            {
-                Say("The comparison models are already out.");
-                return;
-            }
+            int index = _choices.FindIndex(c => c.Id == _chosen[slot]);
+            index = ((index < 0 ? 0 : index + direction) % _choices.Count + _choices.Count) % _choices.Count;
+            _chosen[slot] = _choices[index].Id;
+            RefreshChoices();
+        }
+
+        public void Choose(string a, string b)
+        {
+            _chosen[0] = a;
+            _chosen[1] = b;
+            RefreshChoices();
+        }
+
+        // Isomers: the next catalog pair with one formula, loaded at once.
+        public void NextIsomerPair()
+        {
+            if (_isomerPairs.Count == 0) { Say("The catalog has no two compounds with the same formula."); return; }
+            var (a, b) = _isomerPairs[_pair++ % _isomerPairs.Count];
+            Choose(a, b);
+            Load();
+        }
+
+        void RefreshChoices()
+        {
             for (int i = 0; i < 2; i++)
             {
-                var compound = _ctx.Content.Catalog.Find(CompoundIds[i]);
-                if (compound == null)
+                var compound = _ctx.Content.Catalog.Find(_chosen[i]);
+                _choiceLabels[i].text = $"<size=75%>{SlotNames[i]}:</size> {compound?.DisplayName ?? _chosen[i]}";
+            }
+        }
+
+        // Places both chosen models (replacing this stand's earlier ones, undoably) and makes a reference sample from
+        // each (stand Load, Isomers, and the palm menu's Load comparison).
+        public void Load()
+        {
+            var compounds = new CompoundDefinition[2];
+            for (int i = 0; i < 2; i++)
+            {
+                compounds[i] = _ctx.Content.Catalog.Find(_chosen[i]);
+                if (compounds[i] == null)
                 {
-                    Say($"Missing content: {CompoundIds[i]}.");
+                    Say($"Missing content: {_chosen[i]}.");
                     return;
                 }
-                var result = _ctx.Editor.Apply(new GraphCommand.AddModel(compound.Graph), _ctx.Editor.Current.Revision);
-                if (!result.Ok)
-                {
-                    Say(result.Detail);
-                    return;
-                }
-                foreach (var pair in LayOut(compound, ModelSpots[i]))
-                    _ctx.Workspace.SetPose(result.IdMap[pair.Key], transform.TransformPoint(pair.Value));
-                _anchors[i] = result.IdMap[compound.Graph.Atoms[0].Id];
+            }
+            ClearSlots();
+            for (int i = 0; i < 2; i++)
+            {
+                if (!Place(compounds[i].Graph, i, LayOut(compounds[i], ModelSpots[i]), compounds[i].Graph.Atoms[0].Id)) return;
             }
             for (int i = 0; i < 2; i++)
                 if (!Make(i)) return;
-            Say("A: ethanol. B: dimethyl ether. Same atoms, C2H6O. At 25 °C one is a liquid, the other a gas.");
+            Explain($"A: {compounds[0].DisplayName}. B: {compounds[1].DisplayName}.");
+        }
+
+        // Mirror: a workspace model with a fixed stereocenter (the one in slot A if it has one) beside its mirror image.
+        public void LoadMirror()
+        {
+            var source = MirrorSource();
+            if (source == null)
+            {
+                Say("Mirror needs a model with a fixed stereocenter. Dock a model with four different groups on one atom and tap that atom.");
+                return;
+            }
+            var mirror = StructureComparison.MirrorImage(source);
+            // The copy appears in slot B as a reflection of the model, then relaxes holding its inverted configuration.
+            var local = new Dictionary<string, Vector3>();
+            var center = Vector3.zero;
+            foreach (var atom in source.Atoms)
+            {
+                local[atom.Id] = transform.InverseTransformPoint(_ctx.Workspace.AtomPosition(atom.Id));
+                center += local[atom.Id];
+            }
+            center /= source.Atoms.Count;
+            var positions = new Dictionary<string, Vector3>();
+            foreach (var pair in local)
+            {
+                var offset = pair.Value - center;
+                positions[pair.Key] = ModelSpots[1] + new Vector3(-offset.x, offset.y, offset.z);
+            }
+            ClearSlot(1);
+            if (_anchors[0] == null || source.FindAtom(_anchors[0]) == null)
+            {
+                _anchors[0] = source.Atoms[0].Id;
+                Adopt(0, null);
+            }
+            if (!Place(mirror, 1, positions, source.Atoms[0].Id)) return;
+            Explain("A: your model. B: its mirror image.");
+        }
+
+        ModelSnapshot MirrorSource()
+        {
+            var ws = _ctx.Editor.Current;
+            if (_anchors[0] != null && ws.FindAtom(_anchors[0]) != null)
+            {
+                var a = ws.ComponentOf(_anchors[0]);
+                if (HasCenter(a)) return a;
+            }
+            foreach (var model in ws.Components())
+                if (HasCenter(model)) return model;
+            return null;
+        }
+
+        static bool HasCenter(MolecularGraph model)
+        {
+            foreach (var spec in model.Stereo) if (spec.Kind == StereoKind.Tetrahedral) return true;
+            return false;
+        }
+
+        bool Place(MolecularGraph graph, int slot, Dictionary<string, Vector3> localPoses, string anchor)
+        {
+            var result = _ctx.Editor.Apply(new GraphCommand.AddModel(graph), _ctx.Editor.Current.Revision);
+            if (!result.Ok)
+            {
+                Say(result.Detail);
+                return false;
+            }
+            foreach (var pair in localPoses)
+                _ctx.Workspace.SetPose(result.IdMap[pair.Key], transform.TransformPoint(pair.Value));
+            _anchors[slot] = result.IdMap[anchor];
+            return true;
+        }
+
+        void ClearSlots()
+        {
+            ClearSlot(0);
+            ClearSlot(1);
+        }
+
+        // Removes this slot's earlier model (one undoable edit) and its sample.
+        void ClearSlot(int slot)
+        {
+            var ws = _ctx.Editor.Current;
+            if (_anchors[slot] != null && ws.FindAtom(_anchors[slot]) != null)
+                _ctx.Editor.Apply(new GraphCommand.RemoveModel(_anchors[slot]), ws.Revision);
+            _anchors[slot] = null;
+            Adopt(slot, null);
+        }
+
+        // States the relation from the two slots' current models, plus each sample's phase.
+        void Explain(string intro)
+        {
+            var a = FindModel(0);
+            var b = FindModel(1);
+            Relation = a != null && b != null ? StructureComparison.Relate(a, b) : (StructureRelation?)null;
+            var text = new System.Text.StringBuilder(intro);
+            for (int i = 0; i < 2; i++)
+            {
+                var model = i == 0 ? a : b;
+                var stereo = model != null ? WorkspacePresenter.StereoDescriptors(model) : null;
+                if (stereo != null) text.Append($" {SlotNames[i]} is {stereo}.");
+            }
+            if (Relation != null) text.Append(' ').Append(StructureComparison.Describe(Relation.Value));
+            var phases = new List<string>();
+            for (int i = 0; i < 2; i++)
+            {
+                var sample = _ctx.Samples.Find(_sampleIds[i]);
+                if (sample != null) phases.Add($"{SlotNames[i]} is a {MatterMaker.PhaseName(sample.BehaviorState.Phase)}");
+            }
+            if (phases.Count > 0) text.Append(" At 25 °C ").Append(string.Join(", ", phases)).Append('.');
+            if (Relation == StructureRelation.MirrorImages) text.Append(" Not in the catalog: no sample is made.");
+            _relation.text = Relation != null ? "<b>" + RelationTitle(Relation.Value) + "</b>" : "";
+            Say(text.ToString());
+        }
+
+        static string RelationTitle(StructureRelation relation)
+        {
+            switch (relation)
+            {
+                case StructureRelation.Identical: return "Same compound";
+                case StructureRelation.MirrorImages: return "Mirror images";
+                case StructureRelation.Stereoisomers: return "Stereoisomers";
+                case StructureRelation.StructuralIsomers: return "Structural isomers";
+                default: return "Different formulas";
+            }
         }
 
         void Say(string text)
@@ -88,7 +295,7 @@ namespace DrMole.Presentation
             var model = FindModel(slot);
             if (model == null)
             {
-                Say("Turn your palm up and choose Load comparison first.");
+                Say("Choose two compounds and press Load first.");
                 return false;
             }
             var result = _ctx.Samples.Create(model, Preset);
@@ -106,7 +313,7 @@ namespace DrMole.Presentation
             return true;
         }
 
-        // The loaded model for a slot (even if edited since); otherwise any model recognized as the slot's
+        // The loaded model for a slot (even if edited since); otherwise any model recognized as the slot's chosen
         // compound, e.g. one built by hand or restored from a discovery.
         ModelSnapshot FindModel(int slot)
         {
@@ -115,7 +322,7 @@ namespace DrMole.Presentation
             foreach (var model in ws.Components())
             {
                 var recognition = _ctx.Content.Catalog.Recognize(model);
-                if (recognition.Status == RecognitionStatus.Recognized && recognition.Compound.Id == CompoundIds[slot])
+                if (recognition.Status == RecognitionStatus.Recognized && recognition.Compound.Id == _chosen[slot])
                     return model;
             }
             return null;
@@ -127,6 +334,12 @@ namespace DrMole.Presentation
             var previous = _sampleIds[slot];
             _sampleIds[slot] = sampleId;
             if (previous != null && previous != sampleId) _ctx.Samples.Remove(previous);
+            var sample = _ctx.Samples.Find(sampleId);
+            if (sample != null)
+            {
+                _chosen[slot] = sample.CompoundId;
+                RefreshChoices();
+            }
             Refresh();
         }
 
@@ -222,7 +435,7 @@ namespace DrMole.Presentation
                 _fill.gameObject.SetActive(false);
                 _molecules.gameObject.SetActive(false);
                 _label.text = "";
-                _details = "Empty: choose Load comparison from your palm menu.";
+                _details = "Empty: choose a compound with the arrows and press Load.";
                 _compoundId = null;
                 return;
             }
@@ -237,7 +450,8 @@ namespace DrMole.Presentation
             string phase = _solid ? "Solid" : _liquid ? "Liquid" : "Gas";
             string why = boiling != null ? $"Boils at {boiling.Value - 273.15:0} °C" : "";
             _label.text = $"<b>{compound.DisplayName}</b>: {phase}";
-            _details = $"<b>{compound.DisplayName}</b>\n{Condensed(compound.Id)}\n{sample.Model.Formula()} · {Inventory(sample.Model)}\n" +
+            var condensed = Condensed(compound.Id);
+            _details = $"<b>{compound.DisplayName}</b>\n{(condensed.Length > 0 ? condensed + "\n" : "")}{sample.Model.Formula()} · {Inventory(sample.Model)}\n" +
                           $"{c.TemperatureC:0} °C, {c.PressurePa / 1000.0:0.000} kPa: <b>{phase}</b>\n" +
                           $"<size=70%>{why}. Made from the model as it was. Source {string.Join(", ", compound.SourceRefs)}.</size>";
         }

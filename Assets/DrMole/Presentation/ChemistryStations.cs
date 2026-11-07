@@ -78,22 +78,22 @@ namespace DrMole.Presentation
             var component = _ctx.Editor.Current.ComponentOf(model.Atoms[0].AtomId);
             // The chamber animates adjustable (liquid-vapor) samples; reference structures belong on the comparison stand.
             var recognition = _ctx.Content.Catalog.Recognize(component);
-            if (recognition.Status == RecognitionStatus.Recognized)
-            {
-                var profile = _ctx.Content.Profile(recognition.Compound.BehaviorProfileId);
-                if (profile != null && !profile.Adjustable)
-                {
-                    Say(ReferenceSummary(recognition.Compound, profile));
-                    return;
-                }
-            }
-
             var result = _ctx.Samples.Create(component, Preset);
             if (!result.Ok)
             {
                 // A model still being built only updates the hover text; finished-but-unsupported ones say so.
                 if (recognition.Status == RecognitionStatus.Incomplete) _status = result.Detail;
+                else if (recognition.Status == RecognitionStatus.Unsupported) Say(NotInCatalog(component));
                 else Say(result.Detail);
+                return;
+            }
+            var made = _ctx.Content.Profile(recognition.Compound.BehaviorProfileId);
+            if (made != null && !made.Adjustable)
+            {
+                // Every catalog compound makes a sample; reference-phase ones stay at their sourced condition.
+                Adopt(result.Sample.Id);
+                LabAudio.Play(SoundCue.Sample, transform.position);
+                Say(ReferenceSummary(recognition.Compound, made) + "\n<size=70%>A model-to-sample step, not real synthesis.</size>");
                 return;
             }
             // One chamber: the new sample replaces this station's older one. The model stays editable on the pad.
@@ -120,11 +120,31 @@ namespace DrMole.Presentation
             // The fact that decides the phase: melting point for solids (CHEM09), else boiling or sublimation point.
             var fact = phase == Phase.Solid ? profile.FindFact("melting-point")
                 : profile.FindFact("normal-boiling-point") ?? profile.FindFact("sublimation-point");
-            if (fact != null) text += $"\n<size=70%>{fact.Text} Source {fact.SourceRef}. The chamber heats water only.</size>";
+            if (fact != null) text += $"\n<size=70%>{fact.Text} Source {fact.SourceRef}. This sample stays at that condition.</size>";
             if (compound.Conformer.IsIllustration)
                 text += "\n<size=70%>Ionic solid: ions in a lattice, not separate molecules. This model is one formula unit.</size>";
             return text;
         }
+
+        // F04: a complete model the catalog does not list is still described: its name from the naming rules when one
+        // applies, its formula, why no sample is made, and any catalog compound with the same atoms.
+        string NotInCatalog(ModelSnapshot component)
+        {
+            var formula = component.Formula();
+            var systematic = Nomenclature.Name(component, e => _ctx.Content.Card(e)?.Name ?? e.ToString());
+            var what = systematic?.Name != null ? $"{char.ToUpperInvariant(systematic.Name[0])}{systematic.Name.Substring(1)} ({formula})" : formula;
+            var text = $"<b>Not in the catalog:</b> {what}.\nIt is a complete model and the lab shapes it, but there is no verified property data for it, so no sample is made.";
+            var isomers = new List<string>();
+            foreach (var compound in _ctx.Content.Catalog.Compounds)
+            {
+                var graph = new ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds, compound.Graph.Stereo);
+                if (graph.Formula() == formula) isomers.Add(compound.DisplayName);
+            }
+            if (isomers.Count > 0) text += $"\n<size=75%>Same atoms, in the catalog: {string.Join(", ", isomers)}. Rearrange the bonds to make one.</size>";
+            return text;
+        }
+
+        public string Status => _status;
 
         public static string PhaseName(Phase phase)
         {
@@ -237,7 +257,7 @@ namespace DrMole.Presentation
         {
             var sample = Sample;
             var profile = _ctx.Samples.ProfileFor(sample);
-            _dial.Interactable = sample != null && profile != null;
+            _dial.Interactable = sample != null && profile != null && profile.Adjustable;
             if (sample == null || profile == null)
             {
                 _readout.text = "Thermal chamber\n<size=80%>Empty: make a sample first.</size>";
@@ -251,12 +271,16 @@ namespace DrMole.Presentation
             string state;
             switch (sample.BehaviorState.Phase)
             {
-                case Phase.Liquid: state = "Liquid. Some surface molecules escape: evaporation."; break;
+                case Phase.Solid: state = "Solid: molecules packed in place, only vibrating."; break;
+                case Phase.Liquid: state = profile.Adjustable ? "Liquid. Some surface molecules escape: evaporation." : "Liquid: molecules close together, moving past each other."; break;
                 case Phase.Boiling: state = "Boiling: liquid and vapor together."; break;
                 default: state = $"{name} vapor (gas): molecules far apart."; break;
             }
-            _readout.text = $"<b>{name} sample</b>\n{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\n" +
-                            $"Pressure fixed at {c.PressurePa / 1000.0:0.000} kPa\n{state}\n" +
+            // Reference-phase samples have one sourced condition; only liquid-vapor profiles have a temperature range.
+            string conditions = profile.Adjustable
+                ? $"{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\nPressure fixed at {c.PressurePa / 1000.0:0.000} kPa"
+                : $"Reference sample: {c.TemperatureC:0} °C, {c.PressurePa / 1000.0:0.000} kPa\n<size=80%>The dial works only for liquid-vapor samples.</size>";
+            _readout.text = $"<b>{name} sample</b>\n{conditions}\n{state}\n" +
                             "<size=65%>Molecules stay intact. Motion sped up, not to scale.</size>";
         }
 
@@ -265,6 +289,7 @@ namespace DrMole.Presentation
             var sample = Sample;
             float target = 0f;
             bool evaporating = false;
+            bool solid = sample != null && sample.BehaviorState.Phase == Phase.Solid;
             if (sample != null)
             {
                 switch (sample.BehaviorState.Phase)
@@ -276,11 +301,11 @@ namespace DrMole.Presentation
                 evaporating = sample.BehaviorState.Evaporating;
             }
             _progress = LabMotion.Reduced ? target : Mathf.MoveTowards(_progress, target, TransitionRate * Time.deltaTime);
-            float level = sample == null ? 0f : (1f - _progress) * 0.06f;
+            float level = sample == null || solid ? 0f : (1f - _progress) * 0.06f;
             _liquid.gameObject.SetActive(level > 0.001f);
             _liquid.localScale = new Vector3(Radius * 1.9f, Mathf.Max(level, 0.001f) / 2f, Radius * 1.9f);
             _liquid.localPosition = new Vector3(0, 0.012f + level / 2f, 0);
-            Field.SetState(sample != null, _progress, evaporating, level);
+            Field.SetState(sample != null, _progress, evaporating, level, solid);
 
             bool boiling = sample != null && sample.BehaviorState.Phase == Phase.Boiling;
             _boil.volume = 0.1f * LabAudio.Effects;
@@ -379,7 +404,8 @@ namespace DrMole.Presentation
 
         void ApplyVisual()
         {
-            float t = (float)((_value - _min) / (_max - _min));
+            // A single-condition (reference) sample has no range: the pointer rests at the middle.
+            float t = _max > _min ? (float)((_value - _min) / (_max - _min)) : 0.5f;
             // Unity rotates clockwise about +Z as seen by the user, so the pointer sweeps cold (lower left) to hot (lower right).
             _knob.localRotation = Quaternion.Euler(0, 0, -SweepDegrees / 2f + t * SweepDegrees) * Quaternion.Euler(-90f, 0, 0);
         }
@@ -408,6 +434,10 @@ namespace DrMole.Presentation
         float _progress;
         bool _evaporating;
         float _liquidLevel;
+        bool _solid;
+
+        // CHEM09 solid reference samples: molecules held in a packed, ordered stack that only vibrates. Illustrative.
+        public bool Solid => _solid;
 
         LabContext _ctx;
         string _compoundId;
@@ -500,8 +530,9 @@ namespace DrMole.Presentation
             }
         }
 
-        public void SetState(bool visible, float progress, bool evaporating, float liquidLevel)
+        public void SetState(bool visible, float progress, bool evaporating, float liquidLevel, bool solid = false)
         {
+            _solid = solid;
             _visible = visible;
             _progress = progress;
             _evaporating = evaporating;
@@ -518,6 +549,21 @@ namespace DrMole.Presentation
             if (!_visible) return;
 
             float dt = Time.deltaTime;
+            if (_solid)
+            {
+                float jitter = LabMotion.Reduced ? 0.0002f : 0.0007f;
+                for (int i = 0; i < _molecules.Count; i++)
+                {
+                    var m = _molecules[i];
+                    m.InVapor = false;
+                    int col = i % 3, depth = (i / 3) % 2, row = i / 6;
+                    var home = new Vector3((col - 1) * 0.022f, 0.012f + row * 0.02f, (depth - 0.5f) * 0.022f + (row % 2) * 0.006f);
+                    m.Position = home + RandomVector(jitter);
+                    m.Velocity = Vector3.zero;
+                    m.View.localPosition = m.Position;
+                }
+                return;
+            }
             int vaporTarget = Mathf.RoundToInt(_progress * Count);
             int vaporCount = 0;
             foreach (var m in _molecules) if (m.InVapor) vaporCount++;

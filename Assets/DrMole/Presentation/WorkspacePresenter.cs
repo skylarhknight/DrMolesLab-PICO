@@ -417,6 +417,8 @@ namespace DrMole.Presentation
             return _poses.TryGetValue(atomId, out var pose) ? pose : Vector3.zero;
         }
 
+        public Vector3 AtomPosition(string atomId) => transform.parent.TransformPoint(FramePose(atomId));
+
         public ModelView ModelNear(Vector3 worldPos, float radius)
         {
             ModelView best = null;
@@ -867,6 +869,9 @@ namespace DrMole.Presentation
                 var systematic = Nomenclature.Name(component, ElementName);
                 name = systematic?.Name != null ? Capitalized(systematic.Name) + " · " + component.Formula() : component.Formula();
             }
+            // F07: the CIP descriptor of each specified stereo unit, e.g. "(R)" or "(Z)".
+            var stereo = StereoDescriptors(component);
+            if (stereo != null) name += " · " + stereo;
             // Author TMP at normal point sizes then scale into meters; sub-point fonts lose SDF detail.
             var tag = Shapes.Label("Name Tag", model.transform, Vector3.zero, name, 16f, 32f);
             tag.rectTransform.sizeDelta = new Vector2(32f, 5f);
@@ -877,6 +882,16 @@ namespace DrMole.Presentation
         }
 
         string ElementName(Element element) => _ctx.Content.Card(element)?.Name ?? element.ToString();
+
+        // "(R)", "(S)", "(E)", "(Z)" or several, e.g. "(R,S)"; null without specified stereo. A unit CIP cannot rank
+        // shows "?" instead of a guessed descriptor.
+        public static string StereoDescriptors(MolecularGraph component)
+        {
+            if (component.Stereo.Count == 0) return null;
+            var parts = new List<string>();
+            foreach (var spec in component.Stereo) parts.Add(Cip.Descriptor(component, spec) ?? "?");
+            return "(" + string.Join(",", parts) + ")";
+        }
 
         static string Capitalized(string text) => string.IsNullOrEmpty(text) ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
 

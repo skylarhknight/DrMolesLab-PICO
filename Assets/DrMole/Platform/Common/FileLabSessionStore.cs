@@ -70,6 +70,7 @@ namespace DrMole.Platform.Common
                 if (!Finite(dto.bench.x) || !Finite(dto.bench.y) || !Finite(dto.bench.z) || !Finite(dto.bench.yaw)) return StoreStatus.Corrupt;
                 session.Bench = new BenchRecord { On = dto.bench.on, Digital = dto.bench.digital, X = dto.bench.x, Y = dto.bench.y, Z = dto.bench.z, Yaw = dto.bench.yaw };
             }
+            if (dto.schemaVersion >= 6 && !string.IsNullOrEmpty(dto.roomAnchor)) session.RoomAnchor = dto.roomAnchor;
             foreach (var t in dto.tools ?? new ToolDto[0])
             {
                 if (t == null || string.IsNullOrEmpty(t.tool)) return StoreStatus.Corrupt;
@@ -92,6 +93,7 @@ namespace DrMole.Platform.Common
                 {
                     on = session.Bench.On, digital = session.Bench.Digital, x = session.Bench.X, y = session.Bench.Y, z = session.Bench.Z, yaw = session.Bench.Yaw,
                 },
+                roomAnchor = session.RoomAnchor ?? "",
             };
             for (int i = 0; i < dto.tools.Length; i++)
             {
@@ -124,6 +126,8 @@ namespace DrMole.Platform.Common
             public ToolDto[] tools;
             // Schema 5 (F17).
             public BenchDto bench;
+            // Schema 6 (F17): the headset's id for the lab's spot in the room; empty when none.
+            public string roomAnchor;
         }
 
         [Serializable] class ToolDto { public string tool; public double x, y, z, yaw; }

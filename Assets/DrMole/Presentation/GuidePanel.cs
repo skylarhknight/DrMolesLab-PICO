@@ -25,8 +25,8 @@ namespace DrMole.Presentation
             board.GetComponent<MeshRenderer>().enabled = false;
             ChemistryToolAssets.Create("Guide", go.transform);
             Shapes.Label("Title", face, new Vector3(0, 0.08f, 0), "<b>Dr. Mole says</b>", 0.11f, 0.42f);
-            panel._caption = Shapes.Label("Caption", face, new Vector3(0, 0.02f, 0), "", 0.1f, 0.42f);
-            panel._status = Shapes.Label("Status", face, new Vector3(0, -0.055f, 0), "", 0.08f, 0.42f);
+            panel._caption = Shapes.Caption("Caption", face, new Vector3(0, 0.02f, 0), "", 0.1f, 0.42f);
+            panel._status = Shapes.Caption("Status", face, new Vector3(0, -0.055f, 0), "", 0.08f, 0.42f);
             Shapes.Label("Badge", face, new Vector3(0.17f, -0.07f, 0), contentBadge, 0.06f, 0.12f);
 
             ctx.Guide.GuidanceStepChanged += panel.Show;

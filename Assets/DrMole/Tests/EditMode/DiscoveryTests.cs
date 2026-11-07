@@ -337,9 +337,31 @@ namespace DrMole.Tests
             Assert.AreEqual(0.2, read.Bench.X, 1e-9);
             Assert.AreEqual(15, read.Bench.Yaw, 1e-9);
             var path = Path.Combine(_dir, "lab-session.json");
-            File.WriteAllText(path, File.ReadAllText(path).Replace("\"schemaVersion\": 5", "\"schemaVersion\": 4"));
+            File.WriteAllText(path, File.ReadAllText(path).Replace("\"schemaVersion\": " + LabSessionRecord.CurrentSchemaVersion, "\"schemaVersion\": 4"));
             Assert.AreEqual(StoreStatus.Ok, new FileLabSessionStore(_dir).Read(out var old, out _));
             Assert.IsNull(old.Bench, "Schema 4 sessions carry no bench");
+        }
+
+        [Test]
+        public void RoomAnchor_RoundTrips_AndOlderSessionsHaveNone()
+        {
+            var store = new FileLabSessionStore(_dir);
+            var session = new LabSessionRecord { SavedUtc = "2026-11-07T00:00:00Z", RoomAnchor = "0b9f3c2e-5d41-4a7a-9a11-3f2c6d8e1b20" };
+            Assert.IsTrue(store.Write(session, out var detail), detail);
+            Assert.AreEqual(StoreStatus.Ok, new FileLabSessionStore(_dir).Read(out var read, out _));
+            Assert.AreEqual(session.RoomAnchor, read.RoomAnchor);
+
+            session.RoomAnchor = null;
+            Assert.IsTrue(store.Write(session, out detail), detail);
+            Assert.AreEqual(StoreStatus.Ok, new FileLabSessionStore(_dir).Read(out var none, out _));
+            Assert.IsNull(none.RoomAnchor, "A forgotten spot reads back as none");
+
+            session.RoomAnchor = "0b9f3c2e-5d41-4a7a-9a11-3f2c6d8e1b20";
+            Assert.IsTrue(store.Write(session, out detail), detail);
+            var path = Path.Combine(_dir, "lab-session.json");
+            File.WriteAllText(path, File.ReadAllText(path).Replace("\"schemaVersion\": " + LabSessionRecord.CurrentSchemaVersion, "\"schemaVersion\": 5"));
+            Assert.AreEqual(StoreStatus.Ok, new FileLabSessionStore(_dir).Read(out var old, out _));
+            Assert.IsNull(old.RoomAnchor, "Schema 5 sessions carry no room anchor");
         }
 
         [Test]

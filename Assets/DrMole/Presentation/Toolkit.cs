@@ -378,6 +378,17 @@ namespace DrMole.Presentation
                 if (tool.transform.parent == FloatParent) tool.transform.position += delta;
         }
 
+        // F17 room anchor: the frame and every floating tool move rigidly to a new frame pose (models ride on the frame).
+        public void Move(Vector3 position, Quaternion rotation)
+        {
+            var from = Frame;
+            var delta = rotation * Quaternion.Inverse(from.rotation);
+            foreach (var tool in _order)
+                if (tool.transform.parent == FloatParent)
+                    tool.transform.SetPositionAndRotation(position + delta * (tool.transform.position - from.position), delta * tool.transform.rotation);
+            from.SetPositionAndRotation(position, rotation);
+        }
+
         public Quaternion FacingUser(Vector3 position)
         {
             var head = Head;

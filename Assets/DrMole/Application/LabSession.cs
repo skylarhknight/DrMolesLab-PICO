@@ -17,7 +17,8 @@ namespace DrMole.Application
         // 3: explicit charges, bond kinds and rule version (same change as DiscoveryFile schema 4).
         // 4: specified stereo (same change as DiscoveryFile schema 5).
         // 5: the workbench (F17). Schema 1-4 sessions have none: the bench follows the Workbench setting.
-        public const int CurrentSchemaVersion = 5;
+        // 6: the room anchor (F17). Schema 1-5 sessions have none: the lab opens in front of the user.
+        public const int CurrentSchemaVersion = 6;
         public const int FirstChargeSchema = 3;
         public const string ExperimentId = "session";
 
@@ -26,6 +27,9 @@ namespace DrMole.Application
         public List<ToolPlacementRecord> Tools = new List<ToolPlacementRecord>();
         // Null when the session predates schema 5.
         public BenchRecord Bench;
+        // The headset's id for a spatial anchor at the lab's spot in the room (frame pose without the work height
+        // setting); null when none was kept. Only the headset can resolve it, and only in the same room.
+        public string RoomAnchor;
     }
 
     // The workbench as it was: off, on a detected table (found again by a new search, since the room may have

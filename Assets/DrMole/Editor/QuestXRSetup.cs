@@ -22,17 +22,22 @@ namespace DrMole.Editor
         // (hand-tracking permission/feature, passthrough feature), regardless of the active loader.
         // So it is set only for the Quest build and restored afterwards; see ProjectBuilder.
         static void ConfigureMetaManifest() =>
-            SetMetaManifest(OVRProjectConfig.HandTrackingSupport.ControllersAndHands, OVRProjectConfig.FeatureSupport.Required);
+            SetMetaManifest(OVRProjectConfig.HandTrackingSupport.ControllersAndHands, OVRProjectConfig.FeatureSupport.Required,
+                OVRProjectConfig.AnchorSupport.Enabled);
 
         // PICO-first defaults: no Meta hand-tracking or passthrough entries.
         public static void ResetMetaManifest() =>
-            SetMetaManifest(OVRProjectConfig.HandTrackingSupport.ControllersOnly, OVRProjectConfig.FeatureSupport.None);
+            SetMetaManifest(OVRProjectConfig.HandTrackingSupport.ControllersOnly, OVRProjectConfig.FeatureSupport.None,
+                OVRProjectConfig.AnchorSupport.Disabled);
 
-        static void SetMetaManifest(OVRProjectConfig.HandTrackingSupport hands, OVRProjectConfig.FeatureSupport passthrough)
+        // Anchors (F17 room spot) add the Meta anchor permission to the Quest manifest only.
+        static void SetMetaManifest(OVRProjectConfig.HandTrackingSupport hands, OVRProjectConfig.FeatureSupport passthrough,
+            OVRProjectConfig.AnchorSupport anchors)
         {
             var config = OVRProjectConfig.CachedProjectConfig;
             config.handTrackingSupport = hands;
             config.insightPassthroughSupport = passthrough;
+            config.anchorSupport = anchors;
             OVRProjectConfig.CommitProjectConfig(config);
         }
 

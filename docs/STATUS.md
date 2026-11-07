@@ -730,5 +730,39 @@ virtual lab), with text-size and overlap fixes from that review. Not run: headse
 on device, VR comfort, signed release builds for this change. Not done: occlusion and spatial anchors, one-handed model
 scale (inspection size) and caption size, G4, 128-atom profiling.
 
+2026-11-07 (late) | F03/F15/F17 | IMPLEMENTED (shared Editor evidence); DEVICE ACCEPTANCE NOT_RUN |
+F03/F15 inspection scale: a held model that can be enlarged shows a Magnify button above it (poke with the other hand or
+point and pull the trigger). It opens a view-only copy at eye level, up and to the right of the default layout. The copy
+mirrors the model's meshes every frame, turns with it, is 2-4x (-, +, Close) and is capped at a 25 cm radius. Its size is
+measured once, so idle atom motion does not make it pulse. It follows the same atoms through rebuilds. The real model
+keeps its size, so joins, detach, cradle and solver are untouched; nothing is overloaded on two-hand detach.
+F15: Settings > Access > Room and view > Captions: Normal/Large/Largest (1x/1.25x/1.5x) for the guide caption and
+status only, combined with Large text.
+F17 room anchors: lab session schema 6 `roomAnchor`. New Lab anchors the frame pose without the work height. Load Lab
+moves the lab rigidly to the found anchor. When the anchor is not found, the lab stays in front with a 12 s notice,
+keeps the new spot and erases the stale anchor. A recenter re-anchors the lab. Room and view adds Remember spot and
+Forget spot; Privacy text updated. Adapters:
+- PICO: `PicoRoomAnchors` (PXR_MixedReality create/persist/query/locate/unpersist; tracking-space mapping as for planes).
+- Quest: `QuestRoomAnchors` (OVRSpatialAnchor save/load/localize/erase).
+- Build manifests: PICO gets `enable_spatial_anchor`; Quest gets `com.oculus.permission.USE_ANCHOR_API` (Quest build
+  only, restored afterwards).
+F17 depth occlusion: Room and view > Real things in front (default on). It is requested only in room view and dropped in
+the virtual lab. DrMole/MoleculeSurface has a global SOFT_OCCLUSION variant implementing the PICO/Meta SDKs' shared
+soft-occlusion math, with premultiplied output so alpha 0 shows passthrough. `_EnvironmentOcclusionEnabled` fades it in,
+so without depth it draws as before.
+- PICO: `PicoDepthOcclusion` drives the SDK's PXR_EnvironmentDepthManager with the tracking origin; PICO builds now set
+  `enable_environment_depth`.
+- Quest: `QuestDepthOcclusion` uses Meta's EnvironmentDepthManager, which on the OpenXR loader needs the Unity Meta
+  OpenXR package. That package is not installed, so Quest reports depth unavailable. Installing it is a package change
+  left for a decision.
+- Scope: only molecules (MoleculeSurface) are occluded; tools use URP Lit and are not.
+Evidence: EditMode 371/371 (`artifacts/tests/editmode-1107b.xml`, + room-anchor session round trip); PlayMode 113/113
+(`artifacts/tests/playmode-1107b.xml`, + caption size, magnifier, depth requests, anchor return/stale room/forget with
+fake adapters, review renders `artifacts/release-features/{title-room,title-access-room-button,guide-captions-largest,magnifier}.png`).
+Dev APKs `artifacts/{pico,quest}/room-1107/dr-mole.apk` built (shader variants compiled for Android); manifests checked
+with aapt. Not run: anything on a headset. The SDK anchor and depth calls, real occlusion edges, anchor relocalization
+across launches and rooms, and permission prompts are unverified. G4 qualification and 128-atom device profiling
+(StressRun) need a headset and were not run; no headset was connected (`adb devices` empty).
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

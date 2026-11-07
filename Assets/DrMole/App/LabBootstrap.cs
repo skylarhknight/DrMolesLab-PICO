@@ -53,6 +53,22 @@ namespace DrMole.App
         TitleScreen _title;
         LabAmbience _ambience;
         LabEnvironment _environment;
+        ModelMagnifier _magnifier;
+        public ModelMagnifier Magnifier => _magnifier;
+        // F17 depth occlusion and room anchors (null without a headset runtime unless a test supplies them).
+        IDepthOcclusion _depth;
+        IRoomAnchors _anchors;
+        public static IDepthOcclusion DepthOverride;
+        public static IRoomAnchors AnchorsOverride;
+        public IDepthOcclusion Depth => _depth;
+        // The anchor at this lab's spot in the room, once the headset kept one (saved with the session).
+        string _spotId;
+        public string SpotId => _spotId;
+        // What Settings > Room and view says about the spot.
+        string _spotState = "";
+        public string SpotState => _spotState;
+        // Bumped by every New Lab and Load Lab, so a late anchor result never moves or replaces a different lab.
+        int _labToken;
         // F01: the mode currently shown (null until first applied).
         bool? _virtual;
         public bool VirtualLab => _virtual == true;
@@ -176,6 +192,8 @@ namespace DrMole.App
             ConfigureCamera();
             Tooltip.Init(theme);
             _passthrough = CreatePassthrough();
+            _depth = DepthOverride ?? CreateDepth();
+            _anchors = AnchorsOverride ?? CreateAnchors();
             BuildLab(content);
             StartCoroutine(StartWhenTracked());
             StartCoroutine(MonitorCapabilities());
@@ -240,6 +258,28 @@ namespace DrMole.App
             }
         }
 
+        IDepthOcclusion CreateDepth()
+        {
+            var trackingSpace = Camera.main != null ? Camera.main.transform.parent : null;
+            switch (Runtime)
+            {
+                case TargetRuntime.Pico: return new PicoDepthOcclusion(trackingSpace);
+                case TargetRuntime.Quest: return new QuestDepthOcclusion();
+                default: return null;
+            }
+        }
+
+        IRoomAnchors CreateAnchors()
+        {
+            var trackingSpace = Camera.main != null ? Camera.main.transform.parent : null;
+            switch (Runtime)
+            {
+                case TargetRuntime.Pico: return new PicoRoomAnchors(trackingSpace);
+                case TargetRuntime.Quest: return new QuestRoomAnchors();
+                default: return null;
+            }
+        }
+
         void ConfigureCamera()
         {
             var cam = Camera.main;
@@ -265,6 +305,7 @@ namespace DrMole.App
             _ctx.Workspace = WorkspacePresenter.Create(_ctx, _frame);
             _ctx.Workspace.Built += OnBuilt;
             _ctx.Reactions.ReactionRun += OnReactionRun;
+            _magnifier = ModelMagnifier.Create(_ctx, root);
 
             // Built at the lab origin, then stored; default slots are the old bench layout, relative to the frame.
             bool drafts = content.DraftEntries().Count > 0;
@@ -341,6 +382,8 @@ namespace DrMole.App
             _title = TitleScreen.Create(_ctx, _settings, () => _savedLab);
             _title.NewLabChosen += NewLab;
             _title.LoadLabChosen += () => LoadLab();
+            _title.SpotStatus = () => _spotState;
+            _title.ForgetSpotChosen += ForgetSpot;
         }
 
         void ApplySettings()
@@ -352,6 +395,7 @@ namespace DrMole.App
             _ctx.Workspace.ShowNames = _settings.NameLabels;
             _ctx.Workspace.ShowElectrons = _settings.ElectronView;
             ApplyMode(_settings.VirtualLab);
+            ApplyOcclusion();
             ApplyWorkHeight();
             _settings.Apply();
             if (_hints != null) _hints.Enabled = _settings.Hints;
@@ -365,6 +409,14 @@ namespace DrMole.App
             if (Mathf.Approximately(height, _appliedHeight)) return;
             if (_inLab) _kit.Shift(Vector3.up * (height - _appliedHeight));
             _appliedHeight = height;
+        }
+
+        // F17: real things hide models only over passthrough; the virtual lab has no real world to show.
+        void ApplyOcclusion()
+        {
+            if (_depth == null) return;
+            var state = _depth.Request(_virtual != true && _settings.Occlusion);
+            Debug.Log($"[DrMole] Depth occlusion: requested={_virtual != true && _settings.Occlusion} state={state.Availability} {state.Reason}");
         }
 
         // F01 MR/VR switch: the same lab, tools, models and samples in both; only the surroundings, passthrough and the
@@ -582,8 +634,11 @@ namespace DrMole.App
         // Start screen New Lab: an empty lab in front of the user, with the intro when Settings say so.
         public void NewLab()
         {
+            string previousSpot = SavedSpot();
             ClearLab();
             BeginLab();
+            _spotId = null;
+            KeepSpot(previousSpot);
             _kit.Ensure(ToolId.Guide);
             _ctx.Guide.Begin(_settings.Intro(_ctx.Discoveries.IntroCompleted));
             // F09: the sandbox opens directly; with the first hint pending, the periodic table is ready to take from.
@@ -618,6 +673,7 @@ namespace DrMole.App
             ClearLab();
             BeginLab();
             RestoreBench(session.Bench);
+            _spotId = session.RoomAnchor;
             foreach (var placed in session.Tools)
                 if (System.Enum.TryParse(placed.Tool, out ToolId id))
                     _kit.Place(id, new Vector3((float)placed.X, (float)placed.Y, (float)placed.Z), (float)placed.Yaw);
@@ -626,6 +682,8 @@ namespace DrMole.App
             if (hasExperiment && !_cabinet.TryRestore(session.Experiment, out detail))
                 Notice("Some of your saved lab could not be restored: " + detail);
             _ctx.Editor.ForgetHistory();
+            if (_spotId != null) FindSpot(_spotId);
+            else KeepSpot(null);
             Debug.Log($"[DrMole] Loaded lab saved {session.SavedUtc}: {session.Tools.Count} tools, " +
                       $"{session.Experiment.Workspace.Atoms.Count} atoms, {session.Experiment.Samples.Count} samples");
             return true;
@@ -647,6 +705,118 @@ namespace DrMole.App
                     _frame.rotation * Quaternion.Euler(0, (float)bench.Yaw, 0));
         }
 
+        // ---------- F17 room anchors ----------
+
+        // The lab's spot as anchored: the frame pose without the work height setting, so changing it later still fits.
+        RoomPose SpotPose()
+        {
+            var p = _frame.position - Vector3.up * _appliedHeight;
+            return new RoomPose(p.x, p.y, p.z, _frame.eulerAngles.y);
+        }
+
+        string SavedSpot() => _session != null && _session.Read(out var saved, out _) == StoreStatus.Ok ? saved.RoomAnchor : null;
+
+        // Anchors the lab where it now stands. The new anchor replaces `replaces` once the headset has kept it.
+        void KeepSpot(string replaces)
+        {
+            if (_anchors == null || !_settings.RememberSpot)
+            {
+                _spotState = _anchors == null ? "" : "Remember spot is off.";
+                return;
+            }
+            int token = _labToken;
+            _spotState = "Remembering this spot...";
+            _anchors.Save(SpotPose(), (id, problem) =>
+            {
+                if (token != _labToken || !_inLab)
+                {
+                    if (id != null) _anchors.Forget(id, _ => { });
+                    return;
+                }
+                if (id == null)
+                {
+                    _spotState = "This spot could not be remembered. " + problem;
+                    Debug.LogWarning("[DrMole] Anchors: could not keep the spot: " + problem);
+                    return;
+                }
+                if (replaces != null && replaces != id) _anchors.Forget(replaces, _ => { });
+                _spotId = id;
+                _spotState = "Load Lab puts the lab back in this spot.";
+                SaveSession();
+                Debug.Log("[DrMole] Anchors: kept spot " + id);
+            });
+        }
+
+        // Load Lab: the lab opens in front of the user and moves to its saved spot if the headset finds it here.
+        // Not found (another room, a reset room map, an erased anchor): it stays in front and keeps this spot instead.
+        void FindSpot(string id)
+        {
+            if (_anchors == null || !_settings.RememberSpot)
+            {
+                _spotState = _anchors == null ? "" : "Remember spot is off.";
+                return;
+            }
+            int token = _labToken;
+            _spotState = "Looking for the lab's saved spot...";
+            _anchors.Find(id, (pose, problem) =>
+            {
+                if (token != _labToken || !_inLab) return;
+                if (pose is RoomPose p)
+                {
+                    MoveLab(new Vector3((float)p.X, (float)p.Y + _appliedHeight, (float)p.Z), Quaternion.Euler(0, (float)p.Yaw, 0));
+                    _spotState = "The lab is back in its saved spot.";
+                    Debug.Log($"[DrMole] Anchors: found spot {id} at {_frame.position}");
+                    return;
+                }
+                Debug.Log("[DrMole] Anchors: saved spot not found: " + problem);
+                Notice("Your lab's saved spot is not in this room, so the lab opened in front of you. It remembers this spot now.");
+                _spotId = null;
+                KeepSpot(id);
+            });
+        }
+
+        // The whole lab moves rigidly: frame (and models on it), floating tools and a digital bench.
+        void MoveLab(Vector3 position, Quaternion rotation)
+        {
+            CancelInteractions();
+            bool digitalBench = _bench.IsOn && _bench.Mode == BenchMode.Digital;
+            var benchLocal = _frame.InverseTransformPoint(_bench.transform.position);
+            float benchYaw = Mathf.DeltaAngle(_frame.eulerAngles.y, _bench.transform.eulerAngles.y);
+            _kit.Move(position, rotation);
+            if (digitalBench) _placement.RestoreDigital(_frame.TransformPoint(benchLocal), _frame.rotation * Quaternion.Euler(0, benchYaw, 0));
+        }
+
+        // Settings > Room and view > Forget spot: the anchor is erased and the saved lab no longer refers to it.
+        public void ForgetSpot()
+        {
+            string id = _inLab ? _spotId : SavedSpot() ?? _spotId;
+            _spotId = null;
+            _labToken++;
+            if (_inLab) SaveSession();
+            else if (_session != null && _session.Read(out var saved, out _) == StoreStatus.Ok && saved.RoomAnchor != null)
+            {
+                saved.RoomAnchor = null;
+                _session.Write(saved, out _);
+            }
+            if (id == null)
+            {
+                _spotState = "No spot is saved.";
+                return;
+            }
+            if (_anchors == null)
+            {
+                _spotState = "The saved spot is forgotten.";
+                return;
+            }
+            _spotState = "Forgetting the saved spot...";
+            _anchors.Forget(id, ok =>
+            {
+                _spotState = ok ? "The saved spot is forgotten." : "The headset could not erase the spot; the lab will not use it.";
+                _title.RefreshSpot();
+                Debug.Log($"[DrMole] Anchors: forgot spot {id} ok={ok}");
+            });
+        }
+
         // Palm menu Main menu: the lab is saved, cleared and the start screen opens.
         public void ReturnToTitle()
         {
@@ -663,6 +833,7 @@ namespace DrMole.App
 
         void BeginLab()
         {
+            _labToken++;
             _title.Close();
             // The lab is laid out in front of wherever the user is now.
             PlaceFrame(out var position, out var rotation);
@@ -679,6 +850,7 @@ namespace DrMole.App
         void ClearLab()
         {
             _ctx.Trash.Cancel();
+            _magnifier.Close();
             _toolkitPanel.Close();
             if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock();
             if (!_ctx.Editor.Current.IsEmpty) _ctx.Editor.Apply(new GraphCommand.Reset(), _ctx.Editor.Current.Revision);
@@ -698,6 +870,7 @@ namespace DrMole.App
             session.Experiment = _cabinet.Capture();
             session.Experiment.Id = LabSessionRecord.ExperimentId;
             session.Experiment.CreatedUtc = null;
+            session.RoomAnchor = _spotId;
             float frameYaw = _frame.eulerAngles.y;
             var benchLocal = _frame.InverseTransformPoint(_bench.transform.position);
             session.Bench = new BenchRecord
@@ -774,6 +947,8 @@ namespace DrMole.App
             PlaceFrame(out var position, out var rotation);
             _kit.Shift(position - _frame.position);
             _frame.rotation = rotation;
+            // The lab now stands somewhere else in the room; that is the spot to remember.
+            if (_inLab) KeepSpot(_spotId);
         }
 
         float _worstFrame;

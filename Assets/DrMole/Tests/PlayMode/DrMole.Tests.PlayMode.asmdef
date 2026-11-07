@@ -8,6 +8,7 @@
         "DrMole.Content",
         "DrMole.Presentation",
         "DrMole.App",
+        "DrMole.Platform.Common",
         "Unity.XR.Interaction.Toolkit",
         "Unity.TextMeshPro"
     ],

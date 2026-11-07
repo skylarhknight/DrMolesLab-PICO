@@ -246,6 +246,12 @@ never overwritten; the compound still counts for the session.
 Lab session v5 (F17, 2026-11-07): `bench{on, digital, x, y, z, yaw}` relative to the workspace frame. Load Lab restores
 a digital bench at that pose (confirmed) before the tools; a bench that was on a detected table searches again.
 Schema 1-4 sessions have no bench and follow the Workbench setting.
+Lab session v6 (F17, 2026-11-07): `roomAnchor`, the headset's id for a spatial anchor at the lab's spot (frame pose
+without the work-height offset); empty when none. New Lab anchors the lab where it opens; Load Lab opens in front of the
+user, then moves the frame, floating tools and a digital bench rigidly to the anchor when the headset finds it; when it
+does not (another room, a reset map, an erased anchor) the lab stays in front, says so, anchors the new spot and erases
+the stale anchor. A late result never moves a different lab. Settings > Room and view > Forget spot erases the anchor and
+clears the id from the saved lab. Schema 1-5 sessions have none.
 Behavior profiles (F05, 2026-11-07) may carry `pressure{minPa, maxPa, sourceRef, antoine[{minK, maxK, a, b, c}]}`
 (liquid-vapor only; log10(P/bar) = A - B/(T/K + C)). The boiling point at pressure P is the profile's measured
 transition at its reference pressure plus fit(P) - fit(reference); each fit is used at most 0.5 K beyond its stated
@@ -271,7 +277,8 @@ auto-saved every 10 s while a lab runs, on pause/focus loss/quit and on Main men
 (ignoring `savedUtc`) matches the last one is skipped. Same atomic replace and `.bak` as discoveries.
 Settings live in PlayerPrefs (`drmole.workbench`, `drmole.lefthanded`, `drmole.intro`, `drmole.namelabels`, `drmole.volume`;
 2026-11-07 adds `drmole.effectsvolume`, `drmole.ambiencevolume`, `drmole.muted`, `drmole.haptics`, `drmole.celebrations`,
-`drmole.virtuallab`).
+`drmole.virtuallab`, `drmole.workheight`; F15/F17 add `drmole.captionsize` (0-2: 1x, 1.25x, 1.5x guide captions),
+`drmole.occlusion` (default on) and `drmole.rememberspot` (default on)).
 Store versioned JSON in app-private persistent storage via the storage adapter
 [A01](SOURCES.xml). Use serializable data records compatible with the actual runtime;
 do not serialize engine objects or assume framework-specific dictionary/polymorphism support.

@@ -23,7 +23,8 @@ namespace DrMole.Tests
         const string ScenePath = "Assets/Scenes/LabMain.unity";
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey,
             LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.ReducedMotionKey,
-            LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey, LabSettings.CelebrationsKey, LabSettings.VirtualLabKey };
+            LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey, LabSettings.CelebrationsKey, LabSettings.VirtualLabKey,
+            LabSettings.CaptionSizeKey, LabSettings.OcclusionKey, LabSettings.RememberSpotKey };
         static readonly string[] Levels = { LabSettings.EffectsVolumeKey, LabSettings.AmbienceVolumeKey, LabSettings.WorkHeightKey };
         float[] _savedLevels;
 
@@ -48,6 +49,7 @@ namespace DrMole.Tests
             PlayerPrefs.DeleteKey(LabSettings.HapticsKey);
             PlayerPrefs.DeleteKey(LabSettings.CelebrationsKey);
             PlayerPrefs.DeleteKey(LabSettings.VirtualLabKey);
+            foreach (var key in new[] { LabSettings.CaptionSizeKey, LabSettings.OcclusionKey, LabSettings.RememberSpotKey }) PlayerPrefs.DeleteKey(key);
             SimulatedSurfaceSource.EditorMode = surface;
             PlayerPrefs.SetInt(LabSettings.WorkbenchKey, 0);
             PlayerPrefs.SetInt(LabSettings.LeftHandedKey, 0);
@@ -83,6 +85,9 @@ namespace DrMole.Tests
             SimulatedSurfaceSource.EditorMode = _savedSurface;
             LabBootstrap.SessionDirectoryOverride = null;
             LabBootstrap.DiscoveryDirectoryOverride = null;
+            LabBootstrap.AnchorsOverride = null;
+            LabBootstrap.DepthOverride = null;
+            Shapes.CaptionScale = 1f;
             // Plain tests never booted the lab and saved nothing.
             if (_savedPrefs == null) return;
             for (int i = 0; i < Prefs.Length; i++)
@@ -1793,6 +1798,290 @@ namespace DrMole.Tests
             yield return null;
             panel.CloseButton.Press();
             Assert.IsFalse(panel.IsOpen);
+        }
+
+        // ---------- F15 captions, F03 inspection scale, F17 depth occlusion and room anchors ----------
+
+        // Records requests; the headset's depth is never available in the Editor.
+        sealed class FakeDepth : IDepthOcclusion
+        {
+            public readonly System.Collections.Generic.List<bool> Requests = new System.Collections.Generic.List<bool>();
+            public CapabilityState State => new CapabilityState(Availability.NotReady, "fake");
+            public CapabilityState Request(bool enabled)
+            {
+                Requests.Add(enabled);
+                return State;
+            }
+            public bool Last => Requests[Requests.Count - 1];
+        }
+
+        // An anchor store in memory: Save keeps the pose under a new id, Find returns it (or nothing when the room
+        // "changed"), Forget drops it. Results arrive on a later frame, like the headset's.
+        sealed class FakeAnchors : MonoBehaviour, IRoomAnchors
+        {
+            public readonly System.Collections.Generic.Dictionary<string, RoomPose> Kept = new System.Collections.Generic.Dictionary<string, RoomPose>();
+            public readonly System.Collections.Generic.List<string> Forgotten = new System.Collections.Generic.List<string>();
+            public bool RoomChanged;
+            int _next;
+            public CapabilityState State => new CapabilityState(Availability.Available);
+            public void Save(RoomPose pose, System.Action<string, string> done)
+            {
+                var id = "anchor-" + ++_next;
+                Kept[id] = pose;
+                StartCoroutine(Later(() => done(id, null)));
+            }
+            public void Find(string id, System.Action<RoomPose?, string> done) =>
+                StartCoroutine(Later(() =>
+                {
+                    if (!RoomChanged && Kept.TryGetValue(id, out var pose)) done(pose, null);
+                    else done(null, "not in this room");
+                }));
+            public void Forget(string id, System.Action<bool> done)
+            {
+                Forgotten.Add(id);
+                Kept.Remove(id);
+                StartCoroutine(Later(() => done(true)));
+            }
+            static IEnumerator Later(System.Action action)
+            {
+                yield return null;
+                action();
+            }
+        }
+
+        static FakeAnchors NewFakeAnchors()
+        {
+            var go = new GameObject("Fake Anchors");
+            Object.DontDestroyOnLoad(go);
+            return go.AddComponent<FakeAnchors>();
+        }
+
+        // F15: Captions makes Dr. Mole's caption and status larger without touching other labels, on top of Large text.
+        [UnityTest]
+        public IEnumerator CaptionSize_ScalesGuideCaptionsOnly()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var guide = _kit.Get(ToolId.Guide).GetComponentInChildren<GuidePanel>();
+            var caption = guide.transform.Find("Face/Caption").GetComponent<TMPro.TextMeshPro>();
+            var title = guide.transform.Find("Face/Title").GetComponent<TMPro.TextMeshPro>();
+            Assert.AreEqual(0.1f, caption.fontSize, 1e-5f);
+            _lab.Settings.CaptionSize = 2;
+            yield return null;
+            Assert.AreEqual(2, PlayerPrefs.GetInt(LabSettings.CaptionSizeKey), "Remembered");
+            Assert.AreEqual(0.1f * 1.5f, caption.fontSize, 1e-5f, "Largest captions");
+            Assert.AreEqual(0.11f, title.fontSize, 1e-5f, "Other labels keep their size");
+            _lab.Settings.LargeText = true;
+            Assert.AreEqual(0.1f * 1.5f * LabSettings.LargeTextScale, caption.fontSize, 1e-5f, "Combines with Large text");
+            Assert.AreEqual(0.11f * LabSettings.LargeTextScale, title.fontSize, 1e-5f);
+            _lab.Settings.CaptionSize = 7;
+            Assert.AreEqual(LabSettings.CaptionScales.Length - 1, _lab.Settings.CaptionSize, "Clamped");
+            _lab.Settings.CaptionSize = 0;
+            _lab.Settings.LargeText = false;
+            Assert.AreEqual(0.1f, caption.fontSize, 1e-5f);
+        }
+
+        // F03/F15 inspection scale: the magnified copy turns with the model and changes size, while the model itself
+        // (and so every join, detach and geometry rule) keeps its real size.
+        [UnityTest]
+        public IEnumerator Magnifier_ShowsAnEnlargedViewOnlyCopy()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("water").Graph), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(3);
+            var model = ctx.Workspace.Models.First();
+            for (int i = 0; i < 600 && !ctx.Workspace.IsSettled(model); i++) yield return null;
+            yield return Frames(2);
+            var atomScale = model.Atoms[0].transform.lossyScale;
+            Assert.IsTrue(ModelMagnifier.Worthwhile(model), "Water is small enough to enlarge");
+            var magnifier = _lab.Magnifier;
+            magnifier.Open(model);
+            yield return null;
+            Assert.IsTrue(magnifier.IsOpen);
+            Assert.GreaterOrEqual(magnifier.PartCount, 5, "Three atoms and two bonds copied");
+            Assert.AreEqual(ModelMagnifier.AllowedScale(3f, ModelMagnifier.Radius(model)), magnifier.Applied, 0.05f);
+            float applied = magnifier.Applied;
+            yield return Frames(5);
+            Assert.AreEqual(applied, magnifier.Applied, 1e-6f, "Steady: idle atom motion does not make the copy pulse");
+            Assert.GreaterOrEqual(magnifier.Applied, ModelMagnifier.MinScale);
+            Assert.AreEqual(atomScale, model.Atoms[0].transform.lossyScale, "The real model keeps its size");
+            Assert.AreEqual(0, magnifier.View.GetComponentsInChildren<Collider>().Length, "View only: nothing to grab or join");
+
+            model.transform.rotation = Quaternion.Euler(0, 90f, 0) * model.transform.rotation;
+            yield return null;
+            Assert.Less(Quaternion.Angle(model.transform.rotation, magnifier.View.rotation), 0.01f, "Turns with the model");
+
+            Button("Magnifier Larger").Press();
+            yield return null;
+            Assert.AreEqual(4f, magnifier.Scale, 1e-4f);
+            Button("Magnifier Larger").Press();
+            Assert.AreEqual(ModelMagnifier.MaxScale, magnifier.Scale, 1e-4f, "Clamped");
+            magnifier.SetScale(0f);
+            Assert.AreEqual(ModelMagnifier.MinScale, magnifier.Scale, 1e-4f);
+            Assert.AreEqual(ModelMagnifier.MaxRadius / 1f, ModelMagnifier.AllowedScale(ModelMagnifier.MaxScale, 1f), 1e-5f, "Big models are enlarged less");
+
+            // An edit rebuilds the views; the copy follows the model with the same atoms.
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("hydrogen").Graph), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(3);
+            Assert.IsTrue(magnifier.IsOpen, "Still open after the views are rebuilt");
+            Button("Magnifier Close").Press();
+            yield return null;
+            Assert.IsFalse(magnifier.IsOpen);
+            Assert.AreEqual(0, magnifier.View.childCount);
+        }
+
+        // F17 depth occlusion: requested only over passthrough and only while the setting is on.
+        [UnityTest]
+        public IEnumerator DepthOcclusion_OnlyInRoomViewAndWhenWanted()
+        {
+            var depth = new FakeDepth();
+            LabBootstrap.DepthOverride = depth;
+            yield return Boot(SimulatedSurface.Denied);
+            Assert.AreSame(depth, _lab.Depth);
+            Assert.IsTrue(depth.Last, "On by default in room view");
+            _lab.Settings.VirtualLab = true;
+            yield return null;
+            Assert.IsFalse(depth.Last, "Off in the virtual lab");
+            _lab.Settings.VirtualLab = false;
+            yield return null;
+            Assert.IsTrue(depth.Last);
+            _lab.Settings.Occlusion = false;
+            yield return null;
+            Assert.IsFalse(depth.Last, "Off when the setting is off");
+            Assert.AreEqual(0, PlayerPrefs.GetInt(LabSettings.OcclusionKey));
+        }
+
+        // F17 room anchors: New Lab keeps the lab's spot; Load Lab moves the lab back to it (tools rigidly, the work
+        // height re-applied); in another room it stays in front, says so, and keeps the new spot instead.
+        [UnityTest]
+        public IEnumerator RoomAnchor_LoadLabReturnsToTheSavedSpot()
+        {
+            var anchors = NewFakeAnchors();
+            LabBootstrap.AnchorsOverride = anchors;
+            yield return Boot(SimulatedSurface.Denied);
+            _lab.Context.Guide.Skip();
+            yield return Frames(2);
+            Assert.AreEqual("anchor-1", _lab.SpotId, "New Lab keeps its spot");
+            var frame = _kit.Frame;
+            var savedFrame = new Pose(frame.position, frame.rotation);
+            var table = _kit.Get(ToolId.PeriodicTable).transform;
+            var tableLocal = frame.InverseTransformPoint(table.position);
+            _lab.SaveSession();
+            _lab.ReturnToTitle();
+
+            // The user walked away and turned: Load Lab opens in front of them, then moves to the saved spot.
+            var head = Camera.main.transform;
+            head.parent.SetPositionAndRotation(head.parent.position + new Vector3(1.5f, 0, -0.8f), Quaternion.Euler(0, 70f, 0) * head.parent.rotation);
+            Assert.IsTrue(_lab.LoadLab());
+            Assert.Greater(Vector3.Distance(frame.position, savedFrame.position), 0.5f, "Opens in front of the user first");
+            yield return Frames(3);
+            Assert.AreEqual(0f, Vector3.Distance(savedFrame.position, frame.position), 1e-3f, "Back in its saved spot");
+            Assert.Less(Quaternion.Angle(savedFrame.rotation, frame.rotation), 0.1f);
+            Assert.AreEqual(0f, Vector3.Distance(tableLocal, frame.InverseTransformPoint(_kit.Get(ToolId.PeriodicTable).transform.position)), 1e-3f,
+                "Tools move with the lab");
+            Assert.AreEqual("anchor-1", _lab.SpotId);
+            StringAssert.Contains("back in its saved spot", _lab.SpotState);
+
+            // Another room: the anchor is not found, so the lab stays in front and keeps this new spot.
+            _lab.ReturnToTitle();
+            anchors.RoomChanged = true;
+            Assert.IsTrue(_lab.LoadLab());
+            var opened = frame.position;
+            yield return Frames(4);
+            Assert.AreEqual(0f, Vector3.Distance(opened, frame.position), 1e-4f, "Stays in front of the user");
+            StringAssert.Contains("not in this room", _lab.Context.Toolkit.Get(ToolId.Guide).GetComponentInChildren<GuidePanel>().Status);
+            Assert.AreEqual("anchor-2", _lab.SpotId, "Keeps this spot instead");
+            CollectionAssert.Contains(anchors.Forgotten, "anchor-1", "The stale anchor is erased");
+            Object.Destroy(anchors.gameObject);
+        }
+
+        // F17: Settings > Room and view > Forget spot erases the anchor and the saved lab stops referring to it;
+        // Remember spot off keeps no anchor at all.
+        [UnityTest]
+        public IEnumerator RoomAnchor_ForgetAndRememberOff()
+        {
+            var anchors = NewFakeAnchors();
+            LabBootstrap.AnchorsOverride = anchors;
+            yield return Boot(SimulatedSurface.Denied);
+            yield return Frames(2);
+            Assert.AreEqual("anchor-1", _lab.SpotId);
+            _lab.ReturnToTitle();
+            _lab.Title.OpenRoom();
+            yield return null;
+            Button("Settings Forget spot").Press();
+            yield return Frames(2);
+            CollectionAssert.Contains(anchors.Forgotten, "anchor-1");
+            StringAssert.Contains("forgotten", _lab.Title.SpotText);
+            var store = new DrMole.Platform.Common.FileLabSessionStore(_sessionDir);
+            Assert.AreEqual(StoreStatus.Ok, store.Read(out var saved, out _));
+            Assert.IsNull(saved.RoomAnchor, "The saved lab no longer refers to it");
+
+            _lab.Settings.RememberSpot = false;
+            Assert.IsTrue(_lab.LoadLab());
+            yield return Frames(2);
+            Assert.IsNull(_lab.SpotId, "Remember spot off keeps no anchor");
+            Assert.AreEqual(0, anchors.Kept.Count);
+            Object.Destroy(anchors.gameObject);
+        }
+
+        [UnityTest]
+        public IEnumerator Review_RendersRoomPageAndMagnifier()
+        {
+            var folder = Path.GetFullPath("artifacts/release-features");
+            Directory.CreateDirectory(folder);
+            yield return BootToTitle(SimulatedSurface.Denied);
+            void Shot(string name, Vector3 look, Vector3 forward, float distance)
+            {
+                var go = new GameObject("Review Camera");
+                var cam = go.AddComponent<Camera>();
+                cam.stereoTargetEye = StereoTargetEyeMask.None;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.12f, 0.13f, 0.15f);
+                cam.fieldOfView = 50f;
+                cam.nearClipPlane = 0.01f;
+                go.transform.SetPositionAndRotation(look - forward * distance, Quaternion.LookRotation(forward, Vector3.up));
+                var rt = new RenderTexture(1200, 900, 24);
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                var tex = new Texture2D(1200, 900, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0);
+                RenderTexture.active = null;
+                File.WriteAllBytes(Path.Combine(folder, name + ".png"), tex.EncodeToPNG());
+                Object.Destroy(go);
+                Object.Destroy(rt);
+                Object.Destroy(tex);
+            }
+            var title = _lab.Title.transform;
+            Button("Title Settings").Press(); yield return Frames(2);
+            Button("Settings Access").Press(); yield return Frames(2);
+            Shot("title-access-room-button", title.position, title.forward, 0.55f);
+            Button("Access Room").Press(); yield return Frames(2);
+            Shot("title-room", title.position, title.forward, 0.55f);
+
+            _lab.Settings.CaptionSize = 2;
+            _lab.NewLab();
+            yield return Frames(2);
+            var ctx = _lab.Context;
+            var guide = _kit.Get(ToolId.Guide).GetComponentInChildren<GuidePanel>();
+            guide.SetStatus("Your lab's saved spot is not in this room, so the lab opened in front of you. It remembers this spot now.");
+            yield return Frames(2);
+            var face = guide.transform.Find("Face");
+            Shot("guide-captions-largest", face.position, face.forward, 0.45f);
+            _lab.Settings.CaptionSize = 0;
+
+            ctx.Guide.Skip();
+            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("methanol").Graph), ctx.Editor.Current.Revision).Ok);
+            yield return Frames(3);
+            var model = ctx.Workspace.Models.First();
+            _lab.Magnifier.Open(model);
+            yield return new WaitForSecondsRealtime(1f);
+            var head = Camera.main.transform;
+            var forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+            // From the user's eyes: the lab and the copy are both laid out relative to the head.
+            var aim = Quaternion.AngleAxis(20f, Vector3.up) * forward;
+            Shot("magnifier", head.position + aim * 0.6f + Vector3.down * 0.12f, aim, 0.6f);
         }
     }
 }

@@ -52,6 +52,11 @@ namespace DrMole.Presentation
         PokeButton _hints;
         PokeButton _surroundings;
         TextMeshPro _workHeight;
+        GameObject _roomPage;
+        PokeButton _captions;
+        PokeButton _occlusion;
+        PokeButton _rememberSpot;
+        TextMeshPro _spotStatus;
         GameObject _confirm;
         PokeButton _load;
         TextMeshPro _savedLabel;
@@ -65,6 +70,10 @@ namespace DrMole.Presentation
 
         public event Action NewLabChosen;
         public event Action LoadLabChosen;
+        // F17: Room and view > Forget saved spot.
+        public event Action ForgetSpotChosen;
+        // F17: one line about the lab's saved place in the room (set by the lab; empty when not known).
+        public Func<string> SpotStatus;
 
         public bool IsOpen => gameObject.activeSelf;
 
@@ -82,6 +91,7 @@ namespace DrMole.Presentation
             screen.BuildMain();
             screen.BuildSettings();
             screen.BuildAccess();
+            screen.BuildRoom();
             screen.BuildSound();
             screen.BuildLog();
             screen.BuildAbout();
@@ -193,9 +203,39 @@ namespace DrMole.Presentation
             _surroundings.Pressed += () => _settings.VirtualLab = !_settings.VirtualLab;
             _workHeight = LevelRow(page, "Work height", "Raise or lower the lab around you", -0.122f, "Access Height",
                 () => _settings.WorkHeight, v => _settings.WorkHeight = v, LabSettings.WorkHeightStep);
-            var back = PokeButton.Create("Access Back", page, new Vector3(0, -0.162f, -0.01f), new Vector2(0.2f, 0.032f), "Back", _ctx.Theme);
+            var back = PokeButton.Create("Access Back", page, new Vector3(-0.11f, -0.162f, -0.01f), new Vector2(0.2f, 0.032f), "Back", _ctx.Theme);
             back.Pressed += () => Show(_settingsPage);
+            var room = PokeButton.Create("Access Room", page, new Vector3(0.11f, -0.162f, -0.01f), new Vector2(0.2f, 0.032f), "Room and view", _ctx.Theme);
+            room.Pressed += () => Show(_roomPage);
         }
+
+        // F15 caption size and F17 room integration: depth occlusion and the lab's saved spot in the room.
+        void BuildRoom()
+        {
+            _roomPage = Shapes.Empty("Room", transform);
+            var page = _roomPage.transform;
+            Shapes.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Room and view</b>", 0.16f, Width - 0.04f);
+            _captions = Row(page, "Captions", "Size of Dr. Mole's tips and lab status", 0.095f);
+            _captions.Pressed += () => _settings.CaptionSize = (_settings.CaptionSize + 1) % LabSettings.CaptionScales.Length;
+            _occlusion = Row(page, "Real things in front", "Your hands and furniture hide models behind them (room view)", 0.052f);
+            _occlusion.Pressed += () => _settings.Occlusion = !_settings.Occlusion;
+            _rememberSpot = Row(page, "Remember spot", "Load Lab puts the lab back where it was in this room", 0.009f);
+            _rememberSpot.Pressed += () => _settings.RememberSpot = !_settings.RememberSpot;
+            var forget = Row(page, "Forget spot", "Erase the lab's saved place in this room", -0.034f);
+            forget.Text = "Forget";
+            forget.Pressed += () =>
+            {
+                ForgetSpotChosen?.Invoke();
+                Refresh();
+            };
+            _spotStatus = Shapes.Label("Spot Status", page, new Vector3(0, -0.085f, 0), "", 0.085f, Width - 0.06f);
+            var back = PokeButton.Create("Room Back", page, new Vector3(0, -0.14f, -0.01f), MainButton, "Back", _ctx.Theme);
+            back.Pressed += () => Show(_accessPage);
+        }
+
+        public void OpenRoom() => Show(_roomPage);
+        public string SpotText => _spotStatus.text;
+        public void RefreshSpot() => _spotStatus.text = SpotStatus?.Invoke() ?? "";
 
         static readonly Vector2 ThirdButton = new Vector2(0.145f, 0.045f);
 
@@ -213,8 +253,9 @@ namespace DrMole.Presentation
             "Dr. Mole's Lab has no account and sends nothing over the internet; release builds do not ask for network access.\n" +
             "Your discoveries, compound log, saved lab and settings stay in the app's private storage on this headset. " +
             "Uninstalling the app deletes them.\n" +
-            "Hand tracking, passthrough and (on PICO) table detection come from the headset for live interaction only. " +
-            "The lab does not record or keep camera images, hand data or room data.";
+            "Hand tracking, passthrough, room depth and (on PICO) table detection come from the headset for live interaction only. " +
+            "The lab does not record or keep camera images, hand data or room data. With Remember spot on, the headset keeps one " +
+            "anchor for the lab's place in your room; Settings, Access, Room and view, Forget spot erases it.";
 
         void BuildAbout()
         {
@@ -421,6 +462,7 @@ namespace DrMole.Presentation
             _main.SetActive(page == _main);
             _settingsPage.SetActive(page == _settingsPage);
             _accessPage.SetActive(page == _accessPage);
+            _roomPage.SetActive(page == _roomPage);
             _soundPage.SetActive(page == _soundPage);
             _logPage.SetActive(page == _logPage);
             _aboutPage.SetActive(page == _aboutPage);
@@ -455,6 +497,10 @@ namespace DrMole.Presentation
             _reach.Text = _settings.ShortReach ? "Short" : "Normal";
             _hints.Text = _settings.Hints ? "On" : "Off";
             _surroundings.Text = _settings.VirtualLab ? "Virtual lab" : "My room";
+            _captions.Text = LabSettings.CaptionNames[_settings.CaptionSize];
+            _occlusion.Text = _settings.Occlusion ? "Hide models" : "Off";
+            _rememberSpot.Text = _settings.RememberSpot ? "On" : "Off";
+            _spotStatus.text = SpotStatus?.Invoke() ?? "";
             _workHeight.text = _settings.WorkHeight == 0f ? "0 cm" : $"{_settings.WorkHeight * 100f:+0;-0} cm";
         }
     }

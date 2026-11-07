@@ -28,6 +28,12 @@ namespace DrMole.Presentation
         public const string CelebrationsKey = "drmole.celebrations";
         public const string VirtualLabKey = "drmole.virtuallab";
         public const string WorkHeightKey = "drmole.workheight";
+        public const string CaptionSizeKey = "drmole.captionsize";
+        public const string OcclusionKey = "drmole.occlusion";
+        public const string RememberSpotKey = "drmole.rememberspot";
+        // Caption size steps: Normal, Large, Largest (multiplies with Large text).
+        public static readonly float[] CaptionScales = { 1f, 1.25f, 1.5f };
+        public static readonly string[] CaptionNames = { "Normal", "Large", "Largest" };
         public const float WorkHeightStep = 0.05f;
         public const float WorkHeightLimit = 0.2f;
         public const float VolumeStep = 0.1f;
@@ -177,6 +183,28 @@ namespace DrMole.Presentation
             }
         }
 
+        // F15: size of Dr. Mole's guide captions and status line (index into CaptionScales).
+        public int CaptionSize
+        {
+            get => Mathf.Clamp(GetInt(CaptionSizeKey, 0), 0, CaptionScales.Length - 1);
+            set => SetInt(CaptionSizeKey, Mathf.Clamp(value, 0, CaptionScales.Length - 1));
+        }
+
+        // F17: in mixed reality, real things in front of a model (hands, furniture) hide it where the headset
+        // reports depth. Has no effect where depth is unavailable or in the virtual lab.
+        public bool Occlusion
+        {
+            get => GetInt(OcclusionKey, 1) == 1;
+            set => SetInt(OcclusionKey, value ? 1 : 0);
+        }
+
+        // F17: Load Lab puts the lab back where it was in the room (a spatial anchor) when the headset finds it.
+        public bool RememberSpot
+        {
+            get => GetInt(RememberSpotKey, 1) == 1;
+            set => SetInt(RememberSpotKey, value ? 1 : 0);
+        }
+
         // F12: a short chime and note the first time each catalog compound is built.
         public bool Celebrations
         {
@@ -209,6 +237,7 @@ namespace DrMole.Presentation
             LabAudio.Ambience = AmbienceVolume;
             LabHaptics.Enabled = Haptics;
             Shapes.TextScale = TextScale;
+            Shapes.CaptionScale = CaptionScales[CaptionSize];
             LabMotion.Reduced = ReducedMotion;
         }
 

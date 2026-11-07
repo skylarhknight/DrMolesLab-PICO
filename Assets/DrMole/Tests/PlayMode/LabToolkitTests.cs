@@ -36,7 +36,7 @@ namespace DrMole.Tests
 
         // Boots to the start screen with a throwaway session folder and the intro on, so runs never touch
         // the developer's saved lab or depend on whether this machine finished the intro.
-        IEnumerator BootToTitle(SimulatedSurface surface)
+        IEnumerator BootToTitle(SimulatedSurface surface, string sessionDirectory = null)
         {
             _savedSurface = SimulatedSurfaceSource.EditorMode;
             _savedPrefs = new int[Prefs.Length];
@@ -56,7 +56,7 @@ namespace DrMole.Tests
                          LabSettings.ReducedMotionKey, LabSettings.SeatedKey, LabSettings.ShortReachKey })
                 PlayerPrefs.DeleteKey(key);
             _sessionDir = Path.Combine(Path.GetTempPath(), "drmole-labsession-" + System.Guid.NewGuid().ToString("N"));
-            LabBootstrap.SessionDirectoryOverride = _sessionDir;
+            LabBootstrap.SessionDirectoryOverride = sessionDirectory ?? _sessionDir;
             LabBootstrap.DiscoveryDirectoryOverride = _sessionDir;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
             for (int i = 0; i < 120 && (_lab == null || _lab.Title == null || !_lab.Title.IsOpen); i++)
@@ -1097,6 +1097,34 @@ namespace DrMole.Tests
             var entries = Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("Entry ")).Select(t => t.text).ToList();
             Assert.IsTrue(entries.Any(t => t.Contains("<b>Water</b>")), "Water named");
             Assert.IsTrue(entries.Any(t => t.Contains("Not yet built")), "Others show only a formula");
+        }
+
+        // F16: an autosave that cannot be written (here the session folder is a file, as with full or broken storage)
+        // keeps the lab open and says so on the guide panel until a save works again.
+        [UnityTest]
+        public IEnumerator Autosave_FailureIsShownAndWorkStaysOpen()
+        {
+            var blocked = Path.Combine(Path.GetTempPath(), "drmole-blocked-" + System.Guid.NewGuid().ToString("N"));
+            File.WriteAllText(blocked, "not a folder");
+            try
+            {
+                yield return BootToTitle(SimulatedSurface.Denied, blocked);
+                _lab.NewLab();
+                yield return null;
+                var ctx = _lab.Context;
+                Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("water").Graph), ctx.Editor.Current.Revision).Ok);
+                _lab.SaveSession();
+                Assert.IsNotNull(_lab.SaveProblem, "Failure recorded");
+                StringAssert.Contains("Free up storage", _lab.SaveProblem);
+                yield return new WaitForSecondsRealtime(1.2f);
+                var guide = _kit.Get(ToolId.Guide).GetComponent<GuidePanel>();
+                StringAssert.Contains("could not be saved", guide.Status, "Shown on the guide panel");
+                Assert.IsFalse(ctx.Editor.Current.IsEmpty, "Work stays open");
+            }
+            finally
+            {
+                File.Delete(blocked);
+            }
         }
 
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and

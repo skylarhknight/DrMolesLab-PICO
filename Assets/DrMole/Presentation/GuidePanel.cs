@@ -108,6 +108,7 @@ namespace DrMole.Presentation
             SetStatus(_ctx.Experiments.ProgressProblem ?? "Saved to your progress. Palm up: Experiments for the next one, or keep exploring.");
 
         public void SetStatus(string text) => _status.text = text ?? "";
+        public string Status => _status.text;
 
         public void Edit(GraphCommand command)
         {

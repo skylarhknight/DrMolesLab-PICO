@@ -55,6 +55,21 @@ namespace DrMole.App
         readonly LabSettings _settings = new LabSettings();
         ILabSessionStore _session;
         string _savedLab;
+        // F16: why the last autosave failed (low storage, unwritable folder), shown until a save succeeds.
+        string _saveProblem;
+        public string SaveProblem => _saveProblem;
+        // A one-off message (restore problem, unavailable experiment) kept on the guide panel for NoticeSeconds; the
+        // capability check rewrites the panel every second, so these go through it.
+        string _notice;
+        float _noticeUntil;
+        const float NoticeSeconds = 12f;
+
+        void Notice(string text)
+        {
+            _notice = text;
+            _noticeUntil = Time.unscaledTime + NoticeSeconds;
+            _guide.SetStatus(text);
+        }
         // A lab is running (New Lab or Load Lab chosen); false while the start screen is up.
         bool _inLab;
         // Hidden while passthrough is missing; tools are paused through the toolkit.
@@ -120,7 +135,11 @@ namespace DrMole.App
             }
             catch (ContentException e)
             {
+                // F16: never a silent empty room. The board says what failed and what to do.
                 Debug.LogError("[DrMole] Content failed to load: " + e.Message);
+                ConfigureCamera();
+                StartupProblem.Show(theme, "Dr. Mole's Lab could not load its chemistry content, so the lab cannot open.",
+                    "Reinstall or update the app. Your saved discoveries are kept on the headset. Detail: " + e.Message);
                 enabled = false;
                 return;
             }
@@ -360,7 +379,7 @@ namespace DrMole.App
         {
             if (_ctx.Guide.Step != GuideStep.Sandbox) _ctx.Guide.Skip();
             _guide.SetStatus("");
-            if (!_ctx.Experiments.Start(id)) _guide.SetStatus("That experiment is not available.");
+            if (!_ctx.Experiments.Start(id)) Notice("That experiment is not available.");
             Debug.Log($"[DrMole] Experiment {id}: objective {_ctx.Experiments.ObjectiveIndex} complete={_ctx.Experiments.IsComplete}");
         }
 
@@ -563,7 +582,7 @@ namespace DrMole.App
             _kit.Ensure(ToolId.Guide);
             _ctx.Guide.Begin(intro: false);
             if (hasExperiment && !_cabinet.TryRestore(session.Experiment, out detail))
-                _guide.SetStatus("Some of your saved lab could not be restored: " + detail);
+                Notice("Some of your saved lab could not be restored: " + detail);
             _ctx.Editor.ForgetHistory();
             Debug.Log($"[DrMole] Loaded lab saved {session.SavedUtc}: {session.Tools.Count} tools, " +
                       $"{session.Experiment.Workspace.Atoms.Count} atoms, {session.Experiment.Samples.Count} samples");
@@ -631,7 +650,18 @@ namespace DrMole.App
                     Yaw = Mathf.DeltaAngle(frameYaw, tool.transform.eulerAngles.y),
                 });
             }
-            if (_session.Write(session, out _)) _savedLab = Describe(session.SavedUtc);
+            if (_session.Write(session, out var detail))
+            {
+                _savedLab = Describe(session.SavedUtc);
+                if (_saveProblem != null) Debug.Log("[DrMole] Autosave works again.");
+                _saveProblem = null;
+            }
+            else
+            {
+                if (_saveProblem == null) Debug.LogWarning("[DrMole] Autosave failed: " + detail);
+                _saveProblem = "Your lab could not be saved (" + detail + "). It stays open. Free up storage on the headset; " +
+                               "the lab saves again by itself every few seconds.";
+            }
         }
 
         IEnumerator Autosave()
@@ -710,6 +740,8 @@ namespace DrMole.App
                     _worstFrame = 0f;
                 }
                 var messages = new List<string>();
+                if (_saveProblem != null && _inLab) messages.Add(_saveProblem);
+                if (_notice != null && Time.unscaledTime < _noticeUntil) messages.Add(_notice);
                 if (Runtime != TargetRuntime.None)
                 {
                     var hands = _tracking.Hands;

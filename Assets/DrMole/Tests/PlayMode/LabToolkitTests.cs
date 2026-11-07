@@ -1153,6 +1153,40 @@ namespace DrMole.Tests
             Assert.IsNotNull(Button("Title New Lab"), "Back on the main page");
         }
 
+        // F05: a water sample gets the pressure gauge; lowering the pressure boils 70 °C water, 1 atm restores it;
+        // other liquids keep fixed pressure and no gauge.
+        [UnityTest]
+        public IEnumerator Chamber_PressureGaugeForWater()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            _kit.Ensure(ToolId.ThermalChamber);
+            var chamber = _kit.Get(ToolId.ThermalChamber).GetComponent<ThermalChamber>();
+            var water = ctx.Content.Catalog.Find("water").Graph;
+            var made = ctx.Samples.Create(new ModelSnapshot(water.Atoms, water.Bonds), "room");
+            chamber.Show(made.Sample.Id);
+            yield return Frames(2);
+            var gauge = chamber.transform.Find("Pressure Controls");
+            Assert.IsTrue(gauge.gameObject.activeSelf, "Gauge for water");
+            Assert.IsTrue(ctx.Samples.SetTemperature(made.Sample.Id, 343.15).Ok);
+            Assert.IsTrue(chamber.SetPressure(30000).Ok);
+            yield return null;
+            Assert.AreEqual(Phase.Vapor, chamber.Sample.BehaviorState.Phase);
+            StringAssert.Contains("Pressure 30.0 kPa", chamber.ReadoutText);
+            StringAssert.Contains("boils at about 69", chamber.ReadoutText);
+            Button("Chamber Pressure Reset").Press();
+            yield return null;
+            Assert.AreEqual(101325, chamber.Sample.Conditions.PressurePa, 0.5);
+            Assert.AreEqual(Phase.Liquid, chamber.Sample.BehaviorState.Phase);
+
+            var methanol = ctx.Content.Catalog.Find("methanol").Graph;
+            chamber.Show(ctx.Samples.Create(new ModelSnapshot(methanol.Atoms, methanol.Bonds), "room").Sample.Id);
+            yield return null;
+            Assert.IsFalse(gauge.gameObject.activeSelf, "Fixed pressure for methanol");
+            StringAssert.Contains("Pressure fixed", chamber.ReadoutText);
+        }
+
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and
         // only while Vibration is on.
         [Test]

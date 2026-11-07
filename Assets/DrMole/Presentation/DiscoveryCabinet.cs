@@ -280,6 +280,10 @@ namespace DrMole.Presentation
                     if (created.Ok && _ctx.Samples.ProfileFor(created.Sample)?.Adjustable == true
                         && Math.Abs(created.Sample.Conditions.TemperatureK - record.TemperatureK) > 1e-6)
                         created = _ctx.Samples.SetTemperature(created.Sample.Id, record.TemperatureK);
+                    // F05: a saved reduced-pressure sample comes back at its pressure.
+                    if (created.Ok && _ctx.Samples.ProfileFor(created.Sample)?.PressureAdjustable == true
+                        && Math.Abs(created.Sample.Conditions.PressurePa - record.PressurePa) > 0.5)
+                        created = _ctx.Samples.SetPressure(created.Sample.Id, record.PressurePa);
                     if (!created.Ok)
                     {
                         Abort(made);

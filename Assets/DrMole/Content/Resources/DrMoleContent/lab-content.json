@@ -1096,6 +1096,13 @@
       "pressurePa": 101325,
       "transitionTemperatureK": 373.17,
       "transitionBandK": 0.5,
+      "pressure": {
+        "minPa": 25000, "maxPa": 101325, "sourceRef": "S14",
+        "antoine": [
+          { "minK": 344, "maxK": 373, "a": 5.08354, "b": 1663.125, "c": -45.622 },
+          { "minK": 334, "maxK": 363, "a": 5.0768, "b": 1659.793, "c": -45.854 }
+        ]
+      },
       "presets": [
         { "id": "room", "temperatureK": 298.15, "pressurePa": 101325 }
       ],
@@ -1103,13 +1110,15 @@
         { "key": "normal-boiling-point", "kind": "Measured", "value": 373.17, "unit": "K", "text": "Water boils at about 100 °C when the pressure is 1 atm (101.325 kPa).", "conditions": "101325 Pa; NIST average of 7 values, ±0.04 K", "sourceRef": "S14" },
         { "key": "evaporation-below-boiling", "kind": "Claim", "text": "Below the boiling point, some molecules at the surface have enough energy to escape into the gas: evaporation.", "conditions": "", "sourceRef": "S16" },
         { "key": "molecules-intact", "kind": "Claim", "text": "Changing between liquid and gas overcomes attractions between molecules. The bonds inside each water molecule stay intact.", "conditions": "", "sourceRef": "S17" },
-        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C at fixed pressure is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "boiling-at-pressure", "kind": "Claim", "text": "Lower the pressure and water boils at a lower temperature: at 25 kPa it boils near 65 °C. The chamber estimates the boiling point from NIST vapor-pressure fits.", "conditions": "Antoine fits from Bridgeman and Aldrich 1964 data (334-373 K; the upper fit is used to 373.15 K, 0.15 K past its range), shifted 0.02 K to meet the measured 373.17 K at 101.325 kPa", "sourceRef": "S14" },
+        { "key": "operating-range", "kind": "Illustration", "value": 283.15, "unit": "K", "text": "Dial range 10-110 °C is a chosen teaching range.", "conditions": "", "sourceRef": "" },
+        { "key": "pressure-apparatus", "kind": "Illustration", "text": "Sealed chamber with a pump: the gauge sets the gas pressure over the water from 25 to 101.325 kPa. Other samples stay at 101.325 kPa.", "conditions": "", "sourceRef": "" },
         { "key": "timing-not-to-scale", "kind": "Illustration", "text": "Molecule motion and transition speed are sped up and not to scale.", "conditions": "", "sourceRef": "" }
       ],
       "sourceRefs": [ "S14", "S16", "S17" ],
       "reviewState": "Verified",
-      "verifiedBy": "Claude agent; boiling point checked against S14, claims against S16/S17",
-      "verifiedUtc": "2026-10-20"
+      "verifiedBy": "Claude agent; boiling point and the two Bridgeman and Aldrich Antoine fits (A, B, C, ranges) checked against S14 on 2026-11-07, claims against S16/S17",
+      "verifiedUtc": "2026-11-07"
     },
     {
       "id": "ethanol-reference",

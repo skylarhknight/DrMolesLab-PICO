@@ -68,7 +68,66 @@ namespace DrMole.Domain
         }
     }
 
-    // Liquid-vapor: authored, reversible demonstration at one fixed pressure (FEATURES F05).
+    // One Antoine vapor-pressure fit: log10(P / bar) = A - B / (T / K + C), valid from MinK to MaxK.
+    public sealed class AntoineFit
+    {
+        public double MinK { get; }
+        public double MaxK { get; }
+        public double A { get; }
+        public double B { get; }
+        public double C { get; }
+
+        public AntoineFit(double minK, double maxK, double a, double b, double c)
+        {
+            if (!(minK < maxK) || !(b > 0)) throw new ArgumentException("Invalid Antoine fit.");
+            MinK = minK;
+            MaxK = maxK;
+            A = a;
+            B = b;
+            C = c;
+        }
+
+        // The temperature at which the vapor pressure equals pressurePa (the boiling point at that pressure).
+        public double TemperatureAt(double pressurePa) => B / (A - Math.Log10(pressurePa / 1e5)) - C;
+    }
+
+    // F05 variable pressure: a sealed chamber whose gas pressure over the liquid is set between MinPa and MaxPa.
+    // The boiling point at a pressure comes from the sourced vapor-pressure fits, shifted so the profile's measured
+    // boiling point holds exactly at its reference pressure (the fits and the measurement agree to about 0.02 K).
+    public sealed class PressureRange
+    {
+        public double MinPa { get; }
+        public double MaxPa { get; }
+        public IReadOnlyList<AntoineFit> Fits { get; }
+
+        public PressureRange(double minPa, double maxPa, IReadOnlyList<AntoineFit> fits)
+        {
+            if (!(minPa > 0) || !(minPa < maxPa) || fits == null || fits.Count == 0)
+                throw new ArgumentException("Invalid pressure range.");
+            MinPa = minPa;
+            MaxPa = maxPa;
+            Fits = fits;
+        }
+
+        // A fit is used at most this far outside its stated temperature range (water's 344-373 K fit reaches
+        // 373.149 K at 101.325 kPa). Anything further is refused rather than extrapolated.
+        public const double EdgeToleranceK = 0.5;
+
+        // First fit (content order) whose own range, with the edge tolerance, contains the result; NaN when none does.
+        public double FitTemperature(double pressurePa)
+        {
+            foreach (var fit in Fits)
+            {
+                double t = fit.TemperatureAt(pressurePa);
+                if (t >= fit.MinK - EdgeToleranceK && t <= fit.MaxK + EdgeToleranceK) return t;
+            }
+            return double.NaN;
+        }
+
+        public bool Contains(double pressurePa) => pressurePa >= MinPa - 0.5 && pressurePa <= MaxPa + 0.5;
+    }
+
+    // Liquid-vapor: authored, reversible demonstration at one fixed pressure, or over a sourced pressure range (F05).
     // Reference-phase: comparison substances shown only at their reference conditions (FEATURES scope boundary).
     public sealed class BehaviorProfile
     {
@@ -90,11 +149,14 @@ namespace DrMole.Domain
         public IReadOnlyList<string> SourceRefs { get; }
         public ReviewState ReviewState { get; }
         public Verification Verification { get; }
+        // F05: null for fixed-pressure profiles.
+        public PressureRange Pressure { get; }
+        public bool PressureAdjustable => Pressure != null && Adjustable;
 
         public BehaviorProfile(string id, int version, string kind, double minK, double maxK, double pressurePa,
             double transitionK, double transitionBandK, IDictionary<string, Conditions> presets,
             IReadOnlyList<Fact> facts, IReadOnlyList<string> sourceRefs, ReviewState reviewState,
-            Verification verification = null)
+            Verification verification = null, PressureRange pressure = null)
         {
             if (kind != LiquidVaporKind && kind != ReferencePhaseKind)
                 throw new ArgumentException($"Unsupported profile kind '{kind}'.", nameof(kind));
@@ -115,6 +177,23 @@ namespace DrMole.Domain
             SourceRefs = sourceRefs ?? Array.Empty<string>();
             ReviewState = reviewState;
             Verification = verification;
+            Pressure = pressure;
+            if (pressure != null)
+            {
+                if (kind != LiquidVaporKind) throw new ArgumentException("Only liquid-vapor profiles can vary pressure.");
+                if (!pressure.Contains(pressurePa)) throw new ArgumentException("Reference pressure lies outside the pressure range.");
+                foreach (var p in new[] { pressure.MinPa, pressure.MaxPa, pressurePa })
+                    if (double.IsNaN(pressure.FitTemperature(p)))
+                        throw new ArgumentException($"No vapor-pressure fit covers {p:0} Pa.");
+            }
+        }
+
+        // The boiling (transition) temperature at a pressure: the measured value at the reference pressure, otherwise
+        // the vapor-pressure estimate anchored to it.
+        public double TransitionAt(double pressurePa)
+        {
+            if (Pressure == null || Math.Abs(pressurePa - PressurePa) < 0.5) return TransitionTemperatureK;
+            return TransitionTemperatureK + Pressure.FitTemperature(pressurePa) - Pressure.FitTemperature(PressurePa);
         }
 
         // Only liquid-vapor samples accept temperature changes.
@@ -123,7 +202,8 @@ namespace DrMole.Domain
         public bool InEnvelope(Conditions c) =>
             !double.IsNaN(c.TemperatureK) && !double.IsInfinity(c.TemperatureK)
             && c.TemperatureK >= MinTemperatureK && c.TemperatureK <= MaxTemperatureK
-            && Math.Abs(c.PressurePa - PressurePa) < 0.5;
+            && !double.IsNaN(c.PressurePa) && !double.IsInfinity(c.PressurePa)
+            && (Pressure != null ? Pressure.Contains(c.PressurePa) : Math.Abs(c.PressurePa - PressurePa) < 0.5);
 
         // Deterministic for its inputs.
         public BehaviorState Evaluate(Conditions c)
@@ -136,8 +216,9 @@ namespace DrMole.Domain
                     return new BehaviorState(Phase.Solid, evaporating: false);
                 return new BehaviorState(t < TransitionTemperatureK ? Phase.Liquid : Phase.Vapor, evaporating: false);
             }
-            if (t < TransitionTemperatureK - TransitionBandK) return new BehaviorState(Phase.Liquid, evaporating: true);
-            if (t > TransitionTemperatureK + TransitionBandK) return new BehaviorState(Phase.Vapor, evaporating: false);
+            double boil = TransitionAt(c.PressurePa);
+            if (t < boil - TransitionBandK) return new BehaviorState(Phase.Liquid, evaporating: true);
+            if (t > boil + TransitionBandK) return new BehaviorState(Phase.Vapor, evaporating: false);
             return new BehaviorState(Phase.Boiling, evaporating: true);
         }
 

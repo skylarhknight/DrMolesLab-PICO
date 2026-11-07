@@ -178,6 +178,8 @@ namespace DrMole.Presentation
         Transform _liquid;
         TextMeshPro _readout;
         TemperatureDial _dial;
+        TemperatureDial _pressureDial;
+        GameObject _pressureControls;
         string _sampleId;
         float _progress;
         AudioSource _boil;
@@ -211,6 +213,18 @@ namespace DrMole.Presentation
             var dialGo = Shapes.Empty("Dial Mount", go.transform, new Vector3(0, 0.07f, -0.13f));
             chamber._dial = TemperatureDial.Create(ctx, dialGo.transform);
             chamber._dial.ValueChanged += chamber.OnDial;
+
+            // F05 pressure gauge beside the temperature dial, shown only for variable-pressure samples.
+            chamber._pressureControls = Shapes.Empty("Pressure Controls", go.transform, new Vector3(0.13f, 0.07f, -0.11f));
+            var gauge = Shapes.Empty("Gauge Mount", chamber._pressureControls.transform);
+            gauge.transform.localScale = Vector3.one * 0.7f;
+            chamber._pressureDial = TemperatureDial.Create(ctx, gauge.transform, "Pressure Dial", "low", "1 atm", 500,
+                () => "<b>Pressure</b>\nTurn to pump gas out of the sealed chamber or let it back in.");
+            chamber._pressureDial.ValueChanged += chamber.OnPressureDial;
+            var reset = PokeButton.Create("Chamber Pressure Reset", chamber._pressureControls.transform, new Vector3(0, -0.06f, -0.01f),
+                new Vector2(0.07f, 0.024f), "1 atm", ctx.Theme);
+            reset.Pressed += chamber.ResetPressure;
+            chamber._pressureControls.SetActive(false);
 
             chamber._boil = go.AddComponent<AudioSource>();
             chamber._boil.playOnAwake = false;
@@ -246,6 +260,24 @@ namespace DrMole.Presentation
             Refresh();
         }
 
+        void OnPressureDial(double pascal) => SetPressure(pascal);
+
+        // Also used by tests.
+        public SampleResult SetPressure(double pascal)
+        {
+            if (_sampleId == null) return null;
+            var result = _ctx.Samples.SetPressure(_sampleId, pascal);
+            if (!result.Ok) _readout.text = result.Detail;
+            return result;
+        }
+
+        // Back to the profile's reference pressure (1 atm).
+        public void ResetPressure()
+        {
+            var profile = _ctx.Samples.ProfileFor(Sample);
+            if (profile != null && profile.PressureAdjustable) SetPressure(profile.PressurePa);
+        }
+
         void OnDial(double kelvin)
         {
             if (_sampleId == null) return;
@@ -258,6 +290,10 @@ namespace DrMole.Presentation
             var sample = Sample;
             var profile = _ctx.Samples.ProfileFor(sample);
             _dial.Interactable = sample != null && profile != null && profile.Adjustable;
+            bool pressure = sample != null && profile != null && profile.PressureAdjustable;
+            _pressureControls.SetActive(pressure);
+            _pressureDial.Interactable = pressure;
+            if (pressure) _pressureDial.Configure(profile.Pressure.MinPa, profile.Pressure.MaxPa, sample.Conditions.PressurePa);
             if (sample == null || profile == null)
             {
                 _readout.text = "Thermal chamber\n<size=80%>Empty: make a sample first.</size>";
@@ -277,7 +313,10 @@ namespace DrMole.Presentation
                 default: state = $"{name} vapor (gas): molecules far apart."; break;
             }
             // Reference-phase samples have one sourced condition; only liquid-vapor profiles have a temperature range.
-            string conditions = profile.Adjustable
+            string conditions = profile.PressureAdjustable
+                ? $"{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\nPressure {c.PressurePa / 1000.0:0.0} kPa: boils at about {profile.TransitionAt(c.PressurePa) - 273.15:0} °C" +
+                  "\n<size=65%>Sealed chamber with a pump. Boiling point estimated from NIST vapor-pressure data.</size>"
+                : profile.Adjustable
                 ? $"{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\nPressure fixed at {c.PressurePa / 1000.0:0.000} kPa"
                 : $"Reference sample: {c.TemperatureC:0} °C, {c.PressurePa / 1000.0:0.000} kPa\n<size=80%>The dial works only for liquid-vapor samples.</size>";
             _readout.text = $"<b>{name} sample</b>\n{conditions}\n{state}\n" +
@@ -327,6 +366,8 @@ namespace DrMole.Presentation
         double _min = 283.15, _max = 383.15, _value = 298.15, _startValue;
         float _startAngle;
         double _lastSent;
+        // Value resolution: 0.5 K for temperature, 500 Pa for pressure.
+        double _step = 0.5;
 
         public bool Interactable
         {
@@ -334,9 +375,14 @@ namespace DrMole.Presentation
             set => _interactable.enabled = value;
         }
 
-        public static TemperatureDial Create(LabContext ctx, Transform parent)
+        public static TemperatureDial Create(LabContext ctx, Transform parent) =>
+            Create(ctx, parent, "Temperature Dial", "cold", "hot", 0.5, null);
+
+        // F05: the same turnable knob for another quantity (the pressure gauge).
+        public static TemperatureDial Create(LabContext ctx, Transform parent, string name, string low, string high, double step,
+            Func<string> tooltip)
         {
-            var go = Shapes.Empty("Temperature Dial", parent, Vector3.zero);
+            var go = Shapes.Empty(name, parent, Vector3.zero);
             go.SetActive(false);
             var dial = go.AddComponent<TemperatureDial>();
             // Face the user: the knob's flat face points along local -Z.
@@ -352,8 +398,9 @@ namespace DrMole.Presentation
             artSpace.localScale = new Vector3(1f / 0.09f, 1f / 0.015f, 1f / 0.09f);
             var knobArt = ChemistryToolAssets.Create("TemperatureDial", artSpace).transform;
             knobArt.localRotation = Quaternion.Euler(90f, 0, 0);
-            Shapes.Label("Cold", go.transform, new Vector3(-0.06f, -0.045f, -0.02f), "cold", 0.07f, 0.06f);
-            Shapes.Label("Hot", go.transform, new Vector3(0.06f, -0.045f, -0.02f), "hot", 0.07f, 0.06f);
+            Shapes.Label("Cold", go.transform, new Vector3(-0.06f, -0.045f, -0.02f), low, 0.07f, 0.06f);
+            Shapes.Label("Hot", go.transform, new Vector3(0.06f, -0.045f, -0.02f), high, 0.07f, 0.06f);
+            dial._step = step;
 
             dial._interactable = go.AddComponent<XRSimpleInteractable>();
             dial._interactable.colliders.Add(dial._knob.GetComponent<Collider>());
@@ -361,7 +408,7 @@ namespace DrMole.Presentation
             dial._interactable.selectExited.AddListener(_ => dial._interactor = null);
             go.SetActive(true);
             Tooltip.Add(go, () => dial._interactor != null ? null
-                : "<b>Temperature</b>\nGrab the knob and turn it. Pressure stays at 101.325 kPa.");
+                : tooltip != null ? tooltip() : "<b>Temperature</b>\nGrab the knob and turn it.");
             return dial;
         }
 
@@ -393,9 +440,9 @@ namespace DrMole.Presentation
             // Clockwise as seen by the user raises temperature.
             float delta = -Mathf.DeltaAngle(_startAngle, HandAngle());
             _value = Math.Max(_min, Math.Min(_max, _startValue + delta / SweepDegrees * (_max - _min)));
-            _value = Math.Round(_value * 2.0) / 2.0;
+            _value = Math.Max(_min, Math.Min(_max, Math.Round(_value / _step) * _step));
             ApplyVisual();
-            if (Math.Abs(_value - _lastSent) >= 0.5)
+            if (Math.Abs(_value - _lastSent) >= _step)
             {
                 _lastSent = _value;
                 ValueChanged?.Invoke(_value);

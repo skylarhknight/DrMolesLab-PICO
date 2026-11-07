@@ -338,9 +338,18 @@ namespace DrMole.Content
             var state = ParseReview(p.reviewState, p.id);
             try
             {
+                PressureRange pressure = null;
+                // JsonUtility fills an absent object with defaults: no fits means a fixed-pressure profile.
+                if (p.pressure != null && p.pressure.antoine != null && p.pressure.antoine.Length > 0)
+                {
+                    RequireSource(p.pressure.sourceRef, $"profile {p.id} pressure fits");
+                    var fits = new List<AntoineFit>();
+                    foreach (var f in p.pressure.antoine) fits.Add(new AntoineFit(f.minK, f.maxK, f.a, f.b, f.c));
+                    pressure = new PressureRange(p.pressure.minPa, p.pressure.maxPa, fits);
+                }
                 return new BehaviorProfile(p.id, p.version, p.kind, p.minTemperatureK, p.maxTemperatureK, p.pressurePa,
                     p.transitionTemperatureK, p.transitionBandK, presets, facts, p.sourceRefs, state,
-                    Verification(state, p.verifiedBy, p.verifiedUtc, p.id));
+                    Verification(state, p.verifiedBy, p.verifiedUtc, p.id), pressure);
             }
             catch (ArgumentException e)
             {
@@ -479,7 +488,12 @@ namespace DrMole.Content
             public PresetDto[] presets;
             public FactDto[] facts;
             public string[] sourceRefs;
+            // F05 (optional): sourced vapor-pressure fits over a pressure range.
+            public PressureDto pressure;
         }
+
+        [Serializable] class PressureDto { public double minPa, maxPa; public string sourceRef; public AntoineDto[] antoine; }
+        [Serializable] class AntoineDto { public double minK, maxK, a, b, c; }
 
         [Serializable] class CaptionDto { public string step, text; }
 

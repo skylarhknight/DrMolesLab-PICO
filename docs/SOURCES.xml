@@ -61,9 +61,9 @@
     <title>NIST WebBook: dimethyl ether phase change data</title>
     <use>Formula C2H6O; Tboil = 248.3 K (Majer and Svoboda 1985); listed values span 248.2-249.5 K. Dimethyl ether reference profile (gas at 298.15 K).</use>
   </source>
-  <source id="S14" checked="2026-10-20" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&amp;Mask=4">
+  <source id="S14" checked="2026-11-07" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&amp;Mask=4">
     <title>NIST WebBook: water phase change data</title>
-    <use>Tboil = 373.17 ± 0.04 K (average of 7 values). Water profile transition temperature at 101325 Pa.</use>
+    <use>Tboil = 373.17 ± 0.04 K (average of 7 values). Water profile transition temperature at 101325 Pa. Checked 2026-11-07: Antoine parameters, log10(P/bar) = A - B/(T/K + C), "Coefficents calculated by NIST from author's data" (Bridgeman and Aldrich, 1964): 344-373 K A 5.08354, B 1663.125, C -45.622; 334-363 K A 5.0768, B 1659.793, C -45.854. The 344-373 K fit gives 373.149 K at 1.01325 bar (0.02 K from the measured Tboil, 0.15 K past the fit's stated 373 K limit; the app allows at most 0.5 K past a fit range); F05 variable-pressure boiling point 25-101.325 kPa (338.15-373.17 K).</use>
   </source>
   <source id="S15" checked="2026-10-20" url="https://cccbdb.nist.gov/exp2x.asp?casno=7732185">
     <title>NIST CCCBDB: water experimental geometry</title>

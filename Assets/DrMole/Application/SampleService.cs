@@ -136,6 +136,25 @@ namespace DrMole.Application
             return SampleResult.Success(updated);
         }
 
+        // F05: the gas pressure over a variable-pressure sample, at its current temperature.
+        public SampleResult SetPressure(string sampleId, double pressurePa)
+        {
+            var sample = Find(sampleId);
+            if (sample == null) return SampleResult.Fail(ErrorCode.NotFound, $"Sample {sampleId} not found.");
+            var profile = ProfileFor(sample);
+            if (profile == null) return SampleResult.Fail(ErrorCode.UnsupportedOperation, "Sample has no profile.");
+            if (!profile.PressureAdjustable)
+                return SampleResult.Fail(ErrorCode.UnsupportedOperation, $"This sample stays at {profile.PressurePa / 1000.0:0.###} kPa.");
+            var conditions = new Conditions(sample.Conditions.TemperatureK, pressurePa);
+            if (!profile.InEnvelope(conditions))
+                return SampleResult.Fail(ErrorCode.OutOfRange,
+                    $"Supported pressure is {profile.Pressure.MinPa / 1000.0:0.###}-{profile.Pressure.MaxPa / 1000.0:0.###} kPa.");
+            var updated = sample.With(conditions, profile.Evaluate(conditions));
+            _samples[sampleId] = updated;
+            SampleChanged?.Invoke(sampleId);
+            return SampleResult.Success(updated);
+        }
+
         public bool Remove(string sampleId)
         {
             if (!_samples.Remove(sampleId)) return false;

@@ -326,12 +326,29 @@ namespace DrMole.Tests
         }
 
         [Test]
+        public void Bench_RoundTrips_AndOlderSessionsHaveNone()
+        {
+            var store = new FileLabSessionStore(_dir);
+            var session = new LabSessionRecord { SavedUtc = "2026-11-07T00:00:00Z" };
+            session.Bench = new BenchRecord { On = true, Digital = true, X = 0.2, Y = -0.1, Z = 0.05, Yaw = 15 };
+            Assert.IsTrue(store.Write(session, out var detail), detail);
+            Assert.AreEqual(StoreStatus.Ok, new FileLabSessionStore(_dir).Read(out var read, out _));
+            Assert.IsTrue(read.Bench.On && read.Bench.Digital);
+            Assert.AreEqual(0.2, read.Bench.X, 1e-9);
+            Assert.AreEqual(15, read.Bench.Yaw, 1e-9);
+            var path = Path.Combine(_dir, "lab-session.json");
+            File.WriteAllText(path, File.ReadAllText(path).Replace("\"schemaVersion\": 5", "\"schemaVersion\": 4"));
+            Assert.AreEqual(StoreStatus.Ok, new FileLabSessionStore(_dir).Read(out var old, out _));
+            Assert.IsNull(old.Bench, "Schema 4 sessions carry no bench");
+        }
+
+        [Test]
         public void BadFiles_ReadCorruptOrNewer()
         {
             Directory.CreateDirectory(_dir);
             var path = Path.Combine(_dir, "lab-session.json");
             var store = new FileLabSessionStore(_dir);
-            File.WriteAllText(path, "{\"schemaVersion\":5}");
+            File.WriteAllText(path, "{\"schemaVersion\":" + (LabSessionRecord.CurrentSchemaVersion + 1) + "}");
             Assert.AreEqual(StoreStatus.NewerVersion, store.Read(out _, out _));
             File.WriteAllText(path, "{\"schemaVersion\":1,\"tools\":[");
             Assert.AreEqual(StoreStatus.Corrupt, store.Read(out _, out _));

@@ -299,6 +299,21 @@ namespace DrMole.Presentation
             Changed?.Invoke();
         }
 
+        // F17 Toolkit "Tidy up": every tool that is out goes back to its default slot around the workspace.
+        public void ResetLayout()
+        {
+            if (_paused) return;
+            foreach (var tool in _order)
+            {
+                if (!tool.IsOut) continue;
+                var slot = tool.DefaultSlot;
+                if (Mirrored) slot.x = -slot.x;
+                tool.Show(Frame.TransformPoint(slot), Frame.rotation);
+                Rest(tool);
+            }
+            Changed?.Invoke();
+        }
+
         // Start screen: every tool goes back in the toolkit.
         public void StowAll()
         {
@@ -446,11 +461,15 @@ namespace DrMole.Presentation
             var bar = Shapes.Primitive(PrimitiveType.Cube, "Title Bar", go.transform, new Vector3(0, 0.02f, 0.006f),
                 new Vector3(width, 0.04f, 0.012f), ctx.Theme.enamel, keepCollider: true);
             var title = Shapes.Label("Title", go.transform, new Vector3(-0.04f, 0.02f, -0.001f),
-                "<b>Toolkit</b>  <size=70%>grab this bar to move</size>", 0.1f, width - 0.1f, TextAlignmentOptions.MidlineLeft);
-            title.rectTransform.sizeDelta = new Vector2(width - 0.1f, 0.04f);
+                "<b>Toolkit</b>  <size=70%>grab this bar to move</size>", 0.1f, width - 0.2f, TextAlignmentOptions.MidlineLeft);
+            title.rectTransform.sizeDelta = new Vector2(width - 0.2f, 0.04f);
+            title.transform.localPosition = new Vector3(-0.09f, 0.02f, -0.001f);
             var close = PokeButton.Create("Toolkit Close", go.transform, new Vector3(width / 2f - 0.04f, 0.02f, -0.006f),
                 new Vector2(0.06f, 0.028f), "Close", ctx.Theme);
             close.Pressed += panel.Close;
+            var tidy = PokeButton.Create("Toolkit Tidy", go.transform, new Vector3(width / 2f - 0.11f, 0.02f, -0.006f),
+                new Vector2(0.07f, 0.028f), "Tidy up", ctx.Theme);
+            tidy.Pressed += kit.ResetLayout;
 
             for (int i = 0; i < kit.All.Count; i++)
             {

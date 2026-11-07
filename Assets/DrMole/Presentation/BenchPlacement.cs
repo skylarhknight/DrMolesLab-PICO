@@ -95,6 +95,16 @@ namespace DrMole.Presentation
         }
 
         // Starts (or restarts) the table search with the bench previewed in front of the user.
+        // F17 Load Lab: the saved digital bench pose; no table search.
+        public void RestoreDigital(Vector3 position, Quaternion rotation)
+        {
+            if (!_bench.IsOn) _bench.Show();
+            StopScan();
+            _resumeScan = false;
+            _bench.RestoreDigital(position, rotation);
+            _panel.SetActive(false);
+        }
+
         // F01 virtual lab: real tables cannot be seen, so the bench is always the digital one there.
         public bool Virtual { get; private set; }
 

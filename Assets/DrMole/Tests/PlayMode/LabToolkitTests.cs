@@ -1221,6 +1221,50 @@ namespace DrMole.Tests
             Assert.AreEqual(1, ctx.Editor.Current.Components().Count);
         }
 
+        // F17: Load Lab puts a digital bench back where it was saved and the tools on it; Tidy up returns moved tools
+        // to their default slots.
+        [UnityTest]
+        public IEnumerator LoadLab_RestoresDigitalBench_AndTidyUpResetsTools()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.Skip();
+            _lab.SetWorkbench(true);
+            yield return Frames(3);
+            Assert.AreEqual(BenchMode.Digital, _kit.Bench.Mode, "Denied surface: digital bench");
+            _kit.Bench.ConfirmPlacement();
+            var frame = _kit.Frame;
+            _kit.Bench.transform.position += frame.right * 0.2f;
+            var benchLocal = frame.InverseTransformPoint(_kit.Bench.transform.position);
+            _kit.Ensure(ToolId.MatterMaker);
+            var maker = _kit.Get(ToolId.MatterMaker);
+            maker.transform.position += frame.forward * 0.15f;
+            var makerLocal = frame.InverseTransformPoint(maker.transform.position);
+            _lab.SaveSession();
+            _lab.ReturnToTitle();
+            yield return Frames(2);
+            Assert.IsFalse(_kit.Bench.IsOn);
+
+            PlayerPrefs.SetInt(LabSettings.WorkbenchKey, 0);
+            Assert.IsTrue(_lab.LoadLab());
+            yield return Frames(3);
+            Assert.IsTrue(_kit.Bench.IsOn, "Bench comes back as saved");
+            Assert.AreEqual(BenchMode.Digital, _kit.Bench.Mode);
+            Assert.Less(Vector3.Distance(benchLocal, frame.InverseTransformPoint(_kit.Bench.transform.position)), 0.002f, "Same pose");
+            Assert.IsTrue(_kit.Bench.CanMove, "Already confirmed");
+            Assert.Less(Vector3.Distance(makerLocal, frame.InverseTransformPoint(maker.transform.position)), 0.05f, "Tool where it was");
+
+            _toolkitPanel().Open();
+            yield return Frames(2);
+            Button("Toolkit Tidy").Press();
+            yield return Frames(2);
+            var slot = maker.DefaultSlot;
+            Assert.Less(Mathf.Abs(frame.InverseTransformPoint(maker.transform.position).x - slot.x), 0.01f, "Back at its default slot");
+            Assert.Less(Mathf.Abs(frame.InverseTransformPoint(maker.transform.position).z - slot.z), 0.01f);
+        }
+
+        ToolkitPanel _toolkitPanel() => Object.FindFirstObjectByType<ToolkitPanel>(FindObjectsInactive.Include);
+
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and
         // only while Vibration is on.
         [Test]

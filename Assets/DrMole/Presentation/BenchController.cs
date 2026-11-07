@@ -160,6 +160,17 @@ namespace DrMole.Presentation
             BeginMove();
         }
 
+        // F17 Load Lab: a digital bench back where it was saved, already confirmed.
+        public void RestoreDigital(Vector3 position, Quaternion rotation)
+        {
+            _table = null;
+            Mode = BenchMode.Digital;
+            transform.SetPositionAndRotation(position, rotation);
+            SetDigitalLook(true);
+            SnapHandle();
+            Confirm();
+        }
+
         public void PlaceInFrontOfUser()
         {
             if (_head == null) return;

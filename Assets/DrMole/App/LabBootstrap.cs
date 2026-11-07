@@ -606,6 +606,7 @@ namespace DrMole.App
 
             ClearLab();
             BeginLab();
+            RestoreBench(session.Bench);
             foreach (var placed in session.Tools)
                 if (System.Enum.TryParse(placed.Tool, out ToolId id))
                     _kit.Place(id, new Vector3((float)placed.X, (float)placed.Y, (float)placed.Z), (float)placed.Yaw);
@@ -617,6 +618,22 @@ namespace DrMole.App
             Debug.Log($"[DrMole] Loaded lab saved {session.SavedUtc}: {session.Tools.Count} tools, " +
                       $"{session.Experiment.Workspace.Atoms.Count} atoms, {session.Experiment.Samples.Count} samples");
             return true;
+        }
+
+        // F17: the bench comes back as saved before the tools, so tools saved on it rest on it again. A bench on a
+        // detected table searches again (the room may have changed) and falls back to digital as usual.
+        void RestoreBench(BenchRecord bench)
+        {
+            if (bench == null) return;
+            if (!bench.On)
+            {
+                if (_bench.IsOn) _placement.SetEnabled(false);
+                return;
+            }
+            if (!_bench.IsOn) _placement.SetEnabled(true);
+            if (bench.Digital)
+                _placement.RestoreDigital(_frame.TransformPoint(new Vector3((float)bench.X, (float)bench.Y, (float)bench.Z)),
+                    _frame.rotation * Quaternion.Euler(0, (float)bench.Yaw, 0));
         }
 
         // Palm menu Main menu: the lab is saved, cleared and the start screen opens.
@@ -671,6 +688,12 @@ namespace DrMole.App
             session.Experiment.Id = LabSessionRecord.ExperimentId;
             session.Experiment.CreatedUtc = null;
             float frameYaw = _frame.eulerAngles.y;
+            var benchLocal = _frame.InverseTransformPoint(_bench.transform.position);
+            session.Bench = new BenchRecord
+            {
+                On = _bench.IsOn, Digital = _bench.Mode == BenchMode.Digital,
+                X = benchLocal.x, Y = benchLocal.y, Z = benchLocal.z, Yaw = Mathf.DeltaAngle(frameYaw, _bench.transform.eulerAngles.y),
+            };
             foreach (var tool in _kit.All)
             {
                 if (!_kit.IsOut(tool.Id)) continue;

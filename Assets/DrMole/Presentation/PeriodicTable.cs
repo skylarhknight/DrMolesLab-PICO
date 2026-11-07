@@ -48,6 +48,16 @@ namespace DrMole.Presentation
         // The family the key highlights, or null for all.
         public string Filter { get; private set; }
 
+        // F02 search: the last query, its matches (best first) and one ring per matching tile.
+        public string Query { get; private set; }
+        public IReadOnlyList<ReferenceElement> Matches => _matches;
+        public PokeKeyboard Keyboard { get; private set; }
+        readonly List<ReferenceElement> _matches = new List<ReferenceElement>();
+        readonly List<Transform> _matchMarks = new List<Transform>();
+        PokeButton _searchButton;
+        TextMeshPro _searchStatus;
+        const int MaxMarks = 24;
+
         public ElementPanel Panel { get; private set; }
 
         public static PeriodicTable Create(LabContext ctx, Transform parent)
@@ -127,6 +137,7 @@ namespace DrMole.Presentation
             }
             BuildAxes();
             BuildKey();
+            BuildSearch();
 
             // One symbol label and one number label per row keep the table to a handful of text meshes.
             foreach (var pair in rows)
@@ -197,6 +208,71 @@ namespace DrMole.Presentation
                 };
                 button.Pressed += () => SetFilter(Filter == family ? null : family);
             }
+        }
+
+        // Under the color key: Search opens a poke keyboard above the table; the matching tiles get a ring and the best
+        // match opens on the element panel. Pressing it again with a search shown clears it.
+        void BuildSearch()
+        {
+            float y = -0.016f - 0.026f * 2;
+            _searchButton = PokeButton.Create("Table Search", _board, new Vector3(-Columns * Pitch / 2f + 0.045f, y, -0.008f),
+                new Vector2(0.08f, 0.02f), "Search", _ctx.Theme);
+            _searchButton.Pressed += () =>
+            {
+                if (Query != null) ClearSearch();
+                else OpenSearch();
+            };
+            _searchStatus = Shapes.Label("Search Status", _board, new Vector3(0.05f, y, -0.0055f), "Find an element by name, symbol or number.",
+                0.05f, Columns * Pitch - 0.11f, TextAlignmentOptions.MidlineLeft);
+            _searchStatus.rectTransform.sizeDelta = new Vector2(Columns * Pitch - 0.11f, 0.02f);
+            _searchStatus.color = new Color(0.75f, 0.8f, 0.86f);
+            Keyboard = PokeKeyboard.Create(_ctx, transform, new Vector3(0, 0.3f, 0.06f));
+            var markMaterial = _ctx.Theme.Tint(_ctx.Theme.hover, "Table Search Match", new Color(1f, 0.86f, 0.25f));
+            for (int i = 0; i < MaxMarks; i++)
+            {
+                var mark = Shapes.Primitive(PrimitiveType.Cube, "Match " + i, _board, Vector3.zero,
+                    new Vector3(Pitch - TileGap + 3 * HighlightBorder, Pitch - TileGap + 3 * HighlightBorder, 0.002f), markMaterial).transform;
+                mark.gameObject.SetActive(false);
+                _matchMarks.Add(mark);
+            }
+        }
+
+        public void OpenSearch() => Keyboard.Open("Search elements: name, symbol or atomic number", "", 16, Search);
+
+        // Also used by tests.
+        public void Search(string query)
+        {
+            _matches.Clear();
+            _matches.AddRange(ElementSearch.Find(_cells.Values, query));
+            Query = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
+            for (int i = 0; i < _matchMarks.Count; i++)
+            {
+                bool shown = i < _matches.Count;
+                _matchMarks[i].gameObject.SetActive(shown);
+                if (shown) _matchMarks[i].localPosition = CellCenter(_matches[i].Row, _matches[i].Column) + new Vector3(0, 0, 0.002f);
+            }
+            if (Query == null) { ClearSearch(); return; }
+            _searchButton.Text = "Clear";
+            if (_matches.Count == 0)
+            {
+                _searchStatus.text = $"No element matches \"{Query}\".";
+                return;
+            }
+            var names = new StringBuilder();
+            for (int i = 0; i < _matches.Count && i < 6; i++) names.Append(i == 0 ? "" : ", ").Append(_matches[i].Name);
+            if (_matches.Count > 6) names.Append($" and {_matches.Count - 6} more");
+            _searchStatus.text = (_matches.Count == 1 ? "Found " : $"{_matches.Count} matches: ") + names;
+            Inspect(_matches[0]);
+        }
+
+        public void ClearSearch()
+        {
+            Query = null;
+            _matches.Clear();
+            foreach (var mark in _matchMarks) mark.gameObject.SetActive(false);
+            _searchButton.Text = "Search";
+            _searchStatus.text = "Find an element by name, symbol or number.";
+            if (Keyboard.IsOpen) Keyboard.Cancel();
         }
 
         public void SetFilter(string family)

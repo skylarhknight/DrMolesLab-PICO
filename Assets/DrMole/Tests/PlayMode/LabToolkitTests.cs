@@ -911,6 +911,37 @@ namespace DrMole.Tests
             Assert.IsFalse(_lab.Ambience.Playing, "Room tone stops at the start screen");
         }
 
+        // F02: Search on the table opens the poke keyboard; the typed query rings the matching tiles and opens the best
+        // match on the element panel; Clear removes the rings.
+        [UnityTest]
+        public IEnumerator PeriodicTable_SearchByKeyboard()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var table = _kit.Get(ToolId.PeriodicTable).GetComponent<PeriodicTable>();
+            Button("Table Search").Press();
+            yield return null;
+            Assert.IsTrue(table.Keyboard.IsOpen, "Keyboard opens");
+            foreach (var c in "sod") table.Keyboard.Type(c);
+            table.Keyboard.Submit();
+            yield return null;
+            Assert.AreEqual("Sod", table.Query);
+            Assert.AreEqual(1, table.Matches.Count);
+            Assert.AreEqual("Na", table.Matches[0].Symbol);
+            Assert.IsTrue(table.Panel.IsOpen, "Best match opens on the panel");
+            Assert.AreEqual("Clear", Button("Table Search").Text);
+            Assert.AreEqual(1, table.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Match ")), "One ring shown");
+
+            table.Search("n");
+            Assert.Greater(table.Matches.Count, 3);
+            Assert.AreEqual("N", table.Matches[0].Symbol);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Button("Table Search").Press();
+            yield return null;
+            Assert.IsNull(table.Query, "Cleared");
+            Assert.AreEqual(0, table.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Match ")));
+            Assert.AreEqual("Search", Button("Table Search").Text);
+        }
+
         // F14: pulses go only to controller interactors (a HapticImpulsePlayer above them), never to hands, and
         // only while Vibration is on.
         [Test]

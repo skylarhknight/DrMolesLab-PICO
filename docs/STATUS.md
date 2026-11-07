@@ -716,11 +716,19 @@ digital) and back (table search resumes); workspace, tools and samples are untou
 the palm menu usable and says how to switch. No palm-menu entry: it would need a new authored bubble icon. F17: lab
 session schema 5 stores the bench; Load Lab restores a digital bench at its pose; Toolkit Tidy up resets tool slots.
 F09: a tip left undone gains step-by-step detail after 25 s and the controller way after 50 s.
-Evidence: CLI EditMode 370/370 (`artifacts/tests/final-editmode.xml`), PlayMode 104/104 (`artifacts/tests/final-playmode.xml`);
+F15 (later 11-07): Settings > Access > Work height (-20 to +20 cm in 5 cm steps; a running lab moves at once); a
+controller's thumbstick turns a model held in that controller about the grab point (ControllerTwistTransformer after
+XRI's general follow; hands unaffected; LabMain has locomotion off, so the stick is free). PICO and Quest ARM64 dev
+APKs built (`artifacts/{pico,quest}/release-features/dr-mole.apk`, before the height/twist commits).
+Signed release builds (`--args "-release"`, user keystores from `~/keys`, commit dfa70b0): PICO
+`artifacts/pico/release-signed-1107/dr-mole.apk` (com.drmoleslab.pico, cert SHA-256 3ad553bc...) and the first Quest
+release `artifacts/quest/release-signed-1107/dr-mole.apk` (com.drmoleslab.quest, cert SHA-256 f68b29e2...); both passed
+ContentReleaseCheck, apksigner verify and are non-debuggable. Install/update on a headset NOT_RUN.
+Evidence: CLI EditMode 370/370 (`artifacts/tests/final-editmode.xml`), PlayMode 107/107 after the F15 additions (`artifacts/tests/final-playmode.xml`);
 Editor review renders `artifacts/release-features/*.png` (start-screen pages, stand, pressure gauge, table search,
 virtual lab), with text-size and overlap fixes from that review. Not run: headset stereo/readability, haptics and audio
 on device, VR comfort, signed release builds for this change. Not done: occlusion and spatial anchors, one-handed model
-rotation/scale and height controls, G4, 128-atom profiling.
+scale (inspection size) and caption size, G4, 128-atom profiling.
 
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

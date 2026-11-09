@@ -1,11 +1,15 @@
 # Bubble menu miniatures
 
-An original family of sculpted paper miniatures: chunky tapered volumes, broad folded
-planes, slightly asymmetric proportions, thick creased ribbons, and a matte palette of
-cream, terracotta coral, teal, mustard and mint. Each miniature is built as real geometry;
-it remains dimensional when viewed from an angle. The shape treatment draws from the
-large planes and playful proportions observed in [Sneepsnorp3D's papercraft gallery](https://sneepsnorp3d.com/shop/papercraft).
-No third-party models, textures, fonts or audio are included in these Blender sources.
+The production family now follows the approved **Village Lab** direction: cozy low-poly
+pottery and carved-wood toy forms, softened corners, chunky proportions, cream paper,
+leaf green, mint, peach, berry, sky blue and butter yellow. The designs are adapted from
+our editable [Village Lab study](../StyleStudies/Option3/generator.py) and retain the
+existing purposeful hover animations. No third-party models, textures, fonts or audio
+are included in these Blender sources. No character or mascot geometry is added.
+
+All new palette materials use the `VillageBubble_` prefix. Existing `Bubble_*`, tool,
+workbench and Dr. Mole materials stay separate. The three workbench navigation icons
+are small UI sculptures; they do not modify the protected actual workbench model.
 
 Regenerate all editable sources and Unity exports from the repository root:
 
@@ -65,19 +69,19 @@ selection, cancellation and destruction. These files do not delete application d
 | Hint | Idea bulb nods while its three sparkles twinkle |
 | EndExperiment | The results clipboard receives a completion check |
 | Workbench | Flask gives a welcoming hop and notebook tilts |
-| Electrons | Three decorative electrons orbit a coral nucleus |
-| Undo | Continuous left-pointing teal arrow turns slightly backward and returns |
-| Redo | Mirrored right-pointing coral arrow turns slightly forward and returns |
-| Reset | Mustard circular arrow turns clockwise around a separate growing sprout |
+| Electrons | Three decorative electrons orbit a berry-and-butter nucleus |
+| Undo | Connected left-pointing berry arrow turns slightly backward and returns |
+| Redo | Mirrored right-pointing berry arrow turns slightly forward and returns |
+| Reset | Leaf-green circular arrow turns clockwise around a separate growing sprout |
 | Undock | Molecular sculpture lifts from its docking cradle |
-| Compare | Round and square specimens take turns presenting themselves |
+| Compare | Sky and mint corked specimen vials take turns presenting themselves |
 | SaveDiscovery | Star-marked specimen card settles into an archive |
 | SkipTour | Two substantial chevrons step forward in sequence |
-| WaterTour | Teal water droplet bounces above a mint ripple |
+| WaterTour | Sky-blue water droplet bounces above a mint ripple |
 | Hints | Book pages fan open and a guiding star twinkles |
 | MoveBench | Workbench glides between directional arrows |
-| SwapHands | Coral and teal hands wave in turn |
-| Trash | Hollow ribbed bin opens its hinged cream lid |
+| SwapHands | Cream mittens with peach and mint cuffs wave in turn |
+| Trash | Hollow peach pottery bin opens its hinged cream lid |
 
 The electron and molecule sculptures are navigation symbols, not chemistry models.
 
@@ -276,3 +280,37 @@ test resources. APK hashes, package inspection and exact commands are recorded i
 store-signed release or on-device results. Palm activation, poke depth, controller rays,
 reach comfort, stereo rendering, tooltip readability, audio and frame time still need
 PICO/Quest headset acceptance.
+
+## Village Lab production revision (2026-11-08)
+
+The twenty sculpture IDs, existing FBX paths and `.meta` GUIDs, `Icon > Float` hierarchy,
+`DoorHinge`, `LidHinge`, `IntakeAnchor`, all 63 clip names/ranges and the rest/animated
+radius limits are retained. The Home door, toolkit lid and spanner, book pages, arrows,
+comparison vials and trash lid keep real transform actions. Undo and Redo use the tested
+connected tangent-head silhouette with exact mirrored directions; Reset retains its
+clockwise turn. The trash can has an actual hollow interior and an intake point below
+its mouth, so the approved disposal animation remains spatially coherent.
+
+The material palette is independently named `VillageBubble_Cream`, `VillageBubble_Paper`,
+`VillageBubble_Leaf`, `VillageBubble_Mint`, `VillageBubble_Peach`, `VillageBubble_Berry`,
+`VillageBubble_Sky`, `VillageBubble_Butter`, `VillageBubble_Wood`, `VillageBubble_WoodLight`,
+`VillageBubble_Ink` and `VillageBubble_Plum`. The manifest records normalized sRGB values
+and exact hexes; the Blender material nodes explicitly convert them to linear RGB.
+Matte materials remain texture-free. Original shared palette assets are not overwritten.
+
+Source validation **PASSED**: Python AST, all twenty IDs/order and all 63 clip ranges
+match the preceding production manifest. Blender 5.2.3 LTS full generation and a final
+targeted hint-book pass both exited 0:
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python tools/art/bubble_icons.py
+/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python tools/art/bubble_icons.py -- --only Hints
+```
+
+The final set totals **16,682 triangles**, maximum **1,972** per icon. Every generated
+animation frame fits the existing 0.43 radius limit. A separate read-only Blender
+pass loaded all twenty saved sources and checked their root IDs, triangle counts,
+isolated material namespace and Home/Trash pivot/intake presence. Its geometry review
+sheet passed visual inspection. The source/document whitespace check passed.
+Unity import, runtime tests and target/device evidence are owned by the coordinated
+integration validation; the earlier dated entries above describe their own revisions.

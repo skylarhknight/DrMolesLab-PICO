@@ -143,10 +143,10 @@ namespace DrMole.Presentation
             foreach (var pair in rows)
             {
                 var y = CellCenter(pair.Key, 1).y;
-                var label = Shapes.Label("Row " + pair.Key, _board, new Vector3(0, y - 0.0025f, -0.0055f), pair.Value.ToString(), 0.085f,
+                var label = VillageUI.Label("Row " + pair.Key, _board, new Vector3(0, y - 0.0025f, -0.0055f), pair.Value.ToString(), 0.085f,
                     Columns * Pitch, TextAlignmentOptions.MidlineLeft);
                 label.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch);
-                var number = Shapes.Label("Numbers " + pair.Key, _board, new Vector3(0, y + 0.0072f, -0.0055f), numbers[pair.Key].ToString(), 0.042f,
+                var number = VillageUI.Label("Numbers " + pair.Key, _board, new Vector3(0, y + 0.0072f, -0.0055f), numbers[pair.Key].ToString(), 0.042f,
                     Columns * Pitch, TextAlignmentOptions.MidlineLeft);
                 number.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch / 2f);
             }
@@ -168,15 +168,15 @@ namespace DrMole.Presentation
             var groups = new StringBuilder();
             for (int column = 1; column <= Columns; column++)
                 groups.Append($"<pos={(column - 1) / (float)Columns * 100f + 1.2f:0.##}%>{column}");
-            var top = Shapes.Label("Groups", _board, new Vector3(0, Height + 0.006f, -0.0055f), groups.ToString(), 0.045f,
+            var top = VillageUI.Label("Groups", _board, new Vector3(0, Height + 0.006f, -0.0055f), groups.ToString(), 0.045f,
                 Columns * Pitch, TextAlignmentOptions.MidlineLeft);
             top.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch / 2f);
-            top.color = new Color(0.75f, 0.8f, 0.86f);
+            top.color = VillageUI.MutedInk;
             for (int period = 1; period <= MainRows; period++)
             {
-                var label = Shapes.Label("Period " + period, _board, new Vector3(-Columns * Pitch / 2f - 0.008f, CellCenter(period, 1).y, -0.0055f),
+                var label = VillageUI.Label("Period " + period, _board, new Vector3(-Columns * Pitch / 2f - 0.008f, CellCenter(period, 1).y, -0.0055f),
                     period.ToString(), 0.06f, 0.012f);
-                label.color = new Color(0.75f, 0.8f, 0.86f);
+                label.color = VillageUI.MutedInk;
             }
         }
 
@@ -192,7 +192,7 @@ namespace DrMole.Presentation
                 float y = -0.016f - 0.026f * (i / perRow);
                 Shapes.Primitive(PrimitiveType.Cube, "Key Swatch " + family, _board, new Vector3(x - width / 2f + 0.009f, y, -0.003f),
                     new Vector3(0.012f, 0.012f, 0.004f), _ctx.Theme.Tint(_ctx.Theme.button, "Table Key " + family, CategoryColor(family)));
-                var button = PokeButton.Create("Key " + family, _board, new Vector3(x + 0.007f, y, -0.008f),
+                var button = VillageUI.Button("Key " + family, _board, new Vector3(x + 0.007f, y, -0.008f),
                     new Vector2(width - 0.022f, 0.02f), family, _ctx.Theme);
                 // Two lines need the font's ascender/descender room; 24 mm leaves 2 mm between key rows.
                 var label = button.GetComponentInChildren<TextMeshPro>(true);
@@ -215,17 +215,17 @@ namespace DrMole.Presentation
         void BuildSearch()
         {
             float y = -0.016f - 0.026f * 2;
-            _searchButton = PokeButton.Create("Table Search", _board, new Vector3(-Columns * Pitch / 2f + 0.045f, y, -0.008f),
+            _searchButton = VillageUI.Button("Table Search", _board, new Vector3(-Columns * Pitch / 2f + 0.045f, y, -0.008f),
                 new Vector2(0.08f, 0.02f), "Search", _ctx.Theme);
             _searchButton.Pressed += () =>
             {
                 if (Query != null) ClearSearch();
                 else OpenSearch();
             };
-            _searchStatus = Shapes.Label("Search Status", _board, new Vector3(0.05f, y, -0.0055f), "Find an element by name, symbol or number.",
+            _searchStatus = VillageUI.Label("Search Status", _board, new Vector3(0.05f, y, -0.0055f), "Find an element by name, symbol or number.",
                 0.05f, Columns * Pitch - 0.11f, TextAlignmentOptions.MidlineLeft);
             _searchStatus.rectTransform.sizeDelta = new Vector2(Columns * Pitch - 0.11f, 0.02f);
-            _searchStatus.color = new Color(0.75f, 0.8f, 0.86f);
+            _searchStatus.color = VillageUI.MutedInk;
             Keyboard = PokeKeyboard.Create(_ctx, transform, new Vector3(0, 0.3f, 0.06f));
             var markMaterial = _ctx.Theme.Tint(_ctx.Theme.hover, "Table Search Match", new Color(1f, 0.86f, 0.25f));
             for (int i = 0; i < MaxMarks; i++)
@@ -513,7 +513,7 @@ namespace DrMole.Presentation
             _dispenser.selectExited.AddListener(_ => OnReleased());
             go.SetActive(true);
             _atomRenderer = go.GetComponent<Renderer>();
-            _symbolText = Shapes.Label("Symbol", go.transform, new Vector3(0, 0, -0.55f), _element.ToString(), 4f, 1f);
+            _symbolText = VillageUI.Label("Symbol", go.transform, new Vector3(0, 0, -0.55f), _element.ToString(), 4f, 1f);
             _symbolText.color = LabTheme.SymbolColor(_element);
             _symbol = _symbolText.gameObject;
             ShowAtom(false);

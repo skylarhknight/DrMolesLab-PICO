@@ -11,7 +11,7 @@ namespace DrMole.Presentation
         {
             "Guide", "PeriodicTable", "Cradle", "MatterMaker", "ThermalChamber", "LensDock", "WhyLens",
             "ComparisonStand", "ReferenceVial", "ReactionStation", "DiscoveryCabinet", "RecoveryTray",
-            "TemperatureDial", "Grip", "Workbench"
+            "TemperatureDial", "Grip", "Workbench", "VillageGrip"
         };
 
         [SerializeField] string[] _names;
@@ -26,7 +26,7 @@ namespace DrMole.Presentation
         public void Configure(string[] names, GameObject[] prefabs)
         {
             if (names == null || prefabs == null || names.Length != Required.Length || names.Length != prefabs.Length)
-                throw new ArgumentException("The chemistry tool catalog requires all fifteen authored models.");
+                throw new ArgumentException("The chemistry tool catalog requires all sixteen authored models, including the preserved original grip.");
             var unique = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < names.Length; i++)
                 if (Array.IndexOf(Required, names[i]) < 0 || !unique.Add(names[i]) || prefabs[i] == null)

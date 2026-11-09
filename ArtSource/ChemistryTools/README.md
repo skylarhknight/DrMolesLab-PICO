@@ -1,10 +1,14 @@
 # Chemistry tool models
 
-Original full-size lab models following the requested Sneepsnorp3D-inspired miniature
-direction and the existing bubble icon palette. Broad sculpted planes, chunky bevels,
-tapered housings and small asymmetries connect the toolkit to the bubble menu. Colors
-are matte teal, cream, coral, mustard, mint, paper and dark ink; scientific colors remain
-owned by the existing molecule/element presentation.
+Production Village Lab tool skins adapted from the selected Option 3 study. Rounded
+toy wood, warm ceramic shoulders, thick cream shelves, mint frames and paper labels
+give the tools a coherent miniature laboratory character. These are original metric
+meshes, not scaled copies of the study renders. Scientific colors, labels and chemistry
+state remain owned by the existing molecule, sample and element presentation.
+
+The approved exceptions are protected: **Dr. Mole/Guide, Workbench and the original
+Grip remain unchanged**. The default generator exports twelve restyled tools and a
+separate `VillageGrip`, while retaining the three protected entries and asset bytes.
 
 ## Editable assets
 
@@ -15,7 +19,7 @@ counts, palette colors and exact bounds. The generator is `tools/art/chemistry_t
 
 | Model | App use |
 | --- | --- |
-| Guide | Frame and housing around the existing guide text |
+| Guide | Preserved legacy catalog key; current Dr. Mole character is unchanged |
 | PeriodicTable | Lectern/frame around the live element tiles and key |
 | Cradle | Construction dock beneath the editable molecule |
 | MatterMaker | Sculpted model-to-sample pad |
@@ -28,17 +32,20 @@ counts, palette colors and exact bounds. The generator is `tools/art/chemistry_t
 | ReactionStation | Reactant tray and frame around the live equation/ledger |
 | DiscoveryCabinet | Frame and shelves around the existing saved cards |
 | RecoveryTray | Return tray beneath recovered atoms |
-| Grip | Shared sculpted handle scaled to the original grip collider |
-| Workbench | Digital tabletop; existing height-adjusted legs remain live |
+| Grip | Preserved original grip for Dr. Mole and the workbench |
+| Workbench | Preserved digital tabletop and its existing runtime legs |
+| VillageGrip | Wooden handle and leaf-green sockets for the other tools |
 
 Full models use meters, existing factory origins and Unity-local coordinates. The Blender
 authoring helper maps `(x, y, z)` to `(x, z, y)` for Unity's FBX handedness conversion. The Unity import wrapper applies the
 established FBX orientation correction and checks four axis probes plus all metric bounds.
-`Grip` alone is a normalized unit mesh sized by its existing parent. There is no bubble
+`Grip` and `VillageGrip` are normalized unit meshes sized by their existing parents. There is no bubble
 fitting, idle bobbing or automatic resizing applied to full-size tools.
 
-Rigid geometry is consolidated, with a maximum of 3,000 triangles per model and seven
-shared URP Lit palette materials. No external textures, fonts, paid dependencies, armatures
+Rigid geometry is consolidated, with a maximum of 3,000 triangles per model. Ten new
+`VillageTool_` materials use the Option 3 palette; the seven original `Tool_` materials
+remain unchanged for protected assets. New manifest colors are normalized sRGB, and
+Blender shader colors use the corresponding linear values. No external textures, fonts, paid dependencies, armatures
 or copied third-party models are required. The `.blend` sources remain outside `Assets`
 so Unity does not invoke Blender implicitly during import.
 
@@ -65,8 +72,9 @@ of the family key; its labels fit their buttons. Data and control coordinates wi
 table remain together when it is placed on a workbench.
 
 The asset prefabs contain meshes/materials only: no scripts, colliders, rigidbodies or
-chemistry state. The build preflight validates and references all fifteen models for both
-PICO and Quest. No manual Inspector wiring is needed.
+chemistry state. The manifest now contains sixteen model keys. Unity import and target
+build validation are coordinated separately; source export alone does not establish
+runtime or headset acceptance.
 
 ## Regeneration
 
@@ -78,14 +86,37 @@ unity run . --timeout 300 --log-file artifacts/chemistry-tools/import.log --no-t
 ```
 
 For a targeted visual revision, append `-- --only ModelName` to the Blender command,
-then run the Unity builder again. Existing asset GUIDs are preserved by overwriting the
-same source/export paths and using Unity serialization APIs.
+then run the Unity builder again. `--only Guide`, `Grip`, or `Workbench` is rejected;
+the default also excludes them. Their existing manifest entries are retained, and
+source/export hashes are checked before and after generation. Existing eligible asset
+GUIDs are preserved by overwriting the same export paths without changing `.meta` files.
 
-## Validation
+Read-only source validation:
 
-The source set contains 4,120 triangles total; the largest model is the Thermal Chamber
-at 664 triangles. Unity validates axis probes, metric bounds, triangle counts, material
-bindings and the absence of interaction components. The five `ChemistryToolArtTests`
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender --background --python-exit-code 1 --python ArtSource/ChemistryTools/audit_source.py
+```
+
+## Village source validation
+
+The 2026-11-08 Village export and read-only source audit both exited 0. The sixteen-source
+set contains 9,172 triangles total, with a maximum of 1,116 triangles per model. All
+meshes have closed manifold components, nonzero face areas, positive signed volume,
+identity transforms, matching manifest bounds and the four expected axis probes.
+New materials have distinct names and verified sRGB-to-linear conversion. VillageGrip
+occupies exactly the normalized unit bounds. Protected source/export bytes passed the
+generator guard; the recorded workbench/grip baseline hashes and FBX metadata also match.
+
+Machine-readable results are in `source-audit.json`. Exact export/audit logs are
+`artifacts/village-lab/chemistry-tools-blender.log` and
+`artifacts/village-lab/chemistry-tools-source-audit.log`. Current Unity integration,
+PICO/Quest builds and headset results are reported by the root Village validation task.
+
+## Previous generation validation
+
+The following records describe the earlier full-size tool integration, not validation
+of the new Village meshes. Unity validates axis probes, metric bounds, triangle counts,
+material bindings and the absence of interaction components. The five `ChemistryToolArtTests`
 exercise the real `LabMain` factories, XRI grips, stowing and reuse, lens docking,
 workbench placement, family-key readability, Toolkit miniatures and live chemistry data.
 They also render the assembled tools, including filled samples and saved cabinet cards.

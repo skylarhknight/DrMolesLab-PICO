@@ -41,43 +41,43 @@ namespace DrMole.Presentation
             station._ctx = ctx;
             station._reactions = ctx.Content.Reactions;
 
-            var tray = Shapes.Primitive(PrimitiveType.Cube, "Tray", go.transform, new Vector3(0, 0.005f, -0.03f),
-                new Vector3(0.46f, 0.01f, 0.22f), ctx.Theme.enamel, keepCollider: true);
+            var tray = VillageUI.Primitive(PrimitiveType.Cube, "Tray", go.transform, new Vector3(0, 0.005f, -0.03f),
+                new Vector3(0.46f, 0.01f, 0.22f), VillageUI.Paper(ctx.Theme), keepCollider: true);
             tray.GetComponent<MeshRenderer>().enabled = false;
-            var rim = Shapes.Primitive(PrimitiveType.Cube, "Tray Rim", go.transform, new Vector3(0, 0.002f, -0.03f),
-                new Vector3(0.475f, 0.004f, 0.235f), ctx.Theme.trim);
+            var rim = VillageUI.Primitive(PrimitiveType.Cube, "Tray Rim", go.transform, new Vector3(0, 0.002f, -0.03f),
+                new Vector3(0.475f, 0.004f, 0.235f), VillageUI.Wood(ctx.Theme));
             rim.GetComponent<MeshRenderer>().enabled = false;
             station._tip = Tooltip.Add(tray, () => "<b>Reaction station</b>\n" + station._statusText).HoverOnly();
 
             const float boardZ = 0.1f, face = boardZ - 0.006f;
-            var board = Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0.26f, boardZ),
-                new Vector3(0.42f, 0.22f, 0.01f), ctx.Theme.trim);
-            var post = Shapes.Primitive(PrimitiveType.Cube, "Post", go.transform, new Vector3(0, 0.075f, boardZ + 0.004f),
-                new Vector3(0.02f, 0.15f, 0.01f), ctx.Theme.trim);
+            var board = VillageUI.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0.26f, boardZ),
+                new Vector3(0.42f, 0.22f, 0.01f), VillageUI.Wood(ctx.Theme));
+            var post = VillageUI.Primitive(PrimitiveType.Cube, "Post", go.transform, new Vector3(0, 0.075f, boardZ + 0.004f),
+                new Vector3(0.02f, 0.15f, 0.01f), VillageUI.Wood(ctx.Theme));
             board.GetComponent<MeshRenderer>().enabled = false;
             post.GetComponent<MeshRenderer>().enabled = false;
             ChemistryToolAssets.Create("ReactionStation", go.transform);
 
-            station._equation = Shapes.Label("Equation", go.transform, new Vector3(0, 0.345f, face), "", 0.11f, 0.3f);
-            var footer = Shapes.Label("Footer", go.transform, new Vector3(0, 0.318f, face), Footer, 0.055f, 0.36f);
+            station._equation = VillageUI.Label("Equation", go.transform, new Vector3(0, 0.345f, face), "", 0.11f, 0.3f);
+            var footer = VillageUI.Label("Footer", go.transform, new Vector3(0, 0.318f, face), Footer, 0.055f, 0.36f);
             footer.fontStyle = FontStyles.Italic;
-            station._ledger = Shapes.Label("Ledger", go.transform, new Vector3(-0.1f, 0.25f, face), "", 0.075f, 0.18f,
+            station._ledger = VillageUI.Label("Ledger", go.transform, new Vector3(-0.1f, 0.25f, face), "", 0.075f, 0.18f,
                 TextAlignmentOptions.TopLeft);
             station._ledger.rectTransform.sizeDelta = new Vector2(0.18f, 0.1f);
-            station._status = Shapes.Label("Status", go.transform, new Vector3(0.105f, 0.25f, face), "", 0.07f, 0.18f,
+            station._status = VillageUI.Label("Status", go.transform, new Vector3(0.105f, 0.25f, face), "", 0.07f, 0.18f,
                 TextAlignmentOptions.TopLeft);
             station._status.rectTransform.sizeDelta = new Vector2(0.18f, 0.1f);
 
             // Glyphs from the font's static atlas only: dynamic fallback glyphs can drop out of the atlas.
             var size = new Vector2(0.034f, 0.028f);
-            var prev = PokeButton.Create("Reaction Prev", go.transform, new Vector3(-0.18f, 0.345f, face - 0.004f), size, "<b>\u2039</b>", ctx.Theme);
+            var prev = VillageUI.Button("Reaction Prev", go.transform, new Vector3(-0.18f, 0.345f, face - 0.004f), size, "<b>\u2039</b>", ctx.Theme);
             prev.Pressed += () => station.Step(-1);
-            var next = PokeButton.Create("Reaction Next", go.transform, new Vector3(0.18f, 0.345f, face - 0.004f), size, "<b>\u203a</b>", ctx.Theme);
+            var next = VillageUI.Button("Reaction Next", go.transform, new Vector3(0.18f, 0.345f, face - 0.004f), size, "<b>\u203a</b>", ctx.Theme);
             next.Pressed += () => station.Step(1);
-            var load = PokeButton.Create("Reaction Load", go.transform, new Vector3(-0.08f, 0.175f, face - 0.004f),
+            var load = VillageUI.Button("Reaction Load", go.transform, new Vector3(-0.08f, 0.175f, face - 0.004f),
                 new Vector2(0.12f, 0.03f), "Load reactants", ctx.Theme);
             load.Pressed += station.LoadReactants;
-            var react = PokeButton.Create("Reaction Run", go.transform, new Vector3(0.08f, 0.175f, face - 0.004f),
+            var react = VillageUI.Button("Reaction Run", go.transform, new Vector3(0.08f, 0.175f, face - 0.004f),
                 new Vector2(0.12f, 0.03f), "React", ctx.Theme);
             react.Pressed += station.React;
 

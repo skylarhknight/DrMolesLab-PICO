@@ -248,7 +248,7 @@ namespace DrMole.Editor
                 var shell = Sphere("Shell", root.transform, Vector3.zero, 1f, film);
                 shell.GetComponent<MeshFilter>().sharedMesh = shellMesh;
                 var pop = Empty("PopRoot", root.transform).transform;
-                var dropMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/Bubble_Mint.mat");
+                var dropMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/VillageBubble_Mint.mat");
                 for (int i = 0; i < 8; i++)
                 {
                     float angle = i * Mathf.PI * 0.25f;
@@ -270,8 +270,8 @@ namespace DrMole.Editor
                     if (intake == null) throw new InvalidDataException("Trash model is missing its authored IntakeAnchor.");
                     previewItem = Empty("PreviewItem", root.transform).transform;
                     previewItem.localPosition = new Vector3(-0.72f, 0.45f, -0.08f);
-                    var coral = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/Bubble_Coral.mat");
-                    var cream = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/Bubble_Cream.mat");
+                    var coral = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/VillageBubble_Berry.mat");
+                    var cream = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/VillageBubble_Cream.mat");
                     Sphere("ExampleCenter", previewItem, Vector3.zero, 0.20f, coral);
                     Sphere("ExampleLeft", previewItem, new Vector3(-0.12f, 0.06f, 0), 0.12f, cream);
                     Sphere("ExampleRight", previewItem, new Vector3(0.12f, 0.06f, 0), 0.12f, cream);

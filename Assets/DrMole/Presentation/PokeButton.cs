@@ -23,18 +23,26 @@ namespace DrMole.Presentation
         XRSimpleInteractable _interactable;
 
         public static PokeButton Create(string name, Transform parent, Vector3 localPos, Vector2 size, string text,
-            LabTheme theme)
+            LabTheme theme, bool villageStyle = false)
         {
             var root = Shapes.Empty(name, parent, localPos);
             root.SetActive(false);
             var cap = Shapes.Primitive(PrimitiveType.Cube, "Cap", root.transform, Vector3.zero,
                 new Vector3(size.x, size.y, 0.02f), theme.button, keepCollider: true);
 
+            if (villageStyle)
+            {
+                VillageUI.Round(cap, cap.transform.localScale);
+                cap.GetComponent<Renderer>().sharedMaterial = VillageUI.Leaf(theme);
+                VillageUI.Primitive(PrimitiveType.Cube, "Ceramic rim", root.transform, new Vector3(0, -.001f, .003f),
+                    new Vector3(size.x + .003f, size.y + .003f, .018f), VillageUI.Wood(theme));
+            }
             var button = root.AddComponent<PokeButton>();
             button._renderer = cap.GetComponent<Renderer>();
-            button._normal = theme.button;
-            button._hover = theme.hover;
+            button._normal = villageStyle ? VillageUI.Leaf(theme) : theme.button;
+            button._hover = villageStyle ? VillageUI.Mint(theme) : theme.hover;
             button._label = Shapes.Label("Label", root.transform, new Vector3(0, 0, -0.0115f), text, 0.12f, size.x * 0.95f);
+            button._villageStyle = villageStyle;
 
             var interactable = root.AddComponent<XRSimpleInteractable>();
             interactable.colliders.Add(cap.GetComponent<Collider>());
@@ -45,6 +53,17 @@ namespace DrMole.Presentation
             filter.pokeInteractable = interactable;
 
             root.SetActive(true);
+            return button;
+        }
+
+        // Inventory artwork supplies the visible face; keep the same poke plane, ray/trigger
+        // handling and press cooldown as the rest of the application.
+        public static PokeButton CreateIcon(string name, Transform parent, Vector3 localPos, Vector2 size, LabTheme theme)
+        {
+            var button = Create(name, parent, localPos, size, "", theme);
+            button._renderer.enabled = false;
+            button._renderer.transform.localScale = new Vector3(size.x, size.y, .006f);
+            button._label.gameObject.SetActive(false);
             return button;
         }
 
@@ -69,8 +88,17 @@ namespace DrMole.Presentation
             set => _label.text = value;
         }
 
-        void OnHoverEnter(HoverEnterEventArgs _) { if (_renderer != null && _hover != null) _renderer.sharedMaterial = _hover; }
-        void OnHoverExit(HoverExitEventArgs _) { if (_renderer != null) _renderer.sharedMaterial = _normal; }
+        bool _villageStyle;
+        void OnHoverEnter(HoverEnterEventArgs _)
+        {
+            if (_renderer != null && _hover != null) _renderer.sharedMaterial = _hover;
+            if (_villageStyle) _label.color = VillageUI.Ink;
+        }
+        void OnHoverExit(HoverExitEventArgs _)
+        {
+            if (_renderer != null) _renderer.sharedMaterial = _normal;
+            if (_villageStyle) _label.color = Color.white;
+        }
 
         void OnSelect(SelectEnterEventArgs _) => Press();
 

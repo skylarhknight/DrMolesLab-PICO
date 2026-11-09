@@ -31,8 +31,8 @@ namespace DrMole.Editor
         {
             if (!File.Exists(ManifestPath)) throw new FileNotFoundException("Run tools/art/chemistry_tools.py in Blender first.", ManifestPath);
             var manifest = JsonUtility.FromJson<Manifest>(File.ReadAllText(ManifestPath));
-            if (manifest?.models == null || manifest.models.Length != 15 || manifest.materials == null || manifest.materials.Length != 7)
-                throw new InvalidDataException("Expected fifteen chemistry models and seven shared palette materials.");
+            if (manifest?.models == null || manifest.models.Length < 15 || manifest.materials == null || manifest.materials.Length < 7)
+                throw new InvalidDataException("Expected the complete chemistry tool library and its shared palettes.");
             return manifest;
         }
 
@@ -50,6 +50,8 @@ namespace DrMole.Editor
             {
                 string path = Root + "/Materials/" + color.name + ".mat";
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                // Existing Tool_* materials belong to the explicitly preserved bench and Guide.
+                if (!color.name.StartsWith("VillageTool_", StringComparison.Ordinal) && material != null) continue;
                 if (material == null) { material = new Material(shader); AssetDatabase.CreateAsset(material, path); }
                 material.shader = shader;
                 material.SetColor("_BaseColor", new Color(color.color[0], color.color[1], color.color[2], color.color[3]));
@@ -58,14 +60,27 @@ namespace DrMole.Editor
                 material.enableInstancing = true;
                 EditorUtility.SetDirty(material);
             }
-            foreach (var model in manifest.models) Import(model, manifest.materials);
+            foreach (var model in manifest.models)
+                if (!Preserved(model.name)) Import(model, manifest.materials);
             var report = new List<string> { "Chemistry tool model validation", "Unity " + UnityEngine.Application.unityVersion, "" };
-            foreach (var model in manifest.models) report.Add(BuildPrefab(model));
+            foreach (var model in manifest.models)
+            {
+                if (Preserved(model.name))
+                {
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/Tool_" + model.name + ".prefab");
+                    if (prefab == null) throw new InvalidDataException("Protected original asset missing: " + model.name);
+                    ValidateCosmetic(prefab, model.name);
+                    report.Add(model.name + ": PRESERVED; original model, import settings, prefab and materials.");
+                }
+                else report.Add(BuildPrefab(model));
+            }
             BuildRuntimeCatalog();
             AssetDatabase.SaveAssets();
             File.WriteAllLines(Evidence + "/asset-validation.txt", report);
-            Debug.Log("[DrMole] Chemistry tool art: fifteen metric models and runtime catalog generated and validated.");
+            Debug.Log("[DrMole] Chemistry tool art: Village Lab models validated; original Guide, Grip and Workbench preserved.");
         }
+
+        static bool Preserved(string name) => name == "Guide" || name == "Grip" || name == "Workbench";
 
         [MenuItem("DrMole/Chemistry Tool Art/Build runtime catalog")]
         public static void BuildRuntimeCatalog()
@@ -88,7 +103,7 @@ namespace DrMole.Editor
             catalog.Configure(names, prefabs);
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Debug.Log("[DrMole] Runtime chemistry tool catalog: all 15 models included for PICO and Quest.");
+            Debug.Log("[DrMole] Runtime chemistry tool catalog: " + names.Length + " models included for PICO and Quest.");
         }
 
         static void Import(Model model, Palette[] palette)

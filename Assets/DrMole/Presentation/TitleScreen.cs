@@ -86,8 +86,10 @@ namespace DrMole.Presentation
             screen._ctx = ctx;
             screen._settings = settings;
             screen._savedLab = savedLab;
-            Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0, 0.008f), new Vector3(Width, Height, 0.01f), ctx.Theme.enamel);
-            Shapes.Primitive(PrimitiveType.Cube, "Top Trim", go.transform, new Vector3(0, Height / 2f, 0.006f), new Vector3(Width + 0.01f, 0.01f, 0.014f), ctx.Theme.trim);
+            VillageUI.Primitive(PrimitiveType.Cube, "Wooden frame", go.transform, new Vector3(0, -.002f, .013f),
+                new Vector3(Width + .012f, Height + .012f, .014f), VillageUI.Wood(ctx.Theme));
+            VillageUI.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0, 0.008f), new Vector3(Width, Height, 0.01f), VillageUI.Paper(ctx.Theme));
+            VillageUI.Primitive(PrimitiveType.Cube, "Top Trim", go.transform, new Vector3(0, Height / 2f, 0.006f), new Vector3(Width + 0.01f, 0.01f, 0.014f), VillageUI.Wood(ctx.Theme));
             screen.BuildMain();
             screen.BuildSettings();
             screen.BuildAccess();
@@ -103,30 +105,30 @@ namespace DrMole.Presentation
         void BuildMain()
         {
             _main = Shapes.Empty("Main", transform);
-            Shapes.Label("Title", _main.transform, new Vector3(0, 0.125f, 0), "<b>" + GameTitle + "</b>", 0.32f, Width - 0.04f);
-            Shapes.Label("Subtitle", _main.transform, new Vector3(0, 0.08f, 0), "Build molecules with your hands and see what they do.", 0.11f, Width - 0.06f);
-            var create = PokeButton.Create("Title New Lab", _main.transform, new Vector3(0, 0.025f, -0.01f), MainButton, "New Lab", _ctx.Theme);
+            VillageUI.Label("Title", _main.transform, new Vector3(0, 0.125f, 0), "<b>" + GameTitle + "</b>", 0.32f, Width - 0.04f);
+            VillageUI.Label("Subtitle", _main.transform, new Vector3(0, 0.08f, 0), "Build molecules with your hands and see what they do.", 0.11f, Width - 0.06f);
+            var create = VillageUI.Button("Title New Lab", _main.transform, new Vector3(0, 0.025f, -0.01f), MainButton, "New Lab", _ctx.Theme);
             create.Pressed += OnNewLab;
-            _load = PokeButton.Create("Title Load Lab", _main.transform, new Vector3(0, LoadY, -0.01f), MainButton, "Load Lab", _ctx.Theme);
+            _load = VillageUI.Button("Title Load Lab", _main.transform, new Vector3(0, LoadY, -0.01f), MainButton, "Load Lab", _ctx.Theme);
             _load.Pressed += () => LoadLabChosen?.Invoke();
-            _savedLabel = Shapes.Label("Saved Lab", _main.transform, new Vector3(0, SavedLabelY, 0), "", 0.085f, Width - 0.06f);
-            var settings = PokeButton.Create("Title Settings", _main.transform, new Vector3(-0.16f, -0.115f, -0.01f), ThirdButton, "Settings", _ctx.Theme);
+            _savedLabel = VillageUI.Label("Saved Lab", _main.transform, new Vector3(0, SavedLabelY, 0), "", 0.085f, Width - 0.06f);
+            var settings = VillageUI.Button("Title Settings", _main.transform, new Vector3(-0.16f, -0.115f, -0.01f), ThirdButton, "Settings", _ctx.Theme);
             settings.Pressed += () => Show(_settingsPage);
-            var about = PokeButton.Create("Title About", _main.transform, new Vector3(0.16f, -0.115f, -0.01f), ThirdButton, "Help and about", _ctx.Theme);
+            var about = VillageUI.Button("Title About", _main.transform, new Vector3(0.16f, -0.115f, -0.01f), ThirdButton, "Help and about", _ctx.Theme);
             about.Pressed += () => OpenAbout("Help");
-            _logButton = PokeButton.Create("Title Compound Log", _main.transform, new Vector3(0f, -0.115f, -0.01f), ThirdButton, "Compound log", _ctx.Theme);
+            _logButton = VillageUI.Button("Title Compound Log", _main.transform, new Vector3(0f, -0.115f, -0.01f), ThirdButton, "Compound log", _ctx.Theme);
             _logButton.Pressed += () =>
             {
                 _logPageIndex = 0;
                 Show(_logPage);
             };
-            _message = Shapes.Label("Message", transform, new Vector3(0, -0.162f, 0), "", 0.09f, Width - 0.06f);
+            _message = VillageUI.Label("Message", transform, new Vector3(0, -0.162f, 0), "", 0.09f, Width - 0.06f);
         }
 
         void BuildSettings()
         {
             _settingsPage = Shapes.Empty("Settings", transform);
-            Shapes.Label("Heading", _settingsPage.transform, new Vector3(0, 0.14f, 0), "<b>Settings</b>", 0.16f, Width - 0.04f);
+            VillageUI.Label("Heading", _settingsPage.transform, new Vector3(0, 0.14f, 0), "<b>Settings</b>", 0.16f, Width - 0.04f);
             _workbench = Row("Workbench", "Start labs with the workbench", 0.095f);
             _workbench.Pressed += () => _settings.Workbench = !_settings.Workbench;
             _hand = Row("Menu hand", "Palm that opens the lab menu", 0.052f);
@@ -142,11 +144,11 @@ namespace DrMole.Presentation
             _volume = LevelRow(_settingsPage.transform, "Sound", "Volume of all lab sound", soundY, "Settings Volume",
                 () => _settings.Volume, v => _settings.Volume = v);
 
-            var back = PokeButton.Create("Settings Back", _settingsPage.transform, new Vector3(-0.16f, -0.165f, -0.01f), ThirdButton, "Back", _ctx.Theme);
+            var back = VillageUI.Button("Settings Back", _settingsPage.transform, new Vector3(-0.16f, -0.165f, -0.01f), ThirdButton, "Back", _ctx.Theme);
             back.Pressed += () => Show(_main);
-            var sound = PokeButton.Create("Settings Sound", _settingsPage.transform, new Vector3(0f, -0.165f, -0.01f), ThirdButton, "Sound", _ctx.Theme);
+            var sound = VillageUI.Button("Settings Sound", _settingsPage.transform, new Vector3(0f, -0.165f, -0.01f), ThirdButton, "Sound", _ctx.Theme);
             sound.Pressed += () => Show(_soundPage);
-            var access = PokeButton.Create("Settings Access", _settingsPage.transform, new Vector3(0.16f, -0.165f, -0.01f), ThirdButton, "Access", _ctx.Theme);
+            var access = VillageUI.Button("Settings Access", _settingsPage.transform, new Vector3(0.16f, -0.165f, -0.01f), ThirdButton, "Access", _ctx.Theme);
             access.Pressed += () => Show(_accessPage);
         }
 
@@ -155,7 +157,7 @@ namespace DrMole.Presentation
         {
             _soundPage = Shapes.Empty("Sound", transform);
             var page = _soundPage.transform;
-            Shapes.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Sound and feel</b>", 0.16f, Width - 0.04f);
+            VillageUI.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Sound and feel</b>", 0.16f, Width - 0.04f);
             _effects = LevelRow(page, "Effects", "Joins, breaks, samples and buttons", 0.095f, "Sound Effects",
                 () => _settings.EffectsVolume, v => _settings.EffectsVolume = v);
             _ambience = LevelRow(page, "Ambience", "The lab's quiet room tone", 0.052f, "Sound Ambience",
@@ -166,7 +168,7 @@ namespace DrMole.Presentation
             _haptics.Pressed += () => _settings.Haptics = !_settings.Haptics;
             _celebrations = Row(page, "New compounds", "A chime the first time you build each one", -0.077f);
             _celebrations.Pressed += () => _settings.Celebrations = !_settings.Celebrations;
-            var back = PokeButton.Create("Sound Back", page, new Vector3(0, -0.135f, -0.01f), MainButton, "Back", _ctx.Theme);
+            var back = VillageUI.Button("Sound Back", page, new Vector3(0, -0.135f, -0.01f), MainButton, "Back", _ctx.Theme);
             back.Pressed += () => Show(_settingsPage);
         }
 
@@ -175,10 +177,10 @@ namespace DrMole.Presentation
             float step = LabSettings.VolumeStep)
         {
             RowLabel(page, name, hint, y);
-            var quieter = PokeButton.Create(prefix + " Down", page, new Vector3(0.07f, y, -0.01f), StepButton, "-", _ctx.Theme);
+            var quieter = VillageUI.Button(prefix + " Down", page, new Vector3(0.07f, y, -0.01f), StepButton, "-", _ctx.Theme);
             quieter.Pressed += () => set(get() - step);
-            var value = Shapes.Label(name + " Level", page, new Vector3(0.13f, y, 0), "", 0.1f, 0.07f);
-            var louder = PokeButton.Create(prefix + " Up", page, new Vector3(0.19f, y, -0.01f), StepButton, "+", _ctx.Theme);
+            var value = VillageUI.Label(name + " Level", page, new Vector3(0.13f, y, 0), "", 0.1f, 0.07f);
+            var louder = VillageUI.Button(prefix + " Up", page, new Vector3(0.19f, y, -0.01f), StepButton, "+", _ctx.Theme);
             louder.Pressed += () => set(get() + step);
             return value;
         }
@@ -188,7 +190,7 @@ namespace DrMole.Presentation
         {
             _accessPage = Shapes.Empty("Access", transform);
             var page = _accessPage.transform;
-            Shapes.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Access and comfort</b>", 0.16f, Width - 0.04f);
+            VillageUI.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Access and comfort</b>", 0.16f, Width - 0.04f);
             _textSize = Row(page, "Text size", "Size of labels, cards and tips", 0.1f);
             _textSize.Pressed += () => _settings.LargeText = !_settings.LargeText;
             _motion = Row(page, "Reduced motion", "Less settling, bobbing and particle motion", 0.063f);
@@ -203,9 +205,9 @@ namespace DrMole.Presentation
             _surroundings.Pressed += () => _settings.VirtualLab = !_settings.VirtualLab;
             _workHeight = LevelRow(page, "Work height", "Raise or lower the lab around you", -0.122f, "Access Height",
                 () => _settings.WorkHeight, v => _settings.WorkHeight = v, LabSettings.WorkHeightStep);
-            var back = PokeButton.Create("Access Back", page, new Vector3(-0.11f, -0.162f, -0.01f), new Vector2(0.2f, 0.032f), "Back", _ctx.Theme);
+            var back = VillageUI.Button("Access Back", page, new Vector3(-0.11f, -0.162f, -0.01f), new Vector2(0.2f, 0.032f), "Back", _ctx.Theme);
             back.Pressed += () => Show(_settingsPage);
-            var room = PokeButton.Create("Access Room", page, new Vector3(0.11f, -0.162f, -0.01f), new Vector2(0.2f, 0.032f), "Room and view", _ctx.Theme);
+            var room = VillageUI.Button("Access Room", page, new Vector3(0.11f, -0.162f, -0.01f), new Vector2(0.2f, 0.032f), "Room and view", _ctx.Theme);
             room.Pressed += () => Show(_roomPage);
         }
 
@@ -214,7 +216,7 @@ namespace DrMole.Presentation
         {
             _roomPage = Shapes.Empty("Room", transform);
             var page = _roomPage.transform;
-            Shapes.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Room and view</b>", 0.16f, Width - 0.04f);
+            VillageUI.Label("Heading", page, new Vector3(0, 0.14f, 0), "<b>Room and view</b>", 0.16f, Width - 0.04f);
             _captions = Row(page, "Captions", "Size of Dr. Mole's tips and lab status", 0.095f);
             _captions.Pressed += () => _settings.CaptionSize = (_settings.CaptionSize + 1) % LabSettings.CaptionScales.Length;
             _occlusion = Row(page, "Real things in front", "Your hands and furniture hide models behind them (room view)", 0.052f);
@@ -228,8 +230,8 @@ namespace DrMole.Presentation
                 ForgetSpotChosen?.Invoke();
                 Refresh();
             };
-            _spotStatus = Shapes.Label("Spot Status", page, new Vector3(0, -0.085f, 0), "", 0.085f, Width - 0.06f);
-            var back = PokeButton.Create("Room Back", page, new Vector3(0, -0.14f, -0.01f), MainButton, "Back", _ctx.Theme);
+            _spotStatus = VillageUI.Label("Spot Status", page, new Vector3(0, -0.085f, 0), "", 0.085f, Width - 0.06f);
+            var back = VillageUI.Button("Room Back", page, new Vector3(0, -0.14f, -0.01f), MainButton, "Back", _ctx.Theme);
             back.Pressed += () => Show(_accessPage);
         }
 
@@ -265,20 +267,20 @@ namespace DrMole.Presentation
             for (int i = 0; i < tabs.Length; i++)
             {
                 var tab = tabs[i];
-                var button = PokeButton.Create("About " + tab, page, new Vector3(-0.165f + i * 0.11f, 0.15f, -0.01f), new Vector2(0.1f, 0.036f), tab, _ctx.Theme);
+                var button = VillageUI.Button("About " + tab, page, new Vector3(-0.165f + i * 0.11f, 0.15f, -0.01f), new Vector2(0.1f, 0.036f), tab, _ctx.Theme);
                 button.Pressed += () => OpenAbout(tab);
             }
-            _aboutBody = Shapes.Label("Body", page, new Vector3(0, 0.0f, 0), "", 0.11f, Width - 0.05f, TextAlignmentOptions.TopLeft);
+            _aboutBody = VillageUI.Label("Body", page, new Vector3(0, 0.0f, 0), "", 0.11f, Width - 0.05f, TextAlignmentOptions.TopLeft);
             _aboutBody.rectTransform.sizeDelta = new Vector2(Width - 0.05f, 0.24f);
             _aboutBody.transform.localPosition = new Vector3(0, 0.005f, 0);
 
             _aboutPaging = Shapes.Empty("Paging", page);
-            var previous = PokeButton.Create("About Previous", _aboutPaging.transform, new Vector3(-0.17f, -0.155f, -0.01f), StepButton, "<", _ctx.Theme);
+            var previous = VillageUI.Button("About Previous", _aboutPaging.transform, new Vector3(-0.17f, -0.155f, -0.01f), StepButton, "<", _ctx.Theme);
             previous.Pressed += () => TurnSourcePage(-1);
-            _aboutPageLabel = Shapes.Label("Page", _aboutPaging.transform, new Vector3(-0.1f, -0.155f, 0), "", 0.08f, 0.08f);
-            var next = PokeButton.Create("About Next", _aboutPaging.transform, new Vector3(-0.03f, -0.155f, -0.01f), StepButton, ">", _ctx.Theme);
+            _aboutPageLabel = VillageUI.Label("Page", _aboutPaging.transform, new Vector3(-0.1f, -0.155f, 0), "", 0.08f, 0.08f);
+            var next = VillageUI.Button("About Next", _aboutPaging.transform, new Vector3(-0.03f, -0.155f, -0.01f), StepButton, ">", _ctx.Theme);
             next.Pressed += () => TurnSourcePage(1);
-            var back = PokeButton.Create("About Back", page, new Vector3(0.12f, -0.155f, -0.01f), new Vector2(0.15f, 0.04f), "Back", _ctx.Theme);
+            var back = VillageUI.Button("About Back", page, new Vector3(0.12f, -0.155f, -0.01f), new Vector2(0.15f, 0.04f), "Back", _ctx.Theme);
             back.Pressed += () => Show(_main);
             try { _credits = DrMole.Content.CreditsData.LoadBundled(); }
             catch (DrMole.Content.ContentException e) { _creditsProblem = e.Message; }
@@ -332,7 +334,7 @@ namespace DrMole.Presentation
             {
                 var s = _credits.sources[i];
                 var title = s.title.Length > 110 ? s.title.Substring(0, 107) + "..." : s.title;
-                text.Append($"<size=85%><b>{s.id}</b> {title} <color=#9AA3AD>{Host(s.url)}</color></size>\n");
+                text.Append($"<size=85%><b>{s.id}</b> {title} <color=#536348>{Host(s.url)}</color></size>\n");
             }
             return text.ToString();
         }
@@ -349,21 +351,21 @@ namespace DrMole.Presentation
         {
             _logPage = Shapes.Empty("Compound Log", transform);
             var page = _logPage.transform;
-            Shapes.Label("Heading", page, new Vector3(0, 0.15f, 0), "<b>Compound log</b>", 0.16f, Width - 0.04f);
-            _logSummary = Shapes.Label("Summary", page, new Vector3(0, 0.118f, 0), "", 0.09f, Width - 0.06f);
+            VillageUI.Label("Heading", page, new Vector3(0, 0.15f, 0), "<b>Compound log</b>", 0.16f, Width - 0.04f);
+            _logSummary = VillageUI.Label("Summary", page, new Vector3(0, 0.118f, 0), "", 0.09f, Width - 0.06f);
             for (int i = 0; i < LogPerPage; i++)
             {
                 float x = i < LogPerPage / 2 ? -0.115f : 0.115f;
                 float y = 0.08f - (i % (LogPerPage / 2)) * 0.032f;
-                _logEntries[i] = Shapes.Label("Entry " + i, page, new Vector3(x, y, 0), "", 0.085f, 0.22f, TextAlignmentOptions.MidlineLeft);
+                _logEntries[i] = VillageUI.Label("Entry " + i, page, new Vector3(x, y, 0), "", 0.085f, 0.22f, TextAlignmentOptions.MidlineLeft);
                 _logEntries[i].rectTransform.sizeDelta = new Vector2(0.22f, 0.03f);
             }
-            var previous = PokeButton.Create("Log Previous", page, new Vector3(-0.17f, -0.135f, -0.01f), StepButton, "<", _ctx.Theme);
+            var previous = VillageUI.Button("Log Previous", page, new Vector3(-0.17f, -0.135f, -0.01f), StepButton, "<", _ctx.Theme);
             previous.Pressed += () => TurnLogPage(-1);
-            _logPageLabel = Shapes.Label("Page", page, new Vector3(-0.1f, -0.135f, 0), "", 0.08f, 0.08f);
-            var next = PokeButton.Create("Log Next", page, new Vector3(-0.03f, -0.135f, -0.01f), StepButton, ">", _ctx.Theme);
+            _logPageLabel = VillageUI.Label("Page", page, new Vector3(-0.1f, -0.135f, 0), "", 0.08f, 0.08f);
+            var next = VillageUI.Button("Log Next", page, new Vector3(-0.03f, -0.135f, -0.01f), StepButton, ">", _ctx.Theme);
             next.Pressed += () => TurnLogPage(1);
-            var back = PokeButton.Create("Log Back", page, new Vector3(0.12f, -0.135f, -0.01f), new Vector2(0.15f, 0.045f), "Back", _ctx.Theme);
+            var back = VillageUI.Button("Log Back", page, new Vector3(0.12f, -0.135f, -0.01f), new Vector2(0.15f, 0.045f), "Back", _ctx.Theme);
             back.Pressed += () => Show(_main);
         }
 
@@ -394,7 +396,7 @@ namespace DrMole.Presentation
                 var formula = new DrMole.Domain.ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds).Formula();
                 _logEntries[i].text = discoveries != null && discoveries.IsFound(compound.Id)
                     ? $"<b>{compound.DisplayName}</b> <size=80%>{formula}</size>"
-                    : $"<color=#9AA3AD>Not yet built</color> <size=80%>{formula}</size>";
+                    : $"<color=#536348>Not yet built</color> <size=80%>{formula}</size>";
             }
             _logPageLabel.text = $"{_logPageIndex + 1}/{LogPages}";
         }
@@ -404,12 +406,12 @@ namespace DrMole.Presentation
         PokeButton Row(Transform page, string name, string hint, float y)
         {
             RowLabel(page, name, hint, y);
-            return PokeButton.Create("Settings " + name, page, new Vector3(0.13f, y, -0.01f), ValueButton, "", _ctx.Theme);
+            return VillageUI.Button("Settings " + name, page, new Vector3(0.13f, y, -0.01f), ValueButton, "", _ctx.Theme);
         }
 
         void RowLabel(Transform page, string name, string hint, float y)
         {
-            var label = Shapes.Label(name, page, new Vector3(-0.09f, y, 0),
+            var label = VillageUI.Label(name, page, new Vector3(-0.09f, y, 0),
                 $"<b>{name}</b>\n<size=75%>{hint}</size>", 0.115f, 0.26f, TextAlignmentOptions.MidlineLeft);
             label.rectTransform.sizeDelta = new Vector2(0.26f, 0.05f);
         }
@@ -417,11 +419,11 @@ namespace DrMole.Presentation
         void BuildConfirm()
         {
             _confirm = Shapes.Empty("Confirm New Lab", transform);
-            Shapes.Label("Question", _confirm.transform, new Vector3(0, 0.08f, 0),
+            VillageUI.Label("Question", _confirm.transform, new Vector3(0, 0.08f, 0),
                 "<b>Start a new lab?</b>\n<size=75%>Your saved lab will be replaced once you start working in the new one.</size>", 0.15f, Width - 0.08f);
-            var start = PokeButton.Create("Confirm Start New", _confirm.transform, new Vector3(0, -0.01f, -0.01f), MainButton, "Start new lab", _ctx.Theme);
+            var start = VillageUI.Button("Confirm Start New", _confirm.transform, new Vector3(0, -0.01f, -0.01f), MainButton, "Start new lab", _ctx.Theme);
             start.Pressed += () => NewLabChosen?.Invoke();
-            var cancel = PokeButton.Create("Confirm Cancel", _confirm.transform, new Vector3(0, -0.07f, -0.01f), MainButton, "Cancel", _ctx.Theme);
+            var cancel = VillageUI.Button("Confirm Cancel", _confirm.transform, new Vector3(0, -0.07f, -0.01f), MainButton, "Cancel", _ctx.Theme);
             cancel.Pressed += () => Show(_main);
         }
 

@@ -17,9 +17,9 @@ namespace DrMole.Presentation
                 forward.Normalize();
                 go.transform.SetPositionAndRotation(cam.transform.position + forward * 0.6f, Quaternion.LookRotation(forward, Vector3.up));
             }
-            Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0, 0.008f), new Vector3(0.5f, 0.26f, 0.01f), theme.enamel);
-            Shapes.Label("Headline", go.transform, new Vector3(0, 0.06f, 0), "<b>" + headline + "</b>", 0.14f, 0.46f);
-            Shapes.Label("Detail", go.transform, new Vector3(0, -0.045f, 0), detail, 0.09f, 0.46f);
+            VillageUI.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0, 0.008f), new Vector3(0.5f, 0.26f, 0.01f), VillageUI.Paper(theme));
+            VillageUI.Label("Headline", go.transform, new Vector3(0, 0.06f, 0), "<b>" + headline + "</b>", 0.14f, 0.46f);
+            VillageUI.Label("Detail", go.transform, new Vector3(0, -0.045f, 0), detail, 0.09f, 0.46f);
             return go;
         }
     }

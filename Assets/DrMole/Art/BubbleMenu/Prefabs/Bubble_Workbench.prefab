@@ -66,7 +66,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbe4da3de0ea34bb7ae3e0281d0a117d, type: 2}
+  - {fileID: 2100000, guid: 80bf01dec27fd456cb848771d64735b4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -156,7 +156,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbe4da3de0ea34bb7ae3e0281d0a117d, type: 2}
+  - {fileID: 2100000, guid: 80bf01dec27fd456cb848771d64735b4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -246,7 +246,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbe4da3de0ea34bb7ae3e0281d0a117d, type: 2}
+  - {fileID: 2100000, guid: 80bf01dec27fd456cb848771d64735b4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -336,7 +336,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbe4da3de0ea34bb7ae3e0281d0a117d, type: 2}
+  - {fileID: 2100000, guid: 80bf01dec27fd456cb848771d64735b4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -555,7 +555,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbe4da3de0ea34bb7ae3e0281d0a117d, type: 2}
+  - {fileID: 2100000, guid: 80bf01dec27fd456cb848771d64735b4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -645,7 +645,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbe4da3de0ea34bb7ae3e0281d0a117d, type: 2}
+  - {fileID: 2100000, guid: 80bf01dec27fd456cb848771d64735b4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -922,7 +922,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbe4da3de0ea34bb7ae3e0281d0a117d, type: 2}
+  - {fileID: 2100000, guid: 80bf01dec27fd456cb848771d64735b4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1012,7 +1012,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbe4da3de0ea34bb7ae3e0281d0a117d, type: 2}
+  - {fileID: 2100000, guid: 80bf01dec27fd456cb848771d64735b4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1093,10 +1093,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -5423367837707756668, guid: 4e5b41ed5eeb949ed9c3c45aa737b3b8, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -5423367837707756668, guid: 4e5b41ed5eeb949ed9c3c45aa737b3b8, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
@@ -1109,6 +1105,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -4268204595464397762, guid: 4e5b41ed5eeb949ed9c3c45aa737b3b8, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3253588359212421859, guid: 4e5b41ed5eeb949ed9c3c45aa737b3b8, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3253588359212421859, guid: 4e5b41ed5eeb949ed9c3c45aa737b3b8, type: 3}
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
@@ -1135,14 +1139,6 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4e5b41ed5eeb949ed9c3c45aa737b3b8, type: 3}
       propertyPath: m_Name
       value: Workbench
-      objectReference: {fileID: 0}
-    - target: {fileID: 2221533740066038501, guid: 4e5b41ed5eeb949ed9c3c45aa737b3b8, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2221533740066038501, guid: 4e5b41ed5eeb949ed9c3c45aa737b3b8, type: 3}
-      propertyPath: m_ReceiveShadows
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2223639932434330405, guid: 4e5b41ed5eeb949ed9c3c45aa737b3b8, type: 3}
       propertyPath: m_PlayAutomatically

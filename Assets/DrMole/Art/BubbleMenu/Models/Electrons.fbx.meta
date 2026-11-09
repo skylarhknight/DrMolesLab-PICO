@@ -39,6 +39,66 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Bubble_Teal
     second: {fileID: 2100000, guid: f4b8cb35e82ac486983216134ebe5278, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Berry
+    second: {fileID: 2100000, guid: 6676ee036f8744d0a8f0b259b7883594, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Butter
+    second: {fileID: 2100000, guid: 6625cfd300ff44f2694c28bb95a2ea31, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Cream
+    second: {fileID: 2100000, guid: f8e84186cf5a94f65be3bc64cb11ef04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Ink
+    second: {fileID: 2100000, guid: 06fd9f7ae46ff4b52804e2171c078a44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Leaf
+    second: {fileID: 2100000, guid: f6ec5876d08f249879ab214b89b9007f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Mint
+    second: {fileID: 2100000, guid: 80bf01dec27fd456cb848771d64735b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Paper
+    second: {fileID: 2100000, guid: 3e34c4217375e4c3bb690239ea1ebe7f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Peach
+    second: {fileID: 2100000, guid: 672be1f41cb824493a40f7bcd3d69370, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Plum
+    second: {fileID: 2100000, guid: a4ca8a10721504df492672e93ce39121, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Sky
+    second: {fileID: 2100000, guid: 932b315331a234b4da8e42f95dfa66ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_Wood
+    second: {fileID: 2100000, guid: 6c7e5ac840ca14346a312eae5380df96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageBubble_WoodLight
+    second: {fileID: 2100000, guid: 72747dec4fc0341b8a623a73b5995b11, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

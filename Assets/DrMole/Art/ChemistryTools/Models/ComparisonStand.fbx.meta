@@ -39,6 +39,56 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Tool_Teal
     second: {fileID: 2100000, guid: 127296738978046c6a6a08db1dc2a9bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_Berry
+    second: {fileID: 2100000, guid: ca38fa7c2c1fa4158a539cf525da72fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_Butter
+    second: {fileID: 2100000, guid: 2c29fbd03e25947e79743361c47f79ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_Cream
+    second: {fileID: 2100000, guid: 6e2fa16c600124b65a18581ebf27fe74, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_Ink
+    second: {fileID: 2100000, guid: a64863336556842a2964b981b36442c0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_Leaf
+    second: {fileID: 2100000, guid: 4b54b6aa972884889896a7207b3adea6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_Mint
+    second: {fileID: 2100000, guid: c8bc418eaefa54754b69b06b85821036, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_Paper
+    second: {fileID: 2100000, guid: 200ebcc86015d4cbcbfb512d4e60be74, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_Peach
+    second: {fileID: 2100000, guid: c2f4a35bbbd9341eabf86902ce86a190, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_Wood
+    second: {fileID: 2100000, guid: ed23bb196c93c4779a65dc6edc2ac1cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VillageTool_WoodLight
+    second: {fileID: 2100000, guid: e701e2477003144f399d35b2e442f288, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

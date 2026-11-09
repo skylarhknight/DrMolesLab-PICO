@@ -59,18 +59,18 @@ namespace DrMole.Presentation
             var go = Shapes.Empty("Model Magnifier", parent);
             var magnifier = go.AddComponent<ModelMagnifier>();
             magnifier._ctx = ctx;
-            magnifier._open = PokeButton.Create("Magnify Model", go.transform, Vector3.zero, new Vector2(0.075f, 0.03f), "Magnify", ctx.Theme);
+            magnifier._open = VillageUI.Button("Magnify Model", go.transform, Vector3.zero, new Vector2(0.075f, 0.03f), "Magnify", ctx.Theme);
             magnifier._open.Pressed += () => magnifier.Open(magnifier._offered);
             magnifier._open.gameObject.SetActive(false);
 
             magnifier._view = Shapes.Empty("Magnified Copy", go.transform).transform;
             magnifier._controls = Shapes.Empty("Magnifier Controls", go.transform).transform;
-            var smaller = PokeButton.Create("Magnifier Smaller", magnifier._controls, new Vector3(-0.08f, 0, 0), new Vector2(0.035f, 0.03f), "-", ctx.Theme);
+            var smaller = VillageUI.Button("Magnifier Smaller", magnifier._controls, new Vector3(-0.08f, 0, 0), new Vector2(0.035f, 0.03f), "-", ctx.Theme);
             smaller.Pressed += () => magnifier.SetScale(magnifier._scale - ScaleStep);
             magnifier._scaleLabel = Shapes.Label("Scale", magnifier._controls, new Vector3(-0.035f, 0, 0), "", 0.1f, 0.05f);
-            var larger = PokeButton.Create("Magnifier Larger", magnifier._controls, new Vector3(0.01f, 0, 0), new Vector2(0.035f, 0.03f), "+", ctx.Theme);
+            var larger = VillageUI.Button("Magnifier Larger", magnifier._controls, new Vector3(0.01f, 0, 0), new Vector2(0.035f, 0.03f), "+", ctx.Theme);
             larger.Pressed += () => magnifier.SetScale(magnifier._scale + ScaleStep);
-            var close = PokeButton.Create("Magnifier Close", magnifier._controls, new Vector3(0.075f, 0, 0), new Vector2(0.07f, 0.03f), "Close", ctx.Theme);
+            var close = VillageUI.Button("Magnifier Close", magnifier._controls, new Vector3(0.075f, 0, 0), new Vector2(0.07f, 0.03f), "Close", ctx.Theme);
             close.Pressed += magnifier.Close;
             magnifier._controls.gameObject.SetActive(false);
             return magnifier;

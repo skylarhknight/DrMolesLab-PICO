@@ -1,14 +1,16 @@
-"""Author static, metric chemistry-tool skins in Blender.
+"""Author static, metric Village Lab chemistry-tool skins in Blender.
 
-Blender --background --python tools/art/chemistry_tools.py [-- --only Guide Grip]
+Blender --background --python tools/art/chemistry_tools.py [-- --only WhyLens VillageGrip]
 
 Geometry is authored in Unity-local coordinates, then mapped to Blender (x,z,y).
 Unity presentation uses a 180-degree Y wrapper, validated by the exported axis probes.
-No fit-to-bounds step is applied. Grip alone is a normalized unit-size asset.
+No fit-to-bounds step is applied. Grip and VillageGrip are normalized unit-size assets.
 Chemistry state, glass, masks, labels, controls and interaction stay runtime-owned.
+Guide, Grip and Workbench are protected legacy assets and are never regenerated.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -31,6 +33,16 @@ PALETTE = {
     "Mint": (0.37, 0.68, 0.47, 1),
     "Paper": (0.97, 0.90, 0.75, 1),
 }
+# Preserve the legacy palette verbatim: protected furniture and Dr. Mole/Guide
+# still reference it. Village materials use distinct IDs, never recolored aliases.
+VILLAGE_HEX = {
+    "Cream": "fff1cc", "Paper": "fff9e8", "Leaf": "668447", "Mint": "b6d5a4",
+    "Peach": "edaa7b", "Berry": "b9565c", "Butter": "f2cf75", "Wood": "bc8658",
+    "WoodLight": "dab17c", "Ink": "414f38",
+}
+VILLAGE_SRGB = {key: tuple(int(h[i:i+2],16)/255 for i in (0,2,4))+(1,)
+                for key,h in VILLAGE_HEX.items()}
+PROTECTED = frozenset({"Guide", "Grip", "Workbench"})
 MATERIALS = {}
 PARTS = []
 ROOT = None
@@ -174,6 +186,51 @@ def transform_parts(objects, rotate=(0, 0, 0), offset=(0, 0, 0)):
         obj.data.update()
 
 
+def rounded_outline(width, height, radius, steps=3):
+    """A continuous low-poly toy corner, rather than a clipped paper polygon."""
+    r = min(radius, width*.49, height*.49)
+    points = []
+    for cx,cy,start in ((width/2-r,-height/2+r,-90),(width/2-r,height/2-r,0),
+                        (-width/2+r,height/2-r,90),(-width/2+r,-height/2+r,180)):
+        for i in range(steps+1):
+            a=math.radians(start+90*i/steps)
+            points.append((cx+r*math.cos(a),cy+r*math.sin(a)))
+    return points
+
+
+def soft_panel(name, center, size, color, radius=.008, edge=.0015):
+    """Rounded wooden/ceramic panel, in XY with front toward -Z."""
+    x,y,z=center;w,h,d=size;e=min(edge,d*.35,w*.08,h*.08)
+    loops=[]
+    for along,inset in ((-d/2,e),(-d/2+e,0),(d/2-e,0),(d/2,e)):
+        loops.append([(x+px,y+py,z+along) for px,py in
+            rounded_outline(w-inset*2,h-inset*2,max(.0001,radius-inset))])
+    return ring_mesh(name,loops,color)
+
+
+def soft_slab(name, center, size, color, radius=.008, edge=.0015):
+    """Rounded horizontal timber/ceramic slab, in XZ with top toward +Y."""
+    x,y,z=center;w,h,d=size;e=min(edge,h*.35,w*.08,d*.08)
+    loops=[]
+    for along,inset in ((-h/2,e),(-h/2+e,0),(h/2-e,0),(h/2,e)):
+        loops.append([(x+px,y+along,z+pz) for px,pz in
+            rounded_outline(w-inset*2,d-inset*2,max(.0001,radius-inset))])
+    return ring_mesh(name,loops,color)
+
+
+def timber(name, a, b, radius, color, sides=10, radius_end=None):
+    """Solid tapered beam between metric points; no transform-derived state."""
+    a,b=Vector(a),Vector(b);direction=(b-a).normalized()
+    ref=Vector((0,0,1)) if abs(direction.z)<.9 else Vector((0,1,0))
+    right=direction.cross(ref).normalized();up=direction.cross(right).normalized()
+    r2=radius if radius_end is None else radius_end
+    loops=[]
+    for center,r in ((a,radius),(b,r2)):
+        loops.append([tuple(center+right*(r*math.cos(math.tau*i/sides))+
+                             up*(r*math.sin(math.tau*i/sides))) for i in range(sides)])
+    return ring_mesh(name,loops,color)
+
+
 def guide():
     start = len(PARTS)
     panel("Folded teal clipboard", (0,0,.013), (.49,.194,.018), "Teal", .06)
@@ -188,156 +245,145 @@ def guide():
 
 def periodic_table():
     start = len(PARTS)
-    panel("Lectern folded housing", (0,.095,.016), (.503,.326,.018), "Teal", .045)
-    panel("Ink tile backing", (0,.096,.0065), (.478,.309,.007), "Ink", .035)
-    panel("Lower key ledge", (0,-.061,-.001), (.494,.009,.022), "Paper", .1)
-    panel("Right paper shoulder", (.247,.104,.003), (.011,.298,.021), "Paper", .09)
-    plate("Folded mustard page corner", [(-.251,.219),(-.235,.236),(-.235,.253),(-.251,.253)], -.004,.017,"Mustard")
-    # Nothing crosses the 118 live tiles, group labels, period labels, or family-key controls.
+    soft_panel("Rounded wood classroom board", (0,.095,.019), (.504,.326,.024), "VWood", .018,.002)
+    soft_panel("Cream paper tile backing", (0,.096,.0065), (.478,.309,.007), "VPaper", .011,.001)
+    soft_panel("Honey wood key ledge", (0,-.061,-.001), (.494,.009,.022), "VWoodLight", .004,.001)
+    soft_panel("Berry classroom bookmark", (.245,.222,.008), (.013,.045,.009), "VBerry", .005,.001)
+    # All 118 tiles, scientific family colors and type remain runtime data.
     transform_parts(PARTS[start:], rotate=(55,0,0))
-    # A pair of substantial tapered rear feet makes the lectern silhouette intentional.
     for x in (-.19,.19):
-        rect_loft("Folded lectern foot", [(-.059,.043,.079,x,.086),(-.048,.048,.073,x,.086),
-                  (.047,.024,.03,x,.102)], "Teal", .18)
-    return "Sloped ink-backed periodic-table lectern with folded teal housing, paper edge and asymmetric page tab; all 118 tiles, labels and family buttons remain runtime data."
+        soft_slab("Rounded wooden lectern shoe", (x,-.0535,.086), (.050,.011,.081), "VWoodLight", .011,.002)
+        timber("Carved lectern support", (x,-.05,.097),(x,.047,.102),.011,"VWood",10,.008)
+    return "Village Lab rounded wood classroom lectern with warm paper face, honey key ledge, berry bookmark and carved rear shoes. Original 55-degree board pose, support height and all live element tiles/labels remain unchanged."
 
 
 def cradle():
-    loft("Broad teal octagonal foot", [(0,.049,.05,0,0),(.004,.061,.057,0,0),
-         (.01,.057,.052,.001,0),(.014,.039,.034,.001,0)], "Teal", 8,22.5)
-    loft("Cream tapered stem", [(.01,.012,.011,.001,0),(.024,.014,.011,.001,0),
-         (.069,.007,.007,-.002,0),(.084,.01,.008,-.002,0)], "Cream",8,22.5)
+    loft("Mint ceramic pebble foot", [(0,.047,.047,0,0),(.003,.060,.055,0,0),
+         (.009,.060,.055,0,0),(.015,.047,.044,0,0)], "VMint",12,15)
+    timber("Warm wood cradle stem",(0,.011,0),(-.001,.067,0),.011,"VWood",10,.008)
     for side in (-1,1):
-        plate("Mustard fork shoulder", [(side*.006,.066),(side*.028,.071),(side*.034,.086),
-             (side*.023,.09),(side*.019,.079),(side*.006,.077)], -.008,.008,"Mustard")
-    slab("Coral foot fold", (.026,.012,-.026), (.021,.006,.018), "Coral",.001)
-    return "Octagonal teal foot and leaning cream stem with broad mustard fork shoulders; the molecule docking anchor at (0,.1,0) remains open."
+        timber("Butter ceramic wishbone",(-.001,.061,0),(side*.027,.085,0),.008,"VButter",10,.007)
+        loft("Cream soft fork tip",[(.081,.008,.009,side*.027,0),(.087,.010,.010,side*.027,0),
+             (.090,.006,.007,side*.027,0)],"VCream",10,18)
+    return "Village Lab mint pebble foot, carved wood stem and butter ceramic wishbone tips. The original docking point at (0,.1,0) remains open; no molecule or interaction geometry is baked into the art."
 
 
 def matter_maker():
-    loft("Coral bellied maker base", [(0,.062,.063,0,0),(.003,.079,.074,-.001,0),
-         (.008,.075,.071,.001,0)], "Coral",10,18)
-    loft("Paper landing pad", [(.007,.07,.07,0,0),(.01,.069,.069,0,0)], "Paper",12,15)
-    annulus("Mint inset pad fold", (0,0,0),[(.0101,.064),(.0107,.063),(.0107,.06),(.0101,.059)],"Mint",12)
-    for x in (-.079,.079):
-        rect_loft("Folded side grip", [(.003,.016,.034,x,.018),(.012,.017,.031,x,.018),
-                   (.018,.012,.022,x,.02)], "Cream", .2)
-    slab("Mustard folded seam", (-.021,.009,-.071), (.032,.006,.012),"Mustard",.001)
-    return "Low coral bellied conversion pad with a clear cream landing surface, mint inset and substantial folded side grips; no decorative readouts or molecule props."
+    for x in (-.046,.046):
+        soft_slab("Maker honey foot",(x,.0015,.017),(.035,.003,.073),"VWoodLight",.010,.0006)
+    loft("Apricot pottery maker body",[(.002,.064,.062,0,0),(.004,.079,.075,0,0),
+         (.008,.075,.071,0,0)],"VPeach",12,15)
+    loft("Cream ceramic landing platter",[(.007,.071,.071,0,0),(.009,.074,.074,0,0),
+         (.010,.069,.069,0,0)],"VCream",16,11.25)
+    annulus("Mint rolled landing rim",(0,0,0),[(.010,.066),(.012,.065),(.012,.062),(.010,.061)],"VMint",16)
+    soft_panel("Blank maker paper tag",(0,.005,-.074),(.043,.006,.003),"VPaper",.002,.0005)
+    return "Village Lab squat apricot pottery pad with a cream landing platter, rolled mint lip and honey feet. Landing surface remains y=.01, PadTop y=.06 stays clear, and sample/chemistry content remains live."
 
 
 def thermal_chamber():
-    loft("Teal vessel plinth", [(0,.061,.063,0,0),(.004,.074,.071,0,0),
-         (.01,.072,.069,.001,0),(.012,.062,.062,0,0)], "Teal",12,15)
-    annulus("Cream lower vessel shoulder", (0,0,0),[(.009,.064),(.016,.066),(.019,.062),
-             (.019,.0605),(.012,.0605),(.009,.061)],"Cream",12)
-    # Thin rear supports sit outside the .06m radius transparent vessel. The front stays open.
+    soft_slab("Cream ceramic warmer base",(0,.006,0),(.148,.012,.142),"VCream",.022,.002)
+    annulus("Mint heater shoulder",(0,0,0),[(.011,.065),(.016,.066),(.019,.063),
+             (.019,.0605),(.011,.0605)],"VMint",16)
+    # Wood uprights remain wholly outside the r=.06 live glass cylinder.
     for side in (-1,1):
-        rect_loft("Folded rear vessel strut", [(.013,.012,.014,side*.055,.044),
-                  (.055,.014,.012,side*.059,.045),(.188,.01,.012,side*.055,.044)],"Cream",.16)
-    annulus("Teal upper collar", (0,0,0),[(.185,.063),(.192,.066),(.195,.065),
-             (.195,.0605),(.185,.0605)],"Teal",12)
-    loft("Cream sculpted lid", [(.192,.066,.066,0,0),(.199,.068,.064,0,0),
-         (.206,.049,.047,.002,.002),(.208,.024,.023,.003,.004)],"Cream",12)
-    panel("Folded lid handle", (.003,.215,.012), (.036,.018,.013),"Teal",.22)
-    panel("Dial housing back", (0,.07,-.103), (.108,.104,.017),"Coral",.16)
-    panel("Dial housing paper shoulder", (0,.07,-.113), (.098,.094,.006),"Cream",.17)
-    rect_loft("Folded dial support", [(.006,.039,.032,0,-.071),(.033,.028,.025,0,-.085),
-              (.062,.026,.018,0,-.099)],"Teal",.18)
-    return "Open thermal vessel exoskeleton: teal plinth, cream shoulders and domed lid, two narrow rear supports and coral dial housing. Transparent glass, liquid, molecule field and readout stay unobscured and runtime-owned."
+        timber("Wood vessel handle upright",(side*.059,.014,.034),(side*.059,.194,.034),
+               .0045,"VWood",10)
+    annulus("Cream vessel upper lip",(0,0,0),[(.187,.063),(.194,.066),(.196,.064),
+             (.196,.0605),(.187,.0605)],"VCream",16)
+    loft("Apricot pottery lid",[(.192,.065,.065,0,0),(.198,.069,.066,0,0),
+         (.207,.059,.056,0,0),(.211,.026,.025,0,0)],"VPeach",16,11.25)
+    loft("Wood acorn lid knob",[(.209,.006,.006,0,0),(.215,.010,.009,0,0),
+         (.221,.008,.007,0,0),(.224,.003,.003,0,0)],"VWood",10,18)
+    soft_panel("Apricot dial housing",(0,.07,-.103),(.108,.104,.017),"VPeach",.022,.002)
+    soft_panel("Cream dial housing shoulder",(0,.07,-.113),(.098,.094,.006),"VCream",.020,.001)
+    timber("Wood front dial support",(0,.008,-.071),(0,.064,-.099),.014,"VWoodLight",10,.011)
+    return "Village Lab ceramic warmer with a cream base, mint heater ring, slender wood handles and apricot acorn-topped lid. Glass r=.06/y=.012-.192, liquid, molecule field, readout and dial mount remain runtime-owned and clear."
 
 
 def lens_dock():
-    # Open front/center receives the existing hanging lens handle without burying it in a solid block.
     for side in (-1,1):
-        rect_loft("Cream folded dock foot", [(0,.026,.06,side*.035,0),(.005,.03,.063,side*.035,0),
-                  (.012,.026,.057,side*.035,.001)],"Cream",.18)
-        rect_loft("Teal receiving shoulder", [(.008,.018,.034,side*.028,.005),
-                  (.029,.02,.025,side*.023,.005),(.042,.012,.018,side*.018,.004)],"Teal",.2)
-    slab("Rear joining fold", (0,.007,.023), (.078,.012,.017),"Teal",.002)
-    slab("Mustard dock tag", (-.037,.014,-.019), (.024,.004,.012),"Mustard",.001)
-    return "Open-front twin-foot lens cradle with inward folded teal shoulders and a mustard registration tab; the central handle slot is genuinely open."
+        soft_slab("Carved honey dock shoe",(side*.033,.006,0),(.036,.012,.063),"VWoodLight",.011,.002)
+        rect_loft("Mint receiving saddle",[(.009,.021,.033,side*.027,.006),
+                  (.028,.020,.028,side*.024,.006),(.041,.015,.021,side*.022,.006)],"VMint",.25)
+    soft_slab("Wood rear dock bridge",(0,.007,.024),(.086,.014,.018),"VWood",.006,.002)
+    soft_panel("Blank dock paper tag",(-.033,.008,-.032),(.025,.009,.003),"VPaper",.003,.0005)
+    return "Village Lab carved wooden lens dock with mint receiving shoulders and a genuine open-front handle slot. The docked disc center and hanging handle clearance are preserved."
 
 
 def why_lens():
-    annulus("Mustard faceted lens rim", (0,0,0),[(.005,.062),(.006,.067),(.001,.071),
-             (-.005,.069),(-.008,.063),(-.008,.0595),(.005,.0595)],"Mustard",12,"z",15)
-    annulus("Cream inner folded rim", (0,0,0),[(-.0085,.063),(-.0095,.061),(-.0095,.0595),(-.007,.0595)],
-            "Paper",12,"z",15)
-    loft("Teal bellied lens handle", [(-.14,.009,.009,-.002,0),(-.133,.014,.012,-.003,0),
-         (-.103,.016,.012,-.002,0),(-.067,.01,.01,0,0),(-.055,.013,.009,0,0)],"Teal",8,22.5)
-    loft("Cream handle shoulder", [(-.068,.013,.011,0,0),(-.06,.018,.012,0,0),
-         (-.054,.016,.011,0,0)],"Cream",8,22.5)
-    panel("Coral handle fold", (-.003,-.115,-.012), (.013,.018,.003),"Coral",.18)
-    return "Thick mustard twelve-sided magnifying rim around the live lens mask, with a tapered bellied teal handle and cream shoulder; aperture stays completely open."
+    annulus("Mint ceramic magnifying rim",(0,0,0),[(.005,.062),(.007,.067),(.001,.071),
+             (-.005,.069),(-.008,.063),(-.008,.0595),(.005,.0595)],"VMint",16,"z",11.25)
+    annulus("Cream aperture lip",(0,0,0),[(-.0085,.063),(-.0095,.061),(-.0095,.0595),(-.007,.0595)],
+            "VCream",16,"z",11.25)
+    soft_panel("Carved honey lens handle",(.003,-.0995,0),(.027,.080,.025),"VWoodLight",.010,.002)
+    soft_panel("Wood handle lower grain",(.003,-.127,-.013),(.020,.002,.001),"VWood",.0005,.0002)
+    soft_panel("Wood handle upper grain",(.003,-.085,-.013),(.020,.002,.001),"VWood",.0005,.0002)
+    annulus("Berry hanging pin",(.003,-.116,-.014),[(-.001,.0045),(.001,.0045),(.001,.002),(-.001,.002)],
+            "VBerry",10,"z",18)
+    return "Village Lab mint ceramic magnifier with cream aperture lip, carved honey handle and berry hanging pin. The live r=.0595 aperture remains open, and the handle remains within the original y=-.14..-.06 span."
 
 
 def comparison_stand():
-    rect_loft("Teal shared comparison plinth", [(0,.276,.081,0,0),(.004,.309,.101,0,0),
-              (.008,.306,.098,.001,0)],"Teal",.12)
-    slab("Cream twin-well deck", (0,.0088,0), (.298,.002,.091),"Paper",.0005,.12)
-    for x,color in ((-.075,"Coral"),(.075,"Teal")):
-        annulus("Faceted vial socket", (x,0,.015),[(.0098,.038),(.014,.036),(.015,.033),
-                 (.015,.0305),(.0098,.0305)],color,10,"y",18)
-    panel("Mustard front binding", (0,.006,-.048), (.251,.009,.006),"Mustard",.08)
-    return "Cream twin-well comparison deck over a folded teal plinth, coral and teal socket accents and a common mustard binding; live vials and workspace models remain independent."
+    for x in (-.11,.11):soft_slab("Comparison wood shoe",(x,.002,0),(.044,.004,.082),"VWoodLight",.009,.001)
+    soft_slab("Mint specimen tray",(0,.0065,0),(.308,.007,.100),"VMint",.018,.0015)
+    for x in (-.075,.075):
+        annulus("Cream specimen socket",(x,0,.015),[(.0098,.038),(.014,.037),(.015,.033),
+                 (.015,.0305),(.0098,.0305)],"VCream",12,"y",15)
+    soft_panel("Blank comparison paper label",(0,.006,-.050),(.125,.007,.003),"VPaper",.003,.0005)
+    return "Village Lab mint twin-specimen tray with cream sockets and honey shoes. Live vials remain at x=+/-.075,y=.01,z=.015; their samples and comparison models are not baked into this static skin."
 
 
 def reference_vial():
-    loft("Cream vial foot", [(0,.026,.027,0,0),(.002,.034,.032,0,0),(.005,.031,.03,0,0)],"Cream",10,18)
-    annulus("Mustard folded vial collar", (0,0,0),[(.074,.03),(.078,.033),(.083,.031),
-             (.083,.0287),(.074,.0287)],"Mustard",10,"y",18)
-    panel("Teal rear paper seal", (.009,.077,.031), (.012,.017,.003),"Teal",.2)
-    return "A small faceted cream foot and hollow mustard collar around the existing transparent reference vial; no opaque vessel body, invented content or data labels."
+    loft("Cream specimen foot",[(0,.026,.027,0,0),(.002,.033,.032,0,0),(.005,.030,.030,0,0)],"VCream",12,15)
+    annulus("Cream vial neck collar",(0,0,0),[(.074,.030),(.078,.033),(.081,.032),
+             (.081,.0287),(.074,.0287)],"VCream",12,"y",15)
+    loft("Honey cork stopper",[(.079,.026,.026,0,0),(.081,.032,.032,0,0),
+         (.0855,.029,.029,0,0)],"VWoodLight",12,15)
+    return "Village Lab specimen-vial cream foot and collar with a shallow honey cork. The transparent r=.03 live vessel and its contents remain visible, with the label anchor at y=.1 clear."
 
 
 def reaction_station():
-    bowl("Broad cream reaction tray", (0,0,-.03),(.478,.239),"Cream","Paper",.014)
-    # The live ledger stays in front of this dark paper inset at Z=.094.
-    panel("Teal folded ledger frame", (.001,.26,.106),(.448,.242,.022),"Teal",.045)
-    panel("Dark teal ledger inset", (0,.26,.097),(.422,.22,.005),"Teal",.025)
-    panel("Cream ledger top fold", (.001,.379,.099),(.445,.011,.027),"Cream",.12)
-    panel("Cream ledger side fold", (-.218,.26,.096),(.014,.228,.018),"Cream",.14)
-    plate("Coral folded ledger tab", [(.217,.342),(.235,.354),(.235,.375),(.217,.375)],.09,.113,"Coral")
-    rect_loft("Broad leaning ledger post", [(0,.034,.03,0,.104),(.046,.041,.024,.003,.107),
-              (.151,.021,.021,.003,.107)],"Teal",.18)
-    for side in (-1,1):
-        slab("Coral tray side fold", (side*.233,.008,-.045),(.015,.013,.067),"Coral",.002)
-    return "Broad lined reaction tray with substantial coral side folds and a teal rear ledger framed in cream; no fake gauges, arrows or contents compete with the live equations and controls."
+    soft_slab("Apricot reaction tray base",(0,.004,-.03),(.478,.008,.239),"VPeach",.025,.0015)
+    soft_slab("Cream reaction work surface",(0,.009,-.03),(.447,.004,.207),"VCream",.018,.001)
+    for x in (-.232,.232):soft_slab("Apricot tray side",(x,.010,-.03),(.014,.014,.215),"VPeach",.006,.002)
+    soft_panel("Rounded honey recipe board",(0,.26,.108),(.448,.242,.024),"VWoodLight",.020,.002)
+    # Live equations/ledger/buttons lie in front at z=.094, not in this art.
+    soft_panel("Warm paper recipe face",(0,.26,.0975),(.422,.220,.005),"VPaper",.011,.0008)
+    timber("Carved recipe board post",(0,.005,.104),(.002,.151,.107),.017,"VWood",10,.012)
+    soft_panel("Berry recipe bookmark",(.217,.352,.099),(.012,.039,.010),"VBerry",.004,.001)
+    return "Village Lab rounded honey recipe board and apricot work tray with a warm paper ledger face. All equations, atom/charge ledger, actions and working molecules remain live; the original work-area and display anchors stay clear."
 
 
 def discovery_cabinet():
-    panel("Teal archive case", (.001,.1265,.021),(.201,.253,.026),"Teal",.055)
-    panel("Ink archive interior", (0,.119,.0095),(.179,.226,.006),"Ink",.045)
+    soft_panel("Warm wooden cabinet back",(0,.126,.021),(.200,.252,.026),"VWood",.010,.002)
+    soft_panel("Paper cabinet interior",(0,.119,.0095),(.179,.226,.006),"VPaper",.006,.0008)
     for side in (-1,1):
-        panel("Folded archive upright", (side*.096,.125,.001),(.014,.249,.024),"Teal",.15)
+        soft_panel("Mint cabinet upright",(side*.096,.125,.001),(.016,.249,.030),"VMint",.006,.002)
     for row in range(3):
-        y = .18-row*.055-.0255
-        slab("Cream shelf lip", (0,y,.004),(.172,.006,.022),"Paper",.001,.07)
-    panel("Mustard archive cap", (.002,.249,.007),(.208,.014,.039),"Mustard",.08)
-    plate("Coral folded side tab", [(.098,.184),(.109,.19),(.109,.225),(.098,.222)],-.007,.012,"Coral")
-    slab("Teal case base", (0,.005,.006),(.205,.01,.046),"Teal",.002,.14)
-    return "Tall teal paper archive with cream open shelves, a folded mustard cap and one coral side tab; six specimen cards and all controls remain live and visible."
+        y=.18-row*.055-.0255
+        soft_slab("Cream specimen shelf",(0,y,.005),(.177,.006,.030),"VCream",.005,.001)
+    soft_slab("Cream cabinet crown",(0,.249,.007),(.208,.014,.042),"VCream",.009,.002)
+    soft_slab("Honey cabinet shoe",(0,.005,.006),(.205,.010,.046),"VWoodLight",.009,.002)
+    return "Village Lab six-slot toy cabinet with a warm wood back, mint sides and thick cream shelves. It preserves the actual two-column/three-row card openings and live controls, without baking cards, records or progress."
 
 
 def recovery_tray():
-    bowl("Teal folded recovery dish", (0,0,0),(.19,.131),"Teal","Paper",.018)
-    # One large color patch, not repeated tiny ornament, gives the catcher a clear front.
-    plate("Mustard corner fold", [(-.083,.012),(-.06,.012),(-.064,.021),(-.087,.021)],-.062,-.052,"Mustard")
-    slab("Mint folded rear shoulder", (.02,.015,.059),(.091,.009,.014),"Mint",.002,.12)
-    return "A shallow lined teal recovery dish with broad folded walls, one mustard corner and a mint rear shoulder; the three recovery positions at y=.05 remain clear."
+    soft_slab("Honey return basket base",(0,.004,0),(.190,.008,.131),"VWoodLight",.017,.0015)
+    soft_slab("Cream basket lining",(0,.009,0),(.165,.004,.106),"VCream",.010,.0008)
+    for x in (-.088,.088):soft_slab("Apricot basket side",(x,.015,0),(.014,.020,.119),"VPeach",.006,.002)
+    for z in (-.059,.059):soft_slab("Apricot basket lip",(0,.015,z),(.175,.020,.013),"VPeach",.006,.002)
+    soft_panel("Blank basket paper label",(0,.015,-.066),(.071,.011,.003),"VPaper",.004,.0005)
+    return "Village Lab shallow apricot recovery basket with honey base and cream lining. The center remains an open basin, below the three runtime recovery positions at y=.05."
 
 
 def temperature_dial():
     start = len(PARTS)
-    # Build on Y, then rotate the physical knob axis to front-facing -Z.
-    loft("Teal twelve-sided dial", [(-.015,.037,.037,0,0),(-.008,.045,.045,0,0),
-         (.011,.045,.045,0,0),(.015,.036,.036,0,0)],"Teal",12,15)
-    loft("Cream folded dial face", [(.015,.036,.036,0,0),(.016,.034,.034,0,0)],"Cream",12,15)
+    loft("Cream ceramic dial casing",[(-.015,.038,.038,0,0),(-.010,.045,.045,0,0),
+         (.010,.045,.045,0,0),(.015,.037,.037,0,0)],"VCream",16,11.25)
+    loft("Leaf green rotary face",[(.014,.034,.034,0,0),(.018,.032,.032,0,0)],"VLeaf",12,15)
     transform_parts(PARTS[start:], rotate=(-90,0,0))
-    plate("Mustard directional ridge", [(-.005,.004),(.005,.004),(.004,.029),(0,.036),(-.004,.029)],
-          -.0195,-.0155,"Mustard")
-    return "Chunky twelve-sided teal control knob with a cream face and one raised mustard direction ridge. The runtime dial rotates this whole static mesh; no fake scale or numerical state is baked."
+    soft_panel("Butter direction ridge",(0,.015,-.019),(.008,.034,.005),"VButter",.003,.0008)
+    return "Village Lab cream ceramic knob with a leaf-green rotary face and tactile butter pointer. The existing dial owns the 270-degree rotation; no invented numerical scale, value or chemistry state is baked."
 
 
 def grip():
@@ -347,6 +393,15 @@ def grip():
     panel("Cream end fold", (-.39,0,-.466),(.115,.66,.018),"Cream",.18)
     panel("Mustard end fold", (.39,0,-.466),(.115,.66,.018),"Mustard",.18)
     return "Normalized unit-size folded teal grip with broad cream and mustard end wraps; scale to (gripWidth,.012,.014) meters without changing its center or collider."
+
+
+def village_grip():
+    for x in (-.415,.415):
+        soft_panel("Leaf handle socket",(x,0,0),(.17,1,1),"VLeaf",.075,.04)
+    timber("Honey wooden handle",(-.415,0,0),(.415,0,0),.30,"VWoodLight",12)
+    for x in (-.22,0,.22):
+        timber("Subtle carved handle band",(x-.013,0,0),(x+.013,0,0),.307,"VWood",12)
+    return "Village Lab honey wooden grip with leaf-green sockets and three restrained carved bands. Normalized bounds match the original unit-size grip; the runtime applies (gripWidth,.012,.014) scaling. The original Grip remains reserved for Dr. Mole and the workbench."
 
 
 def workbench():
@@ -368,6 +423,7 @@ BUILDERS = {
     "ComparisonStand": comparison_stand, "ReferenceVial": reference_vial, "ReactionStation": reaction_station,
     "DiscoveryCabinet": discovery_cabinet, "RecoveryTray": recovery_tray,
     "TemperatureDial": temperature_dial, "Grip": grip, "Workbench": workbench,
+    "VillageGrip": village_grip,
 }
 
 
@@ -390,6 +446,16 @@ def prepare(name):
         shader.inputs["Roughness"].default_value = .88
         shader.inputs["Metallic"].default_value = 0
         MATERIALS[key] = material
+    for key, srgb in VILLAGE_SRGB.items():
+        linear = tuple(c/12.92 if c <= .04045 else ((c+.055)/1.055)**2.4 for c in srgb[:3])+(1,)
+        material = bpy.data.materials.new("VillageTool_"+key)
+        material.diffuse_color = linear
+        material.use_nodes = True
+        shader = material.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Base Color"].default_value = linear
+        shader.inputs["Roughness"].default_value = .82
+        shader.inputs["Metallic"].default_value = 0
+        MATERIALS["V"+key] = material
     ROOT = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(ROOT)
     for probe, coordinate in (("Origin",(0,0,0)),("AxisRight",(.1,0,0)),
@@ -436,7 +502,7 @@ def author(name, builder):
     for material in material_order: sculpture.data.materials.append(material)
     for polygon,index in zip(sculpture.data.polygons,indices): polygon.material_index = index
     ROOT["description"] = description
-    ROOT["units"] = "normalized" if name == "Grip" else "meters"
+    ROOT["units"] = "normalized" if name in ("Grip","VillageGrip") else "meters"
     ROOT["unity_bounds_min"] = minimum
     ROOT["unity_bounds_max"] = maximum
     ROOT["triangle_count"] = triangles
@@ -457,7 +523,7 @@ def author(name, builder):
         use_triangles=True,add_leaf_bones=False,bake_anim=False,path_mode="AUTO",embed_textures=False)
     return {"name":name,"description":description,"modelPath":str(fbx.relative_to(REPO)),
             "sourcePath":str(blend.relative_to(REPO)),"triangles":triangles,"meshCount":1,
-            "boundsMin":minimum,"boundsMax":maximum,"units":"normalized" if name=="Grip" else "meters"}
+            "boundsMin":minimum,"boundsMax":maximum,"units":"normalized" if name in ("Grip","VillageGrip") else "meters"}
 
 
 def main():
@@ -467,22 +533,35 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only",nargs="+",choices=list(BUILDERS))
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
-    selected = set(args.only) if args.only else set(BUILDERS)
+    selected = set(args.only) if args.only else set(BUILDERS)-PROTECTED
+    if selected & PROTECTED:
+        parser.error("Protected legacy assets cannot be regenerated: "+", ".join(sorted(selected & PROTECTED)))
     path = SOURCE/"manifest.json"
     old = {record["name"]:record for record in json.loads(path.read_text())["models"]} if path.exists() else {}
+    if not PROTECTED <= old.keys():
+        parser.error("Existing protected Guide, Grip and Workbench manifest entries are required")
+    protected_files = [REPO/old[name][key] for name in sorted(PROTECTED) for key in ("modelPath","sourcePath")]
+    protected_hashes = {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected_files}
     records = []
     for name,builder in BUILDERS.items():
         if name in selected: records.append(author(name,builder))
         elif name in old: records.append(old[name])
     manifest = {"schemaVersion":1,"generator":"tools/art/chemistry_tools.py",
-        "units":"meters; Grip is normalized to unit dimensions for per-axis runtime scaling",
+        "style":"Village Lab; Guide, Grip and Workbench are preserved legacy assets",
+        "protectedModels":sorted(PROTECTED),
+        "units":"meters; Grip and VillageGrip are normalized to unit dimensions for per-axis runtime scaling",
         "coordinateSystem":"Unity-local (x,y,z) mapped to Blender (x,z,y); FBX -Z forward/Y up; Unity presentation wrapper Y180; exported axis probes validate exact placement",
-        "materials":[{"name":"Tool_"+key,"color":list(value)} for key,value in PALETTE.items()],
+        "materials":[{"name":"Tool_"+key,"color":list(value)} for key,value in PALETTE.items()]+
+                    [{"name":"VillageTool_"+key,"color":list(value)} for key,value in VILLAGE_SRGB.items()],
         "axisProbes":[{"name":name,"position":list(position)} for name,position in
             (("Origin",(0,0,0)),("AxisRight",(.1,0,0)),("AxisUp",(0,.1,0)),("AxisForward",(0,0,.1)))],
         "models":records}
+    if protected_hashes != {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected_files}:
+        raise RuntimeError("Protected asset bytes changed during generation")
+    if any(old[name] != next(r for r in records if r["name"]==name) for name in PROTECTED):
+        raise RuntimeError("Protected manifest entry changed during generation")
     path.write_text(json.dumps(manifest,indent=2)+"\n")
-    print("CHEMISTRY_TOOLS_COMPLETE "+json.dumps({"models":len(records),"regenerated":list(selected),
+    print("CHEMISTRY_TOOLS_COMPLETE "+json.dumps({"models":len(records),"regenerated":sorted(selected),
         "triangles":sum(r["triangles"] for r in records),"maximumTriangles":max(r["triangles"] for r in records)}))
 
 

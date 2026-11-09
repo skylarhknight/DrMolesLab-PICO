@@ -48,15 +48,15 @@ namespace DrMole.Presentation
             float width = Columns * CardSize.x + (Columns + 1) * Gap;
             float height = rows * CardSize.y + (rows + 1) * Gap;
             panel._height = height;
-            Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, -height / 2f, 0.008f),
-                new Vector3(width, height, 0.008f), ctx.Theme.trim);
+            VillageUI.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, -height / 2f, 0.008f),
+                new Vector3(width, height, 0.008f), VillageUI.Wood(ctx.Theme));
 
-            var bar = Shapes.Primitive(PrimitiveType.Cube, "Title Bar", go.transform, new Vector3(0, 0.02f, 0.006f),
-                new Vector3(width, 0.04f, 0.012f), ctx.Theme.enamel, keepCollider: true);
-            var title = Shapes.Label("Title", go.transform, new Vector3(-0.04f, 0.02f, -0.001f),
+            var bar = VillageUI.Primitive(PrimitiveType.Cube, "Title Bar", go.transform, new Vector3(0, 0.02f, 0.006f),
+                new Vector3(width, 0.04f, 0.012f), VillageUI.Paper(ctx.Theme), keepCollider: true);
+            var title = VillageUI.Label("Title", go.transform, new Vector3(-0.04f, 0.02f, -0.001f),
                 "<b>Experiments</b>  <size=70%>grab this bar to move</size>", 0.1f, width - 0.1f, TextAlignmentOptions.MidlineLeft);
             title.rectTransform.sizeDelta = new Vector2(width - 0.1f, 0.04f);
-            var close = PokeButton.Create("Library Close", go.transform, new Vector3(width / 2f - 0.04f, 0.02f, -0.006f),
+            var close = VillageUI.Button("Library Close", go.transform, new Vector3(width / 2f - 0.04f, 0.02f, -0.006f),
                 new Vector2(0.06f, 0.028f), "Close", ctx.Theme);
             close.Pressed += panel.Close;
 
@@ -90,23 +90,23 @@ namespace DrMole.Presentation
         Card BuildCard(Transform parent, Vector3 center, Experiment experiment)
         {
             var root = Shapes.Empty("Card " + experiment.Id, parent, center).transform;
-            Shapes.Primitive(PrimitiveType.Cube, "Back", root, new Vector3(0, 0, 0.002f), new Vector3(CardSize.x, CardSize.y, 0.004f), _ctx.Theme.enamel);
+            VillageUI.Primitive(PrimitiveType.Cube, "Back", root, new Vector3(0, 0, 0.002f), new Vector3(CardSize.x, CardSize.y, 0.004f), VillageUI.Paper(_ctx.Theme));
             float textWidth = CardSize.x - 0.03f;
-            var name = Shapes.Label("Name", root, new Vector3(-0.01f, 0.03f, -0.001f), "<b>" + experiment.Title + "</b>", 0.085f,
+            var name = VillageUI.Label("Name", root, new Vector3(-0.01f, 0.03f, -0.001f), "<b>" + experiment.Title + "</b>", 0.085f,
                 textWidth, TextAlignmentOptions.MidlineLeft);
             name.rectTransform.sizeDelta = new Vector2(textWidth, 0.02f);
-            var question = Shapes.Label("Question", root, new Vector3(-0.01f, 0.004f, -0.001f), experiment.Question, 0.065f,
+            var question = VillageUI.Label("Question", root, new Vector3(-0.01f, 0.004f, -0.001f), experiment.Question, 0.065f,
                 textWidth, TextAlignmentOptions.TopLeft);
             question.rectTransform.sizeDelta = new Vector2(textWidth, 0.03f);
 
             var card = new Card { Experiment = experiment };
-            card.Status = Shapes.Label("Status", root, new Vector3(-0.03f, -0.03f, -0.001f), "", 0.06f,
+            card.Status = VillageUI.Label("Status", root, new Vector3(-0.03f, -0.03f, -0.001f), "", 0.06f,
                 CardSize.x - 0.08f, TextAlignmentOptions.MidlineLeft);
             card.Status.rectTransform.sizeDelta = new Vector2(CardSize.x - 0.08f, 0.02f);
             // A shape, not only a word or a color, marks finished experiments.
-            card.DoneMark = Shapes.Primitive(PrimitiveType.Sphere, "Done Mark", root,
-                new Vector3(CardSize.x / 2f - 0.012f, 0.03f, -0.004f), Vector3.one * 0.012f, _ctx.Theme.button);
-            card.Start = PokeButton.Create("Start " + experiment.Id, root, new Vector3(CardSize.x / 2f - 0.038f, -0.03f, -0.008f),
+            card.DoneMark = VillageUI.Primitive(PrimitiveType.Sphere, "Done Mark", root,
+                new Vector3(CardSize.x / 2f - 0.012f, 0.03f, -0.004f), Vector3.one * 0.012f, VillageUI.Mint(_ctx.Theme));
+            card.Start = VillageUI.Button("Start " + experiment.Id, root, new Vector3(CardSize.x / 2f - 0.038f, -0.03f, -0.008f),
                 ButtonSize, "Start", _ctx.Theme);
             card.Start.Pressed += () =>
             {

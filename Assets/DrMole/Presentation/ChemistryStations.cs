@@ -221,7 +221,7 @@ namespace DrMole.Presentation
             chamber._pressureDial = TemperatureDial.Create(ctx, gauge.transform, "Pressure Dial", "low", "1 atm", 500,
                 () => "<b>Pressure</b>\nTurn to pump gas out of the sealed chamber or let it back in.");
             chamber._pressureDial.ValueChanged += chamber.OnPressureDial;
-            var reset = PokeButton.Create("Chamber Pressure Reset", chamber._pressureControls.transform, new Vector3(0, -0.06f, -0.01f),
+            var reset = VillageUI.Button("Chamber Pressure Reset", chamber._pressureControls.transform, new Vector3(0, -0.06f, -0.01f),
                 new Vector2(0.07f, 0.024f), "1 atm", ctx.Theme);
             reset.Pressed += chamber.ResetPressure;
             chamber._pressureControls.SetActive(false);

@@ -28,6 +28,7 @@ MonoBehaviour:
   - TemperatureDial
   - Grip
   - Workbench
+  - VillageGrip
   _prefabs:
   - {fileID: 1577605623562062388, guid: 33503de104630434cbccfda7b5a534dc, type: 3}
   - {fileID: 8665078307174069639, guid: d3b09fadaa5a549f58f27a8a72426633, type: 3}
@@ -44,3 +45,4 @@ MonoBehaviour:
   - {fileID: 3518574806315251857, guid: 1f3c38c2943474bfabfacb32b185631a, type: 3}
   - {fileID: 6661900016711923558, guid: 875f3315104d24906b8a0f39645bdd1a, type: 3}
   - {fileID: 3343931818190072769, guid: 2dd88aac442d645108e07ad375100141, type: 3}
+  - {fileID: 8402932458631488020, guid: e0756c99fdfe34be7a7c5f016a3e8f2b, type: 3}

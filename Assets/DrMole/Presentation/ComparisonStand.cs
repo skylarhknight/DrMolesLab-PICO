@@ -92,7 +92,7 @@ namespace DrMole.Presentation
             };
             for (int i = 0; i < labels.Length; i++)
             {
-                var button = PokeButton.Create(names[i], parent, new Vector3(-0.129f + i * 0.043f, 0.022f, -0.058f), ControlSize, labels[i], _ctx.Theme);
+                var button = VillageUI.Button(names[i], parent, new Vector3(-0.129f + i * 0.043f, 0.022f, -0.058f), ControlSize, labels[i], _ctx.Theme);
                 var action = actions[i];
                 button.Pressed += () => action();
                 button.transform.localRotation = Quaternion.Euler(35f, 0f, 0f);

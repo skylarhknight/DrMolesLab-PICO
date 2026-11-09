@@ -11,7 +11,7 @@ vendor-specific gesture. Preserve the same interaction vocabulary on PICO and Qu
 
 <layout>
 The workspace is free-floating by default: a workspace frame in front of the user at working
-height, the guide panel, and only the tools in use. Tools (periodic table, construction cradle,
+height, Dr. Mole with a world-space speech bubble, and only the tools in use. Tools (periodic table, construction cradle,
 Matter Maker, thermal chamber, Why Lens, comparison stand, Discovery Cabinet, recovery tray, guide)
 come from the Toolkit on the palm menu, one of each; during the introduction each step's tool
 appears at its default slot (foreground: periodic table and cradle; center: workspace; side:
@@ -41,6 +41,7 @@ locomotion must respect system boundaries and reduced-motion settings.
 | Element panel | Tap any tile with a fingertip, trigger-point it with a ray, or pinch a bright tile and release without pulling. | Panel beside the table: animated simplified Bohr model (shells from the sourced configuration, nucleus capped at 60 spheres) and S18 facts; tapping another tile switches it; X closes; stows with the table. |
 | Explain object | Ray hover or fingertip within ~6 cm of a station (ray only on work surfaces: cradle, Matter Maker pad). | Tooltip with name, how to use it, and live status; results flash briefly. Keep persistent text for essential conditions, safety/recovery and accessibility when needed; avoid visual clutter. |
 | Lab actions | Turn the menu palm (left by default, right when sides are swapped) toward the face; controllers press the menu button or turn the controller palm side up; the bench-corner Menu button opens it with any input (runtimes without hand joints, e.g. PICO Emulator). | Prioritize Toolkit, Undo/Redo, recovery, Save, settings and help. Preserve Workbench on/off, Reset, Undock, comparison, Water tour / Skip tour, Hide/Show hints, Move bench, Swap hands and Main menu in legible groups. F10 library visibility is D08; do not add it as a required release flow. |
+| Toolbox inventory | Poke or ray-select a tool miniature, then use the shared Take out / Bring here / Put away controls. Selecting alone never spawns or stows a tool. Grab the header to move the panel; Tidy up keeps its existing lab-layout action. | Five columns of icons on one organic cream panel, teal hover/selection disc and a separate selected marker. Selected name, ownership status and actions stay visible. Name, description and status tooltip appears after 2 seconds of continuous hover; leaving, switching targets, closing, focus loss or pause restarts the dwell. Short reach brings the panel closer. |
 | Make sample | Rest a model on the Matter Maker pad for 0.75 s. | Made once per edit; incomplete models only update the tooltip; other failures flash. |
 | Join | Bring compatible connection sites together; release to commit the preview. | Model-derived open-site cues and dashed cyan connector while a valid join is in range; release grows the connector with a soft tone and relaxes supported geometry, even without a name. Preview and commit share chemistry validation. Explain rejection or unavailable geometry without claiming chemical impossibility. No bonding from incidental contact. |
 | Move | One-hand grab moves the connected model as a unit. | A cyan outline identifies the entire held component without replacing element colors. Topology never changes from movement alone. |
@@ -104,7 +105,9 @@ input does not satisfy the separate hands-first acceptance gate.
 </failure_and_comfort>
 
 <visual_direction>
-Miniature cabinet-of-curiosities lab: restrained enamel, glass, warm trim, clean molecules.
+Village Lab (style option 3): playful low-poly pottery and carved wood tools, warm paper
+panels, rounded ceramic buttons and leafy green accents. Dr. Mole (including his speech
+bubble and controls) and the existing workbench retain their authored appearance.
 Editable molecules follow the supplied 2026-10-26 reference recording: glossy vivid CPK
 spheres (red oxygen, silver hydrogen), slender sky-blue connectors, mint rings at grasped
 atoms, and compact floating name/formula labels. Studio shading keeps their form readable
@@ -118,10 +121,32 @@ Dr. Mole points and demonstrates instead of lecturing. Short settling sounds and
 animation mark successful actions; effects never obscure a target or imply hand haptics.
 </visual_direction>
 
+<dr_mole_character>
+2026-11-08 user direction: the live guide is the authored mole in his hole, with clear lab
+goggles and separate physical eyes. A solid, rounded speech bubble above him turns its
+front toward the player. It keeps the existing application-owned guidance, experiment
+objectives, captions and recovery notices. Caption and text-size preferences enlarge the
+bubble instead of reducing the requested type size. Close disperses the bubble into twelve
+short-lived faceted cream, mint and lilac smoke puffs; Dr. Mole remains in the scene, with
+a Talk control to reopen it. New objectives, requested experiment hints and new recovery
+notices reopen the bubble; routine caption polling respects dismissal.
+
+Breathing is interleaved with paw drumming, looking around and an occasional complete
+two-flask experiment (pour, small reaction, soot, shake, return to rest). The performance
+is cosmetic and never changes lab chemistry. Limited, eased head following yields to the
+authored look-around and experiment. Reduced motion holds the neutral pose and dismisses
+speech immediately; focus, tracking and recenter interruptions clear transient effects and
+return props to rest. The character retains the guide's carry/stow/recovery ownership and
+has a static miniature in the Toolkit. Editable source and export provenance live in
+`ArtSource/DrMoleCharacter/`; the import builder is
+`Assets/DrMole/Editor/DrMoleCharacterAssetBuilder.cs`.
+</dr_mole_character>
+
 <chemistry_tool_art>
-The chemistry toolkit shares the bubble icons' sculpted miniature direction: broad planes,
-chunky beveled edges, tapered housings, small asymmetries and matte cream, teal, coral and
-mustard color blocks. The complete set includes the guide and periodic-table frames,
+2026-11-08 user direction: the chemistry toolkit uses Village Lab pottery and wood forms,
+chunky beveled edges, broad low-poly planes, cream, leaf green, mint, peach and butter accents.
+The authored Dr. Mole guide and digital workbench are excluded from this replacement.
+The complete set includes the preserved guide and restyled periodic-table frames,
 construction cradle, Matter Maker, thermal chamber and dial, Why Lens and dock, comparison
 stand and reference vials, reaction station, discovery cabinet, recovery tray, grip bars and
 digital workbench. Decorative geometry must leave working areas and reading surfaces clear.
@@ -133,13 +158,27 @@ geometry, chemical labels and measurements are not replaced by decorative repres
 The physical-table mode continues to hide the digital workbench surface and legs.
 The lens's docked pose clears its support surface and is the center of its redock radius.
 Bench placement accounts for the authored housing's lowest point so the periodic table's
-tilted lower key remains above the work surface. Its grip clears the key. Toolkit cards
-use non-interactive miniatures of the same tool geometry.
+tilted lower key remains above the work surface. Its grip clears the key. The toolbox
+inventory uses nine dedicated cartoony 3D tool symbols plus the preserved Dr. Mole miniature
+in a five-by-two icon grid, without individual text cards. The inventory symbols have
+chunky proportions, dark-brown silhouette edges, broad colored faces and small cream
+highlights so they remain recognizable at menu scale. They illustrate each tool's purpose;
+they do not display live samples or chemical evidence. Dedicated invisible poke/ray targets provide
+selection; cosmetic meshes never duplicate tool logic. A shared action tray below the
+cream panel operates on the selected existing tool. The original static Dr. Mole miniature
+is preserved, along with the guide and workbench assets and controls.
+
+Inventory icon sources and exports are separate from the functional tool art:
+`ArtSource/ToolboxIcons/`, `tools/art/toolbox_icons.py`, and
+`Assets/DrMole/Art/ToolboxIcons/`. `ToolboxIconAssetBuilder` imports the nine cosmetic
+prefabs and their own palette into `Resources/ToolboxIconAssets.asset`. Only the toolbox
+uses this catalog; the lab's existing tools retain their geometry, controls and state.
 
 Editable Blender sources: `ArtSource/ChemistryTools/`; generator:
 `tools/art/chemistry_tools.py`. FBX models, shared URP materials and cosmetic prefabs:
-`Assets/DrMole/Art/ChemistryTools/`. `Resources/ChemistryToolAssets.asset` includes all fifteen
-models in both players. Unity's builder validates source units, axes, bounds, triangle
+`Assets/DrMole/Art/ChemistryTools/`. `Resources/ChemistryToolAssets.asset` includes sixteen
+models in both players: the original Guide, Workbench and Grip remain, while VillageGrip
+serves the other tools. Separate VillageTool materials avoid recoloring protected furniture. Unity's builder validates source units, axes, bounds, triangle
 budgets and absence of behavior/collider components before saving prefabs. Headset checks
 for target alignment, stereo/readability and frame time remain part of T11/T7.
 </chemistry_tool_art>
@@ -147,11 +186,10 @@ for target alignment, stereo/readability and frame time remain part of T11/T7.
 <bubble_menu_art>
 2026-11-05 user direction: the palm menu becomes a circle of bubbles above the palm;
 contextual trash appears in front of the user while moving a tool or molecule. Each bubble
-contains a small original paper-fold 3D sculpture, with warm cream/coral/teal/mustard colors.
-The icon art uses broad structural planes, chunky tapered volumes, asymmetric proportions
-and matte color blocks, following the requested Sneepsnorp3D direction. Creases are actual
-geometry: folded arrows/pages/leaves, sculpted hands, an offset cottage roof and a hollow
-faceted bin. Each symbol must remain recognizable at its menu size.
+contains a small original Village Lab 3D sculpture (selected 2026-11-08): pottery, carved
+wood, chunky softened corners and matte cream, leaf green, mint, peach and butter accents.
+Icons include a cottage, lunchbox toolkit, carved arrows, cozy book, sculpted mittens,
+corked vials and a hollow peach bin. Each symbol must remain recognizable at its menu size.
 The shell follows the supplied soap-bubble references: a mostly clear center, broken pastel
 cyan/pink/yellow reflection ribbons and curved white highlights. Its smooth surface has a
 very slight, slow distortion (at most 1.2% of radius), rather than staying perfectly spherical.

@@ -764,5 +764,103 @@ with aapt. Not run: anything on a headset. The SDK anchor and depth calls, real 
 across launches and rooms, and permission prompts are unverified. G4 qualification and 128-atom device profiling
 (StressRun) need a headset and were not run; no headset was connected (`adb devices` empty).
 
+2026-11-08 | F09/F13/F15 | IMPLEMENTED (shared Editor + both development builds); DEVICE ACCEPTANCE NOT_RUN |
+The live Guide tool now uses the authored mole in his hole with separate physical eyes and transparent lab goggles,
+replacing the old "Dr Mole says" board. A solid, faceted speech bubble faces the player's camera, expands for text and
+caption preferences, and closes into twelve reused pastel smoke puffs. Dr. Mole remains present with a Talk button.
+Existing application guidance, explicit experiment hints, objectives, status/recovery and carry/stow ownership remain;
+routine polling respects dismissal, while new objectives, requested hints and new notices reopen speech.
+The runtime alternates breathing, paw drumming, looking around and the complete two-flask experiment (pour, reaction,
+soot, shake, rest). Limited head following yields to authored performances. Reduced motion holds a neutral pose;
+focus/tracking/recenter and logical lab pause clear transient props and effects. The Toolkit uses a static mole icon.
+Editable source/provenance: `ArtSource/DrMoleCharacter/README.md`; export: `tools/art/dr_mole_character.py`; Unity import:
+`Assets/DrMole/Editor/DrMoleCharacterAssetBuilder.cs`. Complete hierarchy export preserves object effects with the rig;
+an animated-empty export workaround preserves bone-parented soot visibility. Curves retain all reset paths with
+94.16% fewer scalar keys (395 MiB to 33.17 MiB serialized source clips; approximately 2.1 MiB compiled clip data).
+Source Blender file remains unchanged. Chemistry performances are cosmetic and do not change application chemistry.
+Evidence PASSED: Blender transform/skin round trips and Unity import assertions (`artifacts/dr-mole-character/`),
+EditMode 371/371 (`artifacts/tests/dr-mole-editmode.xml`), PlayMode 131/131 (`artifacts/tests/dr-mole-playmode.xml`),
+and the optional real-controller recording (`artifacts/tests/dr-mole-preview.xml`). Reviewed actual LabMain renders
+under `artifacts/dr-mole/`, including largest captions, raised-paw pouring/reaction, smoke and Talk. Skinned capture
+timing was corrected by yielding player-loop frames; it required no runtime or source-rig workaround. The 60-second
+`dr-mole-scene-preview.mp4` uses the normal idle waits and complete performances; other lab tools are culled for review.
+PICO and Quest development ARM64 APKs PASSED: `artifacts/{pico,quest}/dr-mole-guide/dr-mole.apk` (99,015,837 and
+96,535,540 bytes respectively). aapt and ZIP inspection confirm target package IDs, ARM64-only libraries and absence
+of the other vendor's native libraries. PICO-first project settings restored after builds. Exact CLI commands, source
+file groups and results: `artifacts/dr-mole/verification.json`; package details/hashes: `build-validation.json` there.
+NOT_RUN: installation, stereo transparency/readability, reach, comfort and frame-time checks on PICO/Quest, because
+`adb devices -l` showed no connected headset. No signed release or headset acceptance is claimed.
+
+2026-11-08 | Village Lab UI/icon/tool replacement | IMPLEMENTED (shared Editor + both development builds); DEVICE ACCEPTANCE NOT_RUN |
+The user selected style option 3 for production UI, icons and tools, explicitly excluding Dr. Mole and the workbench.
+The live application now uses warm paper panels, rounded ceramic controls and separate leaf/mint/wood UI materials;
+all 20 bubble miniatures use Village Lab pottery/carved-wood forms while retaining all 63 clip ranges and existing
+hover, tooltip, pop, safe trash commit/cancel and reduced-motion behavior. Twelve chemistry tool skins were replaced,
+with a separate VillageGrip for non-guide tools. The 16-entry runtime catalog preserves original Guide, Grip and
+Workbench assets. Scientific colors, live vessel/lens contents, chemistry state, controls and interaction anchors remain.
+Dr. Mole's model, static icon, rig, animations, speech, Talk/Close/Menu controls and guide handle remain unchanged.
+The original workbench, legs, handle, placement controls and shared legacy palette also remain unchanged. Immutable
+pre-change hashes and final verification confirm all 148 protected files are byte-identical; 32 changed import metadata
+files retain their existing GUIDs. No manual scene wiring is required. Source ownership: `tools/art/bubble_icons.py`,
+`tools/art/chemistry_tools.py`, `Assets/DrMole/Presentation/VillageUI.cs`, existing presentation factories and asset builders.
+
+Evidence PASSED: Blender source/export audits; Unity units/axes/bounds/material validation; EditMode 371/371
+(`artifacts/tests/village-lab-editmode.xml`); complete PlayMode 133/133 (`village-lab-final-playmode.xml` in that folder);
+4 focused visual/protection checks after the final UI shadow treatment (`village-lab-final-visuals.xml`). Real LabMain
+captures reviewed in `artifacts/village-lab/index.html`. PICO and Quest ARM64 development APKs passed:
+`artifacts/{pico,quest}/village-lab/dr-mole.apk` (99,376,093 / 96,896,220 bytes). aapt and ZIP checks confirm correct app IDs,
+ARM64-only packaging and absence of the other vendor's native libraries. Project settings, package locks, LabMain and
+LabTheme returned byte-identical to their pre-build snapshots. Existing licensing refresh diagnostics did not prevent
+build success. Exact commands, source groups, initial resolved test assertion, hashes and results:
+`artifacts/village-lab/verification.json`, `commands.json`, `build-validation.json` and `protected-final.json`.
+NOT_RUN: headset installation, stereo/readability, hand/controller reach, audio, comfort and frame time; `adb devices -l`
+reported no connected headset. No signed release or device acceptance is claimed.
+
+
+2026-11-08 | Toolbox inventory UI | IMPLEMENTED (shared Editor + PICO/Quest development builds); DEVICE ACCEPTANCE NOT_RUN |
+The user's inventory reference replaces the toolbox's individual text cards with a five-by-two grid of larger
+static 3D miniatures on one organic cream panel. Teal hover/selection discs and a distinct selected marker accompany
+a shared action tray with the selected tool's name, ownership state and Take out / Bring here / Put away controls.
+Selection alone never spawns or stows tools; external toolkit changes refresh the same selected actions. The header
+remains the only panel grab collider, while each invisible poke plane aligns with its miniature's front. Ray/controller
+trigger input is retained, short reach brings the panel closer, and interrupted or closed panels reject actions.
+Hover explanations require two continuous seconds and reset on exit, switching text/target, closing, focus loss or pause.
+Larger text resizes the tooltip backing. Immediate tooltips retain their existing grace and explicit Flash behavior.
+Dr. Mole, the authored guide icon, workbench and protected shared materials remain unchanged (148 hashes matched).
+
+Source: `Assets/DrMole/Presentation/Toolkit.cs`, `PokeButton.cs`, `Tooltip.cs`; contract: EXPERIENCE inventory row and
+chemistry-tool-art section. PASSED: initial 17 focused checks and final complete PlayMode 144/144, including actual XRI
+selection/action, tooltip timing/interruption, larger text, poke alignment, short reach and original character/bench
+regressions. Final report: `artifacts/tests/toolbox-inventory-playmode.xml`. Live Editor captures reviewed at
+`artifacts/toolbox-inventory/index.html`. PICO and Quest ARM64 development packages both passed (99,381,173 / 96,901,296
+bytes); app IDs, vendor-library isolation and all 29 restored build inputs verified. Existing licensing refresh diagnostics
+did not prevent successful builds. Exact commands, changed files, hashes and outcomes: `artifacts/toolbox-inventory/verification.json`,
+`commands.json` and `build-validation.json`. EditMode was not rerun for this presentation-only slice. NOT_RUN: installation,
+stereo/readability, hand/controller reach, comfort and frame timing on either headset; `adb devices -l` returned no devices.
+No signed release or device acceptance is claimed.
+
+2026-11-08 | Cartoony toolbox representations | IMPLEMENTED (shared Editor + PICO/Quest development builds); DEVICE ACCEPTANCE NOT_RUN |
+Nine dedicated, outlined 3D relief icons replace scaled copies of the functional tools in the inventory grid.
+Chunky silhouettes, broad pastel colors and cream highlights follow the user's inventory reference. The original
+Dr. Mole icon retains its orientation and assets; the workbench and functional world tools are unchanged. The existing
+selection/actions, input planes, two-second continuous-hover tooltip, interruption handling and larger text remain.
+Source: `tools/art/toolbox_icons.py`, `ArtSource/ToolboxIcons/`; import: `Assets/DrMole/Editor/ToolboxIconAssetBuilder.cs`;
+runtime: `Assets/DrMole/Presentation/ToolboxIconAssets.cs`, `Toolkit.cs`. The separate Resources catalog requires no
+manual scene wiring. Nine models total 14,912 triangles (maximum 2,976 per icon), with 14 isolated materials.
+
+PASSED: final Blender topology/transform/palette audit and Unity units/axes/bounds/material/triangle checks; final
+focused PlayMode 9/9 (`artifacts/tests/toolbox-cartoon-icons-final.xml`), including all-tool action regressions,
+cosmetic-only prefab ownership, live grid bindings, tooltip timing/interruption, larger text and protected assets.
+Live renders reviewed at `artifacts/toolbox-cartoon-icons/index.html`; source render: `ArtSource/ToolboxIcons/contact-sheet.png`.
+All 250 protected file hashes and 36 new icon GUIDs were preserved. The 74 validated implementation/import inputs
+remained unchanged through the builds. PICO and Quest ARM64 development APKs passed at
+`artifacts/{pico,quest}/toolbox-cartoon-icons/dr-mole.apk` (99,628,049 / 97,147,176 bytes). Package IDs, ARM64-only native
+libraries, vendor isolation and restoration of all 29 build inputs passed. Existing licensing refresh diagnostics
+did not prevent successful builds. Exact commands, changed source groups and results:
+`artifacts/toolbox-cartoon-icons/verification.json`, `commands.json`, `build-validation.json` and `protected-final.json`.
+EditMode and the complete PlayMode suite were not rerun for this isolated icon slice; targeted art/UI checks passed.
+NOT_RUN: headset installation, stereo/readability, hand/controller reach, comfort and frame timing; `adb devices -l`
+returned no devices. No signed release or device acceptance is claimed.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

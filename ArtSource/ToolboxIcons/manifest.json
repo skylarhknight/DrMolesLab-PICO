@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "generator": "tools/art/toolbox_icons.py",
+  "units": "normalized icon units",
+  "purpose": "Dedicated symbolic inventory art; no scientific data, world tools, Dr. Mole or workbench changes",
+  "coordinateSystem": "Unity (x,y,z) to Blender (x,z,y); FBX -Z/Y; Unity wrapper Y180; front Unity -Z",
+  "materials": [
+    {
+      "name": "ToolboxIcon_Outline",
+      "color": [
+        0.34901960784313724,
+        0.27058823529411763,
+        0.20784313725490197,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Cream",
+      "color": [
+        1.0,
+        0.9450980392156862,
+        0.803921568627451,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Glint",
+      "color": [
+        1.0,
+        0.9921568627450981,
+        0.9411764705882353,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Wood",
+      "color": [
+        0.7803921568627451,
+        0.5411764705882353,
+        0.3215686274509804,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Honey",
+      "color": [
+        0.9372549019607843,
+        0.7372549019607844,
+        0.4196078431372549,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Mint",
+      "color": [
+        0.6509803921568628,
+        0.8313725490196079,
+        0.5764705882352941,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Teal",
+      "color": [
+        0.27450980392156865,
+        0.6745098039215687,
+        0.5843137254901961,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Aqua",
+      "color": [
+        0.4666666666666667,
+        0.796078431372549,
+        0.8431372549019608,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Blue",
+      "color": [
+        0.42745098039215684,
+        0.6196078431372549,
+        0.8392156862745098,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Coral",
+      "color": [
+        0.9333333333333333,
+        0.5450980392156862,
+        0.4627450980392157,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Red",
+      "color": [
+        0.8509803921568627,
+        0.36470588235294116,
+        0.34901960784313724,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Butter",
+      "color": [
+        0.9490196078431372,
+        0.8196078431372549,
+        0.4549019607843137,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Lilac",
+      "color": [
+        0.7254901960784313,
+        0.6313725490196078,
+        0.8313725490196079,
+        1
+      ]
+    },
+    {
+      "name": "ToolboxIcon_Paper",
+      "color": [
+        0.9686274509803922,
+        0.9294117647058824,
+        0.8470588235294118,
+        1
+      ]
+    }
+  ],
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0,
+        0.1,
+        0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0,
+        0,
+        0.1
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "PeriodicTable",
+      "description": "A chunky honey-framed board with eighteen oversized pastel tiles and an inset dark grid. It symbolizes the periodic table without supplying element labels or scientific data.",
+      "modelPath": "Assets/DrMole/Art/ToolboxIcons/Models/PeriodicTable.fbx",
+      "sourcePath": "ArtSource/ToolboxIcons/PeriodicTable.blend",
+      "units": "normalized icon units",
+      "triangles": 2976,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.49408,
+        -0.407832,
+        -0.13875
+      ],
+      "boundsMax": [
+        0.49408,
+        0.407832,
+        0.13875
+      ]
+    },
+    {
+      "name": "Cradle",
+      "description": "A stout wooden wishbone on a mint foot holds a playful three-ball model. This is a decorative inventory symbol, not editable molecular geometry.",
+      "modelPath": "Assets/DrMole/Art/ToolboxIcons/Models/Cradle.fbx",
+      "sourcePath": "ArtSource/ToolboxIcons/Cradle.blend",
+      "units": "normalized icon units",
+      "triangles": 1520,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.375,
+        -0.4625,
+        -0.20935
+      ],
+      "boundsMax": [
+        0.375,
+        0.4625,
+        0.20935
+      ]
+    },
+    {
+      "name": "MatterMaker",
+      "description": "An oversized aqua enamel flask on a mint-and-cream making pad, with a butter sparkle. Its thick lip and broad reflection read at inventory size; the color is symbolic, not sample state.",
+      "modelPath": "Assets/DrMole/Art/ToolboxIcons/Models/MatterMaker.fbx",
+      "sourcePath": "ArtSource/ToolboxIcons/MatterMaker.blend",
+      "units": "normalized icon units",
+      "triangles": 1108,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.47,
+        -0.435,
+        -0.1413
+      ],
+      "boundsMax": [
+        0.47,
+        0.435,
+        0.1413
+      ]
+    },
+    {
+      "name": "ThermalChamber",
+      "description": "A rounded aqua bell jar with a honey base and an oversized red thermometer. The thermometer has no value, ticks or measurement state; this is a standalone symbolic inventory illustration.",
+      "modelPath": "Assets/DrMole/Art/ToolboxIcons/Models/ThermalChamber.fbx",
+      "sourcePath": "ArtSource/ToolboxIcons/ThermalChamber.blend",
+      "units": "normalized icon units",
+      "triangles": 1580,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.395,
+        -0.4365,
+        -0.22463
+      ],
+      "boundsMax": [
+        0.395,
+        0.4365,
+        0.22463
+      ]
+    },
+    {
+      "name": "WhyLens",
+      "description": "A large mint-rimmed magnifier with an opaque aqua toy lens, broad cream reflection and chunky wooden handle. Its icon lens is decorative and does not copy or render the live inspection mask.",
+      "modelPath": "Assets/DrMole/Art/ToolboxIcons/Models/WhyLens.fbx",
+      "sourcePath": "ArtSource/ToolboxIcons/WhyLens.blend",
+      "units": "normalized icon units",
+      "triangles": 776,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.3971772,
+        -0.4383814,
+        -0.0925
+      ],
+      "boundsMax": [
+        0.3971772,
+        0.4383814,
+        0.0925
+      ]
+    },
+    {
+      "name": "ComparisonStand",
+      "description": "Two fat, slightly leaning coral and aqua specimen bottles sit together on a honey tray. Equal size and matching corks emphasize comparison without baking names, contents or results.",
+      "modelPath": "Assets/DrMole/Art/ToolboxIcons/Models/ComparisonStand.fbx",
+      "sourcePath": "ArtSource/ToolboxIcons/ComparisonStand.blend",
+      "units": "normalized icon units",
+      "triangles": 1860,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.47,
+        -0.4167574,
+        -0.1495
+      ],
+      "boundsMax": [
+        0.47,
+        0.4167574,
+        0.1495
+      ]
+    },
+    {
+      "name": "DiscoveryCabinet",
+      "description": "A squat honey specimen cabinet has two mint drawers, oversized cream pulls, little feet, and a tiny jar with a discovery star. No saved records, cards or progress are baked into the icon.",
+      "modelPath": "Assets/DrMole/Art/ToolboxIcons/Models/DiscoveryCabinet.fbx",
+      "sourcePath": "ArtSource/ToolboxIcons/DiscoveryCabinet.blend",
+      "units": "normalized icon units",
+      "triangles": 2136,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.384074,
+        -0.50125,
+        -0.222
+      ],
+      "boundsMax": [
+        0.384074,
+        0.50125,
+        0.222
+      ]
+    },
+    {
+      "name": "RecoveryTray",
+      "description": "A mint lost-and-found basket with an open cream basin, chunky left-return arrow and coral toy atom. Its arrow communicates return to storage, not deletion or a chemistry change.",
+      "modelPath": "Assets/DrMole/Art/ToolboxIcons/Models/RecoveryTray.fbx",
+      "sourcePath": "ArtSource/ToolboxIcons/RecoveryTray.blend",
+      "units": "normalized icon units",
+      "triangles": 740,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.47,
+        -0.395,
+        -0.16125
+      ],
+      "boundsMax": [
+        0.47,
+        0.395,
+        0.16125
+      ]
+    },
+    {
+      "name": "ReactionStation",
+      "description": "A playful pair of coral and aqua mixing flasks lean inward on a chunky tray, with two rising pastel bubbles. This decorative symbol has no equation, experimental instruction or reaction result.",
+      "modelPath": "Assets/DrMole/Art/ToolboxIcons/Models/ReactionStation.fbx",
+      "sourcePath": "ArtSource/ToolboxIcons/ReactionStation.blend",
+      "units": "normalized icon units",
+      "triangles": 2216,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.49,
+        -0.49186,
+        -0.1362
+      ],
+      "boundsMax": [
+        0.49,
+        0.49186,
+        0.1362
+      ]
+    }
+  ]
+}

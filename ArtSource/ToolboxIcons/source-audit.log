@@ -1,0 +1,15 @@
+00:00.394  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/ToolboxIcons/PeriodicTable.blend"
+00:00.403  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/ToolboxIcons/Cradle.blend"
+00:00.409  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/ToolboxIcons/MatterMaker.blend"
+00:00.416  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/ToolboxIcons/ThermalChamber.blend"
+00:00.422  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/ToolboxIcons/WhyLens.blend"
+00:00.428  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/ToolboxIcons/ComparisonStand.blend"
+00:00.434  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/ToolboxIcons/DiscoveryCabinet.blend"
+00:00.440  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/ToolboxIcons/RecoveryTray.blend"
+00:00.446  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/ToolboxIcons/ReactionStation.blend"
+Reloading external rigs...
+Reloading external metarigs...
+TOOLBOX_SOURCE_AUDIT {"status": "passed", "models": [{"name": "PeriodicTable", "triangles": 2976, "status": "passed"}, {"name": "Cradle", "triangles": 1520, "status": "passed"}, {"name": "MatterMaker", "triangles": 1108, "status": "passed"}, {"name": "ThermalChamber", "triangles": 1580, "status": "passed"}, {"name": "WhyLens", "triangles": 776, "status": "passed"}, {"name": "ComparisonStand", "triangles": 1860, "status": "passed"}, {"name": "DiscoveryCabinet", "triangles": 2136, "status": "passed"}, {"name": "RecoveryTray", "triangles": 740, "status": "passed"}, {"name": "ReactionStation", "triangles": 2216, "status": "passed"}], "totalTriangles": 14912, "checks": ["one mesh", "triangle budget", "identity transforms", "manifest bounds", "axis probes", "closed manifold components", "nonzero faces", "positive signed volume", "isolated material IDs", "sRGB/linear conversion", "no modifiers or animation"]}
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit

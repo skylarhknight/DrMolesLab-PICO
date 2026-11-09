@@ -26,7 +26,7 @@ namespace DrMole.Tests
     {
         static readonly string[] Keys = { "Guide", "PeriodicTable", "Cradle", "MatterMaker", "ThermalChamber", "LensDock",
             "WhyLens", "ComparisonStand", "ReferenceVial", "ReactionStation", "DiscoveryCabinet", "RecoveryTray",
-            "TemperatureDial", "Grip", "Workbench" };
+            "TemperatureDial", "Grip", "Workbench", "VillageGrip" };
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey,
             LabSettings.NameLabelsKey, LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey,
             LabSettings.ReducedMotionKey, LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey };
@@ -103,6 +103,8 @@ namespace DrMole.Tests
         static void AssertCosmetic(Transform art)
         {
             Assert.IsNotNull(art);
+            bool original = art.name == "Chemistry Art - Guide" || art.name == "Chemistry Art - Grip"
+                || art.name == "Chemistry Art - Workbench";
             Assert.IsEmpty(art.GetComponentsInChildren<Collider>(true), art.name + " must not add another interaction surface.");
             Assert.IsEmpty(art.GetComponentsInChildren<Rigidbody>(true));
             Assert.IsEmpty(art.GetComponentsInChildren<MonoBehaviour>(true));
@@ -114,7 +116,7 @@ namespace DrMole.Tests
                 foreach (var material in renderer.sharedMaterials)
                 {
                     Assert.IsNotNull(material);
-                    StringAssert.StartsWith("Tool_", material.name);
+                    StringAssert.StartsWith(original ? "Tool_" : "VillageTool_", material.name);
                     Assert.AreEqual("Universal Render Pipeline/Lit", material.shader.name);
                     Assert.That(material.GetFloat("_Smoothness"), Is.EqualTo(.12f).Within(.001f));
                 }
@@ -124,11 +126,11 @@ namespace DrMole.Tests
         }
 
         [UnityTest]
-        public IEnumerator RuntimeCatalog_IncludesFifteenCosmeticModelsWithinBudget()
+        public IEnumerator RuntimeCatalog_IncludesSixteenCosmeticModelsWithinBudget()
         {
             var catalog = Resources.Load<ChemistryToolAssets>("ChemistryToolAssets");
             Assert.IsNotNull(catalog);
-            Assert.AreEqual(15, catalog.Count);
+            Assert.AreEqual(16, catalog.Count);
             foreach (string key in Keys)
             {
                 var instance = ChemistryToolAssets.Create(key, _testObjects.transform);
@@ -151,14 +153,100 @@ namespace DrMole.Tests
         }
 
         [UnityTest]
+        public IEnumerator ToolboxIcons_UseNineDedicatedCosmeticPrefabsAndPreserveGuideOrientation()
+        {
+            var ids = new[] { ToolId.PeriodicTable, ToolId.Cradle, ToolId.MatterMaker, ToolId.ThermalChamber,
+                ToolId.WhyLens, ToolId.ComparisonStand, ToolId.DiscoveryCabinet, ToolId.RecoveryTray, ToolId.ReactionStation };
+            var catalog = Resources.Load<ToolboxIconAssets>("ToolboxIconAssets");
+            Assert.IsNotNull(catalog, "The dedicated toolbox art must be included in the runtime resources.");
+            Assert.AreEqual(9, catalog.Count);
+            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(ToolId)).Cast<ToolId>().Where(id => id != ToolId.Guide), ids);
+            var panel = _ctx.LabRoot.GetComponentsInChildren<ToolkitPanel>(true).Single();
+            panel.Open();
+            var uniqueMeshes = new HashSet<Mesh>();
+            foreach (var id in ids)
+            {
+                var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/DrMole/Art/ToolboxIcons/Prefabs/ToolboxIcon_" + id + ".prefab");
+                Assert.IsNotNull(prefab, id.ToString());
+                var created = ToolboxIconAssets.Create(id, _testObjects.transform);
+                var model = panel.transform.Find("Card " + id + "/Icon/Model");
+                var live = model.Find("Toolbox Icon - " + id);
+                Assert.IsNotNull(live, id + " must use dedicated icon art instead of a copy of the functional tool.");
+                Assert.Less(Quaternion.Angle(Quaternion.identity, model.localRotation), .001f,
+                    id + " authored relief faces the user without an additional three-quarter rotation.");
+                var sourceFilters = prefab.GetComponentsInChildren<MeshFilter>(true);
+                Assert.AreEqual(1, sourceFilters.Length, id + " should be one combined cosmetic mesh.");
+                var sourceMesh = sourceFilters[0].sharedMesh;
+                Assert.IsNotNull(sourceMesh);
+                Assert.IsTrue(uniqueMeshes.Add(sourceMesh), id + " must have its own representation.");
+                long triangles = 0;
+                for (int submesh = 0; submesh < sourceMesh.subMeshCount; submesh++)
+                    triangles += (long)sourceMesh.GetIndexCount(submesh) / 3;
+                Assert.Greater(triangles, 0, id.ToString());
+                Assert.LessOrEqual(triangles, 4000, id + " toolbox icon triangle budget");
+                foreach (var instance in new[] { created.transform, live })
+                {
+                    Assert.IsEmpty(instance.GetComponentsInChildren<Collider>(true), id + " art cannot add a second hit target.");
+                    Assert.IsEmpty(instance.GetComponentsInChildren<Rigidbody>(true));
+                    Assert.IsEmpty(instance.GetComponentsInChildren<MonoBehaviour>(true));
+                    Assert.IsEmpty(instance.GetComponentsInChildren<Animation>(true));
+                    Assert.AreEqual(Vector3.zero, instance.localPosition);
+                    Assert.Less(Quaternion.Angle(Quaternion.identity, instance.localRotation), .001f);
+                    Assert.AreEqual(Vector3.one, instance.localScale);
+                    var filters = instance.GetComponentsInChildren<MeshFilter>(true);
+                    Assert.AreEqual(1, filters.Length, id.ToString());
+                    Assert.AreSame(sourceMesh, filters[0].sharedMesh, id + " must retain the catalog prefab's mesh.");
+                    var renderer = filters[0].GetComponent<MeshRenderer>();
+                    Assert.IsTrue(renderer.enabled);
+                    CollectionAssert.AreEqual(sourceFilters[0].GetComponent<MeshRenderer>().sharedMaterials, renderer.sharedMaterials,
+                        id + " must retain the catalog prefab's material mapping.");
+                    foreach (var material in renderer.sharedMaterials)
+                    {
+                        Assert.IsNotNull(material);
+                        StringAssert.StartsWith("ToolboxIcon_", material.name);
+                        Assert.IsNotNull(material.shader);
+                        Assert.AreNotEqual("Hidden/InternalErrorShader", material.shader.name);
+                    }
+                }
+                var iconBounds = MeshBoundsIn(model.parent);
+                Assert.LessOrEqual(iconBounds.size.x, .0731f, id.ToString());
+                Assert.LessOrEqual(iconBounds.size.y, .0661f, id.ToString());
+                Assert.LessOrEqual(iconBounds.size.z, .0751f, id.ToString());
+                Assert.Greater(Mathf.Max(iconBounds.size.x, iconBounds.size.y), .06f,
+                    id + " should fill the inventory slot with its bold silhouette.");
+                Object.Destroy(created);
+            }
+            var guideModel = panel.transform.Find("Card Guide/Icon/Model");
+            Assert.Less(Quaternion.Angle(Quaternion.Euler(-20f, -25f, 0), guideModel.localRotation), .001f);
+            var guide = guideModel.Find("Dr Mole Icon");
+            Assert.IsNotNull(guide);
+            Assert.Less(Quaternion.Angle(Quaternion.Euler(0, 180f, 0), guide.localRotation), .001f,
+                "Dr. Mole keeps his existing presentation; the dedicated catalog covers only the other nine tools.");
+            panel.Close();
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator LiveFactories_UseArtWithoutReplacingGripsWindowsOrBenchSurfaceRules()
         {
             Assert.AreEqual(10, _kit.All.Count);
             foreach (var pair in _toolArt)
             {
                 var tool = _kit.Get(pair.Key);
-                AssertCosmetic(Art(tool.transform, pair.Value));
-                AssertCosmetic(Art(tool.GripPoint, "Grip"));
+                if (pair.Key == ToolId.Guide)
+                {
+                    var guide = tool.GetComponent<GuidePanel>();
+                    Assert.IsNotNull(guide);
+                    Assert.IsNotNull(guide.Character);
+                    Assert.IsNotNull(guide.Speech);
+                    Assert.IsNull(Art(tool.transform, "Guide"), "The live guide uses Dr. Mole instead of the legacy cosmetic board.");
+                    Assert.IsNotEmpty(guide.Character.GetComponentsInChildren<SkinnedMeshRenderer>(true));
+                    Assert.IsEmpty(guide.Character.GetComponentsInChildren<Collider>(true), "Character art cannot replace the tool grip.");
+                    Assert.IsEmpty(guide.Character.GetComponentsInChildren<Rigidbody>(true));
+                }
+                else AssertCosmetic(Art(tool.transform, pair.Value));
+                AssertCosmetic(Art(tool.GripPoint, pair.Key == ToolId.Guide ? "Grip" : "VillageGrip"));
                 Assert.AreEqual(1, tool.Grab.colliders.Count, tool.Id + " still grabs only its grip.");
                 Assert.AreSame(tool.GripPoint.GetComponent<Collider>(), tool.Grab.colliders[0]);
             }
@@ -168,18 +256,31 @@ namespace DrMole.Tests
             {
                 var icon = panel.transform.Find("Card " + tool.Id + "/Icon");
                 Assert.IsNotNull(icon, tool.Id + " toolkit card");
+                if (tool.Id == ToolId.Guide)
+                    Assert.IsNotNull(icon.Find("Model/Dr Mole Icon"), "The guide card uses the static authored character icon.");
                 Assert.IsNotEmpty(icon.GetComponentsInChildren<MeshRenderer>(true));
                 Assert.IsEmpty(icon.GetComponentsInChildren<Collider>(true));
                 Assert.IsEmpty(icon.GetComponentsInChildren<MonoBehaviour>(true));
                 var iconBounds = MeshBoundsIn(icon);
-                Assert.LessOrEqual(iconBounds.size.x, .0281f, tool.Id + " card icon width");
-                Assert.LessOrEqual(iconBounds.size.y, .0241f, tool.Id + " card icon height");
-                Assert.LessOrEqual(iconBounds.size.z, .0281f, tool.Id + " card icon depth");
+                Assert.LessOrEqual(iconBounds.size.x, .0731f, tool.Id + " inventory icon width");
+                Assert.LessOrEqual(iconBounds.size.y, .0661f, tool.Id + " inventory icon height");
+                Assert.LessOrEqual(iconBounds.size.z, .0751f, tool.Id + " inventory icon depth");
+                Assert.Greater(Mathf.Max(iconBounds.size.x, iconBounds.size.y), .032f,
+                    tool.Id + " must use the larger inventory presentation, rather than the old tiny card thumbnail.");
                 Assert.LessOrEqual(iconBounds.max.z, .0001f, tool.Id + " card icon stays in front of its card");
                 var card = icon.parent;
-                Assert.IsTrue(card.GetComponentsInChildren<PokeButton>(true).Any(button => button.name == "Take " + tool.Id));
-                Assert.IsTrue(card.GetComponentsInChildren<PokeButton>(true).Any(button => button.name == "Away " + tool.Id));
+                var select = card.GetComponentsInChildren<PokeButton>(true).Single(button => button.name == "Select " + tool.Id);
+                var visibleBounds = MeshBoundsIn(icon, card);
+                Assert.That(select.transform.localPosition.z, Is.EqualTo(visibleBounds.min.z).Within(.0001f),
+                    tool.Id + " poke plane must meet the actual front of its miniature, including shallow tools.");
+                var cap = select.transform.Find("Cap");
+                var collider = cap.GetComponent<BoxCollider>();
+                Assert.That(collider.size.z * cap.localScale.z, Is.EqualTo(.006f).Within(.0001f),
+                    "The invisible target must not add a deep interaction box in front of the icon.");
+                Assert.AreEqual(1, card.GetComponentsInChildren<PokeButton>(true).Length, "Each icon selects one shared action tray.");
             }
+            Assert.AreEqual(1, panel.GetComponentsInChildren<PokeButton>(true).Count(button => button.name == "Toolkit Take"));
+            Assert.AreEqual(1, panel.GetComponentsInChildren<PokeButton>(true).Count(button => button.name == "Toolkit Away"));
             panel.Close();
             var chamber = Tool<ThermalChamber>(ToolId.ThermalChamber);
             AssertCosmetic(Art(Lens.transform, "WhyLens"));

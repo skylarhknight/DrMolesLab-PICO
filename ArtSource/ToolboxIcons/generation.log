@@ -1,0 +1,59 @@
+/Users/skylar/Documents/GitHub/DrMolesLab-PICO/tools/art/toolbox_icons.py:40: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+/Users/skylar/Documents/GitHub/DrMolesLab-PICO/tools/art/toolbox_icons.py:40: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+Reloading external rigs...
+Reloading external metarigs...
+Info: Saved as "PeriodicTable.blend"
+
+FBX export starting... '/Users/skylar/Documents/GitHub/DrMolesLab-PICO/Assets/DrMole/Art/ToolboxIcons/Models/PeriodicTable.fbx'
+export finished in 0.0145 sec.
+Info: Saved as "Cradle.blend"
+
+FBX export starting... '/Users/skylar/Documents/GitHub/DrMolesLab-PICO/Assets/DrMole/Art/ToolboxIcons/Models/Cradle.fbx'
+export finished in 0.0060 sec.
+Info: Saved as "MatterMaker.blend"
+
+FBX export starting... '/Users/skylar/Documents/GitHub/DrMolesLab-PICO/Assets/DrMole/Art/ToolboxIcons/Models/MatterMaker.fbx'
+export finished in 0.0053 sec.
+Info: Saved as "ThermalChamber.blend"
+
+FBX export starting... '/Users/skylar/Documents/GitHub/DrMolesLab-PICO/Assets/DrMole/Art/ToolboxIcons/Models/ThermalChamber.fbx'
+export finished in 0.0058 sec.
+Info: Saved as "WhyLens.blend"
+
+FBX export starting... '/Users/skylar/Documents/GitHub/DrMolesLab-PICO/Assets/DrMole/Art/ToolboxIcons/Models/WhyLens.fbx'
+export finished in 0.0046 sec.
+Info: Saved as "ComparisonStand.blend"
+
+FBX export starting... '/Users/skylar/Documents/GitHub/DrMolesLab-PICO/Assets/DrMole/Art/ToolboxIcons/Models/ComparisonStand.fbx'
+export finished in 0.0050 sec.
+Info: Saved as "DiscoveryCabinet.blend"
+
+FBX export starting... '/Users/skylar/Documents/GitHub/DrMolesLab-PICO/Assets/DrMole/Art/ToolboxIcons/Models/DiscoveryCabinet.fbx'
+export finished in 0.0054 sec.
+Info: Saved as "RecoveryTray.blend"
+
+FBX export starting... '/Users/skylar/Documents/GitHub/DrMolesLab-PICO/Assets/DrMole/Art/ToolboxIcons/Models/RecoveryTray.fbx'
+export finished in 0.0043 sec.
+Info: Saved as "ReactionStation.blend"
+
+FBX export starting... '/Users/skylar/Documents/GitHub/DrMolesLab-PICO/Assets/DrMole/Art/ToolboxIcons/Models/ReactionStation.fbx'
+export finished in 0.0053 sec.
+TOOLBOX_ICONS_EXPORTED {"models": 9, "triangles": 14820, "maximumTriangles": 2976}
+Traceback (most recent call last):
+  File "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/tools/art/toolbox_icons.py", line 400, in <module>
+    if __name__=="__main__":main()
+                            ~~~~^^
+  File "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/tools/art/toolbox_icons.py", line 396, in main
+    if not args.no_render:render_sheet(records)
+                          ~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/tools/art/toolbox_icons.py", line 343, in render_sheet
+    with bpy.data.libraries.load(str(REPO/record["sourcePath"]),link=False) as (available,loaded):
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Cannot load from the current blend file.
+
+Error: script failed, file: 'tools/art/toolbox_icons.py', exiting.
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit

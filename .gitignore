@@ -5,7 +5,9 @@ Logs/
 *.slnx
 .vscode/
 artifacts/
+QuestRelease/
 *.keystore
 *.jks
 # Mono crash dumps from crashed Unity runs
 mono_crash.*.json
+__pycache__/

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a35e46a131a1e4428be696368c31de8d, type: 3}
+  m_Name: DrMoleCharacterAssets
+  m_EditorClassIdentifier: DrMole.Presentation::DrMole.Presentation.DrMoleCharacterAssets
+  _prefab: {fileID: 2889182885321688487, guid: 182579f579edd488988929ffe99d16ee, type: 3}
+  _iconPrefab: {fileID: 1718443773193759228, guid: 1b544c72b957440eb93639d4fa0ef1df, type: 3}
+  _headPath: Authored Geometry/Model/DrMoleCharacter/Mole_Rig/Root/Body/Head
+  _clipNames:
+  - Idle
+  - Idle_PawDrum
+  - Idle_LookAround
+  - Wave
+  - Approve
+  - Disapprove
+  - DigDown
+  - PopUp
+  - Hide_Peek
+  - Chemistry
+  _clips:
+  - {fileID: 7400000, guid: c8e3f3c8e17d247b3a450f6cfba9b57c, type: 2}
+  - {fileID: 7400000, guid: bf7b25f30698a44f28ea2375d016ff6a, type: 2}
+  - {fileID: 7400000, guid: ec34136b70ada4d429810f53b2d8c030, type: 2}
+  - {fileID: 7400000, guid: 3bc3ef91ab4584c89aeae14971016f17, type: 2}
+  - {fileID: 7400000, guid: b210de8c754b745898902ac8f3ad0d58, type: 2}
+  - {fileID: 7400000, guid: e4b2ec785bb784a3ca6ab540f6e3485c, type: 2}
+  - {fileID: 7400000, guid: 2b628d7e0543b4aa8bb78f38ae7eabe0, type: 2}
+  - {fileID: 7400000, guid: 9b17fa71f909c43a7870db9dfa479b3f, type: 2}
+  - {fileID: 7400000, guid: 672342f8b9cce4a20938b0a7830bc74d, type: 2}
+  - {fileID: 7400000, guid: e897622d47c3445a099f20309180ad1b, type: 2}

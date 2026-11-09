@@ -311,8 +311,8 @@ namespace DrMole.App
             bool drafts = content.DraftEntries().Count > 0;
             string badge = drafts ? "<color=#FFB000>DEV: unverified content</color>" : "Content: source-verified";
             _guide = GuidePanel.Create(_ctx, root, badge);
-            Tool(_guide.gameObject, ToolId.Guide, "Guide", "Dr. Mole's tips and lab status.",
-                new Vector3(0, 0.26f, 0.24f), new Vector3(-0.06f, -0.105f, 0f), 0.25f, snaps: false);
+            Tool(_guide.gameObject, ToolId.Guide, "Dr. Mole", "Talk to Dr. Mole for tips and lab status.",
+                new Vector3(0, 0.26f, 0.24f), new Vector3(-0.045f, -0.255f, -.19f), 0.20f, snaps: false);
 
             var table = PeriodicTable.Create(_ctx, root);
             Tool(table.gameObject, ToolId.PeriodicTable, "Periodic table", "Pinch a bright tile and pull to take an atom.",
@@ -363,7 +363,7 @@ namespace DrMole.App
             _library.StartRequested += StartExperiment;
             _menu = BuildHandMenu(stand, discoveries);
             // Menu button for runtimes without hand joints or controllers; the guide panel is always at hand.
-            _menu.AddToggle(_guide.transform, new Vector3(0.19f, -0.105f, -0.005f));
+            _menu.AddToggle(_guide.transform, new Vector3(0.19f, -0.255f, -.19f));
             _menu.gameObject.SetActive(false);
             _ambience = LabAmbience.Create(root);
             var trackingSpace = Camera.main != null ? Camera.main.transform.parent : null;
@@ -1010,6 +1010,7 @@ namespace DrMole.App
             if (paused) _ctx.Gate.InvalidateSpace();
             _placement.SetPaused(paused);
             _kit.SetPaused(paused);
+            _guide.Character.SetSuspended(paused);
             if (paused) _toolkitPanel.Close();
             foreach (var go in _pausable) go.SetActive(!paused);
             _menu.gameObject.SetActive(_inLab);

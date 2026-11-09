@@ -1,0 +1,437 @@
+{
+  "sourcePath": "ArtSource/DrMoleCharacter/DrMoleCharacter.blend",
+  "sourceSha256": "7b2bf74aa92dd7b0518dc75d52cd3582dd61aa1806c3bb191f00cba69e7f28bb",
+  "modelPath": "Assets/DrMole/Art/DrMoleCharacter/Models/DrMoleCharacter.fbx",
+  "fps": 24,
+  "firstFrame": 1,
+  "lastFrame": 1450,
+  "triangles": 14671,
+  "meshCount": 67,
+  "heightMeters": 0.6307987235486507,
+  "headBone": "Head",
+  "materials": [
+    {
+      "name": "Burrow_deep_earthen_shadow",
+      "originalName": "Burrow \u2022 deep earthen shadow",
+      "color": [
+        0.07000000029802322,
+        0.0430000014603138,
+        0.02500000037252903,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.3999999761581421,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_CeramicCream",
+      "originalName": "CHEM_CeramicCream",
+      "color": [
+        0.9599999785423279,
+        0.9200000166893005,
+        0.7599999904632568,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.5200000107288361,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Flash_ButterYellow",
+      "originalName": "CHEM_Flash_ButterYellow",
+      "color": [
+        1.0,
+        0.7900000214576721,
+        0.23000000417232513,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.44999998807907104,
+      "transparent": false,
+      "emission": [
+        0.6499999761581421,
+        0.5134999951124186,
+        0.14949999722838392
+      ]
+    },
+    {
+      "name": "CHEM_Glass_Lilac",
+      "originalName": "CHEM_Glass_Lilac",
+      "color": [
+        0.800000011920929,
+        0.6700000166893005,
+        0.9300000071525574,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.44999998807907104,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Glass_Mint",
+      "originalName": "CHEM_Glass_Mint",
+      "color": [
+        0.6200000047683716,
+        0.8799999952316284,
+        0.7799999713897705,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.44999998807907104,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Glass_SoftPastel",
+      "originalName": "CHEM_Glass_SoftPastel",
+      "color": [
+        0.7699999809265137,
+        0.8999999761581421,
+        0.9399999976158142,
+        0.17000000178813934
+      ],
+      "texturePath": "",
+      "smoothness": 0.3199999928474426,
+      "transparent": true,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Liquid_Cyan",
+      "originalName": "CHEM_Liquid_Cyan",
+      "color": [
+        0.03500000014901161,
+        0.7699999809265137,
+        0.8500000238418579,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.6500000059604645,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Liquid_CyanMeniscus",
+      "originalName": "CHEM_Liquid_CyanMeniscus",
+      "color": [
+        0.3100000023841858,
+        0.949999988079071,
+        0.9399999976158142,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.5999999940395355,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Liquid_Magenta",
+      "originalName": "CHEM_Liquid_Magenta",
+      "color": [
+        0.9300000071525574,
+        0.11999999731779099,
+        0.5099999904632568,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.6500000059604645,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Liquid_PinkMeniscus",
+      "originalName": "CHEM_Liquid_PinkMeniscus",
+      "color": [
+        1.0,
+        0.46000000834465027,
+        0.7200000286102295,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.5999999940395355,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Mouth_LilacShadow",
+      "originalName": "CHEM_Mouth_LilacShadow",
+      "color": [
+        0.30000001192092896,
+        0.12999999523162842,
+        0.36000001430511475,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.19999998807907104,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Mouth_MintShadow",
+      "originalName": "CHEM_Mouth_MintShadow",
+      "color": [
+        0.10999999940395355,
+        0.28999999165534973,
+        0.30000001192092896,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.19999998807907104,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Puff_Cream",
+      "originalName": "CHEM_Puff_Cream",
+      "color": [
+        0.9800000190734863,
+        0.9100000262260437,
+        0.7300000190734863,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.10000002384185791,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Puff_Lilac",
+      "originalName": "CHEM_Puff_Lilac",
+      "color": [
+        0.7400000095367432,
+        0.6200000047683716,
+        0.8299999833106995,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.10000002384185791,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Puff_Peach",
+      "originalName": "CHEM_Puff_Peach",
+      "color": [
+        0.9599999785423279,
+        0.6399999856948853,
+        0.5400000214576721,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.10000002384185791,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CHEM_Soot_VioletCharcoal",
+      "originalName": "CHEM_Soot_VioletCharcoal",
+      "color": [
+        0.026000000536441803,
+        0.02199999988079071,
+        0.019999999552965164,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.050000011920928955,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Eyes_soft_charcoal",
+      "originalName": "Eyes \u2022 soft charcoal",
+      "color": [
+        0.01899999938905239,
+        0.01600000075995922,
+        0.014000000432133675,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.7199999988079071,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Goggles_clear_optical_glass",
+      "originalName": "Goggles \u2022 clear optical glass",
+      "color": [
+        0.78,
+        0.91,
+        0.95,
+        0.12
+      ],
+      "texturePath": "",
+      "smoothness": 0.85,
+      "transparent": true,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Material_0",
+      "originalName": "Material_0",
+      "color": [
+        1,
+        1,
+        1,
+        1.0
+      ],
+      "texturePath": "Assets/DrMole/Art/DrMoleCharacter/Textures/Image_0.png",
+      "smoothness": 0.0,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "name": "Idle",
+      "firstFrame": 1,
+      "lastFrame": 97,
+      "loop": true,
+      "duration": 4.0
+    },
+    {
+      "name": "Idle_PawDrum",
+      "firstFrame": 110,
+      "lastFrame": 230,
+      "loop": true,
+      "duration": 5.0
+    },
+    {
+      "name": "Idle_LookAround",
+      "firstFrame": 243,
+      "lastFrame": 387,
+      "loop": true,
+      "duration": 6.0
+    },
+    {
+      "name": "Wave",
+      "firstFrame": 400,
+      "lastFrame": 496,
+      "loop": false,
+      "duration": 4.0
+    },
+    {
+      "name": "Approve",
+      "firstFrame": 509,
+      "lastFrame": 581,
+      "loop": false,
+      "duration": 3.0
+    },
+    {
+      "name": "Disapprove",
+      "firstFrame": 594,
+      "lastFrame": 678,
+      "loop": false,
+      "duration": 3.5
+    },
+    {
+      "name": "DigDown",
+      "firstFrame": 691,
+      "lastFrame": 787,
+      "loop": false,
+      "duration": 4.0
+    },
+    {
+      "name": "PopUp",
+      "firstFrame": 800,
+      "lastFrame": 872,
+      "loop": false,
+      "duration": 3.0
+    },
+    {
+      "name": "Hide_Peek",
+      "firstFrame": 885,
+      "lastFrame": 1053,
+      "loop": false,
+      "duration": 7.0
+    },
+    {
+      "name": "Chemistry",
+      "firstFrame": 1066,
+      "lastFrame": 1450,
+      "loop": false,
+      "duration": 16.0
+    }
+  ],
+  "chemistry": {
+    "flasks": 2,
+    "puffs": 8,
+    "sootBlotches": 3,
+    "sootFlecks": 12,
+    "includesLiquidLevels": true,
+    "includesPourStream": true,
+    "objectAnimationBakedWithRig": true
+  }
+}

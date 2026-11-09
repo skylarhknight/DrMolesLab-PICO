@@ -1,0 +1,83 @@
+[
+  {
+    "name": "Idle",
+    "start": 1,
+    "end": 97,
+    "loop": true,
+    "reel_start": 1,
+    "reel_end": 97
+  },
+  {
+    "name": "Idle_PawDrum",
+    "start": 1,
+    "end": 121,
+    "loop": true,
+    "reel_start": 110,
+    "reel_end": 230
+  },
+  {
+    "name": "Idle_LookAround",
+    "start": 1,
+    "end": 145,
+    "loop": true,
+    "reel_start": 243,
+    "reel_end": 387
+  },
+  {
+    "name": "Wave",
+    "start": 1,
+    "end": 97,
+    "loop": false,
+    "reel_start": 400,
+    "reel_end": 496
+  },
+  {
+    "name": "Approve",
+    "start": 1,
+    "end": 73,
+    "loop": false,
+    "reel_start": 509,
+    "reel_end": 581
+  },
+  {
+    "name": "Disapprove",
+    "start": 1,
+    "end": 85,
+    "loop": false,
+    "reel_start": 594,
+    "reel_end": 678
+  },
+  {
+    "name": "DigDown",
+    "start": 1,
+    "end": 97,
+    "loop": false,
+    "reel_start": 691,
+    "reel_end": 787
+  },
+  {
+    "name": "PopUp",
+    "start": 1,
+    "end": 73,
+    "loop": false,
+    "reel_start": 800,
+    "reel_end": 872
+  },
+  {
+    "name": "Hide_Peek",
+    "start": 1,
+    "end": 169,
+    "loop": false,
+    "reel_start": 885,
+    "reel_end": 1053
+  },
+  {
+    "name": "Chemistry",
+    "start": 1,
+    "end": 385,
+    "loop": false,
+    "description": "Retrieve two flasks, pour, fizz, tiny explosion, stunned hold, shake away soot, put flasks away, return to idle.",
+    "reel_start": 1066,
+    "reel_end": 1450
+  }
+]

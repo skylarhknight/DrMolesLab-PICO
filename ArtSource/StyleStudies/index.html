@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dr. Mole — Current Style / Studies 02 / 03</title>
+<style>
+  :root { color-scheme: light; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:#27262d; background:#f6f5f2; }
+  * { box-sizing:border-box; }
+  body { margin:0; }
+  header, main, footer { max-width:1900px; margin:auto; padding:28px 36px; }
+  header { display:flex; justify-content:space-between; gap:24px; align-items:end; border-bottom:1px solid #dddcd7; }
+  .eyebrow { font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#75717b; }
+  h1 { font-size:clamp(26px,3vw,42px); letter-spacing:-.04em; margin:10px 0 0; font-weight:650; }
+  .note { max-width:400px; color:#68646e; font-size:13px; line-height:1.6; margin:0; }
+  .controls { display:flex; gap:12px 24px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  nav, .comparison { display:flex; gap:6px; padding:5px; border:1px solid #dcd9df; border-radius:999px; width:fit-content; max-width:100%; overflow-x:auto; background:#fff; }
+  nav button, .comparison button { border:0; background:transparent; color:#625d69; border-radius:999px; padding:10px 16px; font:inherit; font-size:13px; cursor:pointer; flex-shrink:0; white-space:nowrap; }
+  nav button[aria-selected="true"], .comparison button[aria-pressed="true"] { background:#302d39; color:#fff; }
+  .provenance { color:#68646e; font-size:12px; line-height:1.65; max-width:1050px; margin:18px 0 26px; }
+  button:focus-visible, a:focus-visible { outline:3px solid #42a7a0; outline-offset:3px; }
+  .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; align-items:start; }
+  .grid[data-comparison="2"], .grid[data-comparison="3"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .card { overflow:hidden; background:#fff; border:1px solid #e2dfe5; border-radius:18px; }
+  [hidden] { display:none !important; }
+  .caption { padding:22px 24px; }
+  .number { width:34px; height:34px; display:inline-grid; place-items:center; border-radius:10px; font-size:12px; font-weight:700; margin-right:10px; vertical-align:middle; }
+  .current { background:#dceeed; color:#296c69; }
+  .two { background:#eae2f6; color:#65517b; }
+  .three { background:#e2ebd9; color:#4a643e; }
+  h2 { font-size:21px; letter-spacing:-.025em; margin:0 0 12px; }
+  .caption p { font-size:13px; line-height:1.6; color:#6a6470; margin:0; }
+  .caption .kind { display:block; margin-bottom:10px; color:#6a6470; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .render { display:block; width:100%; aspect-ratio:3/2; object-fit:contain; background:#ecebea; }
+  .view-caption { padding:12px 20px 0; margin:0; color:#68646e; font-size:12px; line-height:1.5; }
+  .supporting { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:12px; padding:16px 20px 20px; }
+  .supporting a { min-width:0; text-decoration:none; font-size:11px; line-height:1.4; }
+  .supporting img { display:block; width:100%; aspect-ratio:4/3; object-fit:contain; background:#ecebea; border:1px solid #e2dfe5; border-radius:7px; margin-bottom:7px; }
+  .supporting a:hover span { text-decoration:underline; text-underline-offset:3px; }
+  .links { padding:14px 24px; border-top:1px solid #eee; display:flex; gap:12px 20px; flex-wrap:wrap; font-size:12px; }
+  a { color:inherit; text-underline-offset:3px; }
+  footer { border-top:1px solid #dddcd7; margin-top:12px; color:#77717d; font-size:12px; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  @media(max-width:1200px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:850px) { header { align-items:start; flex-direction:column; } .grid, .grid[data-comparison] { grid-template-columns:1fr; } header,main,footer { padding:24px 18px; } }
+</style>
+<header>
+  <div><div class="eyebrow">Dr. Mole's Lab · Visual direction comparison</div><h1>The current lab, beside two possibilities.</h1></div>
+  <p class="note">Compare the existing app with two editable Blender studies. Both concepts remain separate; neither is applied to the app.</p>
+</header>
+<main>
+  <div class="controls">
+  <nav role="tablist" aria-label="Render view">
+    <button type="button" role="tab" id="tab-hero" aria-controls="render-panel" aria-selected="true" data-view="hero">Lab overview</button>
+    <button type="button" role="tab" id="tab-catalog" aria-controls="render-panel" aria-selected="false" data-view="catalog">Model catalog</button>
+    <button type="button" role="tab" id="tab-ui" aria-controls="render-panel" aria-selected="false" data-view="ui">Menus &amp; interactions</button>
+    <button type="button" role="tab" id="tab-ui-details" aria-controls="render-panel" aria-selected="false" data-view="ui-details">Settings &amp; experiments</button>
+  </nav>
+  <div class="comparison" role="group" aria-label="Styles to compare">
+    <button type="button" data-comparison="all" aria-pressed="true">All three</button>
+    <button type="button" data-comparison="2" aria-pressed="false">Current + option 2</button>
+    <button type="button" data-comparison="3" aria-pressed="false">Current + option 3</button>
+  </div>
+  </div>
+  <p class="provenance">Current uses existing Unity Editor captures. Options 2 and 3 are separate Blender studies. Lighting, composition and available controls differ; the current overview shows assembled tools.</p>
+  <div class="grid" role="tabpanel" aria-labelledby="tab-hero" id="render-panel" data-comparison="all" tabindex="0">
+    <article class="card" data-style="current">
+      <div class="caption"><span class="kind">Existing app · Unity Editor renders</span><h2><span class="number current">01</span>Current style</h2><p>Faceted paper-like miniatures, teal and cream materials, iridescent bubbles and dark control panels.</p></div>
+      <a class="image-link" href="Current/tools.png"><img class="render" src="Current/tools.png" alt="Current app — assembled chemistry tool catalog"></a>
+      <p class="view-caption" id="current-caption">Current assembled tools, with Home and the live palm menu below.</p>
+      <div class="supporting" aria-label="Supporting current app captures">
+        <a href="Current/home.png"><img src="Current/home.png" alt="Current app — Home menu" loading="lazy"><span>Home</span></a>
+        <a href="Current/palm.png"><img src="Current/palm.png" alt="Current app — live palm menu" loading="lazy"><span>Palm menu</span></a>
+      </div>
+      <div class="links"><a class="full" href="Current/tools.png" target="_blank" rel="noopener">Open full-size capture ↗</a><a href="Current/README.md">Capture sources</a></div>
+    </article>
+    <article class="card" data-style="2">
+      <div class="caption"><span class="kind">Offline concept · Blender renders</span><h2><span class="number two">02</span>Soft Matter</h2><p>Frosted glass, luminous color, flowing silhouettes and layered translucent menus.</p></div>
+      <a class="image-link" href="Option2/hero.png"><img class="render" src="Option2/hero.png" alt="Style option 2 — lab overview" data-option="2"></a>
+      <div class="links"><a class="full" href="Option2/hero.png" target="_blank" rel="noopener">Open full-size render ↗</a><a href="Option2/hero.blend">Blender source</a></div>
+    </article>
+    <article class="card" data-style="3">
+      <div class="caption"><span class="kind">Offline concept · Blender renders</span><h2><span class="number three">03</span>Village Lab</h2><p>Chunky low-poly tools, warm wood, leafy colors and rounded paper-sticker menus.</p></div>
+      <a class="image-link" href="Option3/hero.png"><img class="render" src="Option3/hero.png" alt="Style option 3 — lab overview" data-option="3"></a>
+      <div class="links"><a class="full" href="Option3/hero.png" target="_blank" rel="noopener">Open full-size render ↗</a><a href="Option3/Option3_VillageLab.blend">Blender source</a></div>
+    </article>
+  </div>
+</main>
+<footer><span>Style studies · 7 November 2026</span><span><a href="README.md">Study notes &amp; verification</a> · <a href="REFERENCES.md">Visual references</a></span></footer>
+<script>
+  const labels = {hero:'lab overview',catalog:'model catalog',ui:'menus and interaction states','ui-details':'settings, comfort and experiments'};
+  const currentViews = {
+    hero: {primary:'tools', alt:'assembled chemistry tool catalog', caption:'Current assembled tools, with Home and the live palm menu below.', supporting:[['home','Home'],['palm','Palm menu']]},
+    catalog: {primary:'tools', alt:'assembled chemistry tool catalog', caption:'Current chemistry tools and the twenty bubble icons.', supporting:[['bubbles','Bubble icon catalog']]},
+    ui: {primary:'home', alt:'Home menu', caption:'Current menus and a cosmetic trash preview using a dummy object. Runtime captures show test states.', supporting:[['toolkit','Toolkit'],['palm','Palm menu'],['trash','Trash preview']]},
+    'ui-details': {primary:'settings', alt:'Settings menu', caption:'Current Settings, Access and comfort, and Sound and feel. These are test states, not saved user preferences.', supporting:[['access','Access and comfort'],['sound','Sound and feel']]}
+  };
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const panel = document.getElementById('render-panel');
+  const cards = [...panel.querySelectorAll('.card')];
+  const comparisonButtons = [...document.querySelectorAll('.comparison button')];
+  function select(tab) {
+    const view = tab.dataset.view;
+    tabs.forEach(t => {t.setAttribute('aria-selected',String(t === tab)); t.tabIndex = t === tab ? 0 : -1;});
+    panel.setAttribute('aria-labelledby',tab.id);
+    cards.forEach(card => {
+      const img = card.querySelector('.render');
+      const isCurrent = card.dataset.style === 'current';
+      const current = currentViews[view];
+      const source = isCurrent ? `Current/${current.primary}.png` : `Option${card.dataset.style}/${view}.png`;
+      img.src = source; img.alt = isCurrent ? `Current app — ${current.alt}` : `Style option ${card.dataset.style} — ${labels[view]}`;
+      card.querySelectorAll('.image-link,.full').forEach(a => a.href = source);
+      if (isCurrent) {
+        document.getElementById('current-caption').textContent = current.caption;
+        const supporting = card.querySelector('.supporting');
+        supporting.replaceChildren(...current.supporting.map(([file,label]) => {
+          const link = document.createElement('a');
+          link.href = `Current/${file}.png`;
+          const thumbnail = document.createElement('img');
+          thumbnail.src = link.getAttribute('href'); thumbnail.alt = `Current app — ${label}`; thumbnail.loading = 'lazy';
+          const caption = document.createElement('span'); caption.textContent = label;
+          link.append(thumbnail,caption);
+          return link;
+        }));
+      }
+    });
+  }
+  tabs.forEach((tab,i) => {
+    tab.tabIndex = i === 0 ? 0 : -1;
+    tab.addEventListener('click',() => select(tab));
+    tab.addEventListener('keydown',e => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+      e.preventDefault();
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length-1 : (i+(e.key === 'ArrowRight'?1:-1)+tabs.length)%tabs.length;
+      select(tabs[next]); tabs[next].focus();
+    });
+  });
+  comparisonButtons.forEach(button => button.addEventListener('click',() => {
+    const comparison = button.dataset.comparison;
+    comparisonButtons.forEach(other => other.setAttribute('aria-pressed',String(other === button)));
+    panel.dataset.comparison = comparison;
+    cards.forEach(card => {card.hidden = comparison !== 'all' && card.dataset.style !== 'current' && card.dataset.style !== comparison;});
+  }));
+</script>
+</html>

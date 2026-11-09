@@ -24,7 +24,7 @@ Translation for Dr. Mole: continuous swollen silhouettes, frosted and translucen
 housings, saturated inner cores, layered material edges and clear typography. Preserve
 recognizable chemistry-tool functions and the circular bubble menu.
 
-## Option 3 — Little Lab
+## Option 3 — Village Lab
 
 The user specified a playful, low-poly, Animal Crossing-inspired option. All five linked
 references were visually inspected in the browser:

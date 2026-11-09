@@ -1,0 +1,205 @@
+{
+  "option": 3,
+  "direction": "Original warm toy-village chemistry lab",
+  "scope": "Isolated visual study. No app assets or runtime integration. Relative study proportions are not drop-in production geometry.",
+  "tools": {
+    "Guide": {
+      "description": "Book-shaped field guide with cloth spine, cream pages and sturdy toy feet.",
+      "mesh_parts": 9,
+      "triangles": 872,
+      "polygons": 433
+    },
+    "PeriodicTable": {
+      "description": "Warm wood classroom lectern with all 118 elements in the existing verified 18-column layout and all ten exact scientific category colors.",
+      "mesh_parts": 125,
+      "triangles": 13500,
+      "polygons": 6750
+    },
+    "Cradle": {
+      "description": "Pebble base and wooden wishbone cradle with open scientific molecule support.",
+      "mesh_parts": 10,
+      "triangles": 2132,
+      "polygons": 1064
+    },
+    "MatterMaker": {
+      "description": "Squat apricot model-to-sample pad with a cream landing plate and clear semantic atom colors.",
+      "mesh_parts": 13,
+      "triangles": 2308,
+      "polygons": 1158
+    },
+    "ThermalChamber": {
+      "description": "Cozy ceramic sample warmer, open transparent vessel and wood handles, retaining explicit water readout.",
+      "mesh_parts": 19,
+      "triangles": 3364,
+      "polygons": 1646
+    },
+    "LensDock": {
+      "description": "Carved wooden pebble dock with an open mint rest and clear return label.",
+      "mesh_parts": 4,
+      "triangles": 432,
+      "polygons": 216
+    },
+    "WhyLens": {
+      "description": "Oversized rounded inspection magnifier, clear aperture, carved handle and berry hanging pin.",
+      "mesh_parts": 4,
+      "triangles": 728,
+      "polygons": 356
+    },
+    "ComparisonStand": {
+      "description": "Two empty corked specimen vials seated in a rounded mint comparison tray, ready for app-owned comparison content.",
+      "mesh_parts": 14,
+      "triangles": 2352,
+      "polygons": 1120
+    },
+    "ReferenceVial": {
+      "description": "Wide low-poly glass specimen vial with cork, paper label and visible sample.",
+      "mesh_parts": 10,
+      "triangles": 2064,
+      "polygons": 1024
+    },
+    "ReactionStation": {
+      "description": "Rounded recipe-board reaction station with explicit balanced water example and apricot work tray.",
+      "mesh_parts": 9,
+      "triangles": 972,
+      "polygons": 486
+    },
+    "DiscoveryCabinet": {
+      "description": "Six-slot toy cabinet in the actual two-column three-row organization, with empty cream discovery cards.",
+      "mesh_parts": 17,
+      "triangles": 1836,
+      "polygons": 918
+    },
+    "RecoveryTray": {
+      "description": "Soft apricot return basket with wood base, cream lining and honest recovery label.",
+      "mesh_parts": 7,
+      "triangles": 756,
+      "polygons": 378
+    },
+    "TemperatureDial": {
+      "description": "Chunky rotary temperature control with a clear pointer and raised tactile ticks.",
+      "mesh_parts": 12,
+      "triangles": 1948,
+      "polygons": 1062
+    },
+    "Grip": {
+      "description": "Thick wood carrying handle with tactile carved grip bands and green mounts.",
+      "mesh_parts": 6,
+      "triangles": 924,
+      "polygons": 456
+    },
+    "Workbench": {
+      "description": "Sturdy village workbench with squat green legs, thick honey wood top and apricot apron.",
+      "mesh_parts": 6,
+      "triangles": 648,
+      "polygons": 324
+    }
+  },
+  "icons": [
+    "Home",
+    "Toolkit",
+    "ConfirmBench",
+    "Experiments",
+    "Hint",
+    "EndExperiment",
+    "Workbench",
+    "Electrons",
+    "Undo",
+    "Redo",
+    "Reset",
+    "Undock",
+    "Compare",
+    "SaveDiscovery",
+    "SkipTour",
+    "WaterTour",
+    "Hints",
+    "MoveBench",
+    "SwapHands",
+    "Trash"
+  ],
+  "scenes": [
+    "01 \u00b7 Village Lab Hero",
+    "02 \u00b7 Complete Tool And Icon Catalog",
+    "03 \u00b7 Menus And Interaction Study",
+    "04 \u00b7 Settings Access And Experiments"
+  ],
+  "palette": {
+    "Cream": "#fff1cc",
+    "Paper": "#fff9e8",
+    "Leaf": "#668447",
+    "Mint": "#b6d5a4",
+    "Peach": "#edaa7b",
+    "Berry": "#b9565c",
+    "Sky": "#a4cad2",
+    "Butter": "#f2cf75",
+    "Wood": "#bc8658",
+    "WoodLight": "#dab17c",
+    "Ink": "#414f38",
+    "Plum": "#664754",
+    "White": "#fffefd",
+    "Carbon": "#424447",
+    "Oxygen": "#dc5253",
+    "Nitrogen": "#6598d6",
+    "Hydrogen": "#c7d6e6",
+    "Bond": "#2ea8db",
+    "Water": "#85c7d0",
+    "Ground": "#e9e5cc",
+    "Red": "#e66b64",
+    "Hover": "#37bba2"
+  },
+  "scientific_category_colors": {
+    "Alkali metal": [
+      0.84,
+      0.33,
+      0.31
+    ],
+    "Alkaline earth metal": [
+      0.88,
+      0.56,
+      0.24
+    ],
+    "Transition metal": [
+      0.76,
+      0.62,
+      0.22
+    ],
+    "Post-transition metal": [
+      0.4,
+      0.6,
+      0.46
+    ],
+    "Metalloid": [
+      0.27,
+      0.6,
+      0.6
+    ],
+    "Nonmetal": [
+      0.29,
+      0.52,
+      0.84
+    ],
+    "Halogen": [
+      0.47,
+      0.68,
+      0.24
+    ],
+    "Noble gas": [
+      0.57,
+      0.42,
+      0.8
+    ],
+    "Lanthanide": [
+      0.8,
+      0.4,
+      0.62
+    ],
+    "Actinide": [
+      0.68,
+      0.34,
+      0.44
+    ]
+  },
+  "category_color_source": "Assets/DrMole/Presentation/PeriodicTable.cs:CategoryColor",
+  "animation": "Home door and trash lid masters have editable pose keys at frames 1, 40, 80. UI storyboards show designed poses, not runtime implementation.",
+  "science": "Scientific atom color meanings preserved. All 118 periodic elements read from existing verified JSON and retain ten exact application category RGB values. Water uses bent geometry. No user progress or saved records invented. App data is untouched.",
+  "references": "User supplied five Pinterest style references, viewed by parent agent. No third-party models, art, textures or logos included."
+}

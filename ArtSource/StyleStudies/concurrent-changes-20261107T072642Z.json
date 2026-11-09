@@ -1,0 +1,427 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-11-07T07:26:42.905840+00:00",
+  "workspace": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO",
+  "baseline_file": "ArtSource/StyleStudies/isolation-baseline.json",
+  "baseline_file_sha256": "4b16984e57af3e6bc5b78861ac75ed63d810cd3dd5452dab4075518b4e51524f",
+  "baseline_created_utc": "2026-11-07T07:04:17.474234+00:00",
+  "status": "Concurrent app work remains active; no captured app file or immutable baseline was overwritten or reverted by this review.",
+  "attribution": "Parent explicitly confirms concurrent external app work. Observed hashes show differences but do not identify authors. Reviewed generators write only to their respective study folders.",
+  "review_scope": "Final static review of baseline visual studies. No Blender, Unity, rendering, app execution, or device validation performed. Option3 source category colors now exact; updated final manifest/renders still being generated at review time.",
+  "captured_file_count": 1355,
+  "current_file_count": 1370,
+  "changed": [
+    {
+      "path": "Assets/DrMole/App/LabBootstrap.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 32497,
+        "sha256": "b84735f75022d3c477bad75ec9f5856e0c7d83f0c8f21428f1c5477308177446"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 32709,
+        "sha256": "e80b4be8fa7ad18d13b6ee11709327e07f13e70d66e619db2f60b3248747a23c",
+        "mtime_ns": 1794035491172215883,
+        "mtime_utc": "2026-11-07T07:11:31.172216+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/BubbleVisual.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 17684,
+        "sha256": "4aa93fbd921ee849085c635b18348d58d61bc7d7938f5af0b03741315b95e42d"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 17702,
+        "sha256": "37c084934a6f57e286a01744e4eb482083215b5f058f2de55d061379086c50f5",
+        "mtime_ns": 1794035464022140278,
+        "mtime_utc": "2026-11-07T07:11:04.022140+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/ChemistryStations.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 26582,
+        "sha256": "d6267fa100a5836f1791e052a06be20b5c302654e0f4cc8f434231eeabd6e485"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 30839,
+        "sha256": "417ca7e12c2fc7d058f3a680e0c2cb41305461a435088c343f762997a8503b65",
+        "mtime_ns": 1794036246517569658,
+        "mtime_utc": "2026-11-07T07:24:06.517570+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/ComparisonStand.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 15460,
+        "sha256": "949203d18d91883668f7903976ca33303422fab28742795684fe16a79134abda"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 25472,
+        "sha256": "7d1726d7fa4231d452493870b6006dda0d18c4ad81cded4dcc912e6633cc84c0",
+        "mtime_ns": 1794036030727032681,
+        "mtime_utc": "2026-11-07T07:20:30.727033+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/DiscoveryCabinet.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 23981,
+        "sha256": "1f528a448c458b697a23f2660fe46a3014978500bad96c9df3ad0f0a99f1eb5c"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 24043,
+        "sha256": "6eed2ea232436ba9f1b594e95de409488a66eed2d1327b73d7feecf81c5f99fe",
+        "mtime_ns": 1794035476792100643,
+        "mtime_utc": "2026-11-07T07:11:16.792101+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/LabSettings.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 5951,
+        "sha256": "bc4a6f62772558f570d9cc6dc81cd4449abf8d7d9b39aedf05ff1fe50f6b7304"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 7421,
+        "sha256": "996b7a02e7ce06256673fa62d945a009ed49f0a0ad36c190fd6265519404f561",
+        "mtime_ns": 1794035422420500098,
+        "mtime_utc": "2026-11-07T07:10:22.420500+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/MoleculeFeedback.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 11616,
+        "sha256": "ac81e3c46762ccf72db656ce0ad1b8dadf94a7bae96d4a593e7e48aa0d63c1eb"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 11726,
+        "sha256": "30b6c62b8f374be2da838630a67a4e7892081e4afa6794d08f037787a7f2b478",
+        "mtime_ns": 1794035464021806863,
+        "mtime_utc": "2026-11-07T07:11:04.021807+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/PeriodicTable.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 25349,
+        "sha256": "5dfb26dcca3eb557a76b0766b39e22ce29234397abc622247f5a4d93db1473e8"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 29302,
+        "sha256": "5805b5ad844253d6d6aaef690040c3651553ecc399224bfefc485c8b3ed0ad57",
+        "mtime_ns": 1794035674112763428,
+        "mtime_utc": "2026-11-07T07:14:34.112763+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/PokeButton.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 4146,
+        "sha256": "a70b81a7b2f6e9db8f172efc972deb70aa62d66bb10aef8ceffbd571b09f669e"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 4209,
+        "sha256": "0a018ef79c07accd887863ccf5f1a5effa59c24ac07dbcf8d7b2d6e0c701c804",
+        "mtime_ns": 1794035476792415016,
+        "mtime_utc": "2026-11-07T07:11:16.792415+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/ReactionStation.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 11330,
+        "sha256": "dbaed30875a75160aa6bc8d7ffaa885a7c71c76b364e0acbf5f6b097a0283c4a"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 13551,
+        "sha256": "05558264d4118e0ffb64b4ac3506115aa12d169cb8bb3c3f9de424ba4b3b82e9",
+        "mtime_ns": 1794036367386240430,
+        "mtime_utc": "2026-11-07T07:26:07.386240+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/TitleScreen.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 11667,
+        "sha256": "0eef9a20e320fc2215a92fad5ee7db7294552d2f2217c04721c11f47fe64096f"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 13904,
+        "sha256": "75378a6eba12436616b2d9dc640aefc8799f47f2ce55f142fe7688fcdd5b6f2c",
+        "mtime_ns": 1794035440776571150,
+        "mtime_utc": "2026-11-07T07:10:40.776571+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/WorkspacePresenter.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 74844,
+        "sha256": "2b9fbdbd29c0a1e292996a2056d4a3ef79ded3a6eeae0168303f5e3e2fb6bd79"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 76141,
+        "sha256": "f1a56db75d08421a28c9890869a7ab0709d75d9c947fe0fc75000aee69b5a499",
+        "mtime_ns": 1794036022760249911,
+        "mtime_utc": "2026-11-07T07:20:22.760250+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/PlayMode/LabToolkitTests.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 64050,
+        "sha256": "b71f02edb1dea0344d355c64b636ce2e05323aa161719c92fe95461f22280569"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 78252,
+        "sha256": "aa961bede148dbdc93943d6e2d7fceadc8abce9d4a1a7afa2a9d7214bf2cd5db",
+        "mtime_ns": 1794036388562624427,
+        "mtime_utc": "2026-11-07T07:26:28.562624+00:00",
+        "stable_during_read": true
+      }
+    }
+  ],
+  "added": [
+    {
+      "path": "Assets/DrMole/Application/ElementSearch.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 1783,
+        "sha256": "0cd60bb4620794047dcd7840f3d017cbcf33ba3fab7a87220f481e9b8e10825e",
+        "mtime_ns": 1794035667727821475,
+        "mtime_utc": "2026-11-07T07:14:27.727822+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Application/ElementSearch.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "75737b7e70aa5e063891e6285e15ecf9aafdf824f7c741e13924d0d6bf701458",
+        "mtime_ns": 1794035706000000000,
+        "mtime_utc": "2026-11-07T07:15:06+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Domain/Cip.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 8707,
+        "sha256": "c65d32e05662aeb4edd944e5e295f2179d6233288bba1aaf8a4bf7045bfe2116",
+        "mtime_ns": 1794035812285698641,
+        "mtime_utc": "2026-11-07T07:16:52.285699+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Domain/Cip.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "e991da99e8a5f9ae37260d06fecab3ff46d987516bdc590a08a18cc32533e22d",
+        "mtime_ns": 1794035868000000000,
+        "mtime_utc": "2026-11-07T07:17:48+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Domain/Comparison.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 3318,
+        "sha256": "33cfe318ca3b396c7f7acbabe03cb9ddad32649ac7cfb7d18dd902b4d6791f68",
+        "mtime_ns": 1794035958108795896,
+        "mtime_utc": "2026-11-07T07:19:18.108796+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Domain/Comparison.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "320047fa0b0fe2499338a841714a0ed6e22377b56d03b309ed16bd2747d6be23",
+        "mtime_ns": 1794036065000000000,
+        "mtime_utc": "2026-11-07T07:21:05+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/LabAudio.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 11738,
+        "sha256": "9fd0a97f1518284b44447ed44e8525f71a0b420d84cbc1d7086a36f6999c7ed8",
+        "mtime_ns": 1794035408517411122,
+        "mtime_utc": "2026-11-07T07:10:08.517411+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/LabAudio.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "809b3c2c6481fab1f0d510731272fdc2430c627705d6544bed4d4c4a80ccf663",
+        "mtime_ns": 1794035546000000000,
+        "mtime_utc": "2026-11-07T07:12:26+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/ReactionAnimation.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 9016,
+        "sha256": "fba0e792e702fb1b26c8728cbed80cbefe549d0d499aae25667dcef5015c2e85",
+        "mtime_ns": 1794036376156441536,
+        "mtime_utc": "2026-11-07T07:26:16.156441+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/EditMode/CipTests.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 6552,
+        "sha256": "008d8216a765d3db50bec046abeb4a497055b5c3de5b23560e0ee629a53ccf56",
+        "mtime_ns": 1794035867360280885,
+        "mtime_utc": "2026-11-07T07:17:47.360281+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/EditMode/CipTests.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "e661c8e3541a813de7579e6c51cf86ec2f50b59cbd99c46428ab4e48aa6b8941",
+        "mtime_ns": 1794035868000000000,
+        "mtime_utc": "2026-11-07T07:17:48+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/EditMode/ElementSearchTests.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 1835,
+        "sha256": "3bfe3aa5aa3fb8fd99115872738d1898f00f9e9b3bfc8f8724c52b5f1079baf7",
+        "mtime_ns": 1794035683965151736,
+        "mtime_utc": "2026-11-07T07:14:43.965152+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/EditMode/ElementSearchTests.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "6bd38e9c2113be287de4b995bd195568320657a8deca9bbe6ed187666fabb752",
+        "mtime_ns": 1794035706000000000,
+        "mtime_utc": "2026-11-07T07:15:06+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/EditMode/StructureComparisonTests.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 2846,
+        "sha256": "7cf6ec78f7ddf8e6eef73e2fceb88daebceb671370d4ab4b375e7ccb8d0503ed",
+        "mtime_ns": 1794036047532800900,
+        "mtime_utc": "2026-11-07T07:20:47.532801+00:00",
+        "stable_during_read": true
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/EditMode/StructureComparisonTests.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "b0072852138f82f5eb4a8013bbea96e008f1b6f2478f9f862469f420a95dae76",
+        "mtime_ns": 1794036065000000000,
+        "mtime_utc": "2026-11-07T07:21:05+00:00",
+        "stable_during_read": true
+      }
+    }
+  ],
+  "missing": [],
+  "unstable_during_read": [],
+  "study_source_observations": {
+    "Option2/generate.py": {
+      "kind": "file",
+      "bytes": 42963,
+      "sha256": "587e0f7e0c6d5d783136f024997229e88576c794d6173413846b5716e510cf6b",
+      "mtime_ns": 1794036226198719751,
+      "mtime_utc": "2026-11-07T07:23:46.198720+00:00",
+      "stable_during_read": true
+    },
+    "Option2/manifest.json": {
+      "kind": "file",
+      "bytes": 18549,
+      "sha256": "bd10a4b291356307f32d33c9604521cb5d8f46c26c288fbeb4d5ff8ed73d5d15",
+      "mtime_ns": 1794036261206417594,
+      "mtime_utc": "2026-11-07T07:24:21.206418+00:00",
+      "stable_during_read": true
+    },
+    "Option3/generator.py": {
+      "kind": "file",
+      "bytes": 45277,
+      "sha256": "b0b897ec91a8d5a4089972c05bdc47e5df306f80d18eeeb4d2cc3e1a3b7ce8d8",
+      "mtime_ns": 1794036328770763344,
+      "mtime_utc": "2026-11-07T07:25:28.770763+00:00",
+      "stable_during_read": true
+    },
+    "Option3/manifest.json": {
+      "kind": "file",
+      "bytes": 4920,
+      "sha256": "9a1e4ef218705221b2287f08a3d58e7d8ecdf26c055c59108a17824ae000b90e",
+      "mtime_ns": 1794035964515905155,
+      "mtime_utc": "2026-11-07T07:19:24.515905+00:00",
+      "stable_during_read": true
+    }
+  },
+  "limitations": "Point-in-time metadata. Concurrent app and study rendering work may continue; no byte-identical-app claim. UI concepts intentionally reflect the captured baseline rather than chasing separate in-progress features."
+}

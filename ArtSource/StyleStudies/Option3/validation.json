@@ -1,0 +1,100 @@
+{
+  "status": "passed",
+  "blender": "5.2.3 LTS",
+  "blend": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/StyleStudies/Option3/Option3_VillageLab.blend",
+  "tool_masters": 15,
+  "icon_masters": 20,
+  "presentation_scenes": 4,
+  "cameras": 4,
+  "total_scenes_including_library": 5,
+  "periodic_symbols": 118,
+  "periodic_positions_match_json": true,
+  "category_colors_match_runtime_source": true,
+  "unique_scientific_category_materials": 10,
+  "exact_category_rgb_values": {
+    "Alkali metal": [
+      0.84,
+      0.33,
+      0.31
+    ],
+    "Alkaline earth metal": [
+      0.88,
+      0.56,
+      0.24
+    ],
+    "Transition metal": [
+      0.76,
+      0.62,
+      0.22
+    ],
+    "Post-transition metal": [
+      0.4,
+      0.6,
+      0.46
+    ],
+    "Metalloid": [
+      0.27,
+      0.6,
+      0.6
+    ],
+    "Nonmetal": [
+      0.29,
+      0.52,
+      0.84
+    ],
+    "Halogen": [
+      0.47,
+      0.68,
+      0.24
+    ],
+    "Noble gas": [
+      0.57,
+      0.42,
+      0.8
+    ],
+    "Lanthanide": [
+      0.8,
+      0.4,
+      0.62
+    ],
+    "Actinide": [
+      0.68,
+      0.34,
+      0.44
+    ]
+  },
+  "external_font_files": [
+    "//../../../../../../../../System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+    "//../../../../../../../../System/Library/Fonts/Supplemental/Trebuchet MS.ttf"
+  ],
+  "packed_font_files": 0,
+  "animated_icon_parts": {
+    "Door hinge": [
+      1.0,
+      80.0
+    ],
+    "Lid hinge": [
+      1.0,
+      80.0
+    ]
+  },
+  "render_dimensions": {
+    "hero.png": [
+      2600,
+      1800
+    ],
+    "catalog.png": [
+      3000,
+      2500
+    ],
+    "ui.png": [
+      3000,
+      2300
+    ],
+    "ui-details.png": [
+      2800,
+      1900
+    ]
+  },
+  "scope": "Saved Blender geometry and final PNG checks only. No Unity, build or device validation."
+}

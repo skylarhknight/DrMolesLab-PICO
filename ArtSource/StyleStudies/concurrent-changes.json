@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-11-07T07:16:31.527144+00:00",
+  "workspace": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO",
+  "baseline_file": "ArtSource/StyleStudies/isolation-baseline.json",
+  "baseline_file_sha256": "4b16984e57af3e6bc5b78861ac75ed63d810cd3dd5452dab4075518b4e51524f",
+  "baseline_created_utc": "2026-11-07T07:04:17.474234+00:00",
+  "status": "Concurrent app changes observed; no overwrites, reversions, or baseline updates performed.",
+  "attribution": "Parent reports separate concurrent external app work. Hash observations identify changes, not their author. Study generators reviewed write outputs only under their own ArtSource/StyleStudies/Option2 or Option3 folders.",
+  "captured_file_count": 1355,
+  "current_file_count": 1363,
+  "changed": [
+    {
+      "path": "Assets/DrMole/App/LabBootstrap.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 32497,
+        "sha256": "b84735f75022d3c477bad75ec9f5856e0c7d83f0c8f21428f1c5477308177446"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 32709,
+        "sha256": "e80b4be8fa7ad18d13b6ee11709327e07f13e70d66e619db2f60b3248747a23c",
+        "mtime_ns": 1794035491172215883,
+        "mtime_utc": "2026-11-07T07:11:31.172216+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/BubbleVisual.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 17684,
+        "sha256": "4aa93fbd921ee849085c635b18348d58d61bc7d7938f5af0b03741315b95e42d"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 17702,
+        "sha256": "37c084934a6f57e286a01744e4eb482083215b5f058f2de55d061379086c50f5",
+        "mtime_ns": 1794035464022140278,
+        "mtime_utc": "2026-11-07T07:11:04.022140+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/ChemistryStations.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 26582,
+        "sha256": "d6267fa100a5836f1791e052a06be20b5c302654e0f4cc8f434231eeabd6e485"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 27548,
+        "sha256": "50a80215043062e499bd3440d4d436594c537c60b1257e69e0858b2b8367103d",
+        "mtime_ns": 1794035484693301185,
+        "mtime_utc": "2026-11-07T07:11:24.693301+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/DiscoveryCabinet.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 23981,
+        "sha256": "1f528a448c458b697a23f2660fe46a3014978500bad96c9df3ad0f0a99f1eb5c"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 24043,
+        "sha256": "6eed2ea232436ba9f1b594e95de409488a66eed2d1327b73d7feecf81c5f99fe",
+        "mtime_ns": 1794035476792100643,
+        "mtime_utc": "2026-11-07T07:11:16.792101+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/LabSettings.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 5951,
+        "sha256": "bc4a6f62772558f570d9cc6dc81cd4449abf8d7d9b39aedf05ff1fe50f6b7304"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 7421,
+        "sha256": "996b7a02e7ce06256673fa62d945a009ed49f0a0ad36c190fd6265519404f561",
+        "mtime_ns": 1794035422420500098,
+        "mtime_utc": "2026-11-07T07:10:22.420500+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/MoleculeFeedback.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 11616,
+        "sha256": "ac81e3c46762ccf72db656ce0ad1b8dadf94a7bae96d4a593e7e48aa0d63c1eb"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 11726,
+        "sha256": "30b6c62b8f374be2da838630a67a4e7892081e4afa6794d08f037787a7f2b478",
+        "mtime_ns": 1794035464021806863,
+        "mtime_utc": "2026-11-07T07:11:04.021807+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/PeriodicTable.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 25349,
+        "sha256": "5dfb26dcca3eb557a76b0766b39e22ce29234397abc622247f5a4d93db1473e8"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 29302,
+        "sha256": "5805b5ad844253d6d6aaef690040c3651553ecc399224bfefc485c8b3ed0ad57",
+        "mtime_ns": 1794035674112763428,
+        "mtime_utc": "2026-11-07T07:14:34.112763+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/PokeButton.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 4146,
+        "sha256": "a70b81a7b2f6e9db8f172efc972deb70aa62d66bb10aef8ceffbd571b09f669e"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 4209,
+        "sha256": "0a018ef79c07accd887863ccf5f1a5effa59c24ac07dbcf8d7b2d6e0c701c804",
+        "mtime_ns": 1794035476792415016,
+        "mtime_utc": "2026-11-07T07:11:16.792415+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/ReactionStation.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 11330,
+        "sha256": "dbaed30875a75160aa6bc8d7ffaa885a7c71c76b364e0acbf5f6b097a0283c4a"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 11461,
+        "sha256": "e35b129625beecd36bf1b76f0b8d9525156921c1357b219bce6ed96404bf1c4d",
+        "mtime_ns": 1794035476792260600,
+        "mtime_utc": "2026-11-07T07:11:16.792261+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/TitleScreen.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 11667,
+        "sha256": "0eef9a20e320fc2215a92fad5ee7db7294552d2f2217c04721c11f47fe64096f"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 13904,
+        "sha256": "75378a6eba12436616b2d9dc640aefc8799f47f2ce55f142fe7688fcdd5b6f2c",
+        "mtime_ns": 1794035440776571150,
+        "mtime_utc": "2026-11-07T07:10:40.776571+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/WorkspacePresenter.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 74844,
+        "sha256": "2b9fbdbd29c0a1e292996a2056d4a3ef79ded3a6eeae0168303f5e3e2fb6bd79"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 75305,
+        "sha256": "09fc2f75d0f99c22b9fa193929c6c101482eca1bfa847155ee753ccfd49b9d7e",
+        "mtime_ns": 1794035464021152492,
+        "mtime_utc": "2026-11-07T07:11:04.021152+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/PlayMode/LabToolkitTests.cs",
+      "baseline": {
+        "kind": "file",
+        "bytes": 64050,
+        "sha256": "b71f02edb1dea0344d355c64b636ce2e05323aa161719c92fe95461f22280569"
+      },
+      "observed": {
+        "kind": "file",
+        "bytes": 70815,
+        "sha256": "ca0fda28107852519575df187a61f1db84a81aeafbc7c33cf82b08c3c68489f7",
+        "mtime_ns": 1794035694228583360,
+        "mtime_utc": "2026-11-07T07:14:54.228583+00:00"
+      }
+    }
+  ],
+  "added": [
+    {
+      "path": "Assets/DrMole/Application/ElementSearch.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 1783,
+        "sha256": "0cd60bb4620794047dcd7840f3d017cbcf33ba3fab7a87220f481e9b8e10825e",
+        "mtime_ns": 1794035667727821475,
+        "mtime_utc": "2026-11-07T07:14:27.727822+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Application/ElementSearch.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "75737b7e70aa5e063891e6285e15ecf9aafdf824f7c741e13924d0d6bf701458",
+        "mtime_ns": 1794035706000000000,
+        "mtime_utc": "2026-11-07T07:15:06+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/LabAudio.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 11738,
+        "sha256": "9fd0a97f1518284b44447ed44e8525f71a0b420d84cbc1d7086a36f6999c7ed8",
+        "mtime_ns": 1794035408517411122,
+        "mtime_utc": "2026-11-07T07:10:08.517411+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Presentation/LabAudio.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "809b3c2c6481fab1f0d510731272fdc2430c627705d6544bed4d4c4a80ccf663",
+        "mtime_ns": 1794035546000000000,
+        "mtime_utc": "2026-11-07T07:12:26+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/EditMode/ElementSearchTests.cs",
+      "observed": {
+        "kind": "file",
+        "bytes": 1835,
+        "sha256": "3bfe3aa5aa3fb8fd99115872738d1898f00f9e9b3bfc8f8724c52b5f1079baf7",
+        "mtime_ns": 1794035683965151736,
+        "mtime_utc": "2026-11-07T07:14:43.965152+00:00"
+      }
+    },
+    {
+      "path": "Assets/DrMole/Tests/EditMode/ElementSearchTests.cs.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 59,
+        "sha256": "6bd38e9c2113be287de4b995bd195568320657a8deca9bbe6ed187666fabb752",
+        "mtime_ns": 1794035706000000000,
+        "mtime_utc": "2026-11-07T07:15:06+00:00"
+      }
+    },
+    {
+      "path": "Assets/InitTestScene840d8700-1f9e-45ea-920c-f900cb8589f9.unity",
+      "observed": {
+        "kind": "file",
+        "bytes": 5781,
+        "sha256": "ea35277eaa74d26f1faf38ae23872496bae81a98ddcf37b4e7c62d424dfa2b13",
+        "mtime_ns": 1794035749991687512,
+        "mtime_utc": "2026-11-07T07:15:49.991688+00:00"
+      }
+    },
+    {
+      "path": "Assets/InitTestScene840d8700-1f9e-45ea-920c-f900cb8589f9.unity.meta",
+      "observed": {
+        "kind": "file",
+        "bytes": 155,
+        "sha256": "eb94fd37c29d6f274f008c2096f639f11e3906040fa4f1931efc749e8033285c",
+        "mtime_ns": 1794035749992006843,
+        "mtime_utc": "2026-11-07T07:15:49.992007+00:00"
+      }
+    }
+  ],
+  "missing": [],
+  "limitations": "Observation at this timestamp only; concurrent work may continue. This is not a claim that the app remains byte-identical to the baseline or that study renders validate application behavior."
+}

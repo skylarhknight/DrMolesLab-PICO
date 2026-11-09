@@ -1,0 +1,76 @@
+00:00.494  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/StyleStudies/Option2/hero.blend"
+00:00.581  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/StyleStudies/Option2/catalog.blend"
+00:00.696  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/StyleStudies/Option2/ui.blend"
+00:00.826  blend            | Read blend: "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/StyleStudies/Option2/ui-details.blend"
+Reloading external rigs...
+Reloading external metarigs...
+{
+  "status": "passed",
+  "scope": "Offline Blender study; no Unity/device or motion validation",
+  "modelCollections": 35,
+  "tools": 15,
+  "icons": 20,
+  "scenes": [
+    {
+      "name": "hero",
+      "sourceBytes": 938844,
+      "renderBytes": 4077209,
+      "resolution": [
+        2560,
+        1700
+      ],
+      "samples": 96,
+      "all35CollectionsPreserved": true,
+      "openMechanismPoses": true,
+      "cameraHiddenStudioLights": true
+    },
+    {
+      "name": "catalog",
+      "sourceBytes": 1256101,
+      "renderBytes": 4831395,
+      "resolution": [
+        2800,
+        1900
+      ],
+      "samples": 96,
+      "all35CollectionsPreserved": true,
+      "openMechanismPoses": true,
+      "cameraHiddenStudioLights": true
+    },
+    {
+      "name": "ui",
+      "sourceBytes": 1576273,
+      "renderBytes": 4927967,
+      "resolution": [
+        2800,
+        2000
+      ],
+      "samples": 96,
+      "all35CollectionsPreserved": true,
+      "openMechanismPoses": true,
+      "cameraHiddenStudioLights": true
+    },
+    {
+      "name": "ui-details",
+      "sourceBytes": 1599850,
+      "renderBytes": 4488194,
+      "resolution": [
+        3000,
+        1800
+      ],
+      "samples": 96,
+      "all35CollectionsPreserved": true,
+      "openMechanismPoses": true,
+      "cameraHiddenStudioLights": true
+    }
+  ],
+  "notes": [
+    "All geometry and UI are editable Blender objects; original procedural source retained.",
+    "Local system fonts are read only and are not bundled.",
+    "No imported raster imagery, textures, models, app assets or Unity changes.",
+    "Static interaction poses are illustrations; runtime animations and headset performance are not tested."
+  ]
+}
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit

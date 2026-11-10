@@ -1,0 +1,18 @@
+{
+  "image_id": "P11",
+  "source_id": "P11",
+  "title": "Laboratory wall clock",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/P11-wall-clock.png",
+  "request_id": "42ae1a21-79cd-4cfc-84f7-f8bbd13ff3ec",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 280,
+  "status": "SUCCEEDED",
+  "triangle_cap": 400,
+  "task_id": "01a1c66b-8719-7767-8633-05b4043a5896",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/P11.glb"
+}

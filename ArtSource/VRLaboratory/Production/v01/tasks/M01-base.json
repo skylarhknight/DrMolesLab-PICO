@@ -1,0 +1,26 @@
+{
+  "image_id": "M01-base",
+  "source_id": "M01",
+  "title": "Analytical balance base and weighing pan",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/M01-base-analytical-balance.png",
+  "request_id": "411816ae-0d73-4064-be18-8a0643e0f107",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 620,
+  "status": "SUCCEEDED",
+  "triangle_cap": 850,
+  "task_id": "01a1c668-e098-7318-b9f0-0024c8954c32",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/M01-base.glb"
+}

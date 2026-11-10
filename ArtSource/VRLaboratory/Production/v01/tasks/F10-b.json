@@ -1,0 +1,26 @@
+{
+  "image_id": "F10-b",
+  "source_id": "F10",
+  "title": "Laboratory gooseneck faucet",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/F10-b-gooseneck-faucet.png",
+  "request_id": "db4fe09d-fef0-4b43-b0ee-27b29618a9d6",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 150,
+  "status": "SUCCEEDED",
+  "triangle_cap": 200,
+  "task_id": "01a1c667-58c1-7221-882e-faf2e2d5beb6",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/F10-b.glb"
+}

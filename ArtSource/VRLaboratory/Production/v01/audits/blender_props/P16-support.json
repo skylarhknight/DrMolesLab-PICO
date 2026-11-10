@@ -1,0 +1,38 @@
+{
+  "image_id": "P16-support",
+  "source_id": "P16",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 128,
+  "component_cap": 128,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.13,
+    "depth_y": 0.13,
+    "height_z": 0.035
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P16-support.blend",
+  "blend_scene": "scenes/blender/P16-support.blend",
+  "glb": "models/blender/P16-support.glb",
+  "vr_model": "models/blender/P16-support.glb",
+  "preview": "previews/P16-support.png",
+  "glb_sha256": "c7a8aaca6b7f57478123b7f7ba60818a8e07e8f2b25b7d5f80073b32408f2afa",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected final rerender:16-sector annular support, inner seat fitted to flask lower profile. Align flask and support at same floor origin.",
+  "independent_glb_audit": {
+    "triangles": 128,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.12999999523162842,
+      0.035000000223517416,
+      0.12999999523162842
+    ],
+    "status": "PASS"
+  }
+}

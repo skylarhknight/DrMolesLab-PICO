@@ -1,0 +1,26 @@
+{
+  "image_id": "F06",
+  "source_id": "F06",
+  "title": "Laboratory step perch",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/F06-step-perch.png",
+  "request_id": "fe740c79-ceb2-40bf-afbc-65b021203e0f",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 220,
+  "status": "SUCCEEDED",
+  "triangle_cap": 330,
+  "task_id": "01a1c667-3294-77dd-aba4-ad214d696634",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/F06.glb"
+}

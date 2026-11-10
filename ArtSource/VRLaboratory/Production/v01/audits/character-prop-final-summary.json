@@ -1,0 +1,237 @@
+{
+  "status": "PASS_FROZEN_FOR_PARENT_AGGREGATION",
+  "date": "2026-11-10",
+  "assets": [
+    {
+      "image_id": "C01",
+      "triangles": 4653,
+      "cap": 6000,
+      "glb_bytes": 443760,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        0.6190935373306274,
+        0.7606882452964783,
+        0.8499999642372131
+      ],
+      "raw_sha256": "7a3eacaa07af40535d029dd71d376e1d851ce75118bd3d291d2445f249776209",
+      "final_glb_sha256": "1ad3c7df0ce575d830eddae3f110adb1e9f89aab4a2c629079b062718871c77f",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    },
+    {
+      "image_id": "C02",
+      "triangles": 4635,
+      "cap": 6000,
+      "glb_bytes": 416460,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        0.5587478280067444,
+        0.4366338551044464,
+        0.9999999403953552
+      ],
+      "raw_sha256": "c1c0feb0db42e9aa14be501f26f2bf60081607577ed0cd936504d1e75e375690",
+      "final_glb_sha256": "d555ec9a8d64508b720d162a2171e70afb3a4f4d00da737a124f6e2d67b12536",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    },
+    {
+      "image_id": "C03",
+      "triangles": 4630,
+      "cap": 6000,
+      "glb_bytes": 455024,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        0.48157942295074463,
+        0.4836719334125519,
+        0.6799999475479126
+      ],
+      "raw_sha256": "fafddc50cb2118ec2f09496f01d47d67aa6474c277225ed78735b1100163c310",
+      "final_glb_sha256": "a567a124396cb101242e871e1a6c9ba457c81943ff34cdca7ae3f1916e32db39",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    },
+    {
+      "image_id": "F01",
+      "triangles": 412,
+      "cap": 560,
+      "glb_bytes": 42336,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 32,
+          "height": 8
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        1.1716413497924805,
+        0.7334545254707336,
+        0.8600000143051147
+      ],
+      "raw_sha256": "f52eba274331e74ded40b57d41a70ef8b67747283d1cce17961c250b4abef6d0",
+      "final_glb_sha256": "59ac56e755df7d6548d52a72576464a5ef22b954554c693c690f3a008c686908",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    },
+    {
+      "image_id": "F04",
+      "triangles": 720,
+      "cap": 890,
+      "glb_bytes": 73980,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 32,
+          "height": 8
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        1.0246851444244385,
+        0.5402919054031372,
+        0.9499999284744263
+      ],
+      "raw_sha256": "e39cbeb3aa40e73237e533cc53a3cb19d2c63cf032a5714309a4c15ff7af6212",
+      "final_glb_sha256": "aead2ee4faa3ccccf723e577ae4eac625e10a6767aacff5c92c0d5666d8832ee",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    },
+    {
+      "image_id": "P01",
+      "triangles": 152,
+      "cap": 220,
+      "glb_bytes": 11568,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 48,
+          "height": 8
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        0.12587173283100128,
+        0.12664328515529633,
+        0.2199999988079071
+      ],
+      "raw_sha256": "7c07ea7567f6251b8e942578d917584ca9993991d2aaacc73c6faa2edbc2f8c4",
+      "final_glb_sha256": "9f760491268d33909cf2737e9661433e3addd9265ad13d0d8a942fa09ba598f4",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    },
+    {
+      "image_id": "P07",
+      "triangles": 230,
+      "cap": 320,
+      "glb_bytes": 25160,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 48,
+          "height": 8
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        0.18000000715255737,
+        0.20108789205551147,
+        0.06087151914834976
+      ],
+      "raw_sha256": "7b745bbcd5210de3ef6c4f8edba4a613f6ea8fae7a42762e9d10480524fe6c6e",
+      "final_glb_sha256": "148c22ccbc7653820e5c8da215bac0bff2cc8ec84f1ec9f57a4e7fdf0c68b592",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    },
+    {
+      "image_id": "P08",
+      "triangles": 330,
+      "cap": 350,
+      "glb_bytes": 33184,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 48,
+          "height": 8
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        0.4368545711040497,
+        0.23782652616500854,
+        0.6499999761581421
+      ],
+      "raw_sha256": "455ac26e197a1c235bfcc46509a20b248a6a47f86ed165b0700329a31bbe0696",
+      "final_glb_sha256": "cfb8133d3578ef4bca3a775ec92d3faf714b272a9968e8f13151c1ee065b9d38",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    },
+    {
+      "image_id": "P09",
+      "triangles": 290,
+      "cap": 420,
+      "glb_bytes": 23856,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 48,
+          "height": 8
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        0.1854686439037323,
+        0.2036522477865219,
+        0.23999999463558197
+      ],
+      "raw_sha256": "ecca8b358f2877f0c616decdb3348ba8234f822649828289a0ff232e9d58a6cb",
+      "final_glb_sha256": "8ae1df65c9200e45e56b9b768063e258b70aef2012e94b5358a800221242ef94",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    },
+    {
+      "image_id": "P11",
+      "triangles": 272,
+      "cap": 400,
+      "glb_bytes": 27908,
+      "material_count": 1,
+      "images": [
+        {
+          "width": 48,
+          "height": 8
+        }
+      ],
+      "dimensions_blender_xyz_m": [
+        0.28777772188186646,
+        0.09514012187719345,
+        0.35999998450279236
+      ],
+      "raw_sha256": "31b3c7d878a9b10ee027adc14beda79c0635a8b9720ee1b725088bc1a5e5c611",
+      "final_glb_sha256": "515ee5c4947520944ec9c9e8c2721239dd2ccf0a09034f4b082a86ff20132183",
+      "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE"
+    }
+  ],
+  "total_triangles": 16324,
+  "total_glb_bytes": 1553236,
+  "all_caps_pass": true,
+  "all_raw_hashes_unchanged": true,
+  "all_single_material_and_packed_basecolor": true,
+  "visual_review_count": 10,
+  "verification_file": "audits/character-prop-blender-verification.json",
+  "not_verified": [
+    "rig/deformation",
+    "exact modular and attachment fits",
+    "shared scene atlas",
+    "Unity import",
+    "PICO device",
+    "Quest device"
+  ],
+  "successful_final_commands": [
+    "/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python ArtSource/VRLaboratory/Production/v01/prepare_blender.py -- --asset P01 --asset P07 --asset P08 --asset P09 --asset P11 --asset C01 --asset C02 --asset C03 --replace",
+    "/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python ArtSource/VRLaboratory/Production/v01/prepare_blender.py -- --asset F01 --asset F04 --asset P01 --asset P08 --asset P09 --asset P11 --replace",
+    "/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python ArtSource/VRLaboratory/Production/v01/prepare_blender.py -- --asset P01 --asset P08 --replace",
+    "/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python /tmp/verify_owned_lab_blends.py"
+  ]
+}

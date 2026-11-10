@@ -1,0 +1,26 @@
+{
+  "image_id": "M02-crystal",
+  "source_id": "M02",
+  "title": "Single coherent specimen crystal cluster",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/M02-crystal-cluster.png",
+  "request_id": "27467561-d634-45d7-952f-b4e49ffdb1a5",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 350,
+  "status": "SUCCEEDED",
+  "triangle_cap": 500,
+  "task_id": "01a1c669-0889-731f-b27f-8e1ffd587457",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/M02-crystal.glb"
+}

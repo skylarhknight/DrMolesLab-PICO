@@ -1,0 +1,26 @@
+{
+  "image_id": "F11-c",
+  "source_id": "F11",
+  "title": "Fume hood extraction duct",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/F11-c-fume-hood-duct.png",
+  "request_id": "3aeb9a6b-2384-4445-8f5e-795ca6929567",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 200,
+  "status": "SUCCEEDED",
+  "triangle_cap": 280,
+  "task_id": "01a1c668-a8b3-766c-a614-8f02213179d3",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/F11-c.glb"
+}

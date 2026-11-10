@@ -1,0 +1,266 @@
+{
+  "schema_version": 2,
+  "image_id": "F10-a",
+  "source_id": "F10",
+  "status": "CLEAN_RECONSTRUCTION_VISUALLY_REVIEWED",
+  "route": "MESHY_INPUT_THEN_BLENDER_RECONSTRUCTION",
+  "blender_version": "5.2.3 LTS",
+  "paths": {
+    "model": "models/vr/F10-a.glb",
+    "blend": "scenes/blender/F10-a.blend",
+    "preview": "previews/F10-a.png",
+    "report": "processing/F10-a.json"
+  },
+  "raw_model": "models/raw/F10-a.glb",
+  "raw_sha256": "fa27f69e05f44f53a4d401657af8f0d78466460991ebff1e2137efccf20f53da",
+  "raw_preserved": true,
+  "vr_model": "models/vr/F10-a.glb",
+  "blend_scene": "scenes/blender/F10-a.blend",
+  "preview": "previews/F10-a.png",
+  "model_sha256": "a1d304e2aa2ae609ab46c6023e5f663d2420af2132f04172b1e026e94673ecf3",
+  "approved_reference": "../../Inputs/v01/images/F10-a-sink-cabinet.png",
+  "provenance": {
+    "initial_generation": "Meshy image-to-3D; immutable raw retained.",
+    "final_geometry": "Reconstructed in Blender from approved reference after normal-repair probe still showed overlapping/baked triangular creases. Raw mesh is not used verbatim.",
+    "normal_probe_operations": [
+      {
+        "object": "geometry_0",
+        "custom_normals_cleared": true,
+        "vertices_before": 814,
+        "vertices_after": 230,
+        "weld_distance": 1e-06,
+        "winding_recalculated": true,
+        "sharp_angle_degrees": 35
+      }
+    ],
+    "normal_probe_preview": "previews/fixture-normal-probes/F10-a.png",
+    "prior_processing_report": "processing/fixture_cleanup_history/F10-a.json",
+    "clean_material": "One shared-style vertex-color material, zero image textures; no baked crease shading."
+  },
+  "component_budget": {
+    "source_id": "F10",
+    "target_polycount": 400,
+    "cap": 550,
+    "instances_per_source": 1,
+    "allocation_notes": "Sink cabinet and basin only; faucet and eyewash have separate allocations."
+  },
+  "triangle_cap": 550,
+  "actual_triangles": 366,
+  "geometry_processing": {
+    "before": 424,
+    "after": 366,
+    "cap": 550,
+    "status": "RECONSTRUCTED_FROM_APPROVED_REFERENCE"
+  },
+  "authored_dimensions_before_scale_xyz_m": [
+    0.8500000238418579,
+    0.5800000429153442,
+    0.8999999761581421
+  ],
+  "authoring_axis_scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "actual_dimensions_xyz_m": [
+    0.8500000238418579,
+    0.8999999761581421,
+    0.5800000429153442
+  ],
+  "actual_bounds_xyz_m": {
+    "min": [
+      -0.42500001192092896,
+      0.0,
+      -0.2900000214576721
+    ],
+    "max": [
+      0.42500001192092896,
+      0.8999999761581421,
+      0.2900000214576721
+    ],
+    "dimensions": [
+      0.8500000238418579,
+      0.8999999761581421,
+      0.5800000429153442
+    ]
+  },
+  "component_fit_notes": "Countertop z=0.90 m; clear rear ledge depth 0.11 m, basin opening width0.64 depth0.36 m. Faucet/eyewash are separate components.",
+  "mesh_count": 1,
+  "material_count": 1,
+  "texture_count": 0,
+  "image_encoded_bytes": 0,
+  "texture_rgba8_base_bytes_estimate": 0,
+  "texture_rgba8_full_mip_bytes_estimate": 0,
+  "vertex_color": "COLOR_0",
+  "preview_settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 32,
+    "resolution": [
+      896,
+      768
+    ],
+    "background": "World only; no preview floor or hidden mesh",
+    "cameras_lights_exported": false
+  },
+  "glb_audit": {
+    "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/vr/F10-a.glb",
+    "file_bytes": 29444,
+    "sha256": "a1d304e2aa2ae609ab46c6023e5f663d2420af2132f04172b1e026e94673ecf3",
+    "audit_status": "MEASURED",
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "extensions_used": [
+      "KHR_materials_specular"
+    ],
+    "extensions_required": [],
+    "mesh_count": 1,
+    "node_count": 1,
+    "primitive_count": 1,
+    "unique_mesh_triangles": 366,
+    "mesh_triangle_counts": [
+      366
+    ],
+    "scene": {
+      "index": 0,
+      "visited_nodes": 1,
+      "mesh_instances": 1,
+      "triangles_submitted": 366,
+      "primitive_material_slots": 1
+    },
+    "base_geometry_scene_bounds_m": {
+      "min": [
+        -0.42500001192092896,
+        0.0,
+        -0.2900000214576721
+      ],
+      "max": [
+        0.42500001192092896,
+        0.8999999761581421,
+        0.2900000214576721
+      ],
+      "dimensions": [
+        0.8500000238418579,
+        0.8999999761581421,
+        0.5800000429153442
+      ]
+    },
+    "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+    "materials_defined": 1,
+    "used_material_ids": [
+      0
+    ],
+    "used_material_count": 1,
+    "uses_default_material": false,
+    "primitive_material_slots": 1,
+    "texture_count": 0,
+    "image_count": 0,
+    "image_encoded_bytes": 0,
+    "all_images_rgba8_base_bytes_estimate": 0,
+    "all_images_rgba8_full_mip_bytes_estimate": 0,
+    "image_memory_estimate_complete": true,
+    "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+    "images": [],
+    "skin_count": 0,
+    "skin_joint_counts": [],
+    "unique_joint_node_count": 0,
+    "skinned_node_count": 0,
+    "animation_count": 0,
+    "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+    "primitives": [
+      {
+        "mesh": 0,
+        "primitive": 0,
+        "mode": "TRIANGLES",
+        "position_accessor": 0,
+        "positions": 720,
+        "index_count": 1098,
+        "triangles_submitted": 366,
+        "repeated_index_degenerate_triangles": 0,
+        "material": 0,
+        "position_bounds": {
+          "min": [
+            -0.42500001192092896,
+            0.0,
+            -0.2900000214576721
+          ],
+          "max": [
+            0.42500001192092896,
+            0.8999999761581421,
+            0.2900000214576721
+          ],
+          "dimensions": [
+            0.8500000238418579,
+            0.8999999761581421,
+            0.5800000429153442
+          ]
+        },
+        "referenced_position_bounds": {
+          "min": [
+            -0.42500001192092896,
+            0.0,
+            -0.2900000214576721
+          ],
+          "max": [
+            0.42500001192092896,
+            0.8999999761581421,
+            0.2900000214576721
+          ],
+          "dimensions": [
+            0.8500000238418579,
+            0.8999999761581421,
+            0.5800000429153442
+          ]
+        },
+        "declared_position_bounds": {
+          "min": [
+            -0.42500001192092896,
+            0,
+            -0.2900000214576721
+          ],
+          "max": [
+            0.42500001192092896,
+            0.8999999761581421,
+            0.2900000214576721
+          ]
+        },
+        "morph_target_count": 0,
+        "has_joint_weights": false
+      }
+    ],
+    "warnings": [],
+    "not_evaluated": [
+      "watertightness",
+      "manifoldness",
+      "geometric zero-area triangles",
+      "UV quality",
+      "rig usability",
+      "visual quality",
+      "headset performance"
+    ]
+  },
+  "checks": {
+    "triangle_cap_passed": true,
+    "raw_hash_unchanged": true,
+    "one_material": true,
+    "zero_image_textures": true,
+    "vertex_colors_exported": true,
+    "finite_positive_bounds": true,
+    "approved_dimensions_passed": true,
+    "model_hash_verified": true,
+    "preview_png_dimensions_passed": true
+  },
+  "not_run": [
+    "Unity import",
+    "PICO device test",
+    "Quest device test",
+    "Functional assembly/rig/physics"
+  ],
+  "budget_source": "budgets.json",
+  "visual_review": {
+    "status": "PASSED",
+    "method": "Actual final Blender render opened with view_image; one view per asset.",
+    "notes": "Deep open basin with continuous planar walls; clean cabinet faces and level rear ledge.",
+    "preview_sha256": "2596fe5e36ab1a6fd194f15cbf0d9298aa47bd9cf05623ddae6f41177171be17",
+    "limits": "Not a Unity scene, rig, interaction or headset validation."
+  }
+}

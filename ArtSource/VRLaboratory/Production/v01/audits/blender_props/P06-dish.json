@@ -1,0 +1,38 @@
+{
+  "image_id": "P06-dish",
+  "source_id": "P06",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 156,
+  "component_cap": 240,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.18,
+    "depth_y": 0.18,
+    "height_z": 0.025
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P06-dish.blend",
+  "glb": "models/blender/P06-dish.glb",
+  "preview": "previews/P06-dish.png",
+  "glb_sha256": "620d3823558e206437130514000cd972f679d1ec671a7b138cf54663ff51a805",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "blend_scene": "scenes/blender/P06-dish.blend",
+  "vr_model": "models/blender/P06-dish.glb",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+  "independent_glb_audit": {
+    "triangles": 156,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.18000000715255737,
+      0.025000000558793548,
+      0.18000000715255737
+    ],
+    "status": "PASS"
+  }
+}

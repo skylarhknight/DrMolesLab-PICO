@@ -1,0 +1,484 @@
+{
+  "schema_version": 1,
+  "counting": {
+    "unit": "triangles_after_triangulation",
+    "generation_request": "target_polycount assumes triangle output. Do not submit these values as quad-face targets without conversion; actual exported GLB triangles must be audited.",
+    "cap_semantics": "Per-component post-cleanup triangle ceiling; cap is not an additional provider argument or a claim of generation accuracy. Meshy target counts are requests, not guarantees.",
+    "source_preservation": "For each source, sum(component allocation multiplied by instances_per_source) plus its explicit reserve equals the unchanged asset-manifest per-instance target/cap.",
+    "reuse": "M03 receiver and M04 beaker are reserved within their assembly families; their corresponding P02/P14 standalone room instances remain separately counted. P13 has one holder and three pipette copies.",
+    "materials": "Characters retain the existing final one-skinned-renderer/one-material target. No unsupported per-prop raw-generation material limit is invented here; shared texture/material consolidation and the 32 MiB environment texture/lightmap budget remain separate checks.",
+    "authorization": "User approved the entire Inputs/v01 image pack and authorized lightweight Meshy 3D generation. This file allocates budgets only; its creation submits no paid jobs."
+  },
+  "images": {
+    "M01-base": {
+      "source_id": "M01",
+      "target_polycount": 620,
+      "cap": 850,
+      "instances_per_source": 1,
+      "allocation_notes": "Balance body and attached pan; reserve the frame and Blender-authored panes separately."
+    },
+    "M01-shield": {
+      "source_id": "M01",
+      "target_polycount": 240,
+      "cap": 340,
+      "instances_per_source": 1,
+      "allocation_notes": "Open draft-shield frame only; its panes are in the source reserve, not this job."
+    },
+    "M02-jar": {
+      "source_id": "M02",
+      "target_polycount": 500,
+      "cap": 700,
+      "instances_per_source": 1,
+      "allocation_notes": "Lidded specimen shell; crystal cluster is separate. Source reserve covers hollowing/join cleanup."
+    },
+    "M02-crystal": {
+      "source_id": "M02",
+      "target_polycount": 350,
+      "cap": 500,
+      "instances_per_source": 1,
+      "allocation_notes": "One connected crystal cluster; no jar, duplicate cluster or display plinth."
+    },
+    "M03-stand": {
+      "source_id": "M03",
+      "target_polycount": 500,
+      "cap": 700,
+      "instances_per_source": 1,
+      "allocation_notes": "Support stand, arm and funnel clamp; simplify screw threads rather than spending on hidden detail."
+    },
+    "M03-funnel": {
+      "source_id": "M03",
+      "target_polycount": 300,
+      "cap": 400,
+      "instances_per_source": 1,
+      "allocation_notes": "Empty funnel including readable rim, cavity and stem. Receiver uses the separate P02 source reserve."
+    },
+    "M04-hotplate": {
+      "source_id": "M04",
+      "target_polycount": 700,
+      "cap": 1000,
+      "instances_per_source": 1,
+      "allocation_notes": "Hotplate-stirrer body, flat top and two controls. No beaker or support fused into this job."
+    },
+    "M04-probe": {
+      "source_id": "M04",
+      "target_polycount": 400,
+      "cap": 600,
+      "instances_per_source": 1,
+      "allocation_notes": "One support stand with slim clamped probe. Beaker and fitting reserve remain separate."
+    },
+    "M05": {
+      "source_id": "M05",
+      "target_polycount": 900,
+      "cap": 1400,
+      "instances_per_source": 1,
+      "allocation_notes": "Closed centrifuge including lid, hinge, display housing and control; no exposed rotor."
+    },
+    "P13-holder": {
+      "source_id": "P13",
+      "target_polycount": 240,
+      "cap": 340,
+      "instances_per_source": 1,
+      "allocation_notes": "One empty three-slot holder; source allocation also includes three repeated pipettes."
+    },
+    "P13-pipette": {
+      "source_id": "P13",
+      "target_polycount": 180,
+      "cap": 260,
+      "instances_per_source": 3,
+      "allocation_notes": "One reusable micropipette mesh is instanced THREE times inside the P13 assembly; count all three toward its source cap."
+    },
+    "C01": {
+      "source_id": "C01",
+      "target_polycount": 4500,
+      "cap": 6000,
+      "instances_per_source": 1,
+      "allocation_notes": "Raccoon including coat, face, paws, tail and depicted goggles; preserve deformation silhouettes. Final target one skinned renderer/material."
+    },
+    "C02": {
+      "source_id": "C02",
+      "target_polycount": 4500,
+      "cap": 6000,
+      "instances_per_source": 1,
+      "allocation_notes": "Rabbit including coat, face, paws, ears and depicted goggles; preserve deformation silhouettes. Final target one skinned renderer/material."
+    },
+    "C03": {
+      "source_id": "C03",
+      "target_polycount": 4500,
+      "cap": 6000,
+      "instances_per_source": 1,
+      "allocation_notes": "Hedgehog including coat, face, paws, broad spine clumps and depicted goggles. Final target one skinned renderer/material."
+    },
+    "P01": {
+      "source_id": "P01",
+      "target_polycount": 160,
+      "cap": 220,
+      "instances_per_source": 1,
+      "allocation_notes": "Single capped reagent bottle including cap. Twenty room instances are accounted for by the source manifest."
+    },
+    "P02": {
+      "source_id": "P02",
+      "target_polycount": 160,
+      "cap": 232,
+      "instances_per_source": 1,
+      "allocation_notes": "Open conical flask with lip and neck; source reserve leaves 20 target/28 cap triangles for a Blender-derived stopper variant."
+    },
+    "P07": {
+      "source_id": "P07",
+      "target_polycount": 220,
+      "cap": 320,
+      "instances_per_source": 1,
+      "allocation_notes": "Goggle frame, bridge and strap; simple lens surfaces are in the Blender reserve."
+    },
+    "P08": {
+      "source_id": "P08",
+      "target_polycount": 240,
+      "cap": 350,
+      "instances_per_source": 1,
+      "allocation_notes": "Hanging coat silhouette with collar/pockets; small attachment/closure allowance remains reserved."
+    },
+    "P09": {
+      "source_id": "P09",
+      "target_polycount": 300,
+      "cap": 420,
+      "instances_per_source": 1,
+      "allocation_notes": "Single small plant and pot; reserve covers simple soil cap and branch joins. No alpha-leaf cards."
+    },
+    "P11": {
+      "source_id": "P11",
+      "target_polycount": 280,
+      "cap": 400,
+      "instances_per_source": 1,
+      "allocation_notes": "Clock housing and main face; reserve is for simple hands/face details, not text geometry."
+    },
+    "F01": {
+      "source_id": "F01",
+      "target_polycount": 400,
+      "cap": 560,
+      "instances_per_source": 1,
+      "allocation_notes": "Base cabinet body, countertop, shallow door/drawer layers and handles; small metric-fit/closure allowance reserved."
+    },
+    "F04": {
+      "source_id": "F04",
+      "target_polycount": 660,
+      "cap": 890,
+      "instances_per_source": 1,
+      "allocation_notes": "Empty wall cabinet with frames/handles; Blender-authored simple panes are reserved separately."
+    },
+    "F05": {
+      "source_id": "F05",
+      "target_polycount": 500,
+      "cap": 680,
+      "instances_per_source": 1,
+      "allocation_notes": "Critter bench complete cosmetic shell; reserve for level worktop and support-interface corrections."
+    },
+    "F06": {
+      "source_id": "F06",
+      "target_polycount": 220,
+      "cap": 330,
+      "instances_per_source": 1,
+      "allocation_notes": "One stool/perch with complete silhouette; source reserve covers foot/contact cleanup."
+    },
+    "F10-a": {
+      "source_id": "F10",
+      "target_polycount": 400,
+      "cap": 550,
+      "instances_per_source": 1,
+      "allocation_notes": "Sink cabinet and basin only; faucet and eyewash have separate allocations."
+    },
+    "F10-b": {
+      "source_id": "F10",
+      "target_polycount": 150,
+      "cap": 200,
+      "instances_per_source": 1,
+      "allocation_notes": "One gooseneck faucet with compact valve fittings; keep curved silhouette and omit fine threads."
+    },
+    "F10-c": {
+      "source_id": "F10",
+      "target_polycount": 180,
+      "cap": 220,
+      "instances_per_source": 1,
+      "allocation_notes": "Compact eyewash assembly only; preserve paired nozzle/bowl/support silhouette, avoid hidden fittings."
+    },
+    "F11-a": {
+      "source_id": "F11",
+      "target_polycount": 1400,
+      "cap": 2200,
+      "instances_per_source": 1,
+      "allocation_notes": "Fume hood body, lower cabinet, rails and side controls; no sash frame, duct or internal experiment."
+    },
+    "F11-b": {
+      "source_id": "F11",
+      "target_polycount": 300,
+      "cap": 400,
+      "instances_per_source": 1,
+      "allocation_notes": "Separate sash frame and handle only; pane is Blender-authored from the source reserve."
+    },
+    "F11-c": {
+      "source_id": "F11",
+      "target_polycount": 200,
+      "cap": 280,
+      "instances_per_source": 1,
+      "allocation_notes": "Short extraction duct with simple collars; derived connector/closure pieces use remaining reserve."
+    },
+    "L01": {
+      "source_id": "L01",
+      "target_polycount": 360,
+      "cap": 490,
+      "instances_per_source": 1,
+      "allocation_notes": "Suspended rectangular housing and stems; reserve for diffuser/contact surfaces."
+    },
+    "L02": {
+      "source_id": "L02",
+      "target_polycount": 460,
+      "cap": 640,
+      "instances_per_source": 1,
+      "allocation_notes": "Task-lamp body, arm and visible joints; reserve for diffuser and small assembly cleanup."
+    }
+  },
+  "sources": {
+    "C01": {
+      "target": 4500,
+      "cap": 6000,
+      "component_target_total": 4500,
+      "component_cap_total": 6000,
+      "reserved_target": 0,
+      "reserved_cap": 0,
+      "room_instances": 1,
+      "reserve_notes": "No unallocated geometry reserve inside this family. Goggles/outfit are included; separate P07 source accounting remains conservative and must not be added beyond the cap on a character instance."
+    },
+    "C02": {
+      "target": 4500,
+      "cap": 6000,
+      "component_target_total": 4500,
+      "component_cap_total": 6000,
+      "reserved_target": 0,
+      "reserved_cap": 0,
+      "room_instances": 1,
+      "reserve_notes": "No unallocated geometry reserve inside this family. Goggles/outfit are included; separate P07 source accounting remains conservative and must not be added beyond the cap on a character instance."
+    },
+    "C03": {
+      "target": 4500,
+      "cap": 6000,
+      "component_target_total": 4500,
+      "component_cap_total": 6000,
+      "reserved_target": 0,
+      "reserved_cap": 0,
+      "room_instances": 1,
+      "reserve_notes": "No unallocated geometry reserve inside this family. Goggles/outfit are included; separate P07 source accounting remains conservative and must not be added beyond the cap on a character instance."
+    },
+    "F01": {
+      "target": 420,
+      "cap": 600,
+      "component_target_total": 400,
+      "component_cap_total": 560,
+      "reserved_target": 20,
+      "reserved_cap": 40,
+      "room_instances": 7,
+      "reserve_notes": "20 target / 40 cap for exact countertop, seam and back/foot closure corrections."
+    },
+    "F04": {
+      "target": 700,
+      "cap": 950,
+      "component_target_total": 660,
+      "component_cap_total": 890,
+      "reserved_target": 40,
+      "reserved_cap": 60,
+      "room_instances": 2,
+      "reserve_notes": "40 target / 60 cap for simple cabinet panes and attachment fit; stored objects are separate source allocations."
+    },
+    "F05": {
+      "target": 550,
+      "cap": 750,
+      "component_target_total": 500,
+      "component_cap_total": 680,
+      "reserved_target": 50,
+      "reserved_cap": 70,
+      "room_instances": 3,
+      "reserve_notes": "50 target / 70 cap for level worktop, contact and adjustable-height interface corrections."
+    },
+    "F06": {
+      "target": 240,
+      "cap": 360,
+      "component_target_total": 220,
+      "component_cap_total": 330,
+      "reserved_target": 20,
+      "reserved_cap": 30,
+      "room_instances": 3,
+      "reserve_notes": "20 target / 30 cap for foot/contact closure cleanup."
+    },
+    "F10": {
+      "target": 750,
+      "cap": 1000,
+      "component_target_total": 730,
+      "component_cap_total": 970,
+      "reserved_target": 20,
+      "reserved_cap": 30,
+      "room_instances": 1,
+      "reserve_notes": "20 target / 30 cap for tap/eyewash mounting and basin joins after all three generated components."
+    },
+    "F11": {
+      "target": 2000,
+      "cap": 3000,
+      "component_target_total": 1900,
+      "component_cap_total": 2880,
+      "reserved_target": 100,
+      "reserved_cap": 120,
+      "room_instances": 1,
+      "reserve_notes": "100 target / 120 cap for sash pane and short Blender-derived duct/rail connectors after all three generated components."
+    },
+    "L01": {
+      "target": 400,
+      "cap": 550,
+      "component_target_total": 360,
+      "component_cap_total": 490,
+      "reserved_target": 40,
+      "reserved_cap": 60,
+      "room_instances": 2,
+      "reserve_notes": "40 target / 60 cap for simple diffuser and mounting surfaces."
+    },
+    "L02": {
+      "target": 500,
+      "cap": 700,
+      "component_target_total": 460,
+      "component_cap_total": 640,
+      "reserved_target": 40,
+      "reserved_cap": 60,
+      "room_instances": 3,
+      "reserve_notes": "40 target / 60 cap for simple diffuser and joint/contact corrections."
+    },
+    "M01": {
+      "target": 900,
+      "cap": 1250,
+      "component_target_total": 860,
+      "component_cap_total": 1190,
+      "reserved_target": 40,
+      "reserved_cap": 60,
+      "room_instances": 1,
+      "reserve_notes": "40 target / 60 cap for Blender-authored draft-shield panes and frame-to-base fit."
+    },
+    "M02": {
+      "target": 900,
+      "cap": 1250,
+      "component_target_total": 850,
+      "component_cap_total": 1200,
+      "reserved_target": 50,
+      "reserved_cap": 50,
+      "room_instances": 1,
+      "reserve_notes": "50 target / 50 cap for jar hollowing, inner closure and crystal seating corrections."
+    },
+    "M03": {
+      "target": 1000,
+      "cap": 1400,
+      "component_target_total": 800,
+      "component_cap_total": 1100,
+      "reserved_target": 200,
+      "reserved_cap": 300,
+      "room_instances": 1,
+      "reserve_notes": "180 target / 260 cap reserved for a P02-derived receiving flask, plus 20 target / 40 cap for fit/clamp corrections. Receiver is counted here in addition to the eight standalone P02 room instances."
+    },
+    "M04": {
+      "target": 1400,
+      "cap": 2000,
+      "component_target_total": 1100,
+      "component_cap_total": 1600,
+      "reserved_target": 300,
+      "reserved_cap": 400,
+      "room_instances": 1,
+      "reserve_notes": "250 target / 350 cap reserved for a P14-derived flat-bottom beaker, plus 50 target / 50 cap for fit corrections. Beaker is counted here in addition to three standalone P14 room instances."
+    },
+    "M05": {
+      "target": 900,
+      "cap": 1400,
+      "component_target_total": 900,
+      "component_cap_total": 1400,
+      "reserved_target": 0,
+      "reserved_cap": 0,
+      "room_instances": 1,
+      "reserve_notes": "No additional parts; the complete closed housing is allocated to the single input."
+    },
+    "P01": {
+      "target": 160,
+      "cap": 220,
+      "component_target_total": 160,
+      "component_cap_total": 220,
+      "reserved_target": 0,
+      "reserved_cap": 0,
+      "room_instances": 20,
+      "reserve_notes": "No additional parts; cap is included in the single bottle mesh."
+    },
+    "P02": {
+      "target": 180,
+      "cap": 260,
+      "component_target_total": 160,
+      "component_cap_total": 232,
+      "reserved_target": 20,
+      "reserved_cap": 28,
+      "room_instances": 8,
+      "reserve_notes": "20 target / 28 cap for an optional Blender-derived stopper; open-flask variant may leave this unused."
+    },
+    "P07": {
+      "target": 240,
+      "cap": 350,
+      "component_target_total": 220,
+      "component_cap_total": 320,
+      "reserved_target": 20,
+      "reserved_cap": 30,
+      "room_instances": 3,
+      "reserve_notes": "20 target / 30 cap for simple lens surfaces and frame fit."
+    },
+    "P08": {
+      "target": 260,
+      "cap": 380,
+      "component_target_total": 240,
+      "component_cap_total": 350,
+      "reserved_target": 20,
+      "reserved_cap": 30,
+      "room_instances": 2,
+      "reserve_notes": "20 target / 30 cap for hanging attachment/contact cleanup."
+    },
+    "P09": {
+      "target": 320,
+      "cap": 450,
+      "component_target_total": 300,
+      "component_cap_total": 420,
+      "reserved_target": 20,
+      "reserved_cap": 30,
+      "room_instances": 1,
+      "reserve_notes": "20 target / 30 cap for soil cap and branch/pot joins."
+    },
+    "P11": {
+      "target": 320,
+      "cap": 450,
+      "component_target_total": 280,
+      "component_cap_total": 400,
+      "reserved_target": 40,
+      "reserved_cap": 50,
+      "room_instances": 1,
+      "reserve_notes": "40 target / 50 cap for simple clock hands and flat face marks."
+    },
+    "P13": {
+      "target": 800,
+      "cap": 1200,
+      "component_target_total": 780,
+      "component_cap_total": 1120,
+      "reserved_target": 20,
+      "reserved_cap": 80,
+      "room_instances": 1,
+      "reserve_notes": "20 target / 80 cap for holder-slot/tip fit corrections after ONE holder and THREE pipette instances."
+    }
+  },
+  "validation": {
+    "mesh_input_images": 32,
+    "source_families": 23,
+    "all_inputs_mapped": true,
+    "all_integer_targets_at_least_100": true,
+    "all_targets_within_component_caps": true,
+    "all_component_caps_at_most_15000": true,
+    "all_source_targets_and_caps_preserved": true,
+    "distinct_generation_target_sum": 25020,
+    "distinct_generation_cap_sum": 34472,
+    "full_environment_manifest_target": 56352,
+    "full_environment_manifest_cap": 79824,
+    "measured_geometry_status": "NOT_RUN; numerical allocation check only"
+  }
+}

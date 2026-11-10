@@ -1,0 +1,26 @@
+{
+  "image_id": "F11-a",
+  "source_id": "F11",
+  "title": "Empty fume hood body",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/F11-a-fume-hood-body.png",
+  "request_id": "7d2a5490-14c4-409e-af3d-e82972c765ac",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 1400,
+  "status": "SUCCEEDED",
+  "triangle_cap": 2200,
+  "task_id": "01a1c667-8494-7189-97f3-6200ba748c54",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/F11-a.glb"
+}

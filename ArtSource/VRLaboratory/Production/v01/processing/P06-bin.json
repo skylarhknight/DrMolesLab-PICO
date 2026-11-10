@@ -1,0 +1,38 @@
+{
+  "image_id": "P06-bin",
+  "source_id": "P06",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 116,
+  "component_cap": 240,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.27,
+    "depth_y": 0.18,
+    "height_z": 0.1
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P06-bin.blend",
+  "glb": "models/blender/P06-bin.glb",
+  "preview": "previews/P06-bin.png",
+  "glb_sha256": "8b50bbed5402704de93af2b58796c23fb731481d16d2bd55e031c04e2255c892",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "blend_scene": "scenes/blender/P06-bin.blend",
+  "vr_model": "models/blender/P06-bin.glb",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+  "independent_glb_audit": {
+    "triangles": 116,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.27000001072883606,
+      0.10000000223517419,
+      0.18000000715255737
+    ],
+    "status": "PASS"
+  }
+}

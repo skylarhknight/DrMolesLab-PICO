@@ -1,0 +1,2780 @@
+{
+  "schema_version": 1,
+  "approval_record": "../../Inputs/v01/APPROVAL.md",
+  "approved_image_path_base": "VRLaboratory root; other asset paths relative to Production/v01",
+  "overview": {
+    "components": 62,
+    "source_families": 49,
+    "mesh_triangle_sum_unique_components": 28926,
+    "all_single_material": true,
+    "note": "Component sum is not an assembled-scene draw or triangle count; repeated instances and shared receivers are accounted separately."
+  },
+  "assets": [
+    {
+      "image_id": "M01-base",
+      "source_id": "M01",
+      "title": "Analytical balance base and weighing pan",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/M01-base.glb",
+      "blend_source": "scenes/blender/M01-base.blend",
+      "preview": "previews/M01-base.png",
+      "approved_image": "Inputs/v01/images/M01-base-analytical-balance.png",
+      "raw_meshy_model": "models/raw/M01-base.glb",
+      "sha256": "5ea81d978e60b2ef435eed2787dc08af7bb54c6b4eabafbf835b56eabc24c2e3",
+      "triangles": 512,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.1599999964237213,
+          -1.4901161415892261e-09,
+          -0.10999999940395355
+        ],
+        "max": [
+          0.1599999964237213,
+          0.07500000298023224,
+          0.10999999940395355
+        ],
+        "dimensions": [
+          0.3199999928474426,
+          0.07500000447034838,
+          0.2199999988079071
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.38 H0.34 D0.22",
+      "source_family_triangle_cap": 1250,
+      "processing_report": "processing/M01-base.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "M01-shield",
+      "source_id": "M01",
+      "title": "Analytical balance draft-shield frame",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/M01-shield.glb",
+      "blend_source": "scenes/blender/M01-shield.blend",
+      "preview": "previews/M01-shield.png",
+      "approved_image": "Inputs/v01/images/M01-shield-draft-frame.png",
+      "raw_meshy_model": "models/raw/M01-shield.glb",
+      "sha256": "9115f11c558a6335c6f547e7d81d764fffc790aec7279e6dbd1bfce5cd12bd55",
+      "triangles": 144,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.125,
+          0.0,
+          -0.09000000357627869
+        ],
+        "max": [
+          0.125,
+          0.25,
+          0.09000000357627869
+        ],
+        "dimensions": [
+          0.25,
+          0.25,
+          0.18000000715255737
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.38 H0.34 D0.22",
+      "source_family_triangle_cap": 1250,
+      "processing_report": "processing/M01-shield.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "M02-jar",
+      "source_id": "M02",
+      "title": "Lidded specimen jar shell",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/M02-jar.glb",
+      "blend_source": "scenes/blender/M02-jar.blend",
+      "preview": "previews/M02-jar.png",
+      "approved_image": "Inputs/v01/images/M02-jar-lidded-shell.png",
+      "raw_meshy_model": "models/raw/M02-jar.glb",
+      "sha256": "154fd3386272dbfeb012d5485da6dc21e52914b305134d0e290f53cdcce0da4a",
+      "triangles": 524,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.10999999940395355,
+          -5.9604645663569045e-09,
+          -0.10999999940395355
+        ],
+        "max": [
+          0.10999999940395355,
+          0.30000001192092896,
+          0.10999999940395355
+        ],
+        "dimensions": [
+          0.2199999988079071,
+          0.3000000178813935,
+          0.2199999988079071
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.28 H0.38 D0.28",
+      "source_family_triangle_cap": 1250,
+      "processing_report": "processing/M02-jar.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "M02-crystal",
+      "source_id": "M02",
+      "title": "Single coherent specimen crystal cluster",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/M02-crystal.glb",
+      "blend_source": "scenes/blender/M02-crystal.blend",
+      "preview": "previews/M02-crystal.png",
+      "approved_image": "Inputs/v01/images/M02-crystal-cluster.png",
+      "raw_meshy_model": "models/raw/M02-crystal.glb",
+      "sha256": "781436bd1f68ef4800c4db3d73d7ed9bdba39df54c4ab06086f6e5e09d46faaf",
+      "triangles": 220,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.05000000074505806,
+          1.3411045607369942e-09,
+          -0.03999999910593033
+        ],
+        "max": [
+          0.05000000074505806,
+          0.11999999731779099,
+          0.03999999910593033
+        ],
+        "dimensions": [
+          0.10000000149011612,
+          0.11999999597668642,
+          0.07999999821186066
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.28 H0.38 D0.28",
+      "source_family_triangle_cap": 1250,
+      "processing_report": "processing/M02-crystal.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "M03-stand",
+      "source_id": "M03",
+      "title": "Filtration stand and empty funnel clamp",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/M03-stand.glb",
+      "blend_source": "scenes/blender/M03-stand.blend",
+      "preview": "previews/M03-stand.png",
+      "approved_image": "Inputs/v01/images/M03-stand-clamp.png",
+      "raw_meshy_model": "models/raw/M03-stand.glb",
+      "sha256": "6522e339f83263c468406353e5d6c8661b5786cb56e1535339ed3a5254baa0e2",
+      "triangles": 392,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.10999999940395355,
+          5.9604645663569045e-09,
+          -0.09000000357627869
+        ],
+        "max": [
+          0.10999999940395355,
+          0.44999998807907104,
+          0.09000000357627869
+        ],
+        "dimensions": [
+          0.2199999988079071,
+          0.4499999821186065,
+          0.18000000715255737
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.38 H0.48 D0.25",
+      "source_family_triangle_cap": 1400,
+      "processing_report": "processing/M03-stand.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "M03-funnel",
+      "source_id": "M03",
+      "title": "Empty laboratory filtration funnel",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/M03-funnel.glb",
+      "blend_source": "scenes/blender/M03-funnel.blend",
+      "preview": "previews/M03-funnel.png",
+      "approved_image": "Inputs/v01/images/M03-funnel.png",
+      "raw_meshy_model": "models/raw/M03-funnel.glb",
+      "sha256": "15b7b77b5f08145ec29f03836182d5a88d0492d241e7b9f1b64035cbcc30589c",
+      "triangles": 320,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.07000000029802322,
+          -3.5762786065873797e-09,
+          -0.07000000029802322
+        ],
+        "max": [
+          0.07000000029802322,
+          0.18000000715255737,
+          0.07000000029802322
+        ],
+        "dimensions": [
+          0.14000000059604645,
+          0.18000001072883598,
+          0.14000000059604645
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.38 H0.48 D0.25",
+      "source_family_triangle_cap": 1400,
+      "processing_report": "processing/M03-funnel.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "M04-hotplate",
+      "source_id": "M04",
+      "title": "Magnetic hotplate-stirrer body",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/M04-hotplate.glb",
+      "blend_source": "scenes/blender/M04-hotplate.blend",
+      "preview": "previews/M04-hotplate.png",
+      "approved_image": "Inputs/v01/images/M04-hotplate-stirrer.png",
+      "raw_meshy_model": "models/raw/M04-hotplate.glb",
+      "sha256": "8b391bc0d2657222e1c65be6bd7b4d8a6ccf62126bb30cdc03c80fd0230635aa",
+      "triangles": 684,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.11500000208616257,
+          -7.450580707946131e-10,
+          -0.10500000417232513
+        ],
+        "max": [
+          0.11500000208616257,
+          0.10000000149011612,
+          0.10500000417232513
+        ],
+        "dimensions": [
+          0.23000000417232513,
+          0.10000000223517419,
+          0.21000000834465027
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.65 H0.55 D0.28",
+      "source_family_triangle_cap": 2000,
+      "processing_report": "processing/M04-hotplate.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "M04-probe",
+      "source_id": "M04",
+      "title": "Support stand with clamped vertical probe",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/M04-probe.glb",
+      "blend_source": "scenes/blender/M04-probe.blend",
+      "preview": "previews/M04-probe.png",
+      "approved_image": "Inputs/v01/images/M04-stand-probe.png",
+      "raw_meshy_model": "models/raw/M04-probe.glb",
+      "sha256": "50195ad9750ccadd26bd9db812208b2ae45bfb5e98f9b2c0c0ab6344bbffde1d",
+      "triangles": 364,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.17999999225139618,
+          5.9604645663569045e-09,
+          -0.09000000357627869
+        ],
+        "max": [
+          0.17999999225139618,
+          0.44999998807907104,
+          0.09000000357627869
+        ],
+        "dimensions": [
+          0.35999998450279236,
+          0.4499999821186065,
+          0.18000000715255737
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.65 H0.55 D0.28",
+      "source_family_triangle_cap": 2000,
+      "processing_report": "processing/M04-probe.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "M05",
+      "source_id": "M05",
+      "title": "Closed benchtop centrifuge",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/M05.glb",
+      "blend_source": "scenes/blender/M05.blend",
+      "preview": "previews/M05.png",
+      "approved_image": "Inputs/v01/images/M05-closed-centrifuge.png",
+      "raw_meshy_model": "models/raw/M05.glb",
+      "sha256": "a6a8589f457a2d40522f5f28d71b021cb261f8c03b03d178818380f13f79e86f",
+      "triangles": 644,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.20000000298023224,
+          -5.364418242947977e-09,
+          -0.1599999964237213
+        ],
+        "max": [
+          0.20000000298023224,
+          0.27000001072883606,
+          0.1599999964237213
+        ],
+        "dimensions": [
+          0.4000000059604645,
+          0.2700000160932543,
+          0.3199999928474426
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.45 H0.28 D0.34",
+      "source_family_triangle_cap": 1400,
+      "processing_report": "processing/M05.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P03-rack",
+      "source_id": "P03",
+      "title": "Empty sample tube rack",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P03-rack.glb",
+      "blend_source": "scenes/blender/P03-rack.blend",
+      "preview": "previews/P03-rack.png",
+      "approved_image": "Inputs/v01/images/P03-empty-tube-rack.png",
+      "raw_meshy_model": null,
+      "sha256": "0f9f1ec231bec0bfe79f13d7798f63c545c2017c922e68335e125f737aa0dc88",
+      "triangles": 292,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.14000000059604645,
+          2.38418573772492e-09,
+          -0.05999999865889549
+        ],
+        "max": [
+          0.14000000059604645,
+          0.12999999523162842,
+          0.05999999865889549
+        ],
+        "dimensions": [
+          0.2800000011920929,
+          0.12999999284744268,
+          0.11999999731779099
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.28 H0.18 D0.12",
+      "source_family_triangle_cap": 450,
+      "processing_report": "processing/P03-rack.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P03-tube",
+      "source_id": "P03",
+      "title": "Single capped sample tube",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P03-tube.glb",
+      "blend_source": "scenes/blender/P03-tube.blend",
+      "preview": "previews/P03-tube.png",
+      "approved_image": "Inputs/v01/images/P03-capped-sample-tube.png",
+      "raw_meshy_model": null,
+      "sha256": "77b44b27ef6f382f828c758941e75eddc9b7833bf0daf7383b590b880dadfd3d",
+      "triangles": 76,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.012500000186264515,
+          -2.98023217215615e-10,
+          -0.012500000186264515
+        ],
+        "max": [
+          0.012500000186264515,
+          0.14000000059604645,
+          0.012500000186264515
+        ],
+        "dimensions": [
+          0.02500000037252903,
+          0.14000000089406966,
+          0.02500000037252903
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.28 H0.18 D0.12",
+      "source_family_triangle_cap": 450,
+      "processing_report": "processing/P03-tube.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P06-bin",
+      "source_id": "P06",
+      "title": "Shallow laboratory storage bin",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P06-bin.glb",
+      "blend_source": "scenes/blender/P06-bin.blend",
+      "preview": "previews/P06-bin.png",
+      "approved_image": "Inputs/v01/images/P06-storage-bin.png",
+      "raw_meshy_model": null,
+      "sha256": "8b50bbed5402704de93af2b58796c23fb731481d16d2bd55e031c04e2255c892",
+      "triangles": 116,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.13500000536441803,
+          -7.450580707946131e-10,
+          -0.09000000357627869
+        ],
+        "max": [
+          0.13500000536441803,
+          0.10000000149011612,
+          0.09000000357627869
+        ],
+        "dimensions": [
+          0.27000001072883606,
+          0.10000000223517419,
+          0.18000000715255737
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.27 H0.10 D0.18",
+      "source_family_triangle_cap": 240,
+      "processing_report": "processing/P06-bin.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P06-organizer",
+      "source_id": "P06",
+      "title": "Six-compartment laboratory organizer tray",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P06-organizer.glb",
+      "blend_source": "scenes/blender/P06-organizer.blend",
+      "preview": "previews/P06-organizer.png",
+      "approved_image": "Inputs/v01/images/P06-compartment-organizer.png",
+      "raw_meshy_model": null,
+      "sha256": "e9e688210d671efc6c0cdfeae7645be15de353aed7291bba7ce620eeeb119888",
+      "triangles": 120,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.13500000536441803,
+          4.4703482582342247e-10,
+          -0.09000000357627869
+        ],
+        "max": [
+          0.13500000536441803,
+          0.03999999910593033,
+          0.09000000357627869
+        ],
+        "dimensions": [
+          0.27000001072883606,
+          0.0399999986588955,
+          0.18000000715255737
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.27 H0.10 D0.18",
+      "source_family_triangle_cap": 240,
+      "processing_report": "processing/P06-organizer.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P06-dish",
+      "source_id": "P06",
+      "title": "Shallow laboratory sample dish",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P06-dish.glb",
+      "blend_source": "scenes/blender/P06-dish.blend",
+      "preview": "previews/P06-dish.png",
+      "approved_image": "Inputs/v01/images/P06-shallow-sample-dish.png",
+      "raw_meshy_model": null,
+      "sha256": "620d3823558e206437130514000cd972f679d1ec671a7b138cf54663ff51a805",
+      "triangles": 156,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.09000000357627869,
+          -1.8626451769865326e-10,
+          -0.09000000357627869
+        ],
+        "max": [
+          0.09000000357627869,
+          0.02500000037252903,
+          0.09000000357627869
+        ],
+        "dimensions": [
+          0.18000000715255737,
+          0.025000000558793548,
+          0.18000000715255737
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.27 H0.10 D0.18",
+      "source_family_triangle_cap": 240,
+      "processing_report": "processing/P06-dish.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P13-holder",
+      "source_id": "P13",
+      "title": "Empty three-slot micropipette holder",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/P13-holder.glb",
+      "blend_source": "scenes/blender/P13-holder.blend",
+      "preview": "previews/P13-holder.png",
+      "approved_image": "Inputs/v01/images/P13-empty-micropipette-holder.png",
+      "raw_meshy_model": "models/raw/P13-holder.glb",
+      "sha256": "4dd07bb2907e8a1e458fff2f39f9e0a8dfea7fec0f648e1f38320f8d8f09ba2d",
+      "triangles": 200,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.11999999731779099,
+          0.0,
+          -0.07999999821186066
+        ],
+        "max": [
+          0.11999999731779099,
+          0.25,
+          0.07999999821186066
+        ],
+        "dimensions": [
+          0.23999999463558197,
+          0.25,
+          0.1599999964237213
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.24 H0.28 D0.18",
+      "source_family_triangle_cap": 1200,
+      "processing_report": "processing/P13-holder.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P13-pipette",
+      "source_id": "P13",
+      "title": "Single manual micropipette",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/P13-pipette.glb",
+      "blend_source": "scenes/blender/P13-pipette.blend",
+      "preview": "previews/P13-pipette.png",
+      "approved_image": "Inputs/v01/images/P13-single-micropipette.png",
+      "raw_meshy_model": "models/raw/P13-pipette.glb",
+      "sha256": "6bc78bb12913562a5f2d24092bb85f45ef4d0761068e708761d1d24eb9f56946",
+      "triangles": 244,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.019999999552965164,
+          5.9604643443123e-10,
+          -0.012500000186264515
+        ],
+        "max": [
+          0.019999999552965164,
+          0.2199999988079071,
+          0.012500000186264515
+        ],
+        "dimensions": [
+          0.03999999910593033,
+          0.21999999821186067,
+          0.02500000037252903
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.24 H0.28 D0.18",
+      "source_family_triangle_cap": 1200,
+      "processing_report": "processing/P13-pipette.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A01",
+      "source_id": "A01",
+      "title": "Wall panel",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/A01.glb",
+      "blend_source": "scenes/blender/A01.blend",
+      "preview": "previews/A01.png",
+      "approved_image": "Inputs/v01/images/A01-wall-panel.png",
+      "raw_meshy_model": null,
+      "sha256": "27facf55ff07173bf9af39008461dc8fa7ca5eb36b910c40588988a3af7418c7",
+      "triangles": 44,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.6399999856948853,
+          0.0,
+          -0.029999999329447746
+        ],
+        "max": [
+          0.6399999856948853,
+          3.0,
+          0.029999999329447746
+        ],
+        "dimensions": [
+          1.2799999713897705,
+          3.0,
+          0.05999999865889549
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W1.28 H3.00 D0.06",
+      "source_family_triangle_cap": 240,
+      "processing_report": "processing/A01.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A02",
+      "source_id": "A02",
+      "title": "Corner and pilaster trim",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/A02.glb",
+      "blend_source": "scenes/blender/A02.blend",
+      "preview": "previews/A02.png",
+      "approved_image": "Inputs/v01/images/A02-corner-pilaster-trim.png",
+      "raw_meshy_model": null,
+      "sha256": "8e38a2f0ee4427d6d91be734cb4ec040679731eec39893705db88582c4104ff7",
+      "triangles": 16,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.05999999865889549,
+          0.0,
+          -0.05999999865889549
+        ],
+        "max": [
+          0.05999999865889549,
+          3.0,
+          0.05999999865889549
+        ],
+        "dimensions": [
+          0.11999999731779099,
+          3.0,
+          0.11999999731779099
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W0.12 H3.00 D0.12",
+      "source_family_triangle_cap": 144,
+      "processing_report": "processing/A02.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A03",
+      "source_id": "A03",
+      "title": "Enamel lower wall panel",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/A03.glb",
+      "blend_source": "scenes/blender/A03.blend",
+      "preview": "previews/A03.png",
+      "approved_image": "Inputs/v01/images/A03-enamel-lower-wall-panel.png",
+      "raw_meshy_model": null,
+      "sha256": "b4e17f3975c0ffcd34a5deb77fbaf2ac5815e13cb3c02e81ca191fa216d01128",
+      "triangles": 44,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.4000000059604645,
+          0.0,
+          -0.012500000186264515
+        ],
+        "max": [
+          0.4000000059604645,
+          0.8999999761581421,
+          0.012500000186264515
+        ],
+        "dimensions": [
+          0.800000011920929,
+          0.8999999761581421,
+          0.02500000037252903
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W0.80 H0.90 D0.025",
+      "source_family_triangle_cap": 160,
+      "processing_report": "processing/A03.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A04",
+      "source_id": "A04",
+      "title": "Skirting and crown trim length",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/A04.glb",
+      "blend_source": "scenes/blender/A04.blend",
+      "preview": "previews/A04.png",
+      "approved_image": "Inputs/v01/images/A04-skirting-crown-trim.png",
+      "raw_meshy_model": null,
+      "sha256": "c5815d63e8615f7fc5fb13f595de03293a309695d73ff4465e05fcec5b6f74f1",
+      "triangles": 16,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.5,
+          0.0,
+          -0.017500000074505806
+        ],
+        "max": [
+          0.5,
+          0.07999999821186066,
+          0.017500000074505806
+        ],
+        "dimensions": [
+          1.0,
+          0.07999999821186066,
+          0.03500000014901161
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W1.00 H0.08 D0.035",
+      "source_family_triangle_cap": 72,
+      "processing_report": "processing/A04.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A05",
+      "source_id": "A05",
+      "title": "Low-contrast floor tile module",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/A05.glb",
+      "blend_source": "scenes/blender/A05.blend",
+      "preview": "previews/A05.png",
+      "approved_image": "Inputs/v01/images/A05-floor-tile-module.png",
+      "raw_meshy_model": null,
+      "sha256": "984df837669a6cddf9d32b6ae0700a3815a9bd245fb218afaa555889bbff5f24",
+      "triangles": 36,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.800000011920929,
+          0.0,
+          -0.800000011920929
+        ],
+        "max": [
+          0.800000011920929,
+          0.019999999552965164,
+          0.800000011920929
+        ],
+        "dimensions": [
+          1.600000023841858,
+          0.019999999552965164,
+          1.600000023841858
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W1.60 H0.02 D1.60",
+      "source_family_triangle_cap": 48,
+      "processing_report": "processing/A05.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A06",
+      "source_id": "A06",
+      "title": "Ceiling panel",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/A06.glb",
+      "blend_source": "scenes/blender/A06.blend",
+      "preview": "previews/A06.png",
+      "approved_image": "Inputs/v01/images/A06-ceiling-panel.png",
+      "raw_meshy_model": null,
+      "sha256": "fc0b129e0f8cfec51ccd77959e8451a9fb76c2eb458af5a2dda1e8116e54705f",
+      "triangles": 44,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -1.600000023841858,
+          0.0,
+          -1.600000023841858
+        ],
+        "max": [
+          1.600000023841858,
+          0.029999999329447746,
+          1.600000023841858
+        ],
+        "dimensions": [
+          3.200000047683716,
+          0.029999999329447746,
+          3.200000047683716
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W3.20 H0.03 D3.20",
+      "source_family_triangle_cap": 96,
+      "processing_report": "processing/A06.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A07",
+      "source_id": "A07",
+      "title": "Narrow laboratory window frame",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/A07.glb",
+      "blend_source": "scenes/blender/A07.blend",
+      "preview": "previews/A07.png",
+      "approved_image": "Inputs/v01/images/A07-laboratory-window-frame.png",
+      "raw_meshy_model": null,
+      "sha256": "e0e084ecda6d95f00b041b6c23533fa0cad0cc658e0e31d8e7d0bd2e7a7e717f",
+      "triangles": 440,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -1.100000023841858,
+          0.0,
+          -0.07000000029802322
+        ],
+        "max": [
+          1.100000023841858,
+          0.6499999761581421,
+          0.07000000029802322
+        ],
+        "dimensions": [
+          2.200000047683716,
+          0.6499999761581421,
+          0.14000000059604645
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W2.20 H0.65 D0.14",
+      "source_family_triangle_cap": 700,
+      "processing_report": "processing/A07.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A08",
+      "source_id": "A08",
+      "title": "Distant window view insert",
+      "route": "BACKDROP_REFERENCE",
+      "model": "models/blender/A08.glb",
+      "blend_source": "scenes/blender/A08.blend",
+      "preview": "previews/A08.png",
+      "approved_image": "Inputs/v01/images/A08-distant-window-view.png",
+      "raw_meshy_model": null,
+      "sha256": "810951bcd1e78abab1c5e7c6788e17cf6649833d2204995abc79c77e50ef1a58",
+      "triangles": 2,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -1.0499999523162842,
+          0.0,
+          0.0
+        ],
+        "max": [
+          1.0499999523162842,
+          0.550000011920929,
+          0.0
+        ],
+        "dimensions": [
+          2.0999999046325684,
+          0.550000011920929,
+          0.0
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "A08-window-backdrop-512",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 63782,
+          "sha256": "ac9e2a8a4106a1d979bf5a799f4f2786ebafeb172d596af4a17d72faf0dbfb11",
+          "format": "PNG",
+          "width": 512,
+          "height": 134,
+          "rgba8_base_bytes_estimate": 274432,
+          "rgba8_full_mip_bytes_estimate": 365404
+        }
+      ],
+      "texture_rgba8_mips_estimate": 365404,
+      "source_dimensions_m": "W2.10 H0.55 D0.10",
+      "source_family_triangle_cap": 200,
+      "processing_report": "processing/A08.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A09",
+      "source_id": "A09",
+      "title": "Entrance door and casing",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/A09.glb",
+      "blend_source": "scenes/blender/A09.blend",
+      "preview": "previews/A09.png",
+      "approved_image": "Inputs/v01/images/A09-entrance-door-casing.png",
+      "raw_meshy_model": null,
+      "sha256": "218adfdf713b2f29af8a60a15005b3a47f81d376d69c427fac6361db9d4ecb7e",
+      "triangles": 358,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.5499999523162842,
+          0.0,
+          -0.07999999821186066
+        ],
+        "max": [
+          0.5499999523162842,
+          2.25,
+          0.07999999821186066
+        ],
+        "dimensions": [
+          1.0999999046325684,
+          2.25,
+          0.1599999964237213
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W1.10 H2.25 D0.16",
+      "source_family_triangle_cap": 900,
+      "processing_report": "processing/A09.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "A10",
+      "source_id": "A10",
+      "title": "Tiled laboratory splashback",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/A10.glb",
+      "blend_source": "scenes/blender/A10.blend",
+      "preview": "previews/A10.png",
+      "approved_image": "Inputs/v01/images/A10-tiled-laboratory-splashback.png",
+      "raw_meshy_model": null,
+      "sha256": "42bfcb7649e40824886747a6307a611c4ffe511ed117869f511b4c0ad1d2182b",
+      "triangles": 52,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.4000000059604645,
+          0.0,
+          -0.012500000186264515
+        ],
+        "max": [
+          0.4000000059604645,
+          0.550000011920929,
+          0.012500000186264515
+        ],
+        "dimensions": [
+          0.800000011920929,
+          0.550000011920929,
+          0.02500000037252903
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W0.80 H0.55 D0.025",
+      "source_family_triangle_cap": 120,
+      "processing_report": "processing/A10.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "E01",
+      "source_id": "E01",
+      "title": "Wall ventilation grille",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/E01.glb",
+      "blend_source": "scenes/blender/E01.blend",
+      "preview": "previews/E01.png",
+      "approved_image": "Inputs/v01/images/E01-wall-ventilation-grille.png",
+      "raw_meshy_model": null,
+      "sha256": "36fd6dd67fa74e097f55dc2d3d914f41886c7953ed6429e79b5d23625b8c0553",
+      "triangles": 138,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.20999999344348907,
+          0.0,
+          -0.019999999552965164
+        ],
+        "max": [
+          0.20999999344348907,
+          0.20000000298023224,
+          0.019999999552965164
+        ],
+        "dimensions": [
+          0.41999998688697815,
+          0.20000000298023224,
+          0.03999999910593033
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W0.42 H0.20 D0.04",
+      "source_family_triangle_cap": 360,
+      "processing_report": "processing/E01.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "E02",
+      "source_id": "E02",
+      "title": "Player station floor mat",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/E02.glb",
+      "blend_source": "scenes/blender/E02.blend",
+      "preview": "previews/E02.png",
+      "approved_image": "Inputs/v01/images/E02-player-station-floor-mat.png",
+      "raw_meshy_model": null,
+      "sha256": "0e754ab5ca91cf5447df0ed878b038ba93bfb782644f0bc7a1d255e5235bba81",
+      "triangles": 60,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.8500000238418579,
+          0.0,
+          -0.6000000238418579
+        ],
+        "max": [
+          0.8500000238418579,
+          0.006000000052154064,
+          0.6000000238418579
+        ],
+        "dimensions": [
+          1.7000000476837158,
+          0.006000000052154064,
+          1.2000000476837158
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "LaboratorySharedPalette128",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 1148,
+          "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+          "format": "PNG",
+          "width": 128,
+          "height": 128,
+          "rgba8_base_bytes_estimate": 65536,
+          "rgba8_full_mip_bytes_estimate": 87380
+        }
+      ],
+      "texture_rgba8_mips_estimate": 87380,
+      "source_dimensions_m": "W1.70 H0.006 D1.20",
+      "source_family_triangle_cap": 72,
+      "processing_report": "processing/E02.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "C01",
+      "source_id": "C01",
+      "title": "Raccoon researcher",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/C01.glb",
+      "blend_source": "scenes/blender/C01.blend",
+      "preview": "previews/C01.png",
+      "approved_image": "Inputs/v01/images/C01-raccoon-researcher.png",
+      "raw_meshy_model": "models/raw/C01.glb",
+      "sha256": "1ad3c7df0ce575d830eddae3f110adb1e9f89aab4a2c629079b062718871c77f",
+      "triangles": 4653,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.3095467686653137,
+          0.0,
+          -0.38034412264823914
+        ],
+        "max": [
+          0.3095467686653137,
+          0.8499999642372131,
+          0.38034412264823914
+        ],
+        "dimensions": [
+          0.6190935373306274,
+          0.8499999642372131,
+          0.7606882452964783
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "C01_BaseColor_01",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 291227,
+          "sha256": "b76f15180651ded6c8e58563403992b996b2a2162c2704de5a7f541ad2d4155a",
+          "format": "PNG",
+          "width": 512,
+          "height": 512,
+          "rgba8_base_bytes_estimate": 1048576,
+          "rgba8_full_mip_bytes_estimate": 1398100
+        }
+      ],
+      "texture_rgba8_mips_estimate": 1398100,
+      "source_dimensions_m": "W0.48 H0.85 D0.48",
+      "source_family_triangle_cap": 6000,
+      "processing_report": "processing/C01.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "C02",
+      "source_id": "C02",
+      "title": "Rabbit researcher",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/C02.glb",
+      "blend_source": "scenes/blender/C02.blend",
+      "preview": "previews/C02.png",
+      "approved_image": "Inputs/v01/images/C02-rabbit-researcher.png",
+      "raw_meshy_model": "models/raw/C02.glb",
+      "sha256": "d555ec9a8d64508b720d162a2171e70afb3a4f4d00da737a124f6e2d67b12536",
+      "triangles": 4635,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.2793739140033722,
+          0.0,
+          -0.2183169275522232
+        ],
+        "max": [
+          0.2793739140033722,
+          0.9999999403953552,
+          0.2183169275522232
+        ],
+        "dimensions": [
+          0.5587478280067444,
+          0.9999999403953552,
+          0.4366338551044464
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "C02_BaseColor_01",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 260034,
+          "sha256": "a498f0c3a2e3b4750214d10c9e48620af0350ae572b4e41b66c70df5f51e13ca",
+          "format": "PNG",
+          "width": 512,
+          "height": 512,
+          "rgba8_base_bytes_estimate": 1048576,
+          "rgba8_full_mip_bytes_estimate": 1398100
+        }
+      ],
+      "texture_rgba8_mips_estimate": 1398100,
+      "source_dimensions_m": "W0.43 H1.00 D0.40",
+      "source_family_triangle_cap": 6000,
+      "processing_report": "processing/C02.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "C03",
+      "source_id": "C03",
+      "title": "Hedgehog researcher",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/C03.glb",
+      "blend_source": "scenes/blender/C03.blend",
+      "preview": "previews/C03.png",
+      "approved_image": "Inputs/v01/images/C03-hedgehog-researcher.png",
+      "raw_meshy_model": "models/raw/C03.glb",
+      "sha256": "a567a124396cb101242e871e1a6c9ba457c81943ff34cdca7ae3f1916e32db39",
+      "triangles": 4630,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.24078971147537231,
+          0.0,
+          -0.24183596670627594
+        ],
+        "max": [
+          0.24078971147537231,
+          0.6799999475479126,
+          0.24183596670627594
+        ],
+        "dimensions": [
+          0.48157942295074463,
+          0.6799999475479126,
+          0.4836719334125519
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "C03_BaseColor_01",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 297729,
+          "sha256": "8b3dd0b582a5efaed6bb24de6b49920a06946c71c8f6c0c47983707de4c25839",
+          "format": "PNG",
+          "width": 512,
+          "height": 512,
+          "rgba8_base_bytes_estimate": 1048576,
+          "rgba8_full_mip_bytes_estimate": 1398100
+        }
+      ],
+      "texture_rgba8_mips_estimate": 1398100,
+      "source_dimensions_m": "W0.50 H0.68 D0.47",
+      "source_family_triangle_cap": 6000,
+      "processing_report": "processing/C03.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P01",
+      "source_id": "P01",
+      "title": "Capped reagent bottle",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/P01.glb",
+      "blend_source": "scenes/blender/P01.blend",
+      "preview": "previews/P01.png",
+      "approved_image": "Inputs/v01/images/P01-capped-reagent-bottle.png",
+      "raw_meshy_model": "models/raw/P01.glb",
+      "sha256": "9f760491268d33909cf2737e9661433e3addd9265ad13d0d8a942fa09ba598f4",
+      "triangles": 152,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.06293586641550064,
+          0.0,
+          -0.06293586641550064
+        ],
+        "max": [
+          0.06293586641550064,
+          0.2199999988079071,
+          0.06370741873979568
+        ],
+        "dimensions": [
+          0.12587173283100128,
+          0.2199999988079071,
+          0.12664328515529633
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "P01_CleanPalette",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 300,
+          "sha256": "21a72de7f9af886a6c16579b63d01bfaa0dd7b2c69ce0fbbb3394a5f5b3cfdf6",
+          "format": "PNG",
+          "width": 48,
+          "height": 8,
+          "rgba8_base_bytes_estimate": 1536,
+          "rgba8_full_mip_bytes_estimate": 2056
+        }
+      ],
+      "texture_rgba8_mips_estimate": 2056,
+      "source_dimensions_m": "W0.12 H0.22 D0.12",
+      "source_family_triangle_cap": 220,
+      "processing_report": "processing/P01.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P02",
+      "source_id": "P02",
+      "title": "Open conical flask",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/P02.glb",
+      "blend_source": "scenes/blender/P02.blend",
+      "preview": "previews/P02.png",
+      "approved_image": "Inputs/v01/images/P02-conical-flask.png",
+      "raw_meshy_model": "models/raw/P02.glb",
+      "sha256": "d54379fa44d78e96cb3d47463eb0c815ea21f6425e53df211e481f2e82f3e560",
+      "triangles": 220,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.06499999761581421,
+          2.6822091214739885e-09,
+          -0.06499999761581421
+        ],
+        "max": [
+          0.06499999761581421,
+          0.23999999463558197,
+          0.06499999761581421
+        ],
+        "dimensions": [
+          0.12999999523162842,
+          0.23999999195337285,
+          0.12999999523162842
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.13 H0.24 D0.13",
+      "source_family_triangle_cap": 260,
+      "processing_report": "processing/P02.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P04",
+      "source_id": "P04",
+      "title": "Closed laboratory reference book",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P04.glb",
+      "blend_source": "scenes/blender/P04.blend",
+      "preview": "previews/P04.png",
+      "approved_image": "Inputs/v01/images/P04-closed-lab-book.png",
+      "raw_meshy_model": null,
+      "sha256": "5fcdf6e7625a2bda3aca24f072596ebf452c551cd515c05c7799c974f19089cb",
+      "triangles": 80,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.07999999821186066,
+          4.4703482582342247e-10,
+          -0.10999999940395355
+        ],
+        "max": [
+          0.07999999821186066,
+          0.03999999910593033,
+          0.10999999940395355
+        ],
+        "dimensions": [
+          0.1599999964237213,
+          0.0399999986588955,
+          0.2199999988079071
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.16 H0.22 D0.04",
+      "source_family_triangle_cap": 120,
+      "processing_report": "processing/P04.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P05",
+      "source_id": "P05",
+      "title": "Open observation notebook",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P05.glb",
+      "blend_source": "scenes/blender/P05.blend",
+      "preview": "previews/P05.png",
+      "approved_image": "Inputs/v01/images/P05-open-observation-notebook.png",
+      "raw_meshy_model": null,
+      "sha256": "4e03bf587dbff910a6572e2cda415fcebfc8cd80d62185000ec030955cdca3c9",
+      "triangles": 88,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.14000000059604645,
+          -1.8626451769865326e-10,
+          -0.0949999988079071
+        ],
+        "max": [
+          0.14000000059604645,
+          0.02500000037252903,
+          0.0949999988079071
+        ],
+        "dimensions": [
+          0.2800000011920929,
+          0.025000000558793548,
+          0.1899999976158142
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.28 H0.025 D0.19",
+      "source_family_triangle_cap": 260,
+      "processing_report": "processing/P05.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P07",
+      "source_id": "P07",
+      "title": "Safety goggles",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/P07.glb",
+      "blend_source": "scenes/blender/P07.blend",
+      "preview": "previews/P07.png",
+      "approved_image": "Inputs/v01/images/P07-safety-goggles.png",
+      "raw_meshy_model": "models/raw/P07.glb",
+      "sha256": "148c22ccbc7653820e5c8da215bac0bff2cc8ec84f1ec9f57a4e7fdf0c68b592",
+      "triangles": 230,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.09000000357627869,
+          0.0,
+          -0.10054394602775574
+        ],
+        "max": [
+          0.09000000357627869,
+          0.06087151914834976,
+          0.10054394602775574
+        ],
+        "dimensions": [
+          0.18000000715255737,
+          0.06087151914834976,
+          0.20108789205551147
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "P07_CleanPalette",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 300,
+          "sha256": "21a72de7f9af886a6c16579b63d01bfaa0dd7b2c69ce0fbbb3394a5f5b3cfdf6",
+          "format": "PNG",
+          "width": 48,
+          "height": 8,
+          "rgba8_base_bytes_estimate": 1536,
+          "rgba8_full_mip_bytes_estimate": 2056
+        }
+      ],
+      "texture_rgba8_mips_estimate": 2056,
+      "source_dimensions_m": "W0.18 H0.07 D0.08",
+      "source_family_triangle_cap": 350,
+      "processing_report": "processing/P07.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P08",
+      "source_id": "P08",
+      "title": "Hanging laboratory coat",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/P08.glb",
+      "blend_source": "scenes/blender/P08.blend",
+      "preview": "previews/P08.png",
+      "approved_image": "Inputs/v01/images/P08-hanging-lab-coat.png",
+      "raw_meshy_model": "models/raw/P08.glb",
+      "sha256": "cfb8133d3578ef4bca3a775ec92d3faf714b272a9968e8f13151c1ee065b9d38",
+      "triangles": 330,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.21842728555202484,
+          0.0,
+          -0.11891326308250427
+        ],
+        "max": [
+          0.21842728555202484,
+          0.6499999761581421,
+          0.11891326308250427
+        ],
+        "dimensions": [
+          0.4368545711040497,
+          0.6499999761581421,
+          0.23782652616500854
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "P08_CleanPalette",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 300,
+          "sha256": "21a72de7f9af886a6c16579b63d01bfaa0dd7b2c69ce0fbbb3394a5f5b3cfdf6",
+          "format": "PNG",
+          "width": 48,
+          "height": 8,
+          "rgba8_base_bytes_estimate": 1536,
+          "rgba8_full_mip_bytes_estimate": 2056
+        }
+      ],
+      "texture_rgba8_mips_estimate": 2056,
+      "source_dimensions_m": "W0.42 H0.65 D0.08",
+      "source_family_triangle_cap": 380,
+      "processing_report": "processing/P08.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P09",
+      "source_id": "P09",
+      "title": "Optional small desk plant",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/P09.glb",
+      "blend_source": "scenes/blender/P09.blend",
+      "preview": "previews/P09.png",
+      "approved_image": "Inputs/v01/images/P09-small-desk-plant.png",
+      "raw_meshy_model": "models/raw/P09.glb",
+      "sha256": "8ae1df65c9200e45e56b9b768063e258b70aef2012e94b5358a800221242ef94",
+      "triangles": 290,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.09273432195186615,
+          0.0,
+          -0.10182612389326096
+        ],
+        "max": [
+          0.09273432195186615,
+          0.23999999463558197,
+          0.10182612389326096
+        ],
+        "dimensions": [
+          0.1854686439037323,
+          0.23999999463558197,
+          0.2036522477865219
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "P09_CleanPalette",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 300,
+          "sha256": "21a72de7f9af886a6c16579b63d01bfaa0dd7b2c69ce0fbbb3394a5f5b3cfdf6",
+          "format": "PNG",
+          "width": 48,
+          "height": 8,
+          "rgba8_base_bytes_estimate": 1536,
+          "rgba8_full_mip_bytes_estimate": 2056
+        }
+      ],
+      "texture_rgba8_mips_estimate": 2056,
+      "source_dimensions_m": "W0.18 H0.24 D0.18",
+      "source_family_triangle_cap": 450,
+      "processing_report": "processing/P09.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P10",
+      "source_id": "P10",
+      "title": "Blank wall information plaque",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P10.glb",
+      "blend_source": "scenes/blender/P10.blend",
+      "preview": "previews/P10.png",
+      "approved_image": "Inputs/v01/images/P10-wall-information-plaque.png",
+      "raw_meshy_model": null,
+      "sha256": "b5b7eb0694b95ec8355a73b1b4c092df0ae16653ca1498bed3b7d8d1a362dae1",
+      "triangles": 96,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.20999999344348907,
+          -5.9604645663569045e-09,
+          -0.017500000074505806
+        ],
+        "max": [
+          0.20999999344348907,
+          0.550000011920929,
+          0.017500000074505806
+        ],
+        "dimensions": [
+          0.41999998688697815,
+          0.5500000178813935,
+          0.03500000014901161
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.42 H0.55 D0.035",
+      "source_family_triangle_cap": 180,
+      "processing_report": "processing/P10.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P11",
+      "source_id": "P11",
+      "title": "Laboratory wall clock",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/P11.glb",
+      "blend_source": "scenes/blender/P11.blend",
+      "preview": "previews/P11.png",
+      "approved_image": "Inputs/v01/images/P11-wall-clock.png",
+      "raw_meshy_model": "models/raw/P11.glb",
+      "sha256": "515ee5c4947520944ec9c9e8c2721239dd2ccf0a09034f4b082a86ff20132183",
+      "triangles": 272,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.14388886094093323,
+          0.0,
+          -0.04607315734028816
+        ],
+        "max": [
+          0.14388886094093323,
+          0.35999998450279236,
+          0.04906696453690529
+        ],
+        "dimensions": [
+          0.28777772188186646,
+          0.35999998450279236,
+          0.09514012187719345
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "P11_CleanPalette",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 300,
+          "sha256": "21a72de7f9af886a6c16579b63d01bfaa0dd7b2c69ce0fbbb3394a5f5b3cfdf6",
+          "format": "PNG",
+          "width": 48,
+          "height": 8,
+          "rgba8_base_bytes_estimate": 1536,
+          "rgba8_full_mip_bytes_estimate": 2056
+        }
+      ],
+      "texture_rgba8_mips_estimate": 2056,
+      "source_dimensions_m": "W0.30 H0.36 D0.08",
+      "source_family_triangle_cap": 450,
+      "processing_report": "processing/P11.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P12",
+      "source_id": "P12",
+      "title": "Empty laboratory peg drying rack",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P12.glb",
+      "blend_source": "scenes/blender/P12.blend",
+      "preview": "previews/P12.png",
+      "approved_image": "Inputs/v01/images/P12-empty-drying-rack.png",
+      "raw_meshy_model": null,
+      "sha256": "e6df12fea806ec7afa3ead3d38a99b529e4c02192be3538bc9446bc116544164",
+      "triangles": 524,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.22499999403953552,
+          6.556510889765832e-09,
+          -0.10999999940395355
+        ],
+        "max": [
+          0.22499999403953552,
+          0.41999998688697815,
+          0.10999999940395355
+        ],
+        "dimensions": [
+          0.44999998807907104,
+          0.41999998033046726,
+          0.2199999988079071
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.45 H0.42 D0.22",
+      "source_family_triangle_cap": 600,
+      "processing_report": "processing/P12.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P14",
+      "source_id": "P14",
+      "title": "Open laboratory beaker",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P14.glb",
+      "blend_source": "scenes/blender/P14.blend",
+      "preview": "previews/P14.png",
+      "approved_image": "Inputs/v01/images/P14-open-laboratory-beaker.png",
+      "raw_meshy_model": null,
+      "sha256": "d857d00b8d25764ae83c64df19db8312fbaa0a25aa0bedfcbe25084eb2769afe",
+      "triangles": 252,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.05999999865889549,
+          -2.98023217215615e-10,
+          -0.05999999865889549
+        ],
+        "max": [
+          0.05999999865889549,
+          0.14000000059604645,
+          0.05999999865889549
+        ],
+        "dimensions": [
+          0.11999999731779099,
+          0.14000000089406966,
+          0.11999999731779099
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.12 H0.14 D0.12",
+      "source_family_triangle_cap": 350,
+      "processing_report": "processing/P14.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P15",
+      "source_id": "P15",
+      "title": "Graduated cylinder shape",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P15.glb",
+      "blend_source": "scenes/blender/P15.blend",
+      "preview": "previews/P15.png",
+      "approved_image": "Inputs/v01/images/P15-graduated-cylinder.png",
+      "raw_meshy_model": null,
+      "sha256": "bce989361b74af77010b3bb058c78a40dfaaf538c02dc3963f84b66a85617c46",
+      "triangles": 240,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.03500000014901161,
+          2.6822091214739885e-09,
+          -0.03500000014901161
+        ],
+        "max": [
+          0.03500000014901161,
+          0.23999999463558197,
+          0.03500000014901161
+        ],
+        "dimensions": [
+          0.07000000029802322,
+          0.23999999195337285,
+          0.07000000029802322
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.07 H0.24 D0.07",
+      "source_family_triangle_cap": 320,
+      "processing_report": "processing/P15.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P16-flask",
+      "source_id": "P16",
+      "title": "Round-bottom flask",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P16-flask.glb",
+      "blend_source": "scenes/blender/P16-flask.blend",
+      "preview": "previews/P16-flask.png",
+      "approved_image": "Inputs/v01/images/P16-flask-round-bottom.png",
+      "raw_meshy_model": null,
+      "sha256": "314123eadce32304af5564f248aa6793fd1ad3ffd72c02ebbe813c1815016b9b",
+      "triangles": 286,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.07999999821186066,
+          0.0,
+          -0.07999999821186066
+        ],
+        "max": [
+          0.07999999821186066,
+          0.25,
+          0.07999999821186066
+        ],
+        "dimensions": [
+          0.1599999964237213,
+          0.25,
+          0.1599999964237213
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.16 H0.25 D0.16",
+      "source_family_triangle_cap": 420,
+      "processing_report": "processing/P16-flask.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "P16-support",
+      "source_id": "P16",
+      "title": "Round-bottom flask support ring",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/P16-support.glb",
+      "blend_source": "scenes/blender/P16-support.blend",
+      "preview": "previews/P16-support.png",
+      "approved_image": "Inputs/v01/images/P16-support-ring.png",
+      "raw_meshy_model": null,
+      "sha256": "c7a8aaca6b7f57478123b7f7ba60818a8e07e8f2b25b7d5f80073b32408f2afa",
+      "triangles": 128,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.06499999761581421,
+          -7.450580430390374e-11,
+          -0.06499999761581421
+        ],
+        "max": [
+          0.06499999761581421,
+          0.03500000014901161,
+          0.06499999761581421
+        ],
+        "dimensions": [
+          0.12999999523162842,
+          0.035000000223517416,
+          0.12999999523162842
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.16 H0.25 D0.16",
+      "source_family_triangle_cap": 420,
+      "processing_report": "processing/P16-support.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F01",
+      "source_id": "F01",
+      "title": "Enamel base cabinet",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F01.glb",
+      "blend_source": "scenes/blender/F01.blend",
+      "preview": "previews/F01.png",
+      "approved_image": "Inputs/v01/images/F01-enamel-base-cabinet.png",
+      "raw_meshy_model": "models/raw/F01.glb",
+      "sha256": "59ac56e755df7d6548d52a72576464a5ef22b954554c693c690f3a008c686908",
+      "triangles": 412,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.5858206748962402,
+          0.0,
+          -0.3667272627353668
+        ],
+        "max": [
+          0.5858206748962402,
+          0.8600000143051147,
+          0.3667272627353668
+        ],
+        "dimensions": [
+          1.1716413497924805,
+          0.8600000143051147,
+          0.7334545254707336
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "F01_CleanPalette",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 285,
+          "sha256": "8ef7808bc0dfac7eab18c047c277b86d9684ef968c4d8d67c5f8e31b5a272780",
+          "format": "PNG",
+          "width": 32,
+          "height": 8,
+          "rgba8_base_bytes_estimate": 1024,
+          "rgba8_full_mip_bytes_estimate": 1372
+        }
+      ],
+      "texture_rgba8_mips_estimate": 1372,
+      "source_dimensions_m": "W0.80 H0.86 D0.55",
+      "source_family_triangle_cap": 600,
+      "processing_report": "processing/F01.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F02",
+      "source_id": "F02",
+      "title": "Corner cabinet",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/F02.glb",
+      "blend_source": "scenes/blender/F02.blend",
+      "preview": "previews/F02.png",
+      "approved_image": "Inputs/v01/images/F02-corner-cabinet.png",
+      "raw_meshy_model": null,
+      "sha256": "3abcc1cecab3a2d55784c932bee8d0ea2e97b36bd454b3da0115ce4b3f5aff46",
+      "triangles": 272,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.30000001192092896,
+          -7.1525572131747595e-09,
+          -0.30000001192092896
+        ],
+        "max": [
+          0.30000001192092896,
+          0.8600000143051147,
+          0.30000001192092896
+        ],
+        "dimensions": [
+          0.6000000238418579,
+          0.860000021457672,
+          0.6000000238418579
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.60 H0.86 D0.60",
+      "source_family_triangle_cap": 560,
+      "processing_report": "processing/F02.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F03",
+      "source_id": "F03",
+      "title": "Empty wall shelf",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/F03.glb",
+      "blend_source": "scenes/blender/F03.blend",
+      "preview": "previews/F03.png",
+      "approved_image": "Inputs/v01/images/F03-empty-wall-shelf.png",
+      "raw_meshy_model": null,
+      "sha256": "552f352ff6caba148e78bf45ae7976ed8b862cd298b8cdade20f50043971434b",
+      "triangles": 168,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.550000011920929,
+          -1.1920929132713809e-08,
+          -0.125
+        ],
+        "max": [
+          0.550000011920929,
+          0.8500000238418579,
+          0.125
+        ],
+        "dimensions": [
+          1.100000023841858,
+          0.850000035762787,
+          0.25
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W1.10 H0.85 D0.25",
+      "source_family_triangle_cap": 400,
+      "processing_report": "processing/F03.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F04",
+      "source_id": "F04",
+      "title": "Empty reagent wall cabinet",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F04.glb",
+      "blend_source": "scenes/blender/F04.blend",
+      "preview": "previews/F04.png",
+      "approved_image": "Inputs/v01/images/F04-reagent-wall-cabinet.png",
+      "raw_meshy_model": "models/raw/F04.glb",
+      "sha256": "aead2ee4faa3ccccf723e577ae4eac625e10a6767aacff5c92c0d5666d8832ee",
+      "triangles": 720,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.5123425722122192,
+          0.0,
+          -0.2701459527015686
+        ],
+        "max": [
+          0.5123425722122192,
+          0.9499999284744263,
+          0.2701459527015686
+        ],
+        "dimensions": [
+          1.0246851444244385,
+          0.9499999284744263,
+          0.5402919054031372
+        ]
+      },
+      "texture_images": [
+        {
+          "image": 0,
+          "name": "F04_CleanPalette",
+          "declared_mime_type": "image/png",
+          "encoded_bytes": 285,
+          "sha256": "8ef7808bc0dfac7eab18c047c277b86d9684ef968c4d8d67c5f8e31b5a272780",
+          "format": "PNG",
+          "width": 32,
+          "height": 8,
+          "rgba8_base_bytes_estimate": 1024,
+          "rgba8_full_mip_bytes_estimate": 1372
+        }
+      ],
+      "texture_rgba8_mips_estimate": 1372,
+      "source_dimensions_m": "W0.85 H0.95 D0.35",
+      "source_family_triangle_cap": 950,
+      "processing_report": "processing/F04.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F05",
+      "source_id": "F05",
+      "title": "Critter workbench",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F05.glb",
+      "blend_source": "scenes/blender/F05.blend",
+      "preview": "previews/F05.png",
+      "approved_image": "Inputs/v01/images/F05-critter-workbench.png",
+      "raw_meshy_model": "models/raw/F05.glb",
+      "sha256": "b6b7d5fe1dbf1ae82c8e62027e825ca43c706946f9d267195b985bda48057759",
+      "triangles": 472,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.5249999761581421,
+          0.0,
+          -0.2750000059604645
+        ],
+        "max": [
+          0.5249999761581421,
+          0.6800000071525574,
+          0.2750000059604645
+        ],
+        "dimensions": [
+          1.0499999523162842,
+          0.6800000071525574,
+          0.550000011920929
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W1.05 H0.68 D0.55",
+      "source_family_triangle_cap": 750,
+      "processing_report": "processing/F05.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F06",
+      "source_id": "F06",
+      "title": "Laboratory step perch",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F06.glb",
+      "blend_source": "scenes/blender/F06.blend",
+      "preview": "previews/F06.png",
+      "approved_image": "Inputs/v01/images/F06-step-perch.png",
+      "raw_meshy_model": "models/raw/F06.glb",
+      "sha256": "2ad7ef1319d084a8b28386cbce24c0cccf4ce28b067d53dd8bb0eafb178da0b5",
+      "triangles": 276,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.17499999701976776,
+          0.0,
+          -0.17499999701976776
+        ],
+        "max": [
+          0.17499999701976776,
+          0.41999998688697815,
+          0.17499999701976776
+        ],
+        "dimensions": [
+          0.3499999940395355,
+          0.41999998688697815,
+          0.3499999940395355
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.35 H0.42 D0.35",
+      "source_family_triangle_cap": 360,
+      "processing_report": "processing/F06.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F07",
+      "source_id": "F07",
+      "title": "Player bench rear surround",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/F07.glb",
+      "blend_source": "scenes/blender/F07.blend",
+      "preview": "previews/F07.png",
+      "approved_image": "Inputs/v01/images/F07-player-rear-surround.png",
+      "raw_meshy_model": null,
+      "sha256": "d0d75ef717d62d2777662b28073c6e89d51525f0b5345b9fb9e2ee314ad1c743",
+      "triangles": 68,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.675000011920929,
+          -7.450580707946131e-10,
+          -0.07500000298023224
+        ],
+        "max": [
+          0.675000011920929,
+          0.10000000149011612,
+          0.07500000298023224
+        ],
+        "dimensions": [
+          1.350000023841858,
+          0.10000000223517419,
+          0.15000000596046448
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W1.35 H0.10 D0.15",
+      "source_family_triangle_cap": 600,
+      "processing_report": "processing/F07.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F08",
+      "source_id": "F08",
+      "title": "Player bench side pod",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/F08.glb",
+      "blend_source": "scenes/blender/F08.blend",
+      "preview": "previews/F08.png",
+      "approved_image": "Inputs/v01/images/F08-player-side-pod.png",
+      "raw_meshy_model": null,
+      "sha256": "c0021e7a213ef39df176a32cd50b96e9974e875321c274b0d546c9a4dba6f979",
+      "triangles": 112,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.11249999701976776,
+          1.3411045607369942e-09,
+          -0.25
+        ],
+        "max": [
+          0.11249999701976776,
+          0.11999999731779099,
+          0.25
+        ],
+        "dimensions": [
+          0.22499999403953552,
+          0.11999999597668642,
+          0.5
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.225 H0.12 D0.50",
+      "source_family_triangle_cap": 320,
+      "processing_report": "processing/F08.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F09",
+      "source_id": "F09",
+      "title": "Coat hook rail",
+      "route": "BLENDER_REFERENCE",
+      "model": "models/blender/F09.glb",
+      "blend_source": "scenes/blender/F09.blend",
+      "preview": "previews/F09.png",
+      "approved_image": "Inputs/v01/images/F09-coat-hook-rail.png",
+      "raw_meshy_model": null,
+      "sha256": "a4571313104aca1bad79c4fd752bd094c6d50c056212c57b51879b7d964448af",
+      "triangles": 312,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.375,
+          1.7881393032936899e-09,
+          -0.04999999701976776
+        ],
+        "max": [
+          0.375,
+          0.1599999964237213,
+          0.04999999701976776
+        ],
+        "dimensions": [
+          0.75,
+          0.159999994635582,
+          0.09999999403953552
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.75 H0.16 D0.10",
+      "source_family_triangle_cap": 360,
+      "processing_report": "processing/F09.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F10-a",
+      "source_id": "F10",
+      "title": "Wash station cabinet and basin",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F10-a.glb",
+      "blend_source": "scenes/blender/F10-a.blend",
+      "preview": "previews/F10-a.png",
+      "approved_image": "Inputs/v01/images/F10-a-sink-cabinet.png",
+      "raw_meshy_model": "models/raw/F10-a.glb",
+      "sha256": "a1d304e2aa2ae609ab46c6023e5f663d2420af2132f04172b1e026e94673ecf3",
+      "triangles": 366,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.42500001192092896,
+          0.0,
+          -0.2900000214576721
+        ],
+        "max": [
+          0.42500001192092896,
+          0.8999999761581421,
+          0.2900000214576721
+        ],
+        "dimensions": [
+          0.8500000238418579,
+          0.8999999761581421,
+          0.5800000429153442
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.85 H0.90 D0.58",
+      "source_family_triangle_cap": 1000,
+      "processing_report": "processing/F10-a.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F10-b",
+      "source_id": "F10",
+      "title": "Laboratory gooseneck faucet",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F10-b.glb",
+      "blend_source": "scenes/blender/F10-b.blend",
+      "preview": "previews/F10-b.png",
+      "approved_image": "Inputs/v01/images/F10-b-gooseneck-faucet.png",
+      "raw_meshy_model": "models/raw/F10-b.glb",
+      "sha256": "1638d453ddf0b1a5647b21b32144263126cc97913328b67b2a8c1de1c40d7c8d",
+      "triangles": 188,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.07389765977859497,
+          0.0,
+          -0.034593112766742706
+        ],
+        "max": [
+          0.07389765977859497,
+          0.3799999952316284,
+          0.15391120314598083
+        ],
+        "dimensions": [
+          0.14779531955718994,
+          0.3799999952316284,
+          0.18850431591272354
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.85 H0.90 D0.58",
+      "source_family_triangle_cap": 1000,
+      "processing_report": "processing/F10-b.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F10-c",
+      "source_id": "F10",
+      "title": "Compact eyewash assembly",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F10-c.glb",
+      "blend_source": "scenes/blender/F10-c.blend",
+      "preview": "previews/F10-c.png",
+      "approved_image": "Inputs/v01/images/F10-c-eyewash-assembly.png",
+      "raw_meshy_model": "models/raw/F10-c.glb",
+      "sha256": "8094bea1868c5ac1a189a49e63378c78695da4400d653cd87aac8d64d01fbb66",
+      "triangles": 220,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.11377604305744171,
+          0.0,
+          -0.11377604305744171
+        ],
+        "max": [
+          0.18133430182933807,
+          0.44999998807907104,
+          0.11377604305744171
+        ],
+        "dimensions": [
+          0.2951103448867798,
+          0.44999998807907104,
+          0.22755208611488342
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.85 H0.90 D0.58",
+      "source_family_triangle_cap": 1000,
+      "processing_report": "processing/F10-c.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F11-a",
+      "source_id": "F11",
+      "title": "Empty fume hood body",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F11-a.glb",
+      "blend_source": "scenes/blender/F11-a.blend",
+      "preview": "previews/F11-a.png",
+      "approved_image": "Inputs/v01/images/F11-a-fume-hood-body.png",
+      "raw_meshy_model": "models/raw/F11-a.glb",
+      "sha256": "9abf8211354403e7af2ea715947859120e31846e283a38e54517cc97aaa49620",
+      "triangles": 736,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -1.1999999284744263,
+          0.0,
+          -0.4000000059604645
+        ],
+        "max": [
+          1.1999999284744263,
+          2.3499999046325684,
+          0.4000000059604645
+        ],
+        "dimensions": [
+          2.3999998569488525,
+          2.3499999046325684,
+          0.800000011920929
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W2.40 H2.35 D0.80; duct assembly H3.00",
+      "source_family_triangle_cap": 3000,
+      "processing_report": "processing/F11-a.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F11-b",
+      "source_id": "F11",
+      "title": "Fume hood sash frame",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F11-b.glb",
+      "blend_source": "scenes/blender/F11-b.blend",
+      "preview": "previews/F11-b.png",
+      "approved_image": "Inputs/v01/images/F11-b-fume-hood-sash.png",
+      "raw_meshy_model": "models/raw/F11-b.glb",
+      "sha256": "18191660dc46c0eb01caeabd97ff69450706228d9dcde87cabae0f9d3eb13ca9",
+      "triangles": 256,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -1.024999976158142,
+          0.0,
+          -0.029999997466802597
+        ],
+        "max": [
+          1.024999976158142,
+          0.949999988079071,
+          0.029999997466802597
+        ],
+        "dimensions": [
+          2.049999952316284,
+          0.949999988079071,
+          0.059999994933605194
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W2.40 H2.35 D0.80; duct assembly H3.00",
+      "source_family_triangle_cap": 3000,
+      "processing_report": "processing/F11-b.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "F11-c",
+      "source_id": "F11",
+      "title": "Fume hood extraction duct",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/F11-c.glb",
+      "blend_source": "scenes/blender/F11-c.blend",
+      "preview": "previews/F11-c.png",
+      "approved_image": "Inputs/v01/images/F11-c-fume-hood-duct.png",
+      "raw_meshy_model": "models/raw/F11-c.glb",
+      "sha256": "2568b1b0ed42dde8dbd41a54934c6e232a210c44cdfa1c95933a52a563962490",
+      "triangles": 240,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.20000000298023224,
+          0.0,
+          -0.20000000298023224
+        ],
+        "max": [
+          0.20000000298023224,
+          0.6499999761581421,
+          0.20000000298023224
+        ],
+        "dimensions": [
+          0.4000000059604645,
+          0.6499999761581421,
+          0.4000000059604645
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W2.40 H2.35 D0.80; duct assembly H3.00",
+      "source_family_triangle_cap": 3000,
+      "processing_report": "processing/F11-c.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "L01",
+      "source_id": "L01",
+      "title": "Suspended rectangular ceiling light",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/L01.glb",
+      "blend_source": "scenes/blender/L01.blend",
+      "preview": "previews/L01.png",
+      "approved_image": "Inputs/v01/images/L01-suspended-light.png",
+      "raw_meshy_model": "models/raw/L01.glb",
+      "sha256": "32440af4f1cf53b9aa0a72baea304582462722665040aed385d1bcf62ac0abe5",
+      "triangles": 320,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.44999998807907104,
+          0.0,
+          -0.15000000596046448
+        ],
+        "max": [
+          0.44999998807907104,
+          0.3489999771118164,
+          0.15000000596046448
+        ],
+        "dimensions": [
+          0.8999999761581421,
+          0.3489999771118164,
+          0.30000001192092896
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.90 H0.10 D0.30",
+      "source_family_triangle_cap": 550,
+      "processing_report": "processing/L01.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    },
+    {
+      "image_id": "L02",
+      "source_id": "L02",
+      "title": "Adjustable laboratory task lamp",
+      "route": "MESHY_INPUT",
+      "model": "models/vr/L02.glb",
+      "blend_source": "scenes/blender/L02.blend",
+      "preview": "previews/L02.png",
+      "approved_image": "Inputs/v01/images/L02-task-lamp.png",
+      "raw_meshy_model": "models/raw/L02.glb",
+      "sha256": "35ba992ef4514ae832ab8b60569112601e1f47173b703429dd9fd9255ef2c41b",
+      "triangles": 424,
+      "materials": 1,
+      "bounds_m": {
+        "min": [
+          -0.11999999731779099,
+          0.0,
+          -0.14999999105930328
+        ],
+        "max": [
+          0.11999999731779099,
+          0.44999998807907104,
+          0.14999999105930328
+        ],
+        "dimensions": [
+          0.23999999463558197,
+          0.44999998807907104,
+          0.29999998211860657
+        ]
+      },
+      "texture_images": [],
+      "texture_rgba8_mips_estimate": 0,
+      "source_dimensions_m": "W0.24 H0.45 D0.30",
+      "source_family_triangle_cap": 700,
+      "processing_report": "processing/L02.json",
+      "approval_status": "APPROVED_FOR_3D",
+      "production_stage": "SOURCE_ASSET_PREPARED",
+      "rigged": false,
+      "device_validation": "NOT_RUN"
+    }
+  ]
+}

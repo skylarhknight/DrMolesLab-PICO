@@ -1,0 +1,18 @@
+{
+  "image_id": "M04-hotplate",
+  "source_id": "M04",
+  "title": "Magnetic hotplate-stirrer body",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/M04-hotplate-stirrer.png",
+  "request_id": "d51a6880-c830-4d82-a8b4-2096f01127e6",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 700,
+  "status": "SUCCEEDED",
+  "triangle_cap": 1000,
+  "task_id": "01a1c66a-eed6-73e5-b8b6-33aa63684f63",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/M04-hotplate.glb"
+}

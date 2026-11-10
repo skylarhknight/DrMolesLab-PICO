@@ -1,0 +1,18 @@
+{
+  "image_id": "C01",
+  "source_id": "C01",
+  "title": "Raccoon researcher",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/C01-raccoon-researcher.png",
+  "request_id": "96b5c452-7f2d-401a-8fbe-792a32d69343",
+  "ai_model": "meshy-t2.5",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 4500,
+  "status": "SUCCEEDED",
+  "task_id": "01a1c661-d37d-756f-b095-40a5e53db42e",
+  "task_type": "image-to-3d",
+  "triangle_cap": 6000,
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/C01.glb"
+}

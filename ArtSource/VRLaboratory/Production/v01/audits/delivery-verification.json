@@ -1,0 +1,1306 @@
+{
+  "schema_version": 1,
+  "overview": {
+    "components": 62,
+    "source_families": 49,
+    "meshy_jobs_succeeded": 32,
+    "unique_component_triangles": 28926,
+    "planned_placement_triangles": 48874,
+    "approved_plan_target_triangles": 56352,
+    "approved_plan_cap_triangles": 79824,
+    "component_caps": "PASSED",
+    "family_caps": "PASSED",
+    "raw_meshy_hashes": "PASSED",
+    "one_material_and_primitive_per_glb": "PASSED",
+    "final_glb_bytes": 2599920,
+    "raw_glb_bytes": 55711868,
+    "embedded_images_count": 22,
+    "distinct_image_payloads": 7,
+    "rgba8_full_mips_bytes_without_deduplication_estimate": 5533908,
+    "rgba8_full_mips_bytes_unique_payload_estimate": 4650512,
+    "largest_texture_dimension": 512,
+    "interpretation": "Placement arithmetic uses current models and approved planned multiplicities. It is not an assembled-scene measurement. Excludes R01 existing gameplay assets, liquids, optional later panes/details, runtime chemistry geometry, lightmaps and effects. Texture figures assume RGBA8 and are not measured Unity/device residency.",
+    "not_run": [
+      "Unity import/scene assembly",
+      "character rigging/animation",
+      "PICO device performance",
+      "Quest device performance"
+    ]
+  },
+  "components": [
+    {
+      "image_id": "M01-base",
+      "source_id": "M01",
+      "triangles": 512,
+      "cap": 850,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 35780,
+      "material_count": 1
+    },
+    {
+      "image_id": "M01-shield",
+      "source_id": "M01",
+      "triangles": 144,
+      "cap": 340,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 12484,
+      "material_count": 1
+    },
+    {
+      "image_id": "M02-jar",
+      "source_id": "M02",
+      "triangles": 524,
+      "cap": 700,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 40752,
+      "material_count": 1
+    },
+    {
+      "image_id": "M02-crystal",
+      "source_id": "M02",
+      "triangles": 220,
+      "cap": 500,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 17324,
+      "material_count": 1
+    },
+    {
+      "image_id": "M03-stand",
+      "source_id": "M03",
+      "triangles": 392,
+      "cap": 700,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 27428,
+      "material_count": 1
+    },
+    {
+      "image_id": "M03-funnel",
+      "source_id": "M03",
+      "triangles": 320,
+      "cap": 400,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 23972,
+      "material_count": 1
+    },
+    {
+      "image_id": "M04-hotplate",
+      "source_id": "M04",
+      "triangles": 684,
+      "cap": 1000,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 46328,
+      "material_count": 1
+    },
+    {
+      "image_id": "M04-probe",
+      "source_id": "M04",
+      "triangles": 364,
+      "cap": 600,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 25964,
+      "material_count": 1
+    },
+    {
+      "image_id": "M05",
+      "source_id": "M05",
+      "triangles": 644,
+      "cap": 1400,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 43764,
+      "material_count": 1
+    },
+    {
+      "image_id": "P03-rack",
+      "source_id": "P03",
+      "triangles": 292,
+      "cap": 294,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 19624,
+      "material_count": 1
+    },
+    {
+      "image_id": "P03-tube",
+      "source_id": "P03",
+      "triangles": 76,
+      "cap": 78,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 6952,
+      "material_count": 1
+    },
+    {
+      "image_id": "P06-bin",
+      "source_id": "P06",
+      "triangles": 116,
+      "cap": 240,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 8916,
+      "material_count": 1
+    },
+    {
+      "image_id": "P06-organizer",
+      "source_id": "P06",
+      "triangles": 120,
+      "cap": 240,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 9816,
+      "material_count": 1
+    },
+    {
+      "image_id": "P06-dish",
+      "source_id": "P06",
+      "triangles": 156,
+      "cap": 240,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 10884,
+      "material_count": 1
+    },
+    {
+      "image_id": "P13-holder",
+      "source_id": "P13",
+      "triangles": 200,
+      "cap": 340,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 14360,
+      "material_count": 1
+    },
+    {
+      "image_id": "P13-pipette",
+      "source_id": "P13",
+      "triangles": 244,
+      "cap": 260,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 18552,
+      "material_count": 1
+    },
+    {
+      "image_id": "A01",
+      "source_id": "A01",
+      "triangles": 44,
+      "cap": 240,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 5900,
+      "material_count": 1
+    },
+    {
+      "image_id": "A02",
+      "source_id": "A02",
+      "triangles": 16,
+      "cap": 144,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 3640,
+      "material_count": 1
+    },
+    {
+      "image_id": "A03",
+      "source_id": "A03",
+      "triangles": 44,
+      "cap": 160,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 5944,
+      "material_count": 1
+    },
+    {
+      "image_id": "A04",
+      "source_id": "A04",
+      "triangles": 16,
+      "cap": 72,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 3640,
+      "material_count": 1
+    },
+    {
+      "image_id": "A05",
+      "source_id": "A05",
+      "triangles": 36,
+      "cap": 48,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 4620,
+      "material_count": 1
+    },
+    {
+      "image_id": "A06",
+      "source_id": "A06",
+      "triangles": 44,
+      "cap": 96,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 5916,
+      "material_count": 1
+    },
+    {
+      "image_id": "A07",
+      "source_id": "A07",
+      "triangles": 440,
+      "cap": 700,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 35988,
+      "material_count": 1
+    },
+    {
+      "image_id": "A08",
+      "source_id": "A08",
+      "triangles": 2,
+      "cap": 200,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 65280,
+      "material_count": 1
+    },
+    {
+      "image_id": "A09",
+      "source_id": "A09",
+      "triangles": 358,
+      "cap": 900,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 29456,
+      "material_count": 1
+    },
+    {
+      "image_id": "A10",
+      "source_id": "A10",
+      "triangles": 52,
+      "cap": 120,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 5356,
+      "material_count": 1
+    },
+    {
+      "image_id": "E01",
+      "source_id": "E01",
+      "triangles": 138,
+      "cap": 360,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 11248,
+      "material_count": 1
+    },
+    {
+      "image_id": "E02",
+      "source_id": "E02",
+      "triangles": 60,
+      "cap": 72,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 6040,
+      "material_count": 1
+    },
+    {
+      "image_id": "C01",
+      "source_id": "C01",
+      "triangles": 4653,
+      "cap": 6000,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 443760,
+      "material_count": 1
+    },
+    {
+      "image_id": "C02",
+      "source_id": "C02",
+      "triangles": 4635,
+      "cap": 6000,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 416460,
+      "material_count": 1
+    },
+    {
+      "image_id": "C03",
+      "source_id": "C03",
+      "triangles": 4630,
+      "cap": 6000,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 455024,
+      "material_count": 1
+    },
+    {
+      "image_id": "P01",
+      "source_id": "P01",
+      "triangles": 152,
+      "cap": 220,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 11568,
+      "material_count": 1
+    },
+    {
+      "image_id": "P02",
+      "source_id": "P02",
+      "triangles": 220,
+      "cap": 232,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 16444,
+      "material_count": 1
+    },
+    {
+      "image_id": "P04",
+      "source_id": "P04",
+      "triangles": 80,
+      "cap": 120,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 6964,
+      "material_count": 1
+    },
+    {
+      "image_id": "P05",
+      "source_id": "P05",
+      "triangles": 88,
+      "cap": 260,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 7440,
+      "material_count": 1
+    },
+    {
+      "image_id": "P07",
+      "source_id": "P07",
+      "triangles": 230,
+      "cap": 320,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 25160,
+      "material_count": 1
+    },
+    {
+      "image_id": "P08",
+      "source_id": "P08",
+      "triangles": 330,
+      "cap": 350,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 33184,
+      "material_count": 1
+    },
+    {
+      "image_id": "P09",
+      "source_id": "P09",
+      "triangles": 290,
+      "cap": 420,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 23856,
+      "material_count": 1
+    },
+    {
+      "image_id": "P10",
+      "source_id": "P10",
+      "triangles": 96,
+      "cap": 180,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 7924,
+      "material_count": 1
+    },
+    {
+      "image_id": "P11",
+      "source_id": "P11",
+      "triangles": 272,
+      "cap": 400,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 27908,
+      "material_count": 1
+    },
+    {
+      "image_id": "P12",
+      "source_id": "P12",
+      "triangles": 524,
+      "cap": 600,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 32672,
+      "material_count": 1
+    },
+    {
+      "image_id": "P14",
+      "source_id": "P14",
+      "triangles": 252,
+      "cap": 350,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 18940,
+      "material_count": 1
+    },
+    {
+      "image_id": "P15",
+      "source_id": "P15",
+      "triangles": 240,
+      "cap": 320,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 19016,
+      "material_count": 1
+    },
+    {
+      "image_id": "P16-flask",
+      "source_id": "P16",
+      "triangles": 286,
+      "cap": 292,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 23732,
+      "material_count": 1
+    },
+    {
+      "image_id": "P16-support",
+      "source_id": "P16",
+      "triangles": 128,
+      "cap": 128,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 8996,
+      "material_count": 1
+    },
+    {
+      "image_id": "F01",
+      "source_id": "F01",
+      "triangles": 412,
+      "cap": 560,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 42336,
+      "material_count": 1
+    },
+    {
+      "image_id": "F02",
+      "source_id": "F02",
+      "triangles": 272,
+      "cap": 560,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 20648,
+      "material_count": 1
+    },
+    {
+      "image_id": "F03",
+      "source_id": "F03",
+      "triangles": 168,
+      "cap": 400,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 13508,
+      "material_count": 1
+    },
+    {
+      "image_id": "F04",
+      "source_id": "F04",
+      "triangles": 720,
+      "cap": 890,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 73980,
+      "material_count": 1
+    },
+    {
+      "image_id": "F05",
+      "source_id": "F05",
+      "triangles": 472,
+      "cap": 680,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 40164,
+      "material_count": 1
+    },
+    {
+      "image_id": "F06",
+      "source_id": "F06",
+      "triangles": 276,
+      "cap": 330,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 21992,
+      "material_count": 1
+    },
+    {
+      "image_id": "F07",
+      "source_id": "F07",
+      "triangles": 68,
+      "cap": 600,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 6024,
+      "material_count": 1
+    },
+    {
+      "image_id": "F08",
+      "source_id": "F08",
+      "triangles": 112,
+      "cap": 320,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 8852,
+      "material_count": 1
+    },
+    {
+      "image_id": "F09",
+      "source_id": "F09",
+      "triangles": 312,
+      "cap": 360,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 23880,
+      "material_count": 1
+    },
+    {
+      "image_id": "F10-a",
+      "source_id": "F10",
+      "triangles": 366,
+      "cap": 550,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 29444,
+      "material_count": 1
+    },
+    {
+      "image_id": "F10-b",
+      "source_id": "F10",
+      "triangles": 188,
+      "cap": 200,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 15420,
+      "material_count": 1
+    },
+    {
+      "image_id": "F10-c",
+      "source_id": "F10",
+      "triangles": 220,
+      "cap": 220,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 16764,
+      "material_count": 1
+    },
+    {
+      "image_id": "F11-a",
+      "source_id": "F11",
+      "triangles": 736,
+      "cap": 2200,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 60184,
+      "material_count": 1
+    },
+    {
+      "image_id": "F11-b",
+      "source_id": "F11",
+      "triangles": 256,
+      "cap": 400,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 22736,
+      "material_count": 1
+    },
+    {
+      "image_id": "F11-c",
+      "source_id": "F11",
+      "triangles": 240,
+      "cap": 280,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 17456,
+      "material_count": 1
+    },
+    {
+      "image_id": "L01",
+      "source_id": "L01",
+      "triangles": 320,
+      "cap": 490,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 27440,
+      "material_count": 1
+    },
+    {
+      "image_id": "L02",
+      "source_id": "L02",
+      "triangles": 424,
+      "cap": 640,
+      "cap_status": "PASSED",
+      "hash_status": "PASSED",
+      "file_bytes": 34116,
+      "material_count": 1
+    }
+  ],
+  "families": [
+    {
+      "source_id": "A01",
+      "component_multiplicity": {
+        "A01": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 20,
+      "planned_placement_triangles": 880,
+      "source_plan_triangle_target": 3200,
+      "source_plan_triangle_cap": 4800,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "A02",
+      "component_multiplicity": {
+        "A02": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 8,
+      "planned_placement_triangles": 128,
+      "source_plan_triangle_target": 768,
+      "source_plan_triangle_cap": 1152,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "A03",
+      "component_multiplicity": {
+        "A03": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 12,
+      "planned_placement_triangles": 528,
+      "source_plan_triangle_target": 1200,
+      "source_plan_triangle_cap": 1920,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "A04",
+      "component_multiplicity": {
+        "A04": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 24,
+      "planned_placement_triangles": 384,
+      "source_plan_triangle_target": 1152,
+      "source_plan_triangle_cap": 1728,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "A05",
+      "component_multiplicity": {
+        "A05": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 16,
+      "planned_placement_triangles": 576,
+      "source_plan_triangle_target": 512,
+      "source_plan_triangle_cap": 768,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "A06",
+      "component_multiplicity": {
+        "A06": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 4,
+      "planned_placement_triangles": 176,
+      "source_plan_triangle_target": 192,
+      "source_plan_triangle_cap": 384,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "A07",
+      "component_multiplicity": {
+        "A07": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 2,
+      "planned_placement_triangles": 880,
+      "source_plan_triangle_target": 1040,
+      "source_plan_triangle_cap": 1400,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "A08",
+      "component_multiplicity": {
+        "A08": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 2,
+      "planned_placement_triangles": 4,
+      "source_plan_triangle_target": 240,
+      "source_plan_triangle_cap": 400,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "A09",
+      "component_multiplicity": {
+        "A09": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 358,
+      "source_plan_triangle_target": 650,
+      "source_plan_triangle_cap": 900,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "A10",
+      "component_multiplicity": {
+        "A10": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 6,
+      "planned_placement_triangles": 312,
+      "source_plan_triangle_target": 480,
+      "source_plan_triangle_cap": 720,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "C01",
+      "component_multiplicity": {
+        "C01": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 4653,
+      "source_plan_triangle_target": 4500,
+      "source_plan_triangle_cap": 6000,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "C02",
+      "component_multiplicity": {
+        "C02": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 4635,
+      "source_plan_triangle_target": 4500,
+      "source_plan_triangle_cap": 6000,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "C03",
+      "component_multiplicity": {
+        "C03": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 4630,
+      "source_plan_triangle_target": 4500,
+      "source_plan_triangle_cap": 6000,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "E01",
+      "component_multiplicity": {
+        "E01": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 138,
+      "source_plan_triangle_target": 240,
+      "source_plan_triangle_cap": 360,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "E02",
+      "component_multiplicity": {
+        "E02": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 60,
+      "source_plan_triangle_target": 48,
+      "source_plan_triangle_cap": 72,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F01",
+      "component_multiplicity": {
+        "F01": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 7,
+      "planned_placement_triangles": 2884,
+      "source_plan_triangle_target": 2940,
+      "source_plan_triangle_cap": 4200,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F02",
+      "component_multiplicity": {
+        "F02": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 2,
+      "planned_placement_triangles": 544,
+      "source_plan_triangle_target": 800,
+      "source_plan_triangle_cap": 1120,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F03",
+      "component_multiplicity": {
+        "F03": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 4,
+      "planned_placement_triangles": 672,
+      "source_plan_triangle_target": 1120,
+      "source_plan_triangle_cap": 1600,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F04",
+      "component_multiplicity": {
+        "F04": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 2,
+      "planned_placement_triangles": 1440,
+      "source_plan_triangle_target": 1400,
+      "source_plan_triangle_cap": 1900,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F05",
+      "component_multiplicity": {
+        "F05": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 3,
+      "planned_placement_triangles": 1416,
+      "source_plan_triangle_target": 1650,
+      "source_plan_triangle_cap": 2250,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F06",
+      "component_multiplicity": {
+        "F06": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 3,
+      "planned_placement_triangles": 828,
+      "source_plan_triangle_target": 720,
+      "source_plan_triangle_cap": 1080,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F07",
+      "component_multiplicity": {
+        "F07": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 68,
+      "source_plan_triangle_target": 400,
+      "source_plan_triangle_cap": 600,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F08",
+      "component_multiplicity": {
+        "F08": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 2,
+      "planned_placement_triangles": 224,
+      "source_plan_triangle_target": 440,
+      "source_plan_triangle_cap": 640,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F09",
+      "component_multiplicity": {
+        "F09": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 312,
+      "source_plan_triangle_target": 240,
+      "source_plan_triangle_cap": 360,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F10",
+      "component_multiplicity": {
+        "F10-a": 1,
+        "F10-b": 1,
+        "F10-c": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 774,
+      "source_plan_triangle_target": 750,
+      "source_plan_triangle_cap": 1000,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "F11",
+      "component_multiplicity": {
+        "F11-a": 1,
+        "F11-b": 1,
+        "F11-c": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 1232,
+      "source_plan_triangle_target": 2000,
+      "source_plan_triangle_cap": 3000,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "L01",
+      "component_multiplicity": {
+        "L01": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 2,
+      "planned_placement_triangles": 640,
+      "source_plan_triangle_target": 800,
+      "source_plan_triangle_cap": 1100,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "L02",
+      "component_multiplicity": {
+        "L02": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 3,
+      "planned_placement_triangles": 1272,
+      "source_plan_triangle_target": 1500,
+      "source_plan_triangle_cap": 2100,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "M01",
+      "component_multiplicity": {
+        "M01-base": 1,
+        "M01-shield": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 656,
+      "source_plan_triangle_target": 900,
+      "source_plan_triangle_cap": 1250,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "M02",
+      "component_multiplicity": {
+        "M02-jar": 1,
+        "M02-crystal": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 744,
+      "source_plan_triangle_target": 900,
+      "source_plan_triangle_cap": 1250,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "M03",
+      "component_multiplicity": {
+        "M03-stand": 1,
+        "M03-funnel": 1,
+        "P02": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 932,
+      "source_plan_triangle_target": 1000,
+      "source_plan_triangle_cap": 1400,
+      "cap_status": "PASSED",
+      "note": "Includes one P02-derived receiver, in addition to the eight standalone P02 placements."
+    },
+    {
+      "source_id": "M04",
+      "component_multiplicity": {
+        "M04-hotplate": 1,
+        "M04-probe": 1,
+        "P14": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 1300,
+      "source_plan_triangle_target": 1400,
+      "source_plan_triangle_cap": 2000,
+      "cap_status": "PASSED",
+      "note": "Includes one P14 beaker, in addition to the three standalone P14 placements."
+    },
+    {
+      "source_id": "M05",
+      "component_multiplicity": {
+        "M05": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 644,
+      "source_plan_triangle_target": 900,
+      "source_plan_triangle_cap": 1400,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P01",
+      "component_multiplicity": {
+        "P01": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 20,
+      "planned_placement_triangles": 3040,
+      "source_plan_triangle_target": 3200,
+      "source_plan_triangle_cap": 4400,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P02",
+      "component_multiplicity": {
+        "P02": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 8,
+      "planned_placement_triangles": 1760,
+      "source_plan_triangle_target": 1440,
+      "source_plan_triangle_cap": 2080,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P03",
+      "component_multiplicity": {
+        "P03-rack": 1,
+        "P03-tube": 2
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 5,
+      "planned_placement_triangles": 2220,
+      "source_plan_triangle_target": 1600,
+      "source_plan_triangle_cap": 2250,
+      "cap_status": "PASSED",
+      "note": "Two occupied tubes in each six-slot rack; five racks, ten tubes total."
+    },
+    {
+      "source_id": "P04",
+      "component_multiplicity": {
+        "P04": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 4,
+      "planned_placement_triangles": 320,
+      "source_plan_triangle_target": 320,
+      "source_plan_triangle_cap": 480,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P05",
+      "component_multiplicity": {
+        "P05": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 3,
+      "planned_placement_triangles": 264,
+      "source_plan_triangle_target": 540,
+      "source_plan_triangle_cap": 780,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P06",
+      "component_multiplicity": {
+        "P06-bin": 4,
+        "P06-organizer": 1,
+        "P06-dish": 2
+      },
+      "multiplicity_scope": "whole_room",
+      "source_placements": 7,
+      "planned_placement_triangles": 896,
+      "source_plan_triangle_target": 1120,
+      "source_plan_triangle_cap": 1680,
+      "cap_status": "PASSED",
+      "note": "Whole-room distribution is four bins, one organizer and two dishes, not seven copies of every variant."
+    },
+    {
+      "source_id": "P07",
+      "component_multiplicity": {
+        "P07": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 3,
+      "planned_placement_triangles": 690,
+      "source_plan_triangle_target": 720,
+      "source_plan_triangle_cap": 1050,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P08",
+      "component_multiplicity": {
+        "P08": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 2,
+      "planned_placement_triangles": 660,
+      "source_plan_triangle_target": 520,
+      "source_plan_triangle_cap": 760,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P09",
+      "component_multiplicity": {
+        "P09": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 290,
+      "source_plan_triangle_target": 320,
+      "source_plan_triangle_cap": 450,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P10",
+      "component_multiplicity": {
+        "P10": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 2,
+      "planned_placement_triangles": 192,
+      "source_plan_triangle_target": 240,
+      "source_plan_triangle_cap": 360,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P11",
+      "component_multiplicity": {
+        "P11": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 272,
+      "source_plan_triangle_target": 320,
+      "source_plan_triangle_cap": 450,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P12",
+      "component_multiplicity": {
+        "P12": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 524,
+      "source_plan_triangle_target": 420,
+      "source_plan_triangle_cap": 600,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P13",
+      "component_multiplicity": {
+        "P13-holder": 1,
+        "P13-pipette": 3
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 932,
+      "source_plan_triangle_target": 800,
+      "source_plan_triangle_cap": 1200,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P14",
+      "component_multiplicity": {
+        "P14": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 3,
+      "planned_placement_triangles": 756,
+      "source_plan_triangle_target": 750,
+      "source_plan_triangle_cap": 1050,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P15",
+      "component_multiplicity": {
+        "P15": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 3,
+      "planned_placement_triangles": 720,
+      "source_plan_triangle_target": 660,
+      "source_plan_triangle_cap": 960,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    },
+    {
+      "source_id": "P16",
+      "component_multiplicity": {
+        "P16-flask": 1,
+        "P16-support": 1
+      },
+      "multiplicity_scope": "per_source_instance",
+      "source_placements": 1,
+      "planned_placement_triangles": 414,
+      "source_plan_triangle_target": 300,
+      "source_plan_triangle_cap": 420,
+      "cap_status": "PASSED",
+      "note": "Current components multiplied by planned source placements; scene not assembled."
+    }
+  ]
+}

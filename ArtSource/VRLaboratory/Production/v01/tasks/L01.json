@@ -1,0 +1,26 @@
+{
+  "image_id": "L01",
+  "source_id": "L01",
+  "title": "Suspended rectangular ceiling light",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/L01-suspended-light.png",
+  "request_id": "c37f3f20-1741-4caa-a5eb-2898d73d1fd5",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 360,
+  "status": "SUCCEEDED",
+  "triangle_cap": 490,
+  "task_id": "01a1c668-b8d4-7765-a5ba-36b4af08ce22",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/L01.glb"
+}

@@ -1,0 +1,38 @@
+{
+  "image_id": "P03-tube",
+  "source_id": "P03",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 76,
+  "component_cap": 78,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.025,
+    "depth_y": 0.025,
+    "height_z": 0.14
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P03-tube.blend",
+  "glb": "models/blender/P03-tube.glb",
+  "preview": "previews/P03-tube.png",
+  "glb_sha256": "77b44b27ef6f382f828c758941e75eddc9b7833bf0daf7383b590b880dadfd3d",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "blend_scene": "scenes/blender/P03-tube.blend",
+  "vr_model": "models/blender/P03-tube.glb",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected: capped eight-sided 25mm background tube; two copies per rack, not six.",
+  "independent_glb_audit": {
+    "triangles": 76,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.02500000037252903,
+      0.14000000089406966,
+      0.02500000037252903
+    ],
+    "status": "PASS"
+  }
+}

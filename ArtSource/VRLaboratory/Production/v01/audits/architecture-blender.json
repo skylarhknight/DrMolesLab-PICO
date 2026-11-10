@@ -1,0 +1,2824 @@
+{
+  "schema_version": 1,
+  "status": "12_OF_12_BUILT_AND_VISUALLY_REVIEWED",
+  "unique_asset_triangles": 1250,
+  "all_csv_triangle_caps_passed": true,
+  "all_finite_bounds": true,
+  "assets": [
+    {
+      "schema_version": 1,
+      "image_id": "A01",
+      "source_id": "A01",
+      "name": "Wall panel",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A01.glb",
+        "blend": "scenes/blender/A01.blend",
+        "preview": "previews/A01.png",
+        "report": "processing/A01.json"
+      },
+      "model_sha256": "27facf55ff07173bf9af39008461dc8fa7ca5eb36b910c40588988a3af7418c7",
+      "triangle_target": 160,
+      "triangle_cap": 240,
+      "actual_triangles": 44,
+      "actual_dimensions_xyz_m": [
+        1.2799999713897705,
+        3.0,
+        0.05999999865889549
+      ],
+      "source_dimensions_whd_m": [
+        1.28,
+        3.0,
+        0.06
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          768,
+          1024
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A01.glb",
+        "file_bytes": 5900,
+        "sha256": "27facf55ff07173bf9af39008461dc8fa7ca5eb36b910c40588988a3af7418c7",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 44,
+        "mesh_triangle_counts": [
+          44
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 44,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -0.6399999856948853,
+            0.0,
+            -0.029999999329447746
+          ],
+          "max": [
+            0.6399999856948853,
+            3.0,
+            0.029999999329447746
+          ],
+          "dimensions": [
+            1.2799999713897705,
+            3.0,
+            0.05999999865889549
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 96,
+            "index_count": 132,
+            "triangles_submitted": 44,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -0.6399999856948853,
+                0.0,
+                -0.029999999329447746
+              ],
+              "max": [
+                0.6399999856948853,
+                3.0,
+                0.029999999329447746
+              ],
+              "dimensions": [
+                1.2799999713897705,
+                3.0,
+                0.05999999865889549
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -0.6399999856948853,
+                0.0,
+                -0.029999999329447746
+              ],
+              "max": [
+                0.6399999856948853,
+                3.0,
+                0.029999999329447746
+              ],
+              "dimensions": [
+                1.2799999713897705,
+                3.0,
+                0.05999999865889549
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -0.6399999856948853,
+                0,
+                -0.029999999329447746
+              ],
+              "max": [
+                0.6399999856948853,
+                3,
+                0.029999999329447746
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -0.6399999856948853,
+          0.0,
+          -0.029999999329447746
+        ],
+        "max": [
+          0.6399999856948853,
+          3.0,
+          0.029999999329447746
+        ],
+        "dimensions": [
+          1.2799999713897705,
+          3.0,
+          0.05999999865889549
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Full wall slab in frame; plain face and selective edge bevel visible.",
+        "preview_sha256": "4c4a08ed9dac58da031670fe41b1bda44d4b8590e77d3f90f88bbac8a8ac2f51",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "A02",
+      "source_id": "A02",
+      "name": "Corner and pilaster trim",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A02.glb",
+        "blend": "scenes/blender/A02.blend",
+        "preview": "previews/A02.png",
+        "report": "processing/A02.json"
+      },
+      "model_sha256": "8e38a2f0ee4427d6d91be734cb4ec040679731eec39893705db88582c4104ff7",
+      "triangle_target": 96,
+      "triangle_cap": 144,
+      "actual_triangles": 16,
+      "actual_dimensions_xyz_m": [
+        0.11999999731779099,
+        3.0,
+        0.11999999731779099
+      ],
+      "source_dimensions_whd_m": [
+        0.12,
+        3.0,
+        0.12
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          768,
+          1024
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A02.glb",
+        "file_bytes": 3640,
+        "sha256": "8e38a2f0ee4427d6d91be734cb4ec040679731eec39893705db88582c4104ff7",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 16,
+        "mesh_triangle_counts": [
+          16
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 16,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -0.05999999865889549,
+            0.0,
+            -0.05999999865889549
+          ],
+          "max": [
+            0.05999999865889549,
+            3.0,
+            0.05999999865889549
+          ],
+          "dimensions": [
+            0.11999999731779099,
+            3.0,
+            0.11999999731779099
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 30,
+            "index_count": 48,
+            "triangles_submitted": 16,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -0.05999999865889549,
+                0.0,
+                -0.05999999865889549
+              ],
+              "max": [
+                0.05999999865889549,
+                3.0,
+                0.05999999865889549
+              ],
+              "dimensions": [
+                0.11999999731779099,
+                3.0,
+                0.11999999731779099
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -0.05999999865889549,
+                0.0,
+                -0.05999999865889549
+              ],
+              "max": [
+                0.05999999865889549,
+                3.0,
+                0.05999999865889549
+              ],
+              "dimensions": [
+                0.11999999731779099,
+                3.0,
+                0.11999999731779099
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -0.05999999865889549,
+                0,
+                -0.05999999865889549
+              ],
+              "max": [
+                0.05999999865889549,
+                3,
+                0.05999999865889549
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -0.05999999865889549,
+          0.0,
+          -0.05999999865889549
+        ],
+        "max": [
+          0.05999999865889549,
+          3.0,
+          0.05999999865889549
+        ],
+        "dimensions": [
+          0.11999999731779099,
+          3.0,
+          0.11999999731779099
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Whole long trim visible; simple clipped longitudinal edge.",
+        "preview_sha256": "a422d8cb202b0f1e0e97a87efe5b411f4d00ca0b0ca7738e00e867b160c66ab9",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "A03",
+      "source_id": "A03",
+      "name": "Enamel lower wall panel",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A03.glb",
+        "blend": "scenes/blender/A03.blend",
+        "preview": "previews/A03.png",
+        "report": "processing/A03.json"
+      },
+      "model_sha256": "b4e17f3975c0ffcd34a5deb77fbaf2ac5815e13cb3c02e81ca191fa216d01128",
+      "triangle_target": 100,
+      "triangle_cap": 160,
+      "actual_triangles": 44,
+      "actual_dimensions_xyz_m": [
+        0.800000011920929,
+        0.8999999761581421,
+        0.02500000037252903
+      ],
+      "source_dimensions_whd_m": [
+        0.8,
+        0.9,
+        0.025
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          896,
+          768
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A03.glb",
+        "file_bytes": 5944,
+        "sha256": "b4e17f3975c0ffcd34a5deb77fbaf2ac5815e13cb3c02e81ca191fa216d01128",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 44,
+        "mesh_triangle_counts": [
+          44
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 44,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -0.4000000059604645,
+            0.0,
+            -0.012500000186264515
+          ],
+          "max": [
+            0.4000000059604645,
+            0.8999999761581421,
+            0.012500000186264515
+          ],
+          "dimensions": [
+            0.800000011920929,
+            0.8999999761581421,
+            0.02500000037252903
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 96,
+            "index_count": 132,
+            "triangles_submitted": 44,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -0.4000000059604645,
+                0.0,
+                -0.012500000186264515
+              ],
+              "max": [
+                0.4000000059604645,
+                0.8999999761581421,
+                0.012500000186264515
+              ],
+              "dimensions": [
+                0.800000011920929,
+                0.8999999761581421,
+                0.02500000037252903
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -0.4000000059604645,
+                0.0,
+                -0.012500000186264515
+              ],
+              "max": [
+                0.4000000059604645,
+                0.8999999761581421,
+                0.012500000186264515
+              ],
+              "dimensions": [
+                0.800000011920929,
+                0.8999999761581421,
+                0.02500000037252903
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -0.4000000059604645,
+                0,
+                -0.012500000186264515
+              ],
+              "max": [
+                0.4000000059604645,
+                0.8999999761581421,
+                0.012500000186264515
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -0.4000000059604645,
+          0.0,
+          -0.012500000186264515
+        ],
+        "max": [
+          0.4000000059604645,
+          0.8999999761581421,
+          0.012500000186264515
+        ],
+        "dimensions": [
+          0.800000011920929,
+          0.8999999761581421,
+          0.02500000037252903
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Plain pale blue enamel panel with restrained bevel.",
+        "preview_sha256": "43a7be55bdf5ab04a726505bda9084f731479a1d5244a74abc97a0ec65a0a308",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "A04",
+      "source_id": "A04",
+      "name": "Skirting and crown trim length",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A04.glb",
+        "blend": "scenes/blender/A04.blend",
+        "preview": "previews/A04.png",
+        "report": "processing/A04.json"
+      },
+      "model_sha256": "c5815d63e8615f7fc5fb13f595de03293a309695d73ff4465e05fcec5b6f74f1",
+      "triangle_target": 48,
+      "triangle_cap": 72,
+      "actual_triangles": 16,
+      "actual_dimensions_xyz_m": [
+        1.0,
+        0.07999999821186066,
+        0.03500000014901161
+      ],
+      "source_dimensions_whd_m": [
+        1.0,
+        0.08,
+        0.035
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          1024,
+          512
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A04.glb",
+        "file_bytes": 3640,
+        "sha256": "c5815d63e8615f7fc5fb13f595de03293a309695d73ff4465e05fcec5b6f74f1",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 16,
+        "mesh_triangle_counts": [
+          16
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 16,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -0.5,
+            0.0,
+            -0.017500000074505806
+          ],
+          "max": [
+            0.5,
+            0.07999999821186066,
+            0.017500000074505806
+          ],
+          "dimensions": [
+            1.0,
+            0.07999999821186066,
+            0.03500000014901161
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 30,
+            "index_count": 48,
+            "triangles_submitted": 16,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -0.5,
+                0.0,
+                -0.017500000074505806
+              ],
+              "max": [
+                0.5,
+                0.07999999821186066,
+                0.017500000074505806
+              ],
+              "dimensions": [
+                1.0,
+                0.07999999821186066,
+                0.03500000014901161
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -0.5,
+                0.0,
+                -0.017500000074505806
+              ],
+              "max": [
+                0.5,
+                0.07999999821186066,
+                0.017500000074505806
+              ],
+              "dimensions": [
+                1.0,
+                0.07999999821186066,
+                0.03500000014901161
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -0.5,
+                0,
+                -0.017500000074505806
+              ],
+              "max": [
+                0.5,
+                0.07999999821186066,
+                0.017500000074505806
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -0.5,
+          0.0,
+          -0.017500000074505806
+        ],
+        "max": [
+          0.5,
+          0.07999999821186066,
+          0.017500000074505806
+        ],
+        "dimensions": [
+          1.0,
+          0.07999999821186066,
+          0.03500000014901161
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Whole skirting length visible with simple sloped top profile.",
+        "preview_sha256": "cb23e3788f84b04404c46ef1f0937d30f48a3270065fc494b902f6bb27e42c23",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "A05",
+      "source_id": "A05",
+      "name": "Low-contrast floor tile module",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A05.glb",
+        "blend": "scenes/blender/A05.blend",
+        "preview": "previews/A05.png",
+        "report": "processing/A05.json"
+      },
+      "model_sha256": "984df837669a6cddf9d32b6ae0700a3815a9bd245fb218afaa555889bbff5f24",
+      "triangle_target": 32,
+      "triangle_cap": 48,
+      "actual_triangles": 36,
+      "actual_dimensions_xyz_m": [
+        1.600000023841858,
+        0.019999999552965164,
+        1.600000023841858
+      ],
+      "source_dimensions_whd_m": [
+        1.6,
+        0.02,
+        1.6
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          896,
+          768
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A05.glb",
+        "file_bytes": 4620,
+        "sha256": "984df837669a6cddf9d32b6ae0700a3815a9bd245fb218afaa555889bbff5f24",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 36,
+        "mesh_triangle_counts": [
+          36
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 36,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -0.800000011920929,
+            0.0,
+            -0.800000011920929
+          ],
+          "max": [
+            0.800000011920929,
+            0.019999999552965164,
+            0.800000011920929
+          ],
+          "dimensions": [
+            1.600000023841858,
+            0.019999999552965164,
+            1.600000023841858
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 56,
+            "index_count": 108,
+            "triangles_submitted": 36,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -0.800000011920929,
+                0.0,
+                -0.800000011920929
+              ],
+              "max": [
+                0.800000011920929,
+                0.019999999552965164,
+                0.800000011920929
+              ],
+              "dimensions": [
+                1.600000023841858,
+                0.019999999552965164,
+                1.600000023841858
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -0.800000011920929,
+                0.0,
+                -0.800000011920929
+              ],
+              "max": [
+                0.800000011920929,
+                0.019999999552965164,
+                0.800000011920929
+              ],
+              "dimensions": [
+                1.600000023841858,
+                0.019999999552965164,
+                1.600000023841858
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -0.800000011920929,
+                0,
+                -0.800000011920929
+              ],
+              "max": [
+                0.800000011920929,
+                0.019999999552965164,
+                0.800000011920929
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -0.800000011920929,
+          0.0,
+          -0.800000011920929
+        ],
+        "max": [
+          0.800000011920929,
+          0.019999999552965164,
+          0.800000011920929
+        ],
+        "dimensions": [
+          1.600000023841858,
+          0.019999999552965164,
+          1.600000023841858
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Four low-contrast tile fields and narrow flat seams visible.",
+        "preview_sha256": "2f8012356eb958cc219ca27991f7c4d830e0352115109155ecd76fc6d45dc2b8",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "A06",
+      "source_id": "A06",
+      "name": "Ceiling panel",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A06.glb",
+        "blend": "scenes/blender/A06.blend",
+        "preview": "previews/A06.png",
+        "report": "processing/A06.json"
+      },
+      "model_sha256": "fc0b129e0f8cfec51ccd77959e8451a9fb76c2eb458af5a2dda1e8116e54705f",
+      "triangle_target": 48,
+      "triangle_cap": 96,
+      "actual_triangles": 44,
+      "actual_dimensions_xyz_m": [
+        3.200000047683716,
+        0.029999999329447746,
+        3.200000047683716
+      ],
+      "source_dimensions_whd_m": [
+        3.2,
+        0.03,
+        3.2
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          896,
+          768
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A06.glb",
+        "file_bytes": 5916,
+        "sha256": "fc0b129e0f8cfec51ccd77959e8451a9fb76c2eb458af5a2dda1e8116e54705f",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 44,
+        "mesh_triangle_counts": [
+          44
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 44,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -1.600000023841858,
+            0.0,
+            -1.600000023841858
+          ],
+          "max": [
+            1.600000023841858,
+            0.029999999329447746,
+            1.600000023841858
+          ],
+          "dimensions": [
+            3.200000047683716,
+            0.029999999329447746,
+            3.200000047683716
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 96,
+            "index_count": 132,
+            "triangles_submitted": 44,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -1.600000023841858,
+                0.0,
+                -1.600000023841858
+              ],
+              "max": [
+                1.600000023841858,
+                0.029999999329447746,
+                1.600000023841858
+              ],
+              "dimensions": [
+                3.200000047683716,
+                0.029999999329447746,
+                3.200000047683716
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -1.600000023841858,
+                0.0,
+                -1.600000023841858
+              ],
+              "max": [
+                1.600000023841858,
+                0.029999999329447746,
+                1.600000023841858
+              ],
+              "dimensions": [
+                3.200000047683716,
+                0.029999999329447746,
+                3.200000047683716
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -1.600000023841858,
+                0,
+                -1.600000023841858
+              ],
+              "max": [
+                1.600000023841858,
+                0.029999999329447746,
+                1.600000023841858
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -1.600000023841858,
+          0.0,
+          -1.600000023841858
+        ],
+        "max": [
+          1.600000023841858,
+          0.029999999329447746,
+          1.600000023841858
+        ],
+        "dimensions": [
+          3.200000047683716,
+          0.029999999329447746,
+          3.200000047683716
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Plain complete ceiling slab; no added trim or props.",
+        "preview_sha256": "f3efc5fdcff9c690c4a35e3d2d17da514ceed49911448b381b8aaad053765c15",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "A07",
+      "source_id": "A07",
+      "name": "Narrow laboratory window frame",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A07.glb",
+        "blend": "scenes/blender/A07.blend",
+        "preview": "previews/A07.png",
+        "report": "processing/A07.json"
+      },
+      "model_sha256": "e0e084ecda6d95f00b041b6c23533fa0cad0cc658e0e31d8e7d0bd2e7a7e717f",
+      "triangle_target": 520,
+      "triangle_cap": 700,
+      "actual_triangles": 440,
+      "actual_dimensions_xyz_m": [
+        2.200000047683716,
+        0.6499999761581421,
+        0.14000000059604645
+      ],
+      "source_dimensions_whd_m": [
+        2.2,
+        0.65,
+        0.14
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          1024,
+          512
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A07.glb",
+        "file_bytes": 35988,
+        "sha256": "e0e084ecda6d95f00b041b6c23533fa0cad0cc658e0e31d8e7d0bd2e7a7e717f",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 440,
+        "mesh_triangle_counts": [
+          440
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 440,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -1.100000023841858,
+            0.0,
+            -0.07000000029802322
+          ],
+          "max": [
+            1.100000023841858,
+            0.6499999761581421,
+            0.07000000029802322
+          ],
+          "dimensions": [
+            2.200000047683716,
+            0.6499999761581421,
+            0.14000000059604645
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 960,
+            "index_count": 1320,
+            "triangles_submitted": 440,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -1.100000023841858,
+                0.0,
+                -0.07000000029802322
+              ],
+              "max": [
+                1.100000023841858,
+                0.6499999761581421,
+                0.07000000029802322
+              ],
+              "dimensions": [
+                2.200000047683716,
+                0.6499999761581421,
+                0.14000000059604645
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -1.100000023841858,
+                0.0,
+                -0.07000000029802322
+              ],
+              "max": [
+                1.100000023841858,
+                0.6499999761581421,
+                0.07000000029802322
+              ],
+              "dimensions": [
+                2.200000047683716,
+                0.6499999761581421,
+                0.14000000059604645
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -1.100000023841858,
+                0,
+                -0.07000000029802322
+              ],
+              "max": [
+                1.100000023841858,
+                0.6499999761581421,
+                0.07000000029802322
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -1.100000023841858,
+          0.0,
+          -0.07000000029802322
+        ],
+        "max": [
+          1.100000023841858,
+          0.6499999761581421,
+          0.07000000029802322
+        ],
+        "dimensions": [
+          2.200000047683716,
+          0.6499999761581421,
+          0.14000000059604645
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "White casing, blue sash and two mullions create three clear apertures.",
+        "preview_sha256": "fffd4f03b08a8d54830194c41111520e2f98867c26a0fe9ee5aa8483c29076bf",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "A08",
+      "source_id": "A08",
+      "name": "Distant window view insert",
+      "route": "BACKDROP_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A08.glb",
+        "blend": "scenes/blender/A08.blend",
+        "preview": "previews/A08.png",
+        "report": "processing/A08.json"
+      },
+      "model_sha256": "810951bcd1e78abab1c5e7c6788e17cf6649833d2204995abc79c77e50ef1a58",
+      "triangle_target": 120,
+      "triangle_cap": 200,
+      "actual_triangles": 2,
+      "actual_dimensions_xyz_m": [
+        2.0999999046325684,
+        0.550000011920929,
+        0.0
+      ],
+      "source_dimensions_whd_m": [
+        2.1,
+        0.55,
+        0.1
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          1024,
+          512
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {
+        "approved_input": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/A08-distant-window-view.png",
+        "crop_xy_pixels": [
+          328,
+          163,
+          1844,
+          560
+        ],
+        "texture": "textures/blender/A08-window-backdrop-512.png",
+        "texture_size": [
+          512,
+          134
+        ],
+        "depth_note": "Single zero-depth quad by instruction; fits within the CSV D0.10 installation envelope."
+      },
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A08.glb",
+        "file_bytes": 65280,
+        "sha256": "810951bcd1e78abab1c5e7c6788e17cf6649833d2204995abc79c77e50ef1a58",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 2,
+        "mesh_triangle_counts": [
+          2
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 2,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -1.0499999523162842,
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0499999523162842,
+            0.550000011920929,
+            0.0
+          ],
+          "dimensions": [
+            2.0999999046325684,
+            0.550000011920929,
+            0.0
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 63782,
+        "all_images_rgba8_base_bytes_estimate": 274432,
+        "all_images_rgba8_full_mip_bytes_estimate": 365404,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "A08-window-backdrop-512",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 63782,
+            "sha256": "ac9e2a8a4106a1d979bf5a799f4f2786ebafeb172d596af4a17d72faf0dbfb11",
+            "format": "PNG",
+            "width": 512,
+            "height": 134,
+            "rgba8_base_bytes_estimate": 274432,
+            "rgba8_full_mip_bytes_estimate": 365404
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 4,
+            "index_count": 6,
+            "triangles_submitted": 2,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -1.0499999523162842,
+                0.0,
+                -0.0
+              ],
+              "max": [
+                1.0499999523162842,
+                0.550000011920929,
+                -0.0
+              ],
+              "dimensions": [
+                2.0999999046325684,
+                0.550000011920929,
+                0.0
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -1.0499999523162842,
+                0.0,
+                -0.0
+              ],
+              "max": [
+                1.0499999523162842,
+                0.550000011920929,
+                -0.0
+              ],
+              "dimensions": [
+                2.0999999046325684,
+                0.550000011920929,
+                0.0
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -1.0499999523162842,
+                0,
+                0
+              ],
+              "max": [
+                1.0499999523162842,
+                0.550000011920929,
+                0
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -1.0499999523162842,
+          0.0,
+          0.0
+        ],
+        "max": [
+          1.0499999523162842,
+          0.550000011920929,
+          0.0
+        ],
+        "dimensions": [
+          2.0999999046325684,
+          0.550000011920929,
+          0.0
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 63782,
+      "texture_rgba8_base_bytes_estimate": 274432,
+      "texture_rgba8_full_mip_bytes_estimate": 365404,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Approved landscape artwork fills a single flat opaque quad; no review-sheet border.",
+        "preview_sha256": "b9139b98875e6025284e2987a58b5aa679a1230e7da463212fd5782c6b9970bb",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "A09",
+      "source_id": "A09",
+      "name": "Entrance door and casing",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A09.glb",
+        "blend": "scenes/blender/A09.blend",
+        "preview": "previews/A09.png",
+        "report": "processing/A09.json"
+      },
+      "model_sha256": "218adfdf713b2f29af8a60a15005b3a47f81d376d69c427fac6361db9d4ecb7e",
+      "triangle_target": 650,
+      "triangle_cap": 900,
+      "actual_triangles": 358,
+      "actual_dimensions_xyz_m": [
+        1.0999999046325684,
+        2.25,
+        0.1599999964237213
+      ],
+      "source_dimensions_whd_m": [
+        1.1,
+        2.25,
+        0.16
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          768,
+          1024
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A09.glb",
+        "file_bytes": 29456,
+        "sha256": "218adfdf713b2f29af8a60a15005b3a47f81d376d69c427fac6361db9d4ecb7e",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 358,
+        "mesh_triangle_counts": [
+          358
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 358,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -0.5499999523162842,
+            0.0,
+            -0.07999999821186066
+          ],
+          "max": [
+            0.5499999523162842,
+            2.25,
+            0.07999999821186066
+          ],
+          "dimensions": [
+            1.0999999046325684,
+            2.25,
+            0.1599999964237213
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 772,
+            "index_count": 1074,
+            "triangles_submitted": 358,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -0.5499999523162842,
+                0.0,
+                -0.07999999821186066
+              ],
+              "max": [
+                0.5499999523162842,
+                2.25,
+                0.07999999821186066
+              ],
+              "dimensions": [
+                1.0999999046325684,
+                2.25,
+                0.1599999964237213
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -0.5499999523162842,
+                0.0,
+                -0.07999999821186066
+              ],
+              "max": [
+                0.5499999523162842,
+                2.25,
+                0.07999999821186066
+              ],
+              "dimensions": [
+                1.0999999046325684,
+                2.25,
+                0.1599999964237213
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -0.5499999523162842,
+                0,
+                -0.07999999821186066
+              ],
+              "max": [
+                0.5499999523162842,
+                2.25,
+                0.07999999821186066
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -0.5499999523162842,
+          0.0,
+          -0.07999999821186066
+        ],
+        "max": [
+          0.5499999523162842,
+          2.25,
+          0.07999999821186066
+        ],
+        "dimensions": [
+          1.0999999046325684,
+          2.25,
+          0.1599999964237213
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Complete blue door, white casing, simple lever and shallow lower panel detail.",
+        "preview_sha256": "4b035c76fbf265ca42e1d81a166f4838a7d52cdeaf306fe740e2f366955c17cd",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "A10",
+      "source_id": "A10",
+      "name": "Tiled laboratory splashback",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/A10.glb",
+        "blend": "scenes/blender/A10.blend",
+        "preview": "previews/A10.png",
+        "report": "processing/A10.json"
+      },
+      "model_sha256": "42bfcb7649e40824886747a6307a611c4ffe511ed117869f511b4c0ad1d2182b",
+      "triangle_target": 80,
+      "triangle_cap": 120,
+      "actual_triangles": 52,
+      "actual_dimensions_xyz_m": [
+        0.800000011920929,
+        0.550000011920929,
+        0.02500000037252903
+      ],
+      "source_dimensions_whd_m": [
+        0.8,
+        0.55,
+        0.025
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          896,
+          768
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A10.glb",
+        "file_bytes": 5356,
+        "sha256": "42bfcb7649e40824886747a6307a611c4ffe511ed117869f511b4c0ad1d2182b",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 52,
+        "mesh_triangle_counts": [
+          52
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 52,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -0.4000000059604645,
+            0.0,
+            -0.012500000186264515
+          ],
+          "max": [
+            0.4000000059604645,
+            0.550000011920929,
+            0.012500000186264515
+          ],
+          "dimensions": [
+            0.800000011920929,
+            0.550000011920929,
+            0.02500000037252903
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 76,
+            "index_count": 156,
+            "triangles_submitted": 52,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -0.4000000059604645,
+                0.0,
+                -0.012500000186264515
+              ],
+              "max": [
+                0.4000000059604645,
+                0.550000011920929,
+                0.012500000186264515
+              ],
+              "dimensions": [
+                0.800000011920929,
+                0.550000011920929,
+                0.02500000037252903
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -0.4000000059604645,
+                0.0,
+                -0.012500000186264515
+              ],
+              "max": [
+                0.4000000059604645,
+                0.550000011920929,
+                0.012500000186264515
+              ],
+              "dimensions": [
+                0.800000011920929,
+                0.550000011920929,
+                0.02500000037252903
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -0.4000000059604645,
+                0,
+                -0.012500000186264515
+              ],
+              "max": [
+                0.4000000059604645,
+                0.550000011920929,
+                0.012500000186264515
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -0.4000000059604645,
+          0.0,
+          -0.012500000186264515
+        ],
+        "max": [
+          0.4000000059604645,
+          0.550000011920929,
+          0.012500000186264515
+        ],
+        "dimensions": [
+          0.800000011920929,
+          0.550000011920929,
+          0.02500000037252903
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Six ceramic fields with narrow flat seams; one thin slab.",
+        "preview_sha256": "f581e233fbdbf51c58d5806abbd7b693971830de9e59057156860a826b9128b4",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "E01",
+      "source_id": "E01",
+      "name": "Wall ventilation grille",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/E01.glb",
+        "blend": "scenes/blender/E01.blend",
+        "preview": "previews/E01.png",
+        "report": "processing/E01.json"
+      },
+      "model_sha256": "36fd6dd67fa74e097f55dc2d3d914f41886c7953ed6429e79b5d23625b8c0553",
+      "triangle_target": 240,
+      "triangle_cap": 360,
+      "actual_triangles": 138,
+      "actual_dimensions_xyz_m": [
+        0.41999998688697815,
+        0.20000000298023224,
+        0.03999999910593033
+      ],
+      "source_dimensions_whd_m": [
+        0.42,
+        0.2,
+        0.04
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          896,
+          768
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/E01.glb",
+        "file_bytes": 11248,
+        "sha256": "36fd6dd67fa74e097f55dc2d3d914f41886c7953ed6429e79b5d23625b8c0553",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 138,
+        "mesh_triangle_counts": [
+          138
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 138,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -0.20999999344348907,
+            0.0,
+            -0.019999999552965164
+          ],
+          "max": [
+            0.20999999344348907,
+            0.20000000298023224,
+            0.019999999552965164
+          ],
+          "dimensions": [
+            0.41999998688697815,
+            0.20000000298023224,
+            0.03999999910593033
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 244,
+            "index_count": 414,
+            "triangles_submitted": 138,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -0.20999999344348907,
+                0.0,
+                -0.019999999552965164
+              ],
+              "max": [
+                0.20999999344348907,
+                0.20000000298023224,
+                0.019999999552965164
+              ],
+              "dimensions": [
+                0.41999998688697815,
+                0.20000000298023224,
+                0.03999999910593033
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -0.20999999344348907,
+                0.0,
+                -0.019999999552965164
+              ],
+              "max": [
+                0.20999999344348907,
+                0.20000000298023224,
+                0.019999999552965164
+              ],
+              "dimensions": [
+                0.41999998688697815,
+                0.20000000298023224,
+                0.03999999910593033
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -0.20999999344348907,
+                0,
+                -0.019999999552965164
+              ],
+              "max": [
+                0.20999999344348907,
+                0.20000000298023224,
+                0.019999999552965164
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -0.20999999344348907,
+          0.0,
+          -0.019999999552965164
+        ],
+        "max": [
+          0.20999999344348907,
+          0.20000000298023224,
+          0.019999999552965164
+        ],
+        "dimensions": [
+          0.41999998688697815,
+          0.20000000298023224,
+          0.03999999910593033
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Six broad louvers, dark inset and clipped frame clearly visible.",
+        "preview_sha256": "31fa1b64e80dc7caac52d91eb9dafa6fafea8a0f539a6d760e92f5a463479b50",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    },
+    {
+      "schema_version": 1,
+      "image_id": "E02",
+      "source_id": "E02",
+      "name": "Player station floor mat",
+      "route": "BLENDER_REFERENCE",
+      "status": "BUILT_VISUALLY_REVIEWED",
+      "blender_version": "5.2.3 LTS",
+      "paths": {
+        "model": "models/blender/E02.glb",
+        "blend": "scenes/blender/E02.blend",
+        "preview": "previews/E02.png",
+        "report": "processing/E02.json"
+      },
+      "model_sha256": "0e754ab5ca91cf5447df0ed878b038ba93bfb782644f0bc7a1d255e5235bba81",
+      "triangle_target": 48,
+      "triangle_cap": 72,
+      "actual_triangles": 60,
+      "actual_dimensions_xyz_m": [
+        1.7000000476837158,
+        0.006000000052154064,
+        1.2000000476837158
+      ],
+      "source_dimensions_whd_m": [
+        1.7,
+        0.006,
+        1.2
+      ],
+      "material_count": 1,
+      "preview_settings": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 24,
+        "resolution": [
+          896,
+          768
+        ],
+        "background": "World only; no preview floor or hidden mesh",
+        "cameras_lights_exported": false
+      },
+      "notes": {},
+      "glb_audit": {
+        "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/E02.glb",
+        "file_bytes": 6040,
+        "sha256": "0e754ab5ca91cf5447df0ed878b038ba93bfb782644f0bc7a1d255e5235bba81",
+        "audit_status": "MEASURED",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensions_used": [],
+        "extensions_required": [],
+        "mesh_count": 1,
+        "node_count": 1,
+        "primitive_count": 1,
+        "unique_mesh_triangles": 60,
+        "mesh_triangle_counts": [
+          60
+        ],
+        "scene": {
+          "index": 0,
+          "visited_nodes": 1,
+          "mesh_instances": 1,
+          "triangles_submitted": 60,
+          "primitive_material_slots": 1
+        },
+        "base_geometry_scene_bounds_m": {
+          "min": [
+            -0.8500000238418579,
+            0.0,
+            -0.6000000238418579
+          ],
+          "max": [
+            0.8500000238418579,
+            0.006000000052154064,
+            0.6000000238418579
+          ],
+          "dimensions": [
+            1.7000000476837158,
+            0.006000000052154064,
+            1.2000000476837158
+          ]
+        },
+        "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+        "materials_defined": 1,
+        "used_material_ids": [
+          0
+        ],
+        "used_material_count": 1,
+        "uses_default_material": false,
+        "primitive_material_slots": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "image_encoded_bytes": 1148,
+        "all_images_rgba8_base_bytes_estimate": 65536,
+        "all_images_rgba8_full_mip_bytes_estimate": 87380,
+        "image_memory_estimate_complete": true,
+        "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+        "images": [
+          {
+            "image": 0,
+            "name": "LaboratorySharedPalette128",
+            "declared_mime_type": "image/png",
+            "encoded_bytes": 1148,
+            "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+            "format": "PNG",
+            "width": 128,
+            "height": 128,
+            "rgba8_base_bytes_estimate": 65536,
+            "rgba8_full_mip_bytes_estimate": 87380
+          }
+        ],
+        "skin_count": 0,
+        "skin_joint_counts": [],
+        "unique_joint_node_count": 0,
+        "skinned_node_count": 0,
+        "animation_count": 0,
+        "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+        "primitives": [
+          {
+            "mesh": 0,
+            "primitive": 0,
+            "mode": "TRIANGLES",
+            "position_accessor": 0,
+            "positions": 96,
+            "index_count": 180,
+            "triangles_submitted": 60,
+            "repeated_index_degenerate_triangles": 0,
+            "material": 0,
+            "position_bounds": {
+              "min": [
+                -0.8500000238418579,
+                0.0,
+                -0.6000000238418579
+              ],
+              "max": [
+                0.8500000238418579,
+                0.006000000052154064,
+                0.6000000238418579
+              ],
+              "dimensions": [
+                1.7000000476837158,
+                0.006000000052154064,
+                1.2000000476837158
+              ]
+            },
+            "referenced_position_bounds": {
+              "min": [
+                -0.8500000238418579,
+                0.0,
+                -0.6000000238418579
+              ],
+              "max": [
+                0.8500000238418579,
+                0.006000000052154064,
+                0.6000000238418579
+              ],
+              "dimensions": [
+                1.7000000476837158,
+                0.006000000052154064,
+                1.2000000476837158
+              ]
+            },
+            "declared_position_bounds": {
+              "min": [
+                -0.8500000238418579,
+                0,
+                -0.6000000238418579
+              ],
+              "max": [
+                0.8500000238418579,
+                0.006000000052154064,
+                0.6000000238418579
+              ]
+            },
+            "morph_target_count": 0,
+            "has_joint_weights": false
+          }
+        ],
+        "warnings": [],
+        "not_evaluated": [
+          "watertightness",
+          "manifoldness",
+          "geometric zero-area triangles",
+          "UV quality",
+          "rig usability",
+          "visual quality",
+          "headset performance"
+        ]
+      },
+      "checks": {
+        "finite_dimensions": true,
+        "dimensions_match": true,
+        "triangle_cap_passed": true,
+        "one_material": true,
+        "no_preview_geometry_exported": true,
+        "preview_png_dimensions_match": true,
+        "model_hash_verified": true
+      },
+      "not_run": [
+        "Unity import",
+        "PICO device test",
+        "Quest device test"
+      ],
+      "budget_source": "../../asset-manifest.csv",
+      "actual_bounds_xyz_m": {
+        "min": [
+          -0.8500000238418579,
+          0.0,
+          -0.6000000238418579
+        ],
+        "max": [
+          0.8500000238418579,
+          0.006000000052154064,
+          0.6000000238418579
+        ],
+        "dimensions": [
+          1.7000000476837158,
+          0.006000000052154064,
+          1.2000000476837158
+        ]
+      },
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "texture_count": 1,
+      "image_encoded_bytes": 1148,
+      "texture_rgba8_base_bytes_estimate": 65536,
+      "texture_rgba8_full_mip_bytes_estimate": 87380,
+      "visual_review": {
+        "status": "PASSED",
+        "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+        "notes": "Thin clipped-corner mat with crisp planar border and no raised trip edge.",
+        "preview_sha256": "84d0e1a4f0f073552a36a90f600a685996b9c71a0658f7f81d02502dc74d73d4",
+        "limits": "No Unity material/import or assembled-room/device review."
+      }
+    }
+  ],
+  "not_run": [
+    "Unity import",
+    "PICO device test",
+    "Quest device test"
+  ]
+}

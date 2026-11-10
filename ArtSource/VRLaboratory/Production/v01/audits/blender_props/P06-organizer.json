@@ -1,0 +1,38 @@
+{
+  "image_id": "P06-organizer",
+  "source_id": "P06",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 120,
+  "component_cap": 240,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.27,
+    "depth_y": 0.18,
+    "height_z": 0.04
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P06-organizer.blend",
+  "blend_scene": "scenes/blender/P06-organizer.blend",
+  "glb": "models/blender/P06-organizer.glb",
+  "vr_model": "models/blender/P06-organizer.glb",
+  "preview": "previews/P06-organizer.png",
+  "glb_sha256": "e9e688210d671efc6c0cdfeae7645be15de353aed7291bba7ce620eeeb119888",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected final rerender: six empty compartments with split divider joints; coplanar intersection artifacts removed.",
+  "independent_glb_audit": {
+    "triangles": 120,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.27000001072883606,
+      0.0399999986588955,
+      0.18000000715255737
+    ],
+    "status": "PASS"
+  }
+}

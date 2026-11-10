@@ -1,0 +1,18 @@
+{
+  "image_id": "M03-stand",
+  "source_id": "M03",
+  "title": "Filtration stand and empty funnel clamp",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/M03-stand-clamp.png",
+  "request_id": "a8f20b38-6a33-4404-a1bf-d218f388c3ca",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 500,
+  "status": "SUCCEEDED",
+  "triangle_cap": 700,
+  "task_id": "01a1c66a-da31-7430-976d-00cad3762611",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/M03-stand.glb"
+}

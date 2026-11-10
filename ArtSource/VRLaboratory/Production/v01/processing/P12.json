@@ -1,0 +1,38 @@
+{
+  "image_id": "P12",
+  "source_id": "P12",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 524,
+  "component_cap": 600,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.45,
+    "depth_y": 0.22,
+    "height_z": 0.42
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P12.blend",
+  "blend_scene": "scenes/blender/P12.blend",
+  "glb": "models/blender/P12.glb",
+  "vr_model": "models/blender/P12.glb",
+  "preview": "previews/P12.png",
+  "glb_sha256": "e6df12fea806ec7afa3ead3d38a99b529e4c02192be3538bc9446bc116544164",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected final rerender: six attached upward pegs, six real drain holes and empty drip tray; no separate vessels.",
+  "independent_glb_audit": {
+    "triangles": 524,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.44999998807907104,
+      0.41999998033046726,
+      0.2199999988079071
+    ],
+    "status": "PASS"
+  }
+}

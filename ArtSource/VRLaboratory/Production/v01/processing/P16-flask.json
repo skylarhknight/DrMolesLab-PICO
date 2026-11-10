@@ -1,0 +1,38 @@
+{
+  "image_id": "P16-flask",
+  "source_id": "P16",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 286,
+  "component_cap": 292,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.16,
+    "depth_y": 0.16,
+    "height_z": 0.25
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P16-flask.blend",
+  "blend_scene": "scenes/blender/P16-flask.blend",
+  "glb": "models/blender/P16-flask.glb",
+  "vr_model": "models/blender/P16-flask.glb",
+  "preview": "previews/P16-flask.png",
+  "glb_sha256": "314123eadce32304af5564f248aa6793fd1ad3ffd72c02ebbe813c1815016b9b",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected final rerender: spherical lower pole, shaped shoulder, open neck cavity; matched support required.",
+  "independent_glb_audit": {
+    "triangles": 286,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.1599999964237213,
+      0.25,
+      0.1599999964237213
+    ],
+    "status": "PASS"
+  }
+}

@@ -862,5 +862,19 @@ EditMode and the complete PlayMode suite were not rerun for this isolated icon s
 NOT_RUN: headset installation, stereo/readability, hand/controller reach, comfort and frame timing; `adb devices -l`
 returned no devices. No signed release or device acceptance is claimed.
 
+2026-11-10 | VR laboratory source assets v01 | SOURCE ART PREPARED; UNITY/DEVICE ACCEPTANCE NOT_RUN |
+The user approved all 62 pack-v01 images and authorized lightweight Meshy generation. All 32 Meshy jobs succeeded;
+30 Blender-authored modular/prop/backdrop components complete all 49 new source families. Original Meshy GLBs remain
+unchanged. Editable Blender sources, prepared GLBs, actual previews and explicit repair/reconstruction provenance
+are in `ArtSource/VRLaboratory/Production/v01/`; approval is in `Inputs/v01/APPROVAL.md`.
+PASSED: all 62 component and 49 weighted family triangle caps, decoded GLB coverage/hashes, one primitive/material
+per final model, visual inspection, apparatus fit checks and 5/5 audit-tool tests. Unique components total 28,926 triangles
+and 2,599,920 GLB bytes; maximum texture dimension 512 px. Planned repetition arithmetic totals 48,874 triangles against
+the unchanged 79,824 cap; it excludes future panes/details, existing gameplay geometry, lightmaps and effects.
+Evidence: `Production/v01/audits/delivery-verification.json`, per-component `processing/`, actual-render review PDF,
+`audits/apparatus-assembly.json` and `audits/fixture-cleanup.json`. This is source-file evidence, not runtime frame timing.
+NOT_RUN: Unity import/room assembly, final modular fitting/materials, character rigs/animation, project CLI builds/tests,
+PICO and Quest device acceptance. Runtime/configuration files and existing gameplay art were not changed by this slice.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
 </updates>

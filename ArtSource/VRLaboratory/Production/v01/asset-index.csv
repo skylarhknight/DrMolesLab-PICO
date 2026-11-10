@@ -1,0 +1,63 @@
+image_id,source_id,title,route,model,blend_source,preview,triangles,materials,source_dimensions_m,rigged,device_validation
+M01-base,M01,Analytical balance base and weighing pan,MESHY_INPUT,models/vr/M01-base.glb,scenes/blender/M01-base.blend,previews/M01-base.png,512,1,W0.38 H0.34 D0.22,False,NOT_RUN
+M01-shield,M01,Analytical balance draft-shield frame,MESHY_INPUT,models/vr/M01-shield.glb,scenes/blender/M01-shield.blend,previews/M01-shield.png,144,1,W0.38 H0.34 D0.22,False,NOT_RUN
+M02-jar,M02,Lidded specimen jar shell,MESHY_INPUT,models/vr/M02-jar.glb,scenes/blender/M02-jar.blend,previews/M02-jar.png,524,1,W0.28 H0.38 D0.28,False,NOT_RUN
+M02-crystal,M02,Single coherent specimen crystal cluster,MESHY_INPUT,models/vr/M02-crystal.glb,scenes/blender/M02-crystal.blend,previews/M02-crystal.png,220,1,W0.28 H0.38 D0.28,False,NOT_RUN
+M03-stand,M03,Filtration stand and empty funnel clamp,MESHY_INPUT,models/vr/M03-stand.glb,scenes/blender/M03-stand.blend,previews/M03-stand.png,392,1,W0.38 H0.48 D0.25,False,NOT_RUN
+M03-funnel,M03,Empty laboratory filtration funnel,MESHY_INPUT,models/vr/M03-funnel.glb,scenes/blender/M03-funnel.blend,previews/M03-funnel.png,320,1,W0.38 H0.48 D0.25,False,NOT_RUN
+M04-hotplate,M04,Magnetic hotplate-stirrer body,MESHY_INPUT,models/vr/M04-hotplate.glb,scenes/blender/M04-hotplate.blend,previews/M04-hotplate.png,684,1,W0.65 H0.55 D0.28,False,NOT_RUN
+M04-probe,M04,Support stand with clamped vertical probe,MESHY_INPUT,models/vr/M04-probe.glb,scenes/blender/M04-probe.blend,previews/M04-probe.png,364,1,W0.65 H0.55 D0.28,False,NOT_RUN
+M05,M05,Closed benchtop centrifuge,MESHY_INPUT,models/vr/M05.glb,scenes/blender/M05.blend,previews/M05.png,644,1,W0.45 H0.28 D0.34,False,NOT_RUN
+P03-rack,P03,Empty sample tube rack,BLENDER_REFERENCE,models/blender/P03-rack.glb,scenes/blender/P03-rack.blend,previews/P03-rack.png,292,1,W0.28 H0.18 D0.12,False,NOT_RUN
+P03-tube,P03,Single capped sample tube,BLENDER_REFERENCE,models/blender/P03-tube.glb,scenes/blender/P03-tube.blend,previews/P03-tube.png,76,1,W0.28 H0.18 D0.12,False,NOT_RUN
+P06-bin,P06,Shallow laboratory storage bin,BLENDER_REFERENCE,models/blender/P06-bin.glb,scenes/blender/P06-bin.blend,previews/P06-bin.png,116,1,W0.27 H0.10 D0.18,False,NOT_RUN
+P06-organizer,P06,Six-compartment laboratory organizer tray,BLENDER_REFERENCE,models/blender/P06-organizer.glb,scenes/blender/P06-organizer.blend,previews/P06-organizer.png,120,1,W0.27 H0.10 D0.18,False,NOT_RUN
+P06-dish,P06,Shallow laboratory sample dish,BLENDER_REFERENCE,models/blender/P06-dish.glb,scenes/blender/P06-dish.blend,previews/P06-dish.png,156,1,W0.27 H0.10 D0.18,False,NOT_RUN
+P13-holder,P13,Empty three-slot micropipette holder,MESHY_INPUT,models/vr/P13-holder.glb,scenes/blender/P13-holder.blend,previews/P13-holder.png,200,1,W0.24 H0.28 D0.18,False,NOT_RUN
+P13-pipette,P13,Single manual micropipette,MESHY_INPUT,models/vr/P13-pipette.glb,scenes/blender/P13-pipette.blend,previews/P13-pipette.png,244,1,W0.24 H0.28 D0.18,False,NOT_RUN
+A01,A01,Wall panel,BLENDER_REFERENCE,models/blender/A01.glb,scenes/blender/A01.blend,previews/A01.png,44,1,W1.28 H3.00 D0.06,False,NOT_RUN
+A02,A02,Corner and pilaster trim,BLENDER_REFERENCE,models/blender/A02.glb,scenes/blender/A02.blend,previews/A02.png,16,1,W0.12 H3.00 D0.12,False,NOT_RUN
+A03,A03,Enamel lower wall panel,BLENDER_REFERENCE,models/blender/A03.glb,scenes/blender/A03.blend,previews/A03.png,44,1,W0.80 H0.90 D0.025,False,NOT_RUN
+A04,A04,Skirting and crown trim length,BLENDER_REFERENCE,models/blender/A04.glb,scenes/blender/A04.blend,previews/A04.png,16,1,W1.00 H0.08 D0.035,False,NOT_RUN
+A05,A05,Low-contrast floor tile module,BLENDER_REFERENCE,models/blender/A05.glb,scenes/blender/A05.blend,previews/A05.png,36,1,W1.60 H0.02 D1.60,False,NOT_RUN
+A06,A06,Ceiling panel,BLENDER_REFERENCE,models/blender/A06.glb,scenes/blender/A06.blend,previews/A06.png,44,1,W3.20 H0.03 D3.20,False,NOT_RUN
+A07,A07,Narrow laboratory window frame,BLENDER_REFERENCE,models/blender/A07.glb,scenes/blender/A07.blend,previews/A07.png,440,1,W2.20 H0.65 D0.14,False,NOT_RUN
+A08,A08,Distant window view insert,BACKDROP_REFERENCE,models/blender/A08.glb,scenes/blender/A08.blend,previews/A08.png,2,1,W2.10 H0.55 D0.10,False,NOT_RUN
+A09,A09,Entrance door and casing,BLENDER_REFERENCE,models/blender/A09.glb,scenes/blender/A09.blend,previews/A09.png,358,1,W1.10 H2.25 D0.16,False,NOT_RUN
+A10,A10,Tiled laboratory splashback,BLENDER_REFERENCE,models/blender/A10.glb,scenes/blender/A10.blend,previews/A10.png,52,1,W0.80 H0.55 D0.025,False,NOT_RUN
+E01,E01,Wall ventilation grille,BLENDER_REFERENCE,models/blender/E01.glb,scenes/blender/E01.blend,previews/E01.png,138,1,W0.42 H0.20 D0.04,False,NOT_RUN
+E02,E02,Player station floor mat,BLENDER_REFERENCE,models/blender/E02.glb,scenes/blender/E02.blend,previews/E02.png,60,1,W1.70 H0.006 D1.20,False,NOT_RUN
+C01,C01,Raccoon researcher,MESHY_INPUT,models/vr/C01.glb,scenes/blender/C01.blend,previews/C01.png,4653,1,W0.48 H0.85 D0.48,False,NOT_RUN
+C02,C02,Rabbit researcher,MESHY_INPUT,models/vr/C02.glb,scenes/blender/C02.blend,previews/C02.png,4635,1,W0.43 H1.00 D0.40,False,NOT_RUN
+C03,C03,Hedgehog researcher,MESHY_INPUT,models/vr/C03.glb,scenes/blender/C03.blend,previews/C03.png,4630,1,W0.50 H0.68 D0.47,False,NOT_RUN
+P01,P01,Capped reagent bottle,MESHY_INPUT,models/vr/P01.glb,scenes/blender/P01.blend,previews/P01.png,152,1,W0.12 H0.22 D0.12,False,NOT_RUN
+P02,P02,Open conical flask,MESHY_INPUT,models/vr/P02.glb,scenes/blender/P02.blend,previews/P02.png,220,1,W0.13 H0.24 D0.13,False,NOT_RUN
+P04,P04,Closed laboratory reference book,BLENDER_REFERENCE,models/blender/P04.glb,scenes/blender/P04.blend,previews/P04.png,80,1,W0.16 H0.22 D0.04,False,NOT_RUN
+P05,P05,Open observation notebook,BLENDER_REFERENCE,models/blender/P05.glb,scenes/blender/P05.blend,previews/P05.png,88,1,W0.28 H0.025 D0.19,False,NOT_RUN
+P07,P07,Safety goggles,MESHY_INPUT,models/vr/P07.glb,scenes/blender/P07.blend,previews/P07.png,230,1,W0.18 H0.07 D0.08,False,NOT_RUN
+P08,P08,Hanging laboratory coat,MESHY_INPUT,models/vr/P08.glb,scenes/blender/P08.blend,previews/P08.png,330,1,W0.42 H0.65 D0.08,False,NOT_RUN
+P09,P09,Optional small desk plant,MESHY_INPUT,models/vr/P09.glb,scenes/blender/P09.blend,previews/P09.png,290,1,W0.18 H0.24 D0.18,False,NOT_RUN
+P10,P10,Blank wall information plaque,BLENDER_REFERENCE,models/blender/P10.glb,scenes/blender/P10.blend,previews/P10.png,96,1,W0.42 H0.55 D0.035,False,NOT_RUN
+P11,P11,Laboratory wall clock,MESHY_INPUT,models/vr/P11.glb,scenes/blender/P11.blend,previews/P11.png,272,1,W0.30 H0.36 D0.08,False,NOT_RUN
+P12,P12,Empty laboratory peg drying rack,BLENDER_REFERENCE,models/blender/P12.glb,scenes/blender/P12.blend,previews/P12.png,524,1,W0.45 H0.42 D0.22,False,NOT_RUN
+P14,P14,Open laboratory beaker,BLENDER_REFERENCE,models/blender/P14.glb,scenes/blender/P14.blend,previews/P14.png,252,1,W0.12 H0.14 D0.12,False,NOT_RUN
+P15,P15,Graduated cylinder shape,BLENDER_REFERENCE,models/blender/P15.glb,scenes/blender/P15.blend,previews/P15.png,240,1,W0.07 H0.24 D0.07,False,NOT_RUN
+P16-flask,P16,Round-bottom flask,BLENDER_REFERENCE,models/blender/P16-flask.glb,scenes/blender/P16-flask.blend,previews/P16-flask.png,286,1,W0.16 H0.25 D0.16,False,NOT_RUN
+P16-support,P16,Round-bottom flask support ring,BLENDER_REFERENCE,models/blender/P16-support.glb,scenes/blender/P16-support.blend,previews/P16-support.png,128,1,W0.16 H0.25 D0.16,False,NOT_RUN
+F01,F01,Enamel base cabinet,MESHY_INPUT,models/vr/F01.glb,scenes/blender/F01.blend,previews/F01.png,412,1,W0.80 H0.86 D0.55,False,NOT_RUN
+F02,F02,Corner cabinet,BLENDER_REFERENCE,models/blender/F02.glb,scenes/blender/F02.blend,previews/F02.png,272,1,W0.60 H0.86 D0.60,False,NOT_RUN
+F03,F03,Empty wall shelf,BLENDER_REFERENCE,models/blender/F03.glb,scenes/blender/F03.blend,previews/F03.png,168,1,W1.10 H0.85 D0.25,False,NOT_RUN
+F04,F04,Empty reagent wall cabinet,MESHY_INPUT,models/vr/F04.glb,scenes/blender/F04.blend,previews/F04.png,720,1,W0.85 H0.95 D0.35,False,NOT_RUN
+F05,F05,Critter workbench,MESHY_INPUT,models/vr/F05.glb,scenes/blender/F05.blend,previews/F05.png,472,1,W1.05 H0.68 D0.55,False,NOT_RUN
+F06,F06,Laboratory step perch,MESHY_INPUT,models/vr/F06.glb,scenes/blender/F06.blend,previews/F06.png,276,1,W0.35 H0.42 D0.35,False,NOT_RUN
+F07,F07,Player bench rear surround,BLENDER_REFERENCE,models/blender/F07.glb,scenes/blender/F07.blend,previews/F07.png,68,1,W1.35 H0.10 D0.15,False,NOT_RUN
+F08,F08,Player bench side pod,BLENDER_REFERENCE,models/blender/F08.glb,scenes/blender/F08.blend,previews/F08.png,112,1,W0.225 H0.12 D0.50,False,NOT_RUN
+F09,F09,Coat hook rail,BLENDER_REFERENCE,models/blender/F09.glb,scenes/blender/F09.blend,previews/F09.png,312,1,W0.75 H0.16 D0.10,False,NOT_RUN
+F10-a,F10,Wash station cabinet and basin,MESHY_INPUT,models/vr/F10-a.glb,scenes/blender/F10-a.blend,previews/F10-a.png,366,1,W0.85 H0.90 D0.58,False,NOT_RUN
+F10-b,F10,Laboratory gooseneck faucet,MESHY_INPUT,models/vr/F10-b.glb,scenes/blender/F10-b.blend,previews/F10-b.png,188,1,W0.85 H0.90 D0.58,False,NOT_RUN
+F10-c,F10,Compact eyewash assembly,MESHY_INPUT,models/vr/F10-c.glb,scenes/blender/F10-c.blend,previews/F10-c.png,220,1,W0.85 H0.90 D0.58,False,NOT_RUN
+F11-a,F11,Empty fume hood body,MESHY_INPUT,models/vr/F11-a.glb,scenes/blender/F11-a.blend,previews/F11-a.png,736,1,W2.40 H2.35 D0.80; duct assembly H3.00,False,NOT_RUN
+F11-b,F11,Fume hood sash frame,MESHY_INPUT,models/vr/F11-b.glb,scenes/blender/F11-b.blend,previews/F11-b.png,256,1,W2.40 H2.35 D0.80; duct assembly H3.00,False,NOT_RUN
+F11-c,F11,Fume hood extraction duct,MESHY_INPUT,models/vr/F11-c.glb,scenes/blender/F11-c.blend,previews/F11-c.png,240,1,W2.40 H2.35 D0.80; duct assembly H3.00,False,NOT_RUN
+L01,L01,Suspended rectangular ceiling light,MESHY_INPUT,models/vr/L01.glb,scenes/blender/L01.blend,previews/L01.png,320,1,W0.90 H0.10 D0.30,False,NOT_RUN
+L02,L02,Adjustable laboratory task lamp,MESHY_INPUT,models/vr/L02.glb,scenes/blender/L02.blend,previews/L02.png,424,1,W0.24 H0.45 D0.30,False,NOT_RUN

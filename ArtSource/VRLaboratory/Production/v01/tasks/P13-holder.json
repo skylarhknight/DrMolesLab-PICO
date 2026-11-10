@@ -1,0 +1,18 @@
+{
+  "image_id": "P13-holder",
+  "source_id": "P13",
+  "title": "Empty three-slot micropipette holder",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/P13-empty-micropipette-holder.png",
+  "request_id": "a8095c92-81ba-4c13-adda-acf024178f1c",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 240,
+  "status": "SUCCEEDED",
+  "triangle_cap": 340,
+  "task_id": "01a1c66b-9b52-73b0-b30d-f58fba9800ee",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/P13-holder.glb"
+}

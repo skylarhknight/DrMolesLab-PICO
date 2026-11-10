@@ -1,0 +1,38 @@
+{
+  "image_id": "P03-rack",
+  "source_id": "P03",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 292,
+  "component_cap": 294,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.28,
+    "depth_y": 0.12,
+    "height_z": 0.13
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P03-rack.blend",
+  "blend_scene": "scenes/blender/P03-rack.blend",
+  "glb": "models/blender/P03-rack.glb",
+  "vr_model": "models/blender/P03-rack.glb",
+  "preview": "previews/P03-rack.png",
+  "glb_sha256": "0f9f1ec231bec0bfe79f13d7798f63c545c2017c922e68335e125f737aa0dc88",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected final rerender: six open slots, joined supports; seam overlap removed. Thin folded upper sheet intentionally uses two-sided faces, no underside duplicate.",
+  "independent_glb_audit": {
+    "triangles": 292,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.2800000011920929,
+      0.12999999284744268,
+      0.11999999731779099
+    ],
+    "status": "PASS"
+  }
+}

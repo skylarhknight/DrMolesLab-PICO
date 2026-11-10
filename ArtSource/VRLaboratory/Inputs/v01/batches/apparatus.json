@@ -1,0 +1,397 @@
+[
+  {
+    "image_id": "M01-base",
+    "source_id": "M01",
+    "title": "Analytical balance base and weighing pan",
+    "file": "images/M01-base-analytical-balance.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: Only the BASE AND PAN of a recognizable benchtop analytical balance, without its draft shield. Compact slightly tapered chalk-white rectangular housing about 0.32m wide, 0.075m high, 0.22m deep. A perfectly round shallow cool-gray weighing pan is centered on top and physically attached to its short central support. One small blank dark-teal rectangular display inset on the sloped front face, and one compact teal round button beside it; no readable digits. Dark petrol narrow lower plinth and tiny integral feet. The top perimeter has a quiet shallow seating recess for a separately modeled rectangular draft shield, but DO NOT include any frame, rods, glass panels, lid, sample, weights, flask or object on the pan. The single base-with-attached-pan assembly is the entire subject.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-2b269c90-93ad-4c5e-b60e-6bc546909e78.png",
+    "review_notes": "Inspected: one isolated balance base with attached central pan, blank display and compact button. No shield or sample. Fit the separate shield to manifest dimensions in Blender.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "3c419025128651d1ed05b51ef74d8dcb0f8c6070996ab475fe229dabb726df12",
+    "dimensions_px": [
+      1448,
+      1086
+    ],
+    "bytes": 1243193
+  },
+  {
+    "image_id": "M01-shield",
+    "source_id": "M01",
+    "title": "Analytical balance draft-shield frame",
+    "file": "images/M01-shield-draft-frame.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: Only the OPEN RECTANGULAR FRAME of an analytical balance draft shield. A small square-footprint enclosure skeleton approximately 0.25m wide, 0.25m tall, 0.20m deep, with four slim but clearly visible straight vertical powder-blue-gray corner posts physically joining a thin lower rectangular perimeter rail and a thin upper rectangular perimeter rail. A chalk-white flat narrow rim around the top, open center. This is one connected frame component, precise upright geometry with modest bevels. Transparent panes will be authored later in Blender: DO NOT render panes, glass, frosted sheets or solid walls. The inside is completely open and empty. No balance base, weighing pan, floor slab, sample or apparatus. Show all posts with no confusing overlaps.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-1fa54a36-3577-4eaf-b6a6-5b61cd0f4ece.png",
+    "review_notes": "Inspected: coherent open frame with four posts and upper/lower perimeter rails; no glass panes or balance base. Actual pane surfaces and interface dimensions are authored in Blender.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "c2273729c536ad225ae9c2c30baa6bd112c94ee1b0311f3792f98752d4558a9a",
+    "dimensions_px": [
+      1448,
+      1086
+    ],
+    "bytes": 1213863
+  },
+  {
+    "image_id": "M02-jar",
+    "source_id": "M02",
+    "title": "Lidded specimen jar shell",
+    "file": "images/M02-jar-lidded-shell.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE empty wide-mouth specimen jar shell with its simple chalk-white lid attached, roughly 0.22m in diameter and 0.30m tall. Broad softly faceted cylindrical body, short shoulder and neck, modest raised foot ring, simple closed circular lid. Render the intended glass body as a PALE AQUA MOSTLY OPAQUE GEOMETRY PROXY so the exterior shape is unmistakable for reconstruction. Empty; no liquid, crystals, sample, internal core, label or refraction. The attached lid and body form one closed static shell component. Clean moderately segmented curves, no embossed details or dramatic highlights.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-580328e8-8a97-4e69-82da-0b69ae500461.png",
+    "review_notes": "Inspected: one closed lidded specimen shell with readable profile and neutral pale-aqua opaque proxy material. Hollow interior and final pane/material treatment require Blender; no contents or false chemical data.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "258e98d33e779a52e2c7baa31f1207125df7d2d83b4c8e4ae0eda526924bc692",
+    "dimensions_px": [
+      1448,
+      1086
+    ],
+    "bytes": 1196044
+  },
+  {
+    "image_id": "M02-crystal",
+    "source_id": "M02",
+    "title": "Single coherent specimen crystal cluster",
+    "file": "images/M02-crystal-cluster.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE small cohesive stylized specimen crystal cluster intended to fit inside a separate laboratory jar. Five or six attached blunt-pointed prismatic crystals of differing heights grow from one small irregular shared base; the crystals form one connected object, not scattered pieces. Broad purposeful faceted planes, softly muted pale teal and chalk-white variation, matte opaque material. Compact low silhouette around 0.10m wide and 0.12m tall, no extremely sharp needles. Do not show the jar, lid, label, pedestal, glow, gemstones, magic or a chemistry identification.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-905846c7-56da-455a-a18d-74cc8d7a8629.png",
+    "review_notes": "Inspected: six attached stylized prism forms share one cohesive base; no jar, scattered pieces, glow or chemical identification. Size to the separate specimen jar.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "3600c26d8153a51776a0779603cdaa1a9a554866b46988522b1dae9b32cc07a5",
+    "dimensions_px": [
+      1448,
+      1086
+    ],
+    "bytes": 1237166
+  },
+  {
+    "image_id": "M03-stand",
+    "source_id": "M03",
+    "title": "Filtration stand and empty funnel clamp",
+    "file": "images/M03-stand-clamp.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE connected laboratory filtration support stand component: a low heavy rectangular petrol/navy foot on the ground, one straight slim cool-gray upright rod anchored near the rear-left of its foot, and one short horizontal arm at mid-height extending toward the open working area above the base. The arm ends in a clearly visible empty circular C-shaped funnel-support clamp with a small attached tightening screw. Overall about 0.22m wide, 0.45m tall, 0.18m deep. Every rod and clamp is mechanically connected. Thin parts remain visible but plausible, small purposeful fittings. No funnel, flask, beaker, liquid, filter paper, gauges, hose, probe or other apparatus. Show the single bare support stand as a coherent unobscured object.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-25d23601-270b-4af4-b7e7-45d64692b2ee.png",
+    "review_notes": "Inspected: grounded connected support rod, horizontal arm and open C-shaped funnel clamp. No fused funnel or receiver. Simplify fine screw threading during production if necessary.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "8c7ef394358bb89e499f2e8a9b2371621bd5aa4c129efee7a841aa8d409314b0",
+    "dimensions_px": [
+      1024,
+      1536
+    ],
+    "bytes": 1109835
+  },
+  {
+    "image_id": "M03-funnel",
+    "source_id": "M03",
+    "title": "Empty laboratory filtration funnel",
+    "file": "images/M03-funnel.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE empty conical laboratory filtration funnel, detached from any stand. Wide circular mouth with a restrained thick lip, readable hollow conical interior narrowing continuously into a slender straight hollow stem. Approximately 0.14m mouth diameter, 0.18m total height. Pale aqua mostly opaque GEOMETRY PROXY for a glass object, moderately segmented rounded silhouette with selective visible facets. Three-quarter view slightly from above reveals the cavity and the entire downward stem. No liquid, paper, crystal, markings, refraction, stand, receiver, support base, handle or extra object. The funnel may appear isolated without a visible support surface.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-5a07701e-4a8f-4480-8087-def3566f5b8e.png",
+    "review_notes": "Inspected: empty detached funnel with visible conical interior, lip and open stem end; no liquid, support or receiver. Pale-aqua material is a reconstruction proxy.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "a31fbbf28293310124451841a8885e629eb07d751bd8d17a6faefbab197242be",
+    "dimensions_px": [
+      1199,
+      1312
+    ],
+    "bytes": 1149210
+  },
+  {
+    "image_id": "M04-hotplate",
+    "source_id": "M04",
+    "title": "Magnetic hotplate-stirrer body",
+    "file": "images/M04-hotplate-stirrer.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE compact magnetic laboratory hotplate-stirrer body, approximately 0.23m wide, 0.10m tall, 0.21m deep. Chalk-white softly tapered rectangular instrument housing on four tiny integral dark feet, flat round cool-gray ceramic heating/stirring plate on top, TWO small teal round control knobs on its sloped front. The plate is a solid flat disk, not a weighing pan and not a stove burner. No glowing heat, numeric labels, text, beaker, vessel, stir bar, sample, probe, rod, wire, hoses or surrounding props. One complete unobstructed instrument body, with clear usable top surface and a few purposeful seams.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-e895090e-cbdd-45cb-ac7d-8469a4402ae4.png",
+    "review_notes": "Inspected: one hotplate-stirrer housing with flat solid top plate and two compact controls, no vessel or readout. Equipment is cosmetic; no operating state is asserted.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "502a795a228fa80fd22260f468c47e25962ece6af560cd647716e9ac94a4e2dc",
+    "dimensions_px": [
+      1448,
+      1086
+    ],
+    "bytes": 1413740
+  },
+  {
+    "image_id": "M04-probe",
+    "source_id": "M04",
+    "title": "Support stand with clamped vertical probe",
+    "file": "images/M04-stand-probe.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: precise-object-edit. Edit this single isolated probe stand component. Keep the entire image unchanged except the separate RIGHT-HAND vertical probe and the inside of its holding collar. Make that probe a genuinely slender laboratory probe shaft approximately ONE QUARTER of the diameter of the tall left support rod, with a tiny petrol-blue connector cap on its short upper end and a smoothly rounded lower tip. Adjust the collar interior so it securely grips this thin probe with a visible small insert. Preserve the left upright rod, horizontal support arm, tightening knob, base, camera, exact composition, colors, moderate faceting, neutral background and lighting. The thin probe still points vertically down and terminates well above the base. No cable, hose, beaker, hotplate, text, markings, additional objects or scenery.",
+    "references": [
+      "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-0e4400ba-18db-43be-a98a-6e4a70f259e8.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-86b16a21-c844-4740-ba97-093f430ec056.png",
+    "review_notes": "Inspected after one targeted correction: thin distinct downward probe is securely held by the side collar, with a small top connector; support arm and base are coherent. No hoses, cable, beaker or hotplate. Match probe/resting heights during assembly.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "attempts": [
+      {
+        "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE connected laboratory probe support assembly. Low heavy rectangular petrol/navy foot, one straight upright cool-gray rod anchored securely near the back-left of the foot, one short horizontal clamp arm extending toward the right at upper-middle height. The arm physically grips a SINGLE narrow straight cool-gray probe shaft pointing vertically DOWN into the empty working space above the base. Probe is distinct from the upright rod and ends well above the base. Overall height around 0.45m; clamp has one compact tightening knob. Keep all connections mechanically coherent and every shaft visible; use a close three-quarter framing. No beaker, hotplate, liquid, gauge, cable, rubber tubing, hose, sensor readout or separate floating parts. The bare clamped probe stand is the whole subject.",
+        "references": [
+          "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+          "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+        ],
+        "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-0e4400ba-18db-43be-a98a-6e4a70f259e8.png",
+        "result": "SUPERSEDED",
+        "review_notes": "Initial probe shaft was too thick and read like a second support rod; targeted edit requests a slender sensor shaft."
+      }
+    ],
+    "sha256": "55de61d60cecdc1053966c3e94a16911030d85382359da37b5e2ee7c3df1feaf",
+    "dimensions_px": [
+      1086,
+      1448
+    ],
+    "bytes": 1491272
+  },
+  {
+    "image_id": "M05",
+    "source_id": "M05",
+    "title": "Closed benchtop centrifuge",
+    "file": "images/M05-closed-centrifuge.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE recognizable CLOSED benchtop laboratory centrifuge, roughly 0.40m wide, 0.27m tall and 0.32m deep. Compact squat chalk-white instrument body with gently faceted rounded shoulders, powder-blue-gray lower housing and small dark integral feet. Solid dark petrol circular lid lies fully closed on top with a clear shallow lid seam and simple rear hinge. Front has one small blank dark-teal rectangular display and ONE compact teal round button/knob. No open lid, visible rotor, tubes, bottles, stirring plate, liquid, text, digits, gauge, wires or unrelated props. Preserve broad clean planes and purposeful appliance identity without exaggerated corner cuts.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-87929035-f67c-4130-9371-883155cddf66.png",
+    "review_notes": "Inspected: closed benchtop centrifuge with solid hinged lid, blank display and one control. No exposed rotor, tubes or combined mixer.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "b942d63486c05accf4e97d87a56657cc8b2c76806b2898817a09cdf3be3f6dfa",
+    "dimensions_px": [
+      1448,
+      1086
+    ],
+    "bytes": 1361370
+  },
+  {
+    "image_id": "P03-rack",
+    "source_id": "P03",
+    "title": "Empty sample tube rack",
+    "file": "images/P03-empty-tube-rack.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE EMPTY laboratory test-tube rack, approximately 0.28m wide, 0.13m tall and 0.12m deep. A low powder-blue-gray rectangular base and two simple chalk-white end supports carry one upper petrol/navy horizontal plate with SIX clearly open circular holes arranged as two rows of three. The lower base has six shallow matching tube-seat recesses, not holes through the floor. All supports form one coherent rigid rack. The single view should show the open holes and the gap beneath the top plate clearly. No tubes, liquids, pipettes, labels, numerals, bottles or other items. Readable simple geometry with modest bevels, no dense microdetail.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-37a94bd1-3599-49b6-abf6-7362522b56bb.png",
+    "review_notes": "Inspected: empty rack has exactly six open upper holes in two rows of three, matching lower seats and connected supports. Blender-first reference; tubes are a separate image.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "cf3ccc70654abf00d696a5986cd5cb6fc9f6c63e2dbf2f2bbb31766d455b2d94",
+    "dimensions_px": [
+      1536,
+      1024
+    ],
+    "bytes": 1357693
+  },
+  {
+    "image_id": "P03-tube",
+    "source_id": "P03",
+    "title": "Single capped sample tube",
+    "file": "images/P03-capped-sample-tube.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE upright capped laboratory sample tube, about 0.025m diameter and 0.14m high. Slender straight cylindrical pale-aqua mostly opaque geometry-proxy body with softly rounded closed bottom and one compact attached navy cap at the top. Moderately segmented rounded profile, restrained cap seam, no fine knurling. Tube is EMPTY and mostly opaque so silhouette is clear. No liquid, meniscus, markings, numbers, label, rack, separate cap, duplicate tubes or refraction. Show the full isolated single tube centered with enough margins and a close framing to make its thin body readable.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-cfcaf8b2-d340-4112-ba14-06aaa3895a25.png",
+    "review_notes": "Inspected: one complete capped empty sample tube with rounded closed bottom and no markings. Mostly opaque pale-aqua shape proxy; repeat it to populate the rack.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "02cee474a3c337fb7748b693b37f6629006b3e6a7afc83e6c6b93f3bb28a2455",
+    "dimensions_px": [
+      1086,
+      1448
+    ],
+    "bytes": 1108006
+  },
+  {
+    "image_id": "P06-bin",
+    "source_id": "P06",
+    "title": "Shallow laboratory storage bin",
+    "file": "images/P06-storage-bin.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE empty shallow rectangular laboratory storage bin, roughly 0.27m wide, 0.10m high and 0.18m deep. Chalk-white matte enamel/polymer body with very slight taper, a flat interior floor, four low walls and a restrained continuous lip. One small shallow grip recess centered on the front wall, no external handle or holes. Three-quarter view from modestly above shows the empty cavity and wall thickness. Simple useful planar construction, delicate bevels only, no compartments, lid, bottles, tools, lettering or other props.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-6d952402-a529-40aa-9dfc-290420668250.png",
+    "review_notes": "Inspected: one empty shallow storage bin with coherent floor, sides, rim and front grip recess. No unrelated props. Blender-first reference.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "3d486b822a10d55251a3958f7e6dd6c8993c9e577a2b4e4c525b3b972d302345",
+    "dimensions_px": [
+      1536,
+      1024
+    ],
+    "bytes": 1243512
+  },
+  {
+    "image_id": "P06-organizer",
+    "source_id": "P06",
+    "title": "Six-compartment laboratory organizer tray",
+    "file": "images/P06-compartment-organizer.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE empty shallow rectangular laboratory compartment organizer, approximately 0.27m wide, 0.04m high and 0.18m deep. Chalk-white matte material, flat floor, simple low outer walls, exactly SIX empty rectangular compartments arranged TWO rows by THREE columns using thin but clearly visible integral dividers. The dividers touch the floor and outer walls coherently; no floating partitions. Moderate overhead three-quarter view reveals every compartment. No handles, lid, tools, liquids, bottles, text, measurements or unrelated props. Broad planar surfaces with small purposeful edge bevels.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-cbceef83-e6f4-4dc0-b4fb-b18ab743986c.png",
+    "review_notes": "Inspected: one coherent empty organizer with exactly six compartments in two rows of three. Blender-first reference; no floating dividers or contents.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "502f9efb79fb30d04ab791f511250befa91f7cd5ebd20b8b89491fc601758323",
+    "dimensions_px": [
+      1536,
+      1024
+    ],
+    "bytes": 1282873
+  },
+  {
+    "image_id": "P06-dish",
+    "source_id": "P06",
+    "title": "Shallow laboratory sample dish",
+    "file": "images/P06-shallow-sample-dish.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE empty shallow round laboratory sample dish, approximately 0.13m diameter and 0.025m high. Chalk-white matte ceramic/enamel geometry: broad flat interior floor, low gently sloped sides and a restrained circular rim. Moderately segmented rounded perimeter with tiny deliberate edge bevel, neither a deep bowl nor a household decorative plate. Slightly elevated three-quarter view showing the full empty interior. No lid, liquid, crystals, samples, spoon, pattern, markings, text, pedestal or unrelated objects.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-c87cb9e9-25b5-4476-84be-b3d687e29df1.png",
+    "review_notes": "Inspected: one empty shallow laboratory dish with readable floor, low sides and round rim. No contents, decoration or lid. Blender-first reference.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "2555f9d01e08ecdc8c6653217077385380f18710ca7bda2714f5ad9c891e696d",
+    "dimensions_px": [
+      1448,
+      1086
+    ],
+    "bytes": 1310230
+  },
+  {
+    "image_id": "P13-holder",
+    "source_id": "P13",
+    "title": "Empty three-slot micropipette holder",
+    "file": "images/P13-empty-micropipette-holder.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE EMPTY bench-mounted micropipette holder for THREE pipettes. A low stable chalk-white rectangular base about 0.24m wide and 0.16m deep supports one slightly backward-leaning powder-blue-gray vertical back plate about 0.24m tall. At the top, a petrol/navy horizontal ledge projects forward with THREE clear U-shaped slots open toward the FRONT edge; pipettes will later hang by their collars through these open-front slots. This is one connected rigid component. All three empty slots must be obvious in the slightly elevated three-quarter view. No pipettes, tubes, bottles, markings, labels, hooks for coats, rotating carousel, holes that close the U-slots, or unrelated objects.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-15ca93d3-3345-4d95-88ae-d51e4e5f8c68.png",
+    "review_notes": "Inspected: one connected empty holder with exactly three U-shaped slots open at the front edge, stable base and back plate. Fit slots to the separately authored pipette collars.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "8a6b3799cddb776f0aa648ea3ac1eaaddb137553603e6e2e362b0e1c230e9c3b",
+    "dimensions_px": [
+      1448,
+      1086
+    ],
+    "bytes": 1370287
+  },
+  {
+    "image_id": "P13-pipette",
+    "source_id": "P13",
+    "title": "Single manual micropipette",
+    "file": "images/P13-single-micropipette.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated 3D asset design image for a miniature chemistry laboratory, suitable as a clean image-to-3D reconstruction input. Reference image 1 is the approved room/palette; reference image 2 is ONLY the selected geometry/detail style, not its complete apparatus or control row. Match moderately detailed hand-modeled geometry: broad clean planes, slight taper, selective gentle faceting on round forms, small deliberate bevels, useful shallow layers and readable compact fittings. Chalk-white enamel, powder blue-gray #9DAFBC, desaturated blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2 and restrained teal #70A8A5. No random triangular patches, giant chamfers, photoreal texture, grunge or glossy toy appearance.\nRender one complete object/rigid component assembly centered, uncropped, in a single elevated three-quarter view, generous margins, plain light neutral-gray background, soft neutral form lighting and minimal contact shadow. No room, bench, plinth/pedestal, comparison panels, alternate views, duplicate objects, people, text, markings, numbers, labels, watermarks or unrelated props. Do not include anything else visible in the reference images. This is a design reference image, not a scientific diagram.\nSUBJECT: ONE handheld manual laboratory micropipette, shown complete and isolated, gently tilted about 10 degrees so every component is visible. Slender chalk-white ergonomic upper body, small teal push plunger at the top, one simple navy finger-rest flange below the top, a very small blank recessed window without digits, narrow cool-gray lower shaft tapering to a pale-aqua disposable tip. A tiny coherent side ejector control may be visible but no extra unrelated tubes. Approximately 0.22m long. Moderately detailed stylized geometry with selective facets, clear continuous silhouette, no liquid, hands, rack, duplicate pipettes, hose, numeric volume marks, branding or text.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b886-649b-71f0-b36a-add51d0d21ff/exec-3813fab9-bd50-4253-991e-0b237db04303.png",
+    "review_notes": "Inspected: one full isolated manual micropipette with plunger, finger rest, blank window, lower shaft and tapered tip; no hands, liquids, hose, digits or extra pipettes. Thin tip may be rebuilt in Blender for clean topology.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_status": "SUCCEEDED",
+    "review_status": "INSPECTED",
+    "tool": "built-in image_gen.imagegen",
+    "sha256": "d0ad5159486dcc9175aa63fdb890fe60273ef6143b8468a202564cdd73f09ac8",
+    "dimensions_px": [
+      1086,
+      1448
+    ],
+    "bytes": 1146215
+  }
+]

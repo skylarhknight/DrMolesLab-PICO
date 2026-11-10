@@ -1,0 +1,257 @@
+[
+  {
+    "image_id": "F01",
+    "source_id": "F01",
+    "title": "Enamel base cabinet",
+    "file": "images/F01-enamel-base-cabinet.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One freestanding laboratory base cabinet, proportions width0.80m height0.86m depth0.55m. White slab worktop EMPTY, bluegray carcass, small white upper drawer at left above bluegray inset lower door; taller inset door at right, navy projecting pull handles, four short solid plinth feet. No knobs, no pipes, no sink, no appliances. Match the base cabinet shapes from the first room reference.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-f9a08e93-60d9-45f3-acbe-241c6d7ce41f.png",
+    "review_notes": "Inspected: one isolated empty component, clean silhouette and approved palette. Final scale, joinery and proportions follow source dimensions in Blender.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F02",
+    "source_id": "F02",
+    "title": "Corner cabinet",
+    "file": "images/F02-corner-cabinet.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One compact laboratory corner base cabinet, width0.60m height0.86m depth0.60m, square back corner footprint, chamfered diagonal front with single shallow inset navy-handled door, white empty slab countertop, bluegray enamel body, simple short plinth feet. Draw the cabinet as one coherent freestanding component. No other counters, tools, knobs or room.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-c6164a2f-2d75-419a-ba8f-4b82d82a059f.png",
+    "review_notes": "Inspected: one isolated empty component, clean silhouette and approved palette. Final scale, joinery and proportions follow source dimensions in Blender.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F03",
+    "source_id": "F03",
+    "title": "Empty wall shelf",
+    "file": "images/F03-empty-wall-shelf.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One empty laboratory wall-mounted shelving module, total width1.10m height0.85m depth0.25m. Two thick chalk-white straight shelf boards at different heights attached to two vertical navy/bluegray rails with simple angular brackets. Only the shelf assembly isolated, no wall, no bottles, no cabinet, no props.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-5ab794c8-dc29-4ff2-bc09-929797ba838a.png",
+    "review_notes": "Inspected: one isolated empty component, clean silhouette and approved palette. Final scale, joinery and proportions follow source dimensions in Blender.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F04",
+    "source_id": "F04",
+    "title": "Empty reagent wall cabinet",
+    "file": "images/F04-reagent-wall-cabinet.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One laboratory wall cabinet width0.85m height0.95m depth0.35m, bluegray enamel rectangular box, two closed narrow framed doors with navy vertical pulls. Door centers are flat opaque pale-aqua shape-proxy panels indicating where glass panes will be authored separately in Blender. One cabinet only, shallow depth, no contents, no bottles, no visible scenery or wall. Small purposeful bevels, shallow inset frame construction.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-639bd7f4-bab5-4a6f-85a5-2084d4f38d13.png",
+    "review_notes": "Inspected: isolated component, empty and unobstructed. Set final source dimensions and separate working pivots in Blender; F04 pale panels stand in for glass authored later.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F05",
+    "source_id": "F05",
+    "title": "Critter workbench",
+    "file": "images/F05-critter-workbench.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One small chemistry laboratory workbench width1.05m height0.68m depth0.55m. Empty chalk-white slab countertop, left narrow pedestal with small upper drawer and lower bluegray door, right two simple sturdy legs, open knee space under most of the counter, restrained lower crossbar at rear. Navy pulls, squared plinth feet. No critter, tools, books, bottles, knobs, pipes, or props.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-76aea461-4e55-454f-9462-fdb0b96e67cb.png",
+    "review_notes": "Inspected: isolated component, empty and unobstructed. Set final source dimensions and separate working pivots in Blender; F04 pale panels stand in for glass authored later.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F06",
+    "source_id": "F06",
+    "title": "Laboratory step perch",
+    "file": "images/F06-step-perch.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One compact low laboratory step perch width0.35m height0.42m depth0.35m. Squared seat platform with softly cut corners and bluegray enamel, four short tapering sturdy legs with navy non-slip foot caps, one broad low front footstep/bracing tread integrated between front legs. Stable practical step stool for small animal researchers, moderate faceting, no upholstery, wheels or accessories.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-1142001f-388c-4c71-aa88-5a09e58dc1ee.png",
+    "review_notes": "Inspected: isolated component, empty and unobstructed. Set final source dimensions and separate working pivots in Blender; F04 pale panels stand in for glass authored later.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F07",
+    "source_id": "F07",
+    "title": "Player bench rear surround",
+    "file": "images/F07-player-rear-surround.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: ONLY a long narrow low rear bench trim/ledge insert, width1.35m height0.10m depth0.15m. One horizontal straight simple rectangular rail, chalk-white flat upper ledge, powder bluegray vertical front fascia, small edge bevels. Ratio very long and low: width about13 times height. This is an optional trim piece for the back edge of an EXISTING tabletop, NOT a complete bench, not cabinetry, no legs, no brackets visible, no knobs or objects. Show just this isolated slender trim component in landscape framing.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-c9bdb8a1-1260-41c3-aea5-dad02b130663.png",
+    "review_notes": "Inspected: isolated component with readable silhouette. F07/F08 are optional existing-bench add-ons, not replacement gameplay surfaces; author exact source dimensions in Blender. F10-a reserved rear ledge accepts separate fittings.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F08",
+    "source_id": "F08",
+    "title": "Player bench side pod",
+    "file": "images/F08-player-side-pod.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: ONLY one compact shallow rectangular side-extension pod for an existing tabletop, width0.225m height0.12m depth0.50m, a long narrow solid box. Chalk-white flat slab top, bluegray fascia along sides, small precise bevels and a subtle shallow side panel line. Depth is more than twice the width. No legs, no complete desk, no drawer handle, no tools, no controls. An isolated small horizontal extension component viewed from above at three-quarter to show its long top.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-7fa1a86c-73db-496b-ae8a-36b3586bf5dd.png",
+    "review_notes": "Inspected: isolated component with readable silhouette. F07/F08 are optional existing-bench add-ons, not replacement gameplay surfaces; author exact source dimensions in Blender. F10-a reserved rear ledge accepts separate fittings.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F09",
+    "source_id": "F09",
+    "title": "Coat hook rail",
+    "file": "images/F09-coat-hook-rail.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One simple wall-mounted coat hook rail, width0.75m height0.16m depth0.10m. Slim horizontal bluegray rectangular backing bar with three evenly spaced short sturdy cool-gray metal J-shaped coat hooks. A single rigid assembly. Simple gently faceted hooks, small broad mounting buttons. Empty hooks, no coats, no wall, no hanger, no text.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-d2580293-ae1e-4034-b9eb-335f8534ec76.png",
+    "review_notes": "Inspected: isolated component with readable silhouette. F07/F08 are optional existing-bench add-ons, not replacement gameplay surfaces; author exact source dimensions in Blender. F10-a reserved rear ledge accepts separate fittings.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F10-a",
+    "source_id": "F10",
+    "title": "Wash station cabinet and basin",
+    "file": "images/F10-a-sink-cabinet.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One laboratory wash cabinet and deep sink basin ONLY, width0.85m height0.90m depth0.58m. Bluegray enamel double-door base with shallow insets and navy bar pulls, short plinth feet. Chalk-white countertop with ONE inset deep rectangular cool-gray sink, readable empty basin and small dark drain. A clear empty rear ledge reserved for separate faucet; do NOT include faucet, eyewash, soap, pipes or any surrounding furniture.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-3510fd1f-9c5c-41c7-a002-81a75868756e.png",
+    "review_notes": "Inspected: isolated component with readable silhouette. F07/F08 are optional existing-bench add-ons, not replacement gameplay surfaces; author exact source dimensions in Blender. F10-a reserved rear ledge accepts separate fittings.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F10-b",
+    "source_id": "F10",
+    "title": "Laboratory gooseneck faucet",
+    "file": "images/F10-b-gooseneck-faucet.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: ONLY one laboratory gooseneck tap assembly, about0.38m tall. One cool-gray moderately segmented metal tube rises vertically from a round deck mounting collar and arches forward through a gentle180degree bend to a short downward nozzle. Compact two lever controls on short lateral stems near the base, navy/teal lever tips. Base collar stops at tabletop mounting plane; no exposed lower plumbing. No sink, cabinet, backsplash, hoses, bowl, water or surface. Full isolated fitting against plain background.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-eede2eb6-1539-4387-ae98-5e939c57c3cb.png",
+    "review_notes": "Inspected: one clean complete isolated component. F10 fittings mount separately into wash-station deck. F11 chamber is empty, includes rear baffle slot, has no glass sash or duct; companion components supplied separately.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F10-c",
+    "source_id": "F10",
+    "title": "Compact eyewash assembly",
+    "file": "images/F10-c-eyewash-assembly.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: ONLY one compact laboratory eyewash station as one rigid assembly, about0.45m tall above a deck mount. Muted teal vertical post, shallow chalk-white round catch bowl near top, two small upward angled eyewash heads with teal protective cap shapes inside bowl, a simple broad activation paddle on right, short mounting collar at bottom. Round forms moderately segmented. No faucet arch, no cabinet, no water spraying, no signs or lettering. Object alone complete.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-666b191b-cf9c-49e7-9c36-d2e11a867b33.png",
+    "review_notes": "Inspected: one clean complete isolated component. F10 fittings mount separately into wash-station deck. F11 chamber is empty, includes rear baffle slot, has no glass sash or duct; companion components supplied separately.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F11-a",
+    "source_id": "F11",
+    "title": "Empty fume hood body",
+    "file": "images/F11-a-fume-hood-body.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One complete EMPTY laboratory fume hood BODY with lower base cabinet, outer dimensions width2.40m height2.35m depth0.80m. Broad deep open rectangular chamber with pale gray inner sides, rear baffle with one slim horizontal lower slot, flat pale work deck, small ceiling light inside; bluegray jambs and trim, white tapered extraction canopy, bluegray double-door lower storage and simple short plinth feet. Two small teal side-jamb controls only. IMPORTANT no sash, no sash handle, no glass front, no extraction duct: those are separate components. Chamber opening completely unobstructed, no apparatus, no bottles, no pipes, no stove controls, no person. Render whole freestanding hood from low enough three-quarter angle to read the deep empty chamber.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-66840733-facf-4466-8acb-45746152927b.png",
+    "review_notes": "Inspected: one clean complete isolated component. F10 fittings mount separately into wash-station deck. F11 chamber is empty, includes rear baffle slot, has no glass sash or duct; companion components supplied separately.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F11-b",
+    "source_id": "F11",
+    "title": "Fume hood sash frame",
+    "file": "images/F11-b-fume-hood-sash.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: ONLY one fume hood SLIDING SASH assembly: broad thin rectangular frame, aboutwidth2.05m height0.95m depth0.06m. Narrow bluegray outer frame, one long navy horizontal pull handle centered on lower edge with two visible supports. The frame center is a SINGLE flat very pale aqua opaque placeholder pane, no transparency or reflections. Glass will be authored separately. Show entire sash alone from very shallow three-quarter angle, no hood body, base cabinet, wall, duct, controls or multipleviews. Keep sash slender, horizontal and wider than high, not a door.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-c0a80b14-8822-4005-b8b8-47880d0c6d5c.png",
+    "review_notes": "Inspected: complete isolated component. Sash pale solid pane is a geometry proxy to replace with a separately authored transparent pane. Duct is separate from hood. Light diffuser materials, joints and final scale authored in Blender/Unity.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "F11-c",
+    "source_id": "F11",
+    "title": "Fume hood extraction duct",
+    "file": "images/F11-c-fume-hood-duct.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: ONLY a short straight vertical extraction duct component, aboutheight0.65m diameter0.40m. Simple moderately segmented cool-gray metal cylinder, wide thin mounting collar at top, dark navy slightly tapered transition collar at bottom. Clean broad faces, no screw microdetail. Isolate complete component, no hood, no cabinet, no wall, no bends, no grille or fan. Clearly a short fumehood chimney section.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-b0614b0d-2cd1-42d1-ac21-8ce10349c04a.png",
+    "review_notes": "Inspected: complete isolated component. Sash pale solid pane is a geometry proxy to replace with a separately authored transparent pane. Duct is separate from hood. Light diffuser materials, joints and final scale authored in Blender/Unity.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "L01",
+    "source_id": "L01",
+    "title": "Suspended rectangular ceiling light",
+    "file": "images/L01-suspended-light.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One complete rectangular suspended laboratory ceiling light, housing width0.90m depth0.30m height0.10m. Shallow navy/bluegray gently beveled rectangular body, single chalk-white opaque diffuser underside, two thin sturdy cool-gray short suspension rods rising vertically to small matching ceiling mounting tabs, all fullyvisible. View slightly from BELOW at front three-quarter so diffuser and housing readable. No ceiling, no wires spaghetti, no glowing bloom, no background room, no duplicates.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-e9ef82da-2741-4618-accc-33389f1df11f.png",
+    "review_notes": "Inspected: complete isolated component. Sash pale solid pane is a geometry proxy to replace with a separately authored transparent pane. Duct is separate from hood. Light diffuser materials, joints and final scale authored in Blender/Unity.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "L02",
+    "source_id": "L02",
+    "title": "Adjustable laboratory task lamp",
+    "file": "images/L02-task-lamp.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create ONE isolated production concept image for a VR chemistry laboratory asset, usable as an image-to-3D input. Reference 1 supplies approved laboratory color and furniture design; reference 2 supplies moderately detailed hand-modeled geometry, broad planes, slight tapers, readable restrained facets, shallow insets, small purposeful bevels and matte color. Do NOT copy the second reference's tabletop apparatus or control knobs. Palette chalk white enamel, powder bluegray #9DAFBC, desaturated lab blue #66899F, petrol navy #344D5A, cool gray metal and restrained teal. Clean moderate detail, neither crude ultra-low-poly nor smooth photorealism, no texture grain, no tiny screws. Full object isolated, centered with generous margins, single front three-quarter view slightly from above, plain very light neutral gray background, soft neutral lighting and only minimal contact shadow. No scene, people, floor tiles, pedestal, text, numeric labels, grid, dimension arrows, extra views, duplicate objects or unrelated props. SUBJECT: One compact articulated laboratory bench task lamp, aboutheight0.45m with circular weighted bluegray base diameter0.20m, two simple angular metal arm segments joined by one small round pivot, shallow broad navy/bluegray rounded-rectangular lamp head tilted downward, white flat opaque light diffuser. Teal switch on base. Moderate segmentation, solid simple engineering and readable gaps. No exposed springs, wire coils, bright bloom, desk or props. Show full lamp with base in three-quarter view.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83a-e5ee-79d0-9879-c02a0080270f/exec-2e5e39e8-3e3f-4b72-a750-de78a8447764.png",
+    "review_notes": "Inspected: complete isolated component. Sash pale solid pane is a geometry proxy to replace with a separately authored transparent pane. Duct is separate from hood. Light diffuser materials, joints and final scale authored in Blender/Unity.",
+    "approval_status": "APPROVED_FOR_3D"
+  }
+]

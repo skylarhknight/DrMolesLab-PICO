@@ -11,3 +11,5 @@ QuestRelease/
 # Mono crash dumps from crashed Unity runs
 mono_crash.*.json
 __pycache__/
+# VR laboratory delivery bundles duplicate the committed v01 folders (sources zip exceeds GitHub 100 MB limit)
+ArtSource/VRLaboratory/**/*.zip

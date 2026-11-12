@@ -71,6 +71,8 @@ namespace DrMole.App
         int _labToken;
         // F01: the mode currently shown (null until first applied).
         bool? _virtual;
+        // VR starts at a workbench without overwriting the user's optional MR bench preference.
+        bool _vrAutomaticBench;
         public bool VirtualLab => _virtual == true;
         public LabEnvironment Environment => _environment;
         readonly LabSettings _settings = new LabSettings();
@@ -366,8 +368,14 @@ namespace DrMole.App
             _menu.AddToggle(_guide.transform, new Vector3(0.19f, -0.255f, -.19f));
             _menu.gameObject.SetActive(false);
             _ambience = LabAmbience.Create(root);
-            var trackingSpace = Camera.main != null ? Camera.main.transform.parent : null;
-            _environment = LabEnvironment.Create(theme, trackingSpace);
+            var headCamera = Camera.main;
+            var rig = headCamera != null ? headCamera.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>() : null;
+            // In device-origin mode the camera's immediate parent includes eye height. The
+            // Origin remains the floor reference for both device- and floor-tracked rigs.
+            Transform floor = rig != null && rig.Origin != null ? rig.Origin.transform
+                : headCamera != null && headCamera.transform.parent != null ? headCamera.transform.root : null;
+            _environment = LabEnvironment.Create(theme, floor);
+            _environment.FollowBench(_bench);
             _ctx.Trash = BubbleTrash.Create(_ctx);
             _ctx.Trash.gameObject.SetActive(false);
             _pausable.Add(_ctx.Workspace.gameObject);
@@ -423,12 +431,32 @@ namespace DrMole.App
         // bench's table option change. Transient previews are canceled so nothing commits across the switch.
         void ApplyMode(bool vr)
         {
+            if (vr && !_environment.TryPrepareRoom(out string problem))
+            {
+                // A missing optional environment must never prevent MR startup or hide passthrough.
+                Debug.LogError("[DrMole] " + problem);
+                Notice("The virtual laboratory is unavailable. Mixed reality is still selected.");
+                _settings.VirtualLab = false;
+                vr = false;
+            }
             if (_virtual == vr) return;
             bool first = _virtual == null;
             _virtual = vr;
             if (!first) CancelInteractions();
+            if (vr) _environment.AlignToWorkspace(_frame);
             _environment.gameObject.SetActive(vr);
             _placement.SetVirtual(vr);
+            if (_inLab && vr && !_bench.IsOn)
+            {
+                _vrAutomaticBench = !_settings.Workbench;
+                _placement.SetEnabled(true);
+            }
+            else if (!vr && _vrAutomaticBench)
+            {
+                _kit.LiftOffBench();
+                _placement.SetEnabled(false);
+                _vrAutomaticBench = false;
+            }
             var cam = Camera.main;
             if (cam != null && Runtime != TargetRuntime.None)
             {
@@ -609,6 +637,7 @@ namespace DrMole.App
         // Palm menu "Workbench on/off"; remembered for the next launch.
         public void SetWorkbench(bool on)
         {
+            _vrAutomaticBench = false;
             if (!on) _kit.LiftOffBench();
             _placement.SetEnabled(on);
             _settings.Workbench = on;
@@ -625,6 +654,7 @@ namespace DrMole.App
             }
             PlaceFrame(out var position, out var rotation);
             _frame.SetPositionAndRotation(position, rotation);
+            _environment.AlignToWorkspace(_frame);
             _title.Open();
             var head = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
             Debug.Log($"[DrMole] Start screen. Runtime={Runtime} camera={(Camera.main != null ? Camera.main.name : "none")} " +
@@ -697,6 +727,7 @@ namespace DrMole.App
             if (!bench.On)
             {
                 if (_bench.IsOn) _placement.SetEnabled(false);
+                _vrAutomaticBench = false;
                 return;
             }
             if (!_bench.IsOn) _placement.SetEnabled(true);
@@ -783,6 +814,7 @@ namespace DrMole.App
             var benchLocal = _frame.InverseTransformPoint(_bench.transform.position);
             float benchYaw = Mathf.DeltaAngle(_frame.eulerAngles.y, _bench.transform.eulerAngles.y);
             _kit.Move(position, rotation);
+            _environment.AlignToWorkspace(_frame);
             if (digitalBench) _placement.RestoreDigital(_frame.TransformPoint(benchLocal), _frame.rotation * Quaternion.Euler(0, benchYaw, 0));
         }
 
@@ -838,12 +870,14 @@ namespace DrMole.App
             // The lab is laid out in front of wherever the user is now.
             PlaceFrame(out var position, out var rotation);
             _frame.SetPositionAndRotation(position, rotation);
+            _environment.AlignToWorkspace(_frame);
             _inLab = true;
             _ambience.SetPlaying(true);
             // The palm menu stays usable while passthrough is missing, so the virtual lab is one choice away.
             _menu.gameObject.SetActive(true);
             _ctx.Trash.gameObject.SetActive(!_paused);
-            if (_settings.Workbench) _placement.SetEnabled(true);
+            _vrAutomaticBench = _virtual == true && !_settings.Workbench;
+            if (_settings.Workbench || _virtual == true) _placement.SetEnabled(true);
         }
 
         // Empty workspace, no samples, every tool stored and the workbench off (its setting is kept).
@@ -858,6 +892,7 @@ namespace DrMole.App
             _cabinet.Clear();
             _kit.LiftOffBench();
             _placement.SetEnabled(false);
+            _vrAutomaticBench = false;
             _kit.StowAll();
             _guide.SetStatus("");
         }
@@ -947,6 +982,7 @@ namespace DrMole.App
             PlaceFrame(out var position, out var rotation);
             _kit.Shift(position - _frame.position);
             _frame.rotation = rotation;
+            _environment.AlignToWorkspace(_frame);
             // The lab now stands somewhere else in the room; that is the spot to remember.
             if (_inLab) KeepSpot(_spotId);
         }
@@ -1011,6 +1047,7 @@ namespace DrMole.App
             _placement.SetPaused(paused);
             _kit.SetPaused(paused);
             _guide.Character.SetSuspended(paused);
+            _environment.SetAmbientPaused(paused);
             if (paused) _toolkitPanel.Close();
             foreach (var go in _pausable) go.SetActive(!paused);
             _menu.gameObject.SetActive(_inLab);

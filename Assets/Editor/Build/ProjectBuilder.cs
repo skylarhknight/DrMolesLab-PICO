@@ -53,6 +53,7 @@ public static class ProjectBuilder
 
     static void Build(TargetConfig target)
     {
+        DrMole.Editor.VRLaboratorySceneBuilder.ValidateForBuild();
         var args = Environment.GetCommandLineArgs();
         bool release = Array.IndexOf(args, "-release") >= 0;
         string output = GetArg(args, "-buildOutput")

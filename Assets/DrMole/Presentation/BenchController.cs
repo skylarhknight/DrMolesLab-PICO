@@ -31,12 +31,14 @@ namespace DrMole.Presentation
         GameObject _trim;
         GameObject _art;
         GameObject _legs;
+        bool _useRoomWorktop;
         Transform[] _legParts;
         bool _snapPending;
         SurfacePlane? _table;
 
         public BenchMode Mode { get; private set; }
         public bool IsOn => gameObject.activeSelf;
+        internal bool ShowsDigitalSurface => isActiveAndEnabled && Mode == BenchMode.Digital && _top.activeSelf;
 
         // Move bench was chosen (hand menu); BenchPlacement decides between rescanning and the handle.
         public event Action MoveRequested;
@@ -228,13 +230,19 @@ namespace DrMole.Presentation
             _handle.transform.SetPositionAndRotation(transform.TransformPoint(_handleLocal), transform.rotation);
         }
 
+        internal void UseRoomWorktop(bool useRoomWorktop)
+        {
+            _useRoomWorktop = useRoomWorktop;
+            SetDigitalLook(_top.activeSelf);
+        }
+
         void SetDigitalLook(bool digital)
         {
             // On a real table the physical surface is the bench; drawing a slab would hide it.
             _top.SetActive(digital);
             _trim.SetActive(digital);
-            _art.SetActive(digital);
-            _legs.SetActive(digital);
+            _art.SetActive(digital && !_useRoomWorktop);
+            _legs.SetActive(digital && !_useRoomWorktop);
         }
 
         void SetControls(bool handle, bool confirm, bool move)

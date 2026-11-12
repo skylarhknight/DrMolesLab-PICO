@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DrMole.Presentation
 {
     // Start screen Settings, remembered between launches (PlayerPrefs). Unreadable or unwritable prefs fall
-    // back to the defaults: workbench off, right-handed (menu on the left palm), New Lab opens the sandbox
+    // back to the defaults: workbench off, right-handed (menu on the left hand), New Lab opens the sandbox
     // (the water tour is optional), hints on, name labels on, electron view off, full volume, normal text, full motion, standing,
     // normal reach, effects and ambience at full level, sound not muted, controller haptics on.
     public sealed class LabSettings
@@ -42,14 +42,14 @@ namespace DrMole.Presentation
 
         public event Action Changed;
 
-        // Turn the workbench on when a lab starts (the palm menu toggles it during the lab).
+        // Turn the workbench on when a lab starts (the hand menu toggles it during the lab).
         public bool Workbench
         {
             get => GetInt(WorkbenchKey, 0) == 1;
             set => SetInt(WorkbenchKey, value ? 1 : 0);
         }
 
-        // Left-handed: the menu opens on the right palm and default tool slots mirror.
+        // Left-handed: the menu opens on the right hand and default tool slots mirror.
         public bool LeftHanded
         {
             get => GetInt(LeftHandedKey, 0) == 1;

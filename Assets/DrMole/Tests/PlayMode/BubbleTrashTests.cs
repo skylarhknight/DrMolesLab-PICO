@@ -174,8 +174,7 @@ namespace DrMole.Tests
             root.transform.SetParent(_root.transform);
             Shapes.Primitive(PrimitiveType.Cube, "Tool body", root.transform, new Vector3(0, .06f, 0),
                 new Vector3(.18f, .12f, .03f), _theme.trim);
-            var tool = ToolBody.Attach(_ctx, _kit, root, ToolId.WhyLens, "Test tool", "Reusable", Vector3.zero,
-                new Vector3(0, .14f, 0), .14f, snaps: false);
+            var tool = ToolBody.Attach(_ctx, _kit, root, ToolId.WhyLens, "Test tool", "Reusable", Vector3.zero, snaps: false);
             companion = new GameObject("Tool companion");
             companion.transform.SetParent(_root.transform);
             tool.AddCompanion(companion);
@@ -191,7 +190,7 @@ namespace DrMole.Tests
             _hand.transform.position += _trash.TargetPosition - tool.GripPoint.position;
             yield return Frames(3);
             Assert.IsTrue(tool.IsHeld);
-            Assert.IsTrue(_trash.IsReady, "The tool grip, rather than its root, enters the target.");
+            Assert.IsTrue(_trash.IsReady, "The point where the hand holds the tool, rather than its root, enters the target.");
             Assert.Greater(Vector3.Distance(tool.transform.position, _trash.TargetPosition), .1f);
         }
 
@@ -466,7 +465,7 @@ namespace DrMole.Tests
                 chamber.Show(made.Sample.Id);
                 var lens = WhyLens.Create(context, _root.transform, chamber);
                 var tool = ToolBody.Attach(context, _kit, lens.Dock.gameObject, ToolId.WhyLens, "Why Lens", "Inspect models",
-                    Vector3.zero, new Vector3(0, .004f, -.04f), .1f);
+                    Vector3.zero);
                 tool.AddCompanion(lens.gameObject);
                 tool.Stowing += lens.Stow;
                 tool.Show(new Vector3(-.2f, .2f, .1f), Quaternion.identity);

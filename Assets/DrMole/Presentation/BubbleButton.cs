@@ -8,7 +8,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace DrMole.Presentation
 {
-    // One physical bubble target, shared by palm actions and the page controls. The action is
+    // One physical bubble target, shared by hand-menu actions and the page controls. The action is
     // delivered after its pop finishes; disabling the target cancels that pending action.
     public sealed class BubbleButton : MonoBehaviour
     {
@@ -48,7 +48,7 @@ namespace DrMole.Presentation
             // Select after about 1 cm of penetration instead of requiring a poke to its centre.
             filter.pokeConfiguration.Value.interactionDepthOffset = Mathf.Max(0f, diameter * 0.5f - 0.01f);
             button._tooltip = Tooltip.Add(root, () => button._inputEnabled && !button._pressing &&
-                button._hoverers.Count > 0 && button._visual.HoverSeconds > 2f ? button.Text : null).HoverOnly();
+                button._hoverers.Count > 0 && button._visual.HoverSeconds > Tooltip.HoverDwell ? button.Text : null).HoverOnly();
             root.SetActive(true);
             return button;
         }

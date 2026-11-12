@@ -5,6 +5,7 @@ using CommonUsages = UnityEngine.XR.CommonUsages;
 using UnityEngine.XR;
 using InputDevices = UnityEngine.XR.InputDevices;
 using UnityEngine.XR.Hands;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace DrMole.Presentation
 {
@@ -100,6 +101,38 @@ namespace DrMole.Presentation
             var origin = Origin;
             world = origin != null ? pose.GetTransformedBy(origin) : pose;
             return true;
+        }
+
+        static readonly List<XRBaseInteractor> Interactors = new List<XRBaseInteractor>();
+        static float _nextInteractorScan = -1f;
+
+        // True while any of that hand's interactors (near/far pinch, grab or poke) holds something.
+        public static bool IsHolding(bool left)
+        {
+            if (Time.unscaledTime >= _nextInteractorScan)
+            {
+                _nextInteractorScan = Time.unscaledTime + 1f;
+                Interactors.Clear();
+                Interactors.AddRange(Object.FindObjectsByType<XRBaseInteractor>(FindObjectsSortMode.None));
+            }
+            var side = left ? InteractorHandedness.Left : InteractorHandedness.Right;
+            foreach (var interactor in Interactors)
+                if (interactor != null && interactor.isActiveAndEnabled && interactor.handedness == side && interactor.hasSelection)
+                    return true;
+            return false;
+        }
+
+        // The runtime's own system gesture (Meta aim extension) is in progress on that hand. Runtimes without
+        // the extension report false; the hand menu's back-of-hand pose avoids their palm gesture anyway.
+        public static bool SystemGesture(bool left)
+        {
+#if ENABLE_VR
+            var hand = left ? MetaAimHand.left : MetaAimHand.right;
+            if (hand == null || !hand.added) return false;
+            return ((MetaAimFlags)(ulong)hand.aimFlags.ReadValue() & MetaAimFlags.SystemGesture) != 0;
+#else
+            return false;
+#endif
         }
 
         static InputAction _leftMenu;

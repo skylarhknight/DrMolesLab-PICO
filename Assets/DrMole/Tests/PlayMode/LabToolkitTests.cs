@@ -134,12 +134,15 @@ namespace DrMole.Tests
                 Assert.IsFalse(_kit.IsOut(id), id + " stays in the toolkit");
             Assert.AreEqual(_lab.Context.LabRoot, _kit.Get(ToolId.PeriodicTable).transform.parent, "Floating, not on a bench");
 
-            // Each tool is carried only by its grip, so its own controls keep working.
+            // Each tool is picked up by a volume around its body, on a layer far rays skip, so pointing still
+            // reaches its controls; there is no separate grip bar.
             foreach (var tool in _kit.All)
             {
                 var grab = tool.GetComponent<XRGrabInteractable>();
                 Assert.AreEqual(1, grab.colliders.Count, tool.Id.ToString());
-                Assert.AreEqual("Grip", grab.colliders[0].name, tool.Id.ToString());
+                Assert.AreSame(tool.GrabVolume, grab.colliders[0], tool.Id.ToString());
+                Assert.AreEqual(ToolBody.GrabLayer, tool.GrabVolume.gameObject.layer, tool.Id.ToString());
+                Assert.IsNull(tool.transform.Find("Grip"), tool.Id + " has no grip bar");
             }
         }
 
@@ -444,7 +447,7 @@ namespace DrMole.Tests
             for (int i = 0; i < before.Length; i++) Assert.Less((after[i] - before[i]).magnitude, 1e-4f);
         }
 
-        // F10: palm menu Experiments opens the library; a card starts an experiment, its objective drives the
+        // F10: hand menu Experiments opens the library; a card starts an experiment, its objective drives the
         // guide panel, completion marks the card, and ending it returns to the open sandbox.
         [UnityTest]
         public IEnumerator ExperimentLibrary_StartCompleteAndEnd()
@@ -556,14 +559,15 @@ namespace DrMole.Tests
             Assert.AreEqual(4, ctx.Editor.Current.Components().Count, "One Undo restores the reactants");
         }
 
-        // Opens the palm menu with its Menu button (as on runtimes without hand joints) and presses an entry.
+        // Opens the hand menu with its Menu button (as on runtimes without hand joints) and presses an entry.
+        // Most entries leave the menu open, so the button is pressed only while it is closed.
         IEnumerator Menu(string label)
         {
             // Each button ignores presses within its cooldown, as a quick double tap would be.
             yield return new WaitForSecondsRealtime(0.6f);
-            Button("Menu Toggle").Press();
-            yield return Frames(2);
             var menu = Object.FindFirstObjectByType<HandMenu>();
+            if (!menu.IsOpen) Button("Menu Toggle").Press();
+            yield return Frames(2);
             BubbleButton entry = null;
             for (int page = 0; page < menu.PageCount; page++)
             {
@@ -572,7 +576,7 @@ namespace DrMole.Tests
                 menu.NextPage();
                 yield return Frames(1);
             }
-            Assert.IsNotNull(entry, label + " shown on the palm menu");
+            Assert.IsNotNull(entry, label + " shown on the hand menu");
             entry.Press();
             yield return new WaitForSecondsRealtime(.4f);
         }
@@ -611,10 +615,14 @@ namespace DrMole.Tests
             yield return Frames(2);
             yield return Menu("Undo");
             Assert.IsTrue(ctx.Editor.Current.IsEmpty);
+            Assert.IsTrue(menu.IsOpen, "Undo leaves the menu open for the next press.");
             yield return Menu("Redo");
             Assert.AreEqual(1, ctx.Editor.Current.Atoms.Count);
             yield return Menu("Reset");
             Assert.IsTrue(ctx.Editor.Current.IsEmpty);
+            Assert.IsTrue(menu.IsOpen);
+            yield return Menu("Toolkit");
+            Assert.IsFalse(menu.IsOpen, "Opening the toolbox panel closes the menu.");
             _lab.ReturnToTitle();
             Assert.IsFalse(ctx.Trash.gameObject.activeInHierarchy, "No deletion target on the title screen.");
         }
@@ -858,7 +866,7 @@ namespace DrMole.Tests
             Assert.IsTrue(_lab.Settings.LeftHanded);
             Assert.AreEqual(1, PlayerPrefs.GetInt(LabSettings.LeftHandedKey));
             Assert.IsTrue(_kit.Mirrored, "Default slots mirror");
-            Assert.AreEqual("Right palm", Button("Settings Menu hand").Text);
+            Assert.AreEqual("Right hand", Button("Settings Menu hand").Text);
 
             Button("Settings Water tour").Press();
             Assert.IsFalse(_lab.Settings.Intro(false));
@@ -1744,7 +1752,7 @@ namespace DrMole.Tests
             table.SetFilter(null);
             Assert.AreEqual(PeriodicTable.CategoryColor("Nonmetal").b,
                 board.Find("Buildable Nonmetal Tiles").GetComponent<Renderer>().sharedMaterial.GetColor("_BaseColor").b, 1e-3f, "All shown again");
-            Assert.AreEqual(3f, PeriodicTable.HoverSeconds);
+            Assert.AreEqual(.5f, PeriodicTable.HoverSeconds);
         }
 
         [UnityTest]
@@ -1880,57 +1888,6 @@ namespace DrMole.Tests
             Assert.AreEqual(0.1f, caption.fontSize, 1e-5f);
         }
 
-        // F03/F15 inspection scale: the magnified copy turns with the model and changes size, while the model itself
-        // (and so every join, detach and geometry rule) keeps its real size.
-        [UnityTest]
-        public IEnumerator Magnifier_ShowsAnEnlargedViewOnlyCopy()
-        {
-            yield return Boot(SimulatedSurface.Denied);
-            var ctx = _lab.Context;
-            ctx.Guide.Skip();
-            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("water").Graph), ctx.Editor.Current.Revision).Ok);
-            yield return Frames(3);
-            var model = ctx.Workspace.Models.First();
-            for (int i = 0; i < 600 && !ctx.Workspace.IsSettled(model); i++) yield return null;
-            yield return Frames(2);
-            var atomScale = model.Atoms[0].transform.lossyScale;
-            Assert.IsTrue(ModelMagnifier.Worthwhile(model), "Water is small enough to enlarge");
-            var magnifier = _lab.Magnifier;
-            magnifier.Open(model);
-            yield return null;
-            Assert.IsTrue(magnifier.IsOpen);
-            Assert.GreaterOrEqual(magnifier.PartCount, 5, "Three atoms and two bonds copied");
-            Assert.AreEqual(ModelMagnifier.AllowedScale(3f, ModelMagnifier.Radius(model)), magnifier.Applied, 0.05f);
-            float applied = magnifier.Applied;
-            yield return Frames(5);
-            Assert.AreEqual(applied, magnifier.Applied, 1e-6f, "Steady: idle atom motion does not make the copy pulse");
-            Assert.GreaterOrEqual(magnifier.Applied, ModelMagnifier.MinScale);
-            Assert.AreEqual(atomScale, model.Atoms[0].transform.lossyScale, "The real model keeps its size");
-            Assert.AreEqual(0, magnifier.View.GetComponentsInChildren<Collider>().Length, "View only: nothing to grab or join");
-
-            model.transform.rotation = Quaternion.Euler(0, 90f, 0) * model.transform.rotation;
-            yield return null;
-            Assert.Less(Quaternion.Angle(model.transform.rotation, magnifier.View.rotation), 0.01f, "Turns with the model");
-
-            Button("Magnifier Larger").Press();
-            yield return null;
-            Assert.AreEqual(4f, magnifier.Scale, 1e-4f);
-            Button("Magnifier Larger").Press();
-            Assert.AreEqual(ModelMagnifier.MaxScale, magnifier.Scale, 1e-4f, "Clamped");
-            magnifier.SetScale(0f);
-            Assert.AreEqual(ModelMagnifier.MinScale, magnifier.Scale, 1e-4f);
-            Assert.AreEqual(ModelMagnifier.MaxRadius / 1f, ModelMagnifier.AllowedScale(ModelMagnifier.MaxScale, 1f), 1e-5f, "Big models are enlarged less");
-
-            // An edit rebuilds the views; the copy follows the model with the same atoms.
-            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("hydrogen").Graph), ctx.Editor.Current.Revision).Ok);
-            yield return Frames(3);
-            Assert.IsTrue(magnifier.IsOpen, "Still open after the views are rebuilt");
-            Button("Magnifier Close").Press();
-            yield return null;
-            Assert.IsFalse(magnifier.IsOpen);
-            Assert.AreEqual(0, magnifier.View.childCount);
-        }
-
         // F17 depth occlusion: requested only over passthrough and only while the setting is on.
         [UnityTest]
         public IEnumerator DepthOcclusion_OnlyInRoomViewAndWhenWanted()
@@ -2026,7 +1983,7 @@ namespace DrMole.Tests
         }
 
         [UnityTest]
-        public IEnumerator Review_RendersRoomPageAndMagnifier()
+        public IEnumerator Review_RendersRoomPageAndCaptions()
         {
             var folder = Path.GetFullPath("artifacts/release-features");
             Directory.CreateDirectory(folder);
@@ -2063,25 +2020,12 @@ namespace DrMole.Tests
             _lab.Settings.CaptionSize = 2;
             _lab.NewLab();
             yield return Frames(2);
-            var ctx = _lab.Context;
             var guide = _kit.Get(ToolId.Guide).GetComponentInChildren<GuidePanel>();
             guide.SetStatus("Your lab's saved spot is not in this room, so the lab opened in front of you. It remembers this spot now.");
             yield return Frames(2);
             var face = guide.transform.Find("Face");
             Shot("guide-captions-largest", face.position, face.forward, 0.45f);
             _lab.Settings.CaptionSize = 0;
-
-            ctx.Guide.Skip();
-            Assert.IsTrue(ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("methanol").Graph), ctx.Editor.Current.Revision).Ok);
-            yield return Frames(3);
-            var model = ctx.Workspace.Models.First();
-            _lab.Magnifier.Open(model);
-            yield return new WaitForSecondsRealtime(1f);
-            var head = Camera.main.transform;
-            var forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
-            // From the user's eyes: the lab and the copy are both laid out relative to the head.
-            var aim = Quaternion.AngleAxis(20f, Vector3.up) * forward;
-            Shot("magnifier", head.position + aim * 0.6f + Vector3.down * 0.12f, aim, 0.6f);
         }
     }
 }

@@ -24,7 +24,7 @@ namespace DrMole.Presentation
         MatterMaker _maker;
         ComparisonStand _stand;
         Tooltip _tip;
-        string _status = "Turn your palm up and choose Save discovery to keep this experiment as a card.";
+        string _status = "Open the hand menu (back of your hand toward you) and choose Save discovery to keep this experiment as a card.";
         Transform[] _slots;
         readonly List<SpecimenCard> _cards = new List<SpecimenCard>();
         GameObject _prompt;

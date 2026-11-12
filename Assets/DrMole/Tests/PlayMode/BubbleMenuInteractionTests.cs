@@ -83,19 +83,19 @@ namespace DrMole.Tests
         }
 
         [UnityTest]
-        public IEnumerator HoverRequiresTwoContinuousSecondsAndSurvivesOneOfTwoHandsLeaving()
+        public IEnumerator HoverRequiresHalfASecondOfContinuousHoverAndSurvivesOneOfTwoHandsLeaving()
         {
             Hover(_first);
             Hover(_second);
-            _button.Visual.Advance(1.8f);
+            _button.Visual.Advance(0.4f);
             yield return null;
             Assert.IsFalse(TooltipShown(), "A bubble tooltip must wait for a full continuous hover.");
-            _button.Visual.Advance(0.3f);
+            _button.Visual.Advance(0.2f);
             yield return null;
             Assert.IsTrue(TooltipShown());
             Leave(_first);
             Assert.AreEqual(BubbleVisual.VisualState.Hover, _button.Visual.State);
-            Assert.Greater(_button.Visual.HoverSeconds, 2f);
+            Assert.Greater(_button.Visual.HoverSeconds, Tooltip.HoverDwell);
             yield return null;
             Assert.IsTrue(TooltipShown(), "The other hand is still hovering.");
             Leave(_second);
@@ -103,10 +103,10 @@ namespace DrMole.Tests
             yield return null;
             Assert.IsFalse(TooltipShown());
             Hover(_first);
-            _button.Visual.Advance(1.3f);
+            _button.Visual.Advance(0.3f);
             yield return null;
             Assert.IsFalse(TooltipShown(), "Tooltip hide grace must not preserve the previous dwell.");
-            _button.Visual.Advance(0.8f);
+            _button.Visual.Advance(0.3f);
             yield return null;
             Assert.IsTrue(TooltipShown());
         }
@@ -197,6 +197,30 @@ namespace DrMole.Tests
                 Object.Destroy(theme);
                 Object.Destroy(material);
             }
+        }
+
+        // The hand menu's gesture is ignored while the menu hand holds a tool or molecule.
+        [UnityTest]
+        public IEnumerator MenuHandHolding_IsReportedPerHand()
+        {
+            var held = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            held.transform.SetParent(_root.transform);
+            var grab = held.AddComponent<XRGrabInteractable>();
+            grab.interactionManager = _manager;
+            _first.handedness = InteractorHandedness.Left;
+            _second.handedness = InteractorHandedness.Right;
+            // The interactor list is refreshed about once a second.
+            yield return new WaitForSecondsRealtime(1.1f);
+            Assert.IsFalse(HandPoses.IsHolding(true));
+            _first.Target = grab;
+            _first.Selecting = true;
+            _manager.SelectEnter((IXRSelectInteractor)_first, (IXRSelectInteractable)grab);
+            Assert.IsTrue(HandPoses.IsHolding(true), "The left hand holds the cube.");
+            Assert.IsFalse(HandPoses.IsHolding(false), "The right hand is free.");
+            _first.Selecting = false;
+            _first.Target = null;
+            _manager.SelectExit((IXRSelectInteractor)_first, (IXRSelectInteractable)grab);
+            Assert.IsFalse(HandPoses.IsHolding(true));
         }
     }
 }

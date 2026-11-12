@@ -53,8 +53,6 @@ namespace DrMole.App
         TitleScreen _title;
         LabAmbience _ambience;
         LabEnvironment _environment;
-        ModelMagnifier _magnifier;
-        public ModelMagnifier Magnifier => _magnifier;
         // F17 depth occlusion and room anchors (null without a headset runtime unless a test supplies them).
         IDepthOcclusion _depth;
         IRoomAnchors _anchors;
@@ -150,6 +148,7 @@ namespace DrMole.App
                     var go = GameObject.Find(name);
                     if (go != null) go.SetActive(false);
                 }
+            ToolBody.ConfigureInteractors();
 
             LabContent content;
             try
@@ -292,7 +291,7 @@ namespace DrMole.App
         }
 
         // The lab starts free-floating: a workspace frame in front of the user, the guide panel, and tools
-        // that the guide or the Toolkit takes out. The workbench is optional (palm menu).
+        // that the guide or the Toolkit takes out. The workbench is optional (hand menu).
         void BuildLab(LabContent content)
         {
             var head = Camera.main != null ? Camera.main.transform : null;
@@ -307,56 +306,55 @@ namespace DrMole.App
             _ctx.Workspace = WorkspacePresenter.Create(_ctx, _frame);
             _ctx.Workspace.Built += OnBuilt;
             _ctx.Reactions.ReactionRun += OnReactionRun;
-            _magnifier = ModelMagnifier.Create(_ctx, root);
 
             // Built at the lab origin, then stored; default slots are the old bench layout, relative to the frame.
             bool drafts = content.DraftEntries().Count > 0;
             string badge = drafts ? "<color=#FFB000>DEV: unverified content</color>" : "Content: source-verified";
             _guide = GuidePanel.Create(_ctx, root, badge);
             Tool(_guide.gameObject, ToolId.Guide, "Dr. Mole", "Talk to Dr. Mole for tips and lab status.",
-                new Vector3(0, 0.26f, 0.24f), new Vector3(-0.045f, -0.255f, -.19f), 0.20f, snaps: false);
+                new Vector3(0, 0.26f, 0.24f), snaps: false);
 
             var table = PeriodicTable.Create(_ctx, root);
             Tool(table.gameObject, ToolId.PeriodicTable, "Periodic table", "Pinch a bright tile and pull to take an atom.",
-                new Vector3(-0.25f, 0.005f, -0.2f), new Vector3(0, 0.006f, -0.105f), 0.3f);
+                new Vector3(-0.25f, 0.005f, -0.2f));
 
             var cradle = _ctx.Workspace.CreateCradle(root);
             var cradleTool = Tool(cradle, ToolId.Cradle, "Construction cradle", "Dock a model to pull atoms off it.",
-                new Vector3(0, 0, -0.12f), new Vector3(0, 0.006f, -0.075f), 0.1f);
+                new Vector3(0, 0, -0.12f));
             cradleTool.Stowing += () => { if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock(); };
 
             var maker = MatterMaker.Create(_ctx, root);
             Tool(maker.gameObject, ToolId.MatterMaker, "Matter Maker", "Rest a model on the pad to make a sample.",
-                new Vector3(0.12f, 0, 0.02f), new Vector3(0, 0.004f, -0.09f), 0.12f);
+                new Vector3(0.12f, 0, 0.02f));
 
             var chamber = ThermalChamber.Create(_ctx, root);
             Tool(chamber.gameObject, ToolId.ThermalChamber, "Thermal chamber", "Heat or cool a sample with the dial.",
-                new Vector3(0.29f, 0, 0.15f), new Vector3(0, 0.006f, -0.085f), 0.12f);
+                new Vector3(0.29f, 0, 0.15f));
             maker.SampleMade += chamber.Show;
             maker.AfterMakeHint = () => _kit.IsOut(ToolId.ThermalChamber) ? null : "Take out the thermal chamber from the Toolkit to heat it.";
 
             var lens = WhyLens.Create(_ctx, root, chamber);
             var lensTool = Tool(lens.Dock.gameObject, ToolId.WhyLens, "Why Lens", "Hold near a model or the chamber.",
-                new Vector3(0.41f, 0, 0f), new Vector3(0, 0.004f, -0.04f), 0.1f);
+                new Vector3(0.41f, 0, 0f));
             lensTool.AddCompanion(lens.gameObject);
             lensTool.Stowing += lens.Stow;
 
             var stand = ComparisonStand.Create(_ctx, root);
             Tool(stand.gameObject, ToolId.ComparisonStand, "Comparison stand", "Same atoms, different structure.",
-                new Vector3(-0.07f, 0, 0.17f), new Vector3(0, 0.004f, -0.055f), 0.26f);
+                new Vector3(-0.07f, 0, 0.17f));
 
             _reactionStation = ReactionStation.Create(_ctx, root);
             Tool(_reactionStation.gameObject, ToolId.ReactionStation, "Reaction station", "Turn molecules into new ones; atoms are counted.",
-                new Vector3(0.3f, 0, -0.2f), new Vector3(0, 0.004f, -0.105f), 0.2f);
+                new Vector3(0.3f, 0, -0.2f));
 
             var discoveries = DiscoveryCabinet.Create(_ctx, root, maker, stand);
             _cabinet = discoveries;
             Tool(discoveries.gameObject, ToolId.DiscoveryCabinet, "Discovery Cabinet", "Saved experiments as cards.",
-                new Vector3(-0.36f, 0.1f, 0.22f), new Vector3(0, 0.004f, -0.03f), 0.16f);
+                new Vector3(-0.36f, 0.1f, 0.22f));
 
             _ctx.Tray = RecoveryTray.Create(_ctx, root);
             Tool(_ctx.Tray.gameObject, ToolId.RecoveryTray, "Recovery tray", "Lost atoms come back here.",
-                new Vector3(-0.33f, 0, 0.15f), new Vector3(0, 0.004f, -0.07f), 0.15f);
+                new Vector3(-0.33f, 0, 0.15f));
 
             foreach (var tool in _kit.All) tool.SetVisible(false);
 
@@ -469,9 +467,8 @@ namespace DrMole.App
             Debug.Log($"[DrMole] Mode: {(vr ? "virtual lab" : "mixed reality")}");
         }
 
-        ToolBody Tool(GameObject root, ToolId id, string title, string blurb, Vector3 slot, Vector3 grip, float gripWidth,
-            bool snaps = true) =>
-            ToolBody.Attach(_ctx, _kit, root, id, title, blurb, slot, grip, gripWidth, snaps);
+        ToolBody Tool(GameObject root, ToolId id, string title, string blurb, Vector3 slot, bool snaps = true) =>
+            ToolBody.Attach(_ctx, _kit, root, id, title, blurb, slot, snaps);
 
         // During the introduction each step's tool appears when that step starts; sandbox spawns nothing.
         void TakeOutForStep(GuideStep step)
@@ -538,16 +535,17 @@ namespace DrMole.App
             }
         }
 
-        // Palm-up menu: lab actions, the Toolkit and the optional workbench.
+        // Hand menu: lab actions, the Toolkit and the optional workbench. Quick actions (Undo, toggles) leave it
+        // open for the next press; actions that open a panel, the title screen or bench placement close it.
         HandMenu BuildHandMenu(ComparisonStand stand, DiscoveryCabinet discoveries)
         {
             var guide = _ctx.Guide;
             var menu = HandMenu.Create(_ctx);
             bool Ready() => guide.Step != GuideStep.PlaceBench;
-            menu.Add("Confirm bench", _bench.ConfirmPlacement, () => _bench.IsOn && _bench.CanConfirm);
-            menu.Add("Toolkit", _toolkitPanel.Open, () => Ready() && !_paused && !_toolkitPanel.IsOpen);
+            menu.Add("Confirm bench", _bench.ConfirmPlacement, () => _bench.IsOn && _bench.CanConfirm, closesMenu: true);
+            menu.Add("Toolkit", _toolkitPanel.Open, () => Ready() && !_paused && !_toolkitPanel.IsOpen, closesMenu: true);
             var experiments = _ctx.Experiments;
-            menu.Add("Experiments", _library.Open, () => Ready() && !_library.IsOpen);
+            menu.Add("Experiments", _library.Open, () => Ready() && !_library.IsOpen, closesMenu: true);
             menu.Add("Hint", experiments.RequestHint,
                 () => experiments.IsRunning && experiments.HintLevel < ExperimentObjective.HintLevels);
             menu.Add("End experiment", () =>
@@ -567,12 +565,12 @@ namespace DrMole.App
             {
                 _kit.Ensure(ToolId.ComparisonStand);
                 stand.Load();
-            }, Ready);
+            }, Ready, closesMenu: true);
             menu.Add("Save discovery", () =>
             {
                 _kit.Ensure(ToolId.DiscoveryCabinet);
                 discoveries.RequestSave();
-            }, Ready);
+            }, Ready, closesMenu: true);
             menu.Add("Skip tour", guide.Skip, () => Ready() && guide.Step != GuideStep.Sandbox);
             menu.Add("Water tour", guide.Replay, () => guide.Step == GuideStep.Sandbox);
             menu.Add("Hide hints", () => _settings.Hints = false, () => Ready() && _hints.Enabled && _hints.Next != null);
@@ -581,9 +579,9 @@ namespace DrMole.App
                 if (_hints.AllDone) _hints.Reset();
                 _settings.Hints = true;
             }, () => Ready() && (!_hints.Enabled || _hints.AllDone));
-            menu.Add("Move bench", _bench.RequestMove, () => _bench.IsOn && _bench.CanMove);
-            menu.Add("Swap hands", () => _settings.LeftHanded = !_settings.LeftHanded, Ready);
-            menu.Add("Main menu", ReturnToTitle, Ready);
+            menu.Add("Move bench", _bench.RequestMove, () => _bench.IsOn && _bench.CanMove, closesMenu: true);
+            menu.Add("Swap hands", () => _settings.LeftHanded = !_settings.LeftHanded, Ready, closesMenu: true);
+            menu.Add("Main menu", ReturnToTitle, Ready, closesMenu: true);
             return menu;
         }
 
@@ -634,7 +632,7 @@ namespace DrMole.App
             LabAudio.Play(SoundCue.Celebrate, target.transform.position);
         }
 
-        // Palm menu "Workbench on/off"; remembered for the next launch.
+        // Hand menu "Workbench on/off"; remembered for the next launch.
         public void SetWorkbench(bool on)
         {
             _vrAutomaticBench = false;
@@ -849,7 +847,7 @@ namespace DrMole.App
             });
         }
 
-        // Palm menu Main menu: the lab is saved, cleared and the start screen opens.
+        // Hand menu Main menu: the lab is saved, cleared and the start screen opens.
         public void ReturnToTitle()
         {
             SaveSession();
@@ -873,7 +871,7 @@ namespace DrMole.App
             _environment.AlignToWorkspace(_frame);
             _inLab = true;
             _ambience.SetPlaying(true);
-            // The palm menu stays usable while passthrough is missing, so the virtual lab is one choice away.
+            // The hand menu stays usable while passthrough is missing, so the virtual lab is one choice away.
             _menu.gameObject.SetActive(true);
             _ctx.Trash.gameObject.SetActive(!_paused);
             _vrAutomaticBench = _virtual == true && !_settings.Workbench;
@@ -884,7 +882,6 @@ namespace DrMole.App
         void ClearLab()
         {
             _ctx.Trash.Cancel();
-            _magnifier.Close();
             _toolkitPanel.Close();
             if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock();
             if (!_ctx.Editor.Current.IsEmpty) _ctx.Editor.Apply(new GraphCommand.Reset(), _ctx.Editor.Current.Revision);
@@ -1030,7 +1027,7 @@ namespace DrMole.App
                         bool missing = passthrough.Availability == Availability.Unavailable || passthrough.Availability == Availability.Denied;
                         SetPaused(missing);
                         if (missing) messages.Add("Passthrough is unavailable, so the tabletop lab is paused. " + passthrough.Reason +
-                                                  " To use Dr. Mole's virtual lab instead: palm menu Main menu, Settings, Access, Surroundings.");
+                                                  " To use Dr. Mole's virtual lab instead: hand menu Main menu, Settings, Access, Surroundings.");
                     }
                 }
                 _guide.SetStatus(string.Join("\n", messages));

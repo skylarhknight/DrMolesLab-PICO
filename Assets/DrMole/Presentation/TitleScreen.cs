@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DrMole.Presentation
 {
     // Start screen: the game's title with New Lab, Load Lab and Settings. It opens in front of the user at
-    // launch and from the palm menu's Main menu; the lab stays empty and the palm menu hidden while it is up.
+    // launch and from the hand menu's Main menu; the lab stays empty and the hand menu hidden while it is up.
     public sealed class TitleScreen : MonoBehaviour
     {
         public const string GameTitle = "Dr. Mole's Lab";
@@ -131,7 +131,7 @@ namespace DrMole.Presentation
             VillageUI.Label("Heading", _settingsPage.transform, new Vector3(0, 0.14f, 0), "<b>Settings</b>", 0.16f, Width - 0.04f);
             _workbench = Row("Workbench", "Start labs with the workbench", 0.095f);
             _workbench.Pressed += () => _settings.Workbench = !_settings.Workbench;
-            _hand = Row("Menu hand", "Palm that opens the lab menu", 0.052f);
+            _hand = Row("Menu hand", "Hand that opens the lab menu", 0.052f);
             _hand.Pressed += () => _settings.LeftHanded = !_settings.LeftHanded;
             _intro = Row("Water tour", "New Lab starts with Dr. Mole's water tour", 0.009f);
             _intro.Pressed += () => _settings.SetIntro(!IntroOn);
@@ -246,7 +246,7 @@ namespace DrMole.Presentation
             "<b>Take an atom:</b> pinch a bright tile on the periodic table and pull. With a controller, point and hold grip.\n" +
             "<b>Join:</b> hold one model and bring an atom near another; dashed lines show a fit. Let go to bond.\n" +
             "<b>Take apart:</b> rest a model on the cradle, then pull one atom away until its bond turns red, and let go.\n" +
-            "<b>Lab menu:</b> turn your palm up (or poke Menu on the guide panel) for Toolkit, Undo, Redo and more.\n" +
+            "<b>Lab menu:</b> turn the back of your menu hand toward you, like checking a watch (or poke Menu on the guide panel), for Toolkit, Undo, Redo and more. It ignores a hand that is holding something.\n" +
             "<b>Tools:</b> Matter Maker makes samples, the chamber changes temperature, the Why Lens explains shape and polarity, " +
             "the stand compares structures, the cabinet keeps discoveries.\n" +
             "<b>Controllers:</b> point at a button and pull the trigger to press it; grip grabs.";
@@ -481,7 +481,7 @@ namespace DrMole.Presentation
             // Without a save the note takes the Load Lab button's place.
             _savedLabel.transform.localPosition = new Vector3(0, saved != null ? SavedLabelY : LoadY, 0);
             _workbench.Text = _settings.Workbench ? "On" : "Off";
-            _hand.Text = _settings.LeftHanded ? "Right palm" : "Left palm";
+            _hand.Text = _settings.LeftHanded ? "Right hand" : "Left hand";
             _intro.Text = IntroOn ? "On" : "Off";
             _names.Text = _settings.NameLabels ? "On" : "Off";
             _electrons.Text = _settings.ElectronView ? "On" : "Off";

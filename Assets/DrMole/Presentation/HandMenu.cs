@@ -5,14 +5,22 @@ using UnityEngine;
 
 namespace DrMole.Presentation
 {
-    // Palm-up menu: turn the menu hand's palm toward your face and the lab actions appear above it.
+    // Hand menu: raise the menu hand and turn its back toward your face, like checking a watch, and the lab
+    // actions appear above it. The back of the hand keeps clear of the headset's own palm-facing system
+    // gesture (PICO and Quest show their system menu button over a palm turned toward you). The gesture is
+    // ignored while that hand is holding something and briefly after it lets go.
     // Controllers: the menu button toggles the same menu, and turning the controller's palm side toward
-    // your face opens it like a hand. A small Menu button on the bench opens it for any input, including
-    // runtimes without hand joints (PICO Emulator) or controllers.
+    // your face opens it. A small Menu button on the bench opens it for any input, including runtimes
+    // without hand joints (PICO Emulator) or controllers.
     public sealed class HandMenu : MonoBehaviour
     {
         const float OpenDot = 0.6f;
         const float CloseDot = 0.35f;
+        // A tracked hand opens the menu only while it is raised in view, not resting on a table.
+        const float GlanceAngle = 35f;
+        const float GlanceReach = 0.6f;
+        // After the menu hand lets go of a tool or molecule, the gesture waits this long.
+        const float HoldGrace = 0.6f;
         const float LogInterval = 3f;
         const float OpenDelay = 0.25f;
         const float CloseDelay = 0.3f;
@@ -45,6 +53,7 @@ namespace DrMole.Presentation
         bool _menuWasDown;
         bool _focused = true;
         bool _paused;
+        float _busyUntil = -1f;
         float _nextLog;
 
         public bool LeftHanded { get; set; }
@@ -56,6 +65,7 @@ namespace DrMole.Presentation
         {
             public BubbleButton Button;
             public Func<bool> Visible;
+            public bool ClosesMenu;
         }
 
         public static HandMenu Create(LabContext ctx)
@@ -80,20 +90,28 @@ namespace DrMole.Presentation
         }
 
         // Adds an action. `visible` hides entries that do not apply right now (e.g. Skip after the intro).
-        public void Add(string label, Action action, Func<bool> visible = null)
+        // The menu stays open after most actions; `closesMenu` is for actions that hand the user something
+        // else to look at or do (a panel, the title screen, moving the bench).
+        public void Add(string label, Action action, Func<bool> visible = null, bool closesMenu = false)
         {
             var button = BubbleButton.Create("Menu " + label, _panel, Vector3.zero, label, IconFor(label));
-            var entry = new Entry { Button = button, Visible = visible };
+            var entry = new Entry { Button = button, Visible = visible, ClosesMenu = closesMenu };
             button.PressStarted += () => BeginPress(button);
             button.Pressed += () =>
             {
                 if (_pending != button) return;
                 bool stillAvailable = entry.Visible == null || entry.Visible();
-                Close();
-                _palmRearm = true;
+                if (closesMenu)
+                {
+                    Close();
+                    _palmRearm = true;
+                }
+                else ReleasePress();
                 if (!stillAvailable) return;
                 Debug.Log("[DrMole] Hand menu: " + label);
                 action();
+                // Toggles swap entries (Electrons on/off); the open ring shows the new set at once.
+                if (!closesMenu && IsOpen) LayoutPage();
             };
             _entries.Add(entry);
             LayoutPage();
@@ -166,6 +184,15 @@ namespace DrMole.Presentation
             if (_pending != button) return;
             _pending = null;
             ChangePage(direction);
+        }
+
+        // The popped bubble returns and every bubble takes presses again, on the same page.
+        void ReleasePress()
+        {
+            _pending = null;
+            foreach (var entry in _entries) entry.Button.ResetForReuse();
+            _previous.ResetForReuse();
+            _next.ResetForReuse();
         }
 
         public void NextPage() { if (_pending == null) ChangePage(1); }
@@ -249,11 +276,17 @@ namespace DrMole.Presentation
             _menuWasDown = down;
         }
 
-        // Hand palm joint when hands are tracked, else the controller grip pose: OpenXR grip +X leaves the
-        // left palm and enters the right palm.
-        static bool TryGetPalm(bool left, out Vector3 palm, out Vector3 normal)
+        // The side of the hand that opens the menu, and whether it is a tracked hand. Tracked hands use the
+        // back of the hand (away from the palm); controllers use the grip pose's palm side: OpenXR grip +X
+        // leaves the left palm and enters the right palm.
+        static bool TryGetFacing(bool left, out Vector3 palm, out Vector3 normal, out bool hand)
         {
-            if (HandPoses.TryGetPalm(left, out palm, out normal)) return true;
+            hand = HandPoses.TryGetPalm(left, out palm, out normal);
+            if (hand)
+            {
+                normal = -normal;
+                return true;
+            }
             if (!HandPoses.TryGetController(left, out var controller)) return false;
             palm = controller.position;
             normal = controller.rotation * (left ? Vector3.right : Vector3.left);
@@ -263,7 +296,17 @@ namespace DrMole.Presentation
         void UpdatePalm(bool left)
         {
             var cam = Camera.main;
-            if (cam == null || !TryGetPalm(left, out var palm, out var normal))
+            float now = Time.unscaledTime;
+            // Working with the menu hand (or the headset's own gesture) never opens or keeps the menu.
+            if (HandPoses.IsHolding(left) || HandPoses.SystemGesture(left)) _busyUntil = now + HoldGrace;
+            if (now < _busyUntil)
+            {
+                if (_palmOpen) Close();
+                _palmRearm = true;
+                Hide();
+                return;
+            }
+            if (cam == null || !TryGetFacing(left, out var palm, out var normal, out bool hand))
             {
                 if (Time.unscaledTime >= _nextLog)
                 {
@@ -274,8 +317,9 @@ namespace DrMole.Presentation
                 Hide();
                 return;
             }
-            float dot = Vector3.Dot(normal, (cam.transform.position - palm).normalized);
-            float now = Time.unscaledTime;
+            var toHand = palm - cam.transform.position;
+            float dot = Vector3.Dot(normal, -toHand.normalized);
+            bool inView = !hand || (toHand.magnitude < GlanceReach && Vector3.Angle(cam.transform.forward, toHand) < GlanceAngle);
             if (now >= _nextLog)
             {
                 _nextLog = now + LogInterval;
@@ -288,13 +332,13 @@ namespace DrMole.Presentation
             }
             else if (!_palmOpen)
             {
-                if (dot > OpenDot)
+                if (dot > OpenDot && inView)
                 {
                     if (_palmUpSince < 0f) _palmUpSince = now;
                     if (now - _palmUpSince >= OpenDelay)
                     {
                         _palmOpen = true;
-                        Debug.Log("[DrMole] Hand menu opened by palm");
+                        Debug.Log("[DrMole] Hand menu opened by " + (hand ? "back of hand" : "controller"));
                     }
                 }
                 else _palmUpSince = -1f;

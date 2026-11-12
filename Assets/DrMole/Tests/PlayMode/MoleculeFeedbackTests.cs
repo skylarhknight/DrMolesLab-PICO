@@ -391,6 +391,50 @@ namespace DrMole.Tests
             Assert.IsNull(ActiveVoice);
         }
 
+        [UnityTest]
+        public IEnumerator Pull_PastTheRedZoneSnapsWhileStillHeld()
+        {
+            yield return DockBondedModel();
+            var atom = Atom(_b);
+            Select(atom.PullHandle);
+            _hand.transform.position += Vector3.right * 0.08f;
+            yield return null;
+            yield return null;
+            Assert.That(_gate.Active?.Kind, Is.EqualTo(PreviewKind.Detach));
+            Assert.That(_editor.Current.Bonds.Count, Is.EqualTo(1), "Inside the red zone the cut still waits for the release.");
+            _hand.transform.position += Vector3.right * (LabMetrics.DetachSnapDistance - 0.08f + 0.02f);
+            yield return null;
+            Assert.IsEmpty(_editor.Current.Bonds, "Past the red zone the bond breaks while the pinch is held.");
+            Assert.That(ActiveVoice.clip.name, Is.EqualTo("Bond pop"));
+            yield return null;
+            yield return null;
+            Assert.AreEqual(2, _workspace.Models.Count());
+            Assert.IsTrue(Model(_b).IsHeld, "The pulling hand carries the freed atom.");
+            Assert.IsFalse(Model(_b).Docked);
+            Assert.IsTrue(Model(_a).Docked, "The rest of the model stays on the cradle.");
+            _hand.Target = Model(_b).Grab;
+            yield return null;
+            Release(Model(_b).Grab);
+            yield return null;
+            Assert.IsEmpty(_editor.Current.Bonds, "Letting go afterwards changes nothing more.");
+        }
+
+        [UnityTest]
+        public IEnumerator TwoHands_PastTheRedZoneSnapsAndEachHandKeepsItsPiece()
+        {
+            yield return HoldWithTwoHands();
+            _other.transform.position += Vector3.right * (LabMetrics.DetachSnapDistance + 0.02f);
+            yield return null;
+            yield return null;
+            Assert.IsEmpty(_editor.Current.Bonds, "Pulled past the red zone, the cut happens without a release.");
+            yield return null;
+            yield return null;
+            Assert.AreEqual(2, _workspace.Models.Count());
+            Assert.IsTrue(Model(_a).IsHeld, "The anchoring hand keeps its fragment.");
+            Assert.IsTrue(Model(_b).IsHeld, "The pulling hand keeps the freed fragment.");
+            Assert.AreNotSame(Model(_a), Model(_b));
+        }
+
         void Capture(string name, Vector3 center)
         {
             var camera = _root.GetComponentInChildren<Camera>();

@@ -342,7 +342,7 @@ namespace DrMole.Presentation
         string _electronJoinPair;
         (string atomId, ElectronGroupKind kind) _electronJoinA, _electronJoinB;
 
-        // Settings > Electrons / palm menu: electron clouds and dots on every model.
+        // Settings > Electrons / hand menu: electron clouds and dots on every model.
         public bool ShowElectrons
         {
             get => _showElectrons;
@@ -381,7 +381,7 @@ namespace DrMole.Presentation
         AtomView AtomViewOf(string id) => _atoms.TryGetValue(id, out var view) ? view : null;
 
         PullState _pull;
-        RetainedGrip _retainedGrip;
+        readonly List<RetainedGrip> _retainedGrips = new List<RetainedGrip>();
 
         // CHEMISTRY G2: each multi-atom model relaxes through the catalog-independent solver, a bounded slice
         // per frame. Work is counted in objective terms so slicing does not depend on wall-clock time.
@@ -463,7 +463,7 @@ namespace DrMole.Presentation
             ChemistryToolAssets.Create("Cradle", root.transform);
             Tooltip.Add(cradleBase, () => HasDocked
                 ? "<b>Construction cradle</b>\nPull an atom away to detach it. Pinch a bond to make it double or triple; hold the pinch to remove it. " +
-                  "Tap two atoms with free sites to close a ring. Tap a stereocenter to fix its shape, again to mirror it, again to release it. Palm menu: Undock."
+                  "Tap two atoms with free sites to close a ring. Tap a stereocenter to fix its shape, again to mirror it, again to release it. Hand menu: Undock."
                 : "<b>Construction cradle</b>\nLet go of a model here to dock it.").HoverOnly();
             return root;
         }
@@ -528,7 +528,7 @@ namespace DrMole.Presentation
             if (_pull != null) EndPull(commit: false);
             _joinModel = null;
             _formingBondId = null;
-            _retainedGrip = null;
+            _retainedGrips.Clear();
             _feedback.Clear();
         }
 
@@ -781,19 +781,19 @@ namespace DrMole.Presentation
             if (_ringStart != null && !_models.Exists(m => m.Docked && m.Contains(_ringStart))) _ringStart = null;
             _mirrored.RemoveWhere(key => ws.FindStereo(key) == null);
             _syncing = false;
-            var grip = _retainedGrip;
-            _retainedGrip = null;
-            if (grip != null && grip.Hand is Behaviour hand && hand != null && hand.isActiveAndEnabled
-                && grip.Manager != null && grip.Hand.isSelectActive && grip.Hand.interactablesSelected.Count == 0
-                && grip.SpaceRevision == _ctx.Gate.SpaceRevision && !_ctx.Tracking.LostSince(grip.Started))
+            foreach (var grip in _retainedGrips)
             {
+                if (!(grip.Hand is Behaviour hand) || hand == null || !hand.isActiveAndEnabled
+                    || grip.Manager == null || !grip.Hand.isSelectActive || grip.Hand.interactablesSelected.Count != 0
+                    || grip.SpaceRevision != _ctx.Gate.SpaceRevision || _ctx.Tracking.LostSince(grip.Started)) continue;
                 var model = _models.Find(m => m.Contains(grip.AtomId));
-                if (model != null && !model.Docked)
+                if (model != null && !model.Docked && !model.Grab.isSelected)
                 {
                     model.Grab.interactionManager = grip.Manager;
                     grip.Manager.SelectEnter(grip.Hand, model.Grab);
                 }
             }
+            _retainedGrips.Clear();
         }
 
         BondVisual CreateBond(Transform parent, Bond bond, bool ionic, bool docked)
@@ -1579,6 +1579,9 @@ namespace DrMole.Presentation
                 if (preview != null)
                 {
                     _pull.BondId = bond.Id;
+                    // Past the red zone the bond snaps while still held; each hand keeps its own piece.
+                    if (distance > LabMetrics.DetachSnapDistance)
+                        EndPull(commit: true, snapped: true);
                 }
             }
             else if (distance < LabMetrics.DetachCancelDistance && _ctx.Gate.Active?.Kind == PreviewKind.Detach)
@@ -1606,7 +1609,7 @@ namespace DrMole.Presentation
             return best;
         }
 
-        void EndPull(bool commit)
+        void EndPull(bool commit, bool snapped = false)
         {
             var pull = _pull;
             _pull = null;
@@ -1642,16 +1645,21 @@ namespace DrMole.Presentation
                 : direction.sqrMagnitude > 1e-8f ? direction.normalized * 0.12f : transform.up * 0.12f;
             var result = _ctx.Gate.Commit(preview);
             if (!result.Ok) return;
-            if (pull.TwoHanded && pull.Model.Grab.interactorsSelecting.Count == 1)
-            {
-                var anchorHand = pull.Model.Grab.interactorsSelecting[0];
-                if (anchorHand != pull.Interactor)
-                    _retainedGrip = new RetainedGrip
-                    {
-                        Hand = anchorHand, Manager = pull.Model.Grab.interactionManager,
-                        AtomId = pull.Model.HeldAtom.AtomId, Started = pull.StartTime, SpaceRevision = pull.SpaceRevision,
-                    };
-            }
+            if (pull.TwoHanded)
+                foreach (var anchorHand in pull.Model.Grab.interactorsSelecting)
+                    if (anchorHand != pull.Interactor)
+                        _retainedGrips.Add(new RetainedGrip
+                        {
+                            Hand = anchorHand, Manager = pull.Model.Grab.interactionManager,
+                            AtomId = pull.Model.HeldAtom.AtomId, Started = pull.StartTime, SpaceRevision = pull.SpaceRevision,
+                        });
+            // A snap happens mid-gesture: the pulling hand is still closed, so it carries the freed piece.
+            if (snapped && pull.Handle is XRBaseInteractable handle && handle.interactionManager != null)
+                _retainedGrips.Add(new RetainedGrip
+                {
+                    Hand = pull.Interactor, Manager = handle.interactionManager,
+                    AtomId = pull.Atom.AtomId, Started = pull.StartTime, SpaceRevision = pull.SpaceRevision,
+                });
             var frame = transform.parent;
             foreach (var id in fragment)
                 _pending[id] = frame.InverseTransformPoint(_atoms[id].transform.position + offset);

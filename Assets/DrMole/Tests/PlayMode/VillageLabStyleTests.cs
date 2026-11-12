@@ -255,9 +255,9 @@ namespace DrMole.Tests
             _hand.Target = hoverTarget;
             _manager.HoverEnter((IXRHoverInteractor)_hand, (IXRHoverInteractable)hoverTarget);
             yield return Frames(1);
-            yield return new WaitForSecondsRealtime(1.2f);
-            Assert.IsFalse(tooltip.IsVisible, "An inventory explanation must wait for two seconds of continuous hover.");
-            yield return new WaitForSecondsRealtime(1f);
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.IsFalse(tooltip.IsVisible, "An inventory explanation must wait for half a second of continuous hover.");
+            yield return new WaitForSecondsRealtime(.4f);
             Assert.IsTrue(tooltip.IsVisible);
             var tipCard = GameObject.Find("[DrMole] Tooltips/Tooltip Select ThermalChamber").transform;
             var tipText = tipCard.Find("Text").GetComponent<TextMeshPro>();

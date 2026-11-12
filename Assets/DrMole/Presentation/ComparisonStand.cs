@@ -21,7 +21,7 @@ namespace DrMole.Presentation
 
         LabContext _ctx;
         Tooltip _tip;
-        string _status = "Choose two compounds and press Load, or turn your palm up and choose Load comparison.";
+        string _status = "Choose two compounds and press Load, or open the hand menu (back of your hand toward you) and choose Load comparison.";
         readonly ReferenceVial[] _vials = new ReferenceVial[2];
         // A workspace atom from each loaded model; its component is the model that slot samples.
         readonly string[] _anchors = new string[2];
@@ -139,7 +139,7 @@ namespace DrMole.Presentation
         }
 
         // Places both chosen models (replacing this stand's earlier ones, undoably) and makes a reference sample from
-        // each (stand Load, Isomers, and the palm menu's Load comparison).
+        // each (stand Load, Isomers, and the hand menu's Load comparison).
         public void Load()
         {
             var compounds = new CompoundDefinition[2];

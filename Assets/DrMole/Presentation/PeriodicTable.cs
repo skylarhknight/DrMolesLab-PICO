@@ -20,12 +20,13 @@ namespace DrMole.Presentation
         public const float Pitch = 0.025f;
         const float TileGap = 0.003f;
         const float FBlockGap = 0.008f;
-        const float Tilt = 55f;
+        // Degrees the board leans back from vertical; the authored lectern art (tools/art/chemistry_tools.py) matches it.
+        const float Tilt = 20f;
         const int Columns = 18;
         const int MainRows = 7;
         const float HighlightBorder = 0.0025f;
-        // Cards wait for a deliberate hover so reaching across the table does not flash a card per tile.
-        public const float HoverSeconds = 3f;
+        // Cards wait for a short, continuous hover so sweeping across the table does not flash a card per tile.
+        public const float HoverSeconds = Tooltip.HoverDwell;
         const float ReferenceDim = 0.45f;
 
         LabContext _ctx;

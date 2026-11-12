@@ -8,7 +8,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 namespace DrMole.Presentation
 {
     // F10 experiment library: one card per investigation with its question, progress and Start/Replay.
-    // Opened from the palm menu like the Toolkit panel; a grab bar moves it. Prerequisites only suggest an
+    // Opened from the hand menu like the Toolkit panel; a grab bar moves it. Prerequisites only suggest an
     // order, so every card can start, and closing the panel always leaves the open sandbox.
     public sealed class ExperimentLibrary : MonoBehaviour
     {

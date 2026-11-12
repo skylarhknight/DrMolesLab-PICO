@@ -228,7 +228,7 @@ namespace DrMole.Tests
         }
 
         [UnityTest]
-        public IEnumerator LiveFactories_UseArtWithoutReplacingGripsWindowsOrBenchSurfaceRules()
+        public IEnumerator LiveFactories_UseArtWithoutReplacingPickUpVolumesWindowsOrBenchSurfaceRules()
         {
             Assert.AreEqual(10, _kit.All.Count);
             foreach (var pair in _toolArt)
@@ -242,13 +242,13 @@ namespace DrMole.Tests
                     Assert.IsNotNull(guide.Speech);
                     Assert.IsNull(Art(tool.transform, "Guide"), "The live guide uses Dr. Mole instead of the legacy cosmetic board.");
                     Assert.IsNotEmpty(guide.Character.GetComponentsInChildren<SkinnedMeshRenderer>(true));
-                    Assert.IsEmpty(guide.Character.GetComponentsInChildren<Collider>(true), "Character art cannot replace the tool grip.");
+                    Assert.IsEmpty(guide.Character.GetComponentsInChildren<Collider>(true), "Character art cannot replace the pick-up volume.");
                     Assert.IsEmpty(guide.Character.GetComponentsInChildren<Rigidbody>(true));
                 }
                 else AssertCosmetic(Art(tool.transform, pair.Value));
-                AssertCosmetic(Art(tool.GripPoint, pair.Key == ToolId.Guide ? "Grip" : "VillageGrip"));
-                Assert.AreEqual(1, tool.Grab.colliders.Count, tool.Id + " still grabs only its grip.");
-                Assert.AreSame(tool.GripPoint.GetComponent<Collider>(), tool.Grab.colliders[0]);
+                Assert.AreEqual(1, tool.Grab.colliders.Count, tool.Id + " grabs only its pick-up volume.");
+                Assert.AreSame(tool.GrabVolume, tool.Grab.colliders[0]);
+                Assert.IsNull(tool.GripPoint.GetComponent<Collider>(), "The grab point is a marker, not a bar.");
             }
             var panel = _ctx.LabRoot.GetComponentsInChildren<ToolkitPanel>(true).Single();
             panel.Open();
@@ -384,8 +384,40 @@ namespace DrMole.Tests
             return bounds;
         }
 
+        // Pick-up anywhere on the body, but the tool's own controls win under the hand: pinching an element's
+        // atom takes the atom, while the lectern's support picks up the whole table.
         [UnityTest]
-        public IEnumerator AllTenToolGrips_StillGrabMoveCancelStowAndReuseTheSameOwners()
+        public IEnumerator ToolPickUp_YieldsToControlsUnderTheHand()
+        {
+            _kit.TakeOut(ToolId.PeriodicTable);
+            var table = _kit.Get(ToolId.PeriodicTable);
+            yield return Frames(2);
+            var manager = table.Grab.interactionManager;
+            Assert.IsNotNull(manager);
+            var handObject = new GameObject("Pick-up test hand");
+            handObject.transform.SetParent(_testObjects.transform);
+            _hand = handObject.AddComponent<FeedbackTestInteractor>();
+            _hand.interactionManager = manager;
+            yield return null;
+
+            var dispenser = table.GetComponentsInChildren<XRGrabInteractable>()
+                .First(grab => grab != table.Grab && grab.name.StartsWith("Dispenser", StringComparison.Ordinal));
+            _hand.transform.position = dispenser.transform.position;
+            Physics.SyncTransforms();
+            Assert.IsTrue(table.GrabVolume.bounds.Contains(_hand.transform.position), "The atom sits inside the table's pick-up volume.");
+            Assert.IsTrue(manager.IsSelectPossible(_hand, dispenser), "The atom stays takeable.");
+            Assert.IsFalse(manager.IsHoverPossible(_hand, table.Grab), "A hand on an atom does not pick up the table.");
+            Assert.IsFalse(manager.IsSelectPossible(_hand, table.Grab));
+
+            _hand.transform.position = table.transform.TransformPoint(new Vector3(.19f, .04f, .105f));
+            Physics.SyncTransforms();
+            Assert.IsTrue(table.GrabVolume.bounds.Contains(_hand.transform.position));
+            Assert.IsTrue(manager.IsHoverPossible(_hand, table.Grab), "The lectern support picks up the table.");
+            Assert.IsTrue(manager.IsSelectPossible(_hand, table.Grab));
+        }
+
+        [UnityTest]
+        public IEnumerator AllTenTools_StillGrabByBodyMoveCancelStowAndReuseTheSameOwners()
         {
             var manager = _testObjects.AddComponent<XRInteractionManager>();
             var handObject = new GameObject("Art review interaction hand");
@@ -399,7 +431,7 @@ namespace DrMole.Tests
                 yield return Frames(2);
                 var localPosition = tool.GripPoint.localPosition;
                 var localScale = tool.GripPoint.localScale;
-                var grip = tool.GripPoint.GetComponent<Collider>();
+                var volume = tool.GrabVolume;
                 tool.Grab.interactionManager = manager;
                 tool.Grab.attachEaseInTime = 0;
                 _hand.transform.position = tool.GripPoint.position;
@@ -417,9 +449,10 @@ namespace DrMole.Tests
                 manager.SelectCancel((IXRSelectInteractor)_hand, tool.Grab);
                 yield return Frames(2);
                 Assert.IsTrue(tool.IsOut, "Canceled release preserves " + tool.Id);
-                Assert.AreEqual(localPosition, tool.GripPoint.localPosition);
+                // The grab point moves to the pinch; here the hand pinched exactly at it.
+                Assert.Less(Vector3.Distance(localPosition, tool.GripPoint.localPosition), 1e-4f);
                 Assert.AreEqual(localScale, tool.GripPoint.localScale);
-                Assert.AreSame(grip, tool.Grab.colliders.Single());
+                Assert.AreSame(volume, tool.Grab.colliders.Single());
                 _kit.PutAway(tool.Id);
                 Assert.IsFalse(tool.IsOut);
                 _kit.TakeOut(tool.Id);

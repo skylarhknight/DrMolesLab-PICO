@@ -48,7 +48,7 @@ namespace DrMole.Presentation
             collider.isTrigger = true;
             Tooltip.Add(trash._visual.gameObject, () => !trash.HasCandidate || trash._hoverers.Count == 0
                 || trash._visual.HoverSeconds <= 2f ? null : trash._tool != null
-                    ? "<b>Put tool away</b>\nMove its grip here and release."
+                    ? "<b>Put tool away</b>\nCarry it here and release."
                     : "<b>Delete molecule</b>\nMove the held atom here and release. Undo restores it.").HoverOnly();
             var hover = trash._visual.GetComponent<XRBaseInteractable>();
             hover.hoverEntered.AddListener(args =>

@@ -19,6 +19,8 @@ namespace DrMole.Presentation
         const float Width = 0.16f;
         const float Padding = 0.012f;
         const float FontSize = 0.075f;
+        // Hover dwell shared by every hover-only card (tools, tiles, menu bubbles).
+        public const float HoverDwell = 0.5f;
 
         static Transform _cardRoot;
         static LabTheme _theme;

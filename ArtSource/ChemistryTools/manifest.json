@@ -220,20 +220,20 @@
     },
     {
       "name": "PeriodicTable",
-      "description": "Village Lab rounded wood classroom lectern with warm paper face, honey key ledge, berry bookmark and carved rear shoes. Original 55-degree board pose, support height and all live element tiles/labels remain unchanged.",
+      "description": "Village Lab rounded wood classroom lectern with warm paper face, honey key ledge, berry bookmark and carved rear shoes. The board stands 20 degrees from vertical; all live element tiles/labels remain runtime-owned.",
       "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/PeriodicTable.fbx",
       "sourcePath": "ArtSource/ChemistryTools/PeriodicTable.blend",
       "triangles": 816,
       "meshCount": 1,
       "boundsMin": [
         -0.252,
-        -0.0632498,
-        -0.0601244
+        -0.08,
+        -0.045
       ],
       "boundsMax": [
         0.252,
-        0.1411015,
-        0.2279749
+        0.2393625,
+        0.125
       ],
       "units": "meters"
     },

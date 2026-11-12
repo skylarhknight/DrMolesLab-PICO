@@ -92,7 +92,7 @@ namespace DrMole.Presentation
             var hint = run.Hint;
             text += hint != null
                 ? $"\n<size=75%>Hint {run.HintLevel} of {ExperimentObjective.HintLevels}: {hint}</size>"
-                : "\n<size=75%>Palm up and choose Hint if you are stuck.</size>";
+                : "\n<size=75%>Open the hand menu and choose Hint if you are stuck.</size>";
             SetCaption(text, changed);
         }
 
@@ -121,7 +121,7 @@ namespace DrMole.Presentation
             }
             var more = SandboxHelp.More(next.Value, HintLevel);
             return SandboxHelp.Hint(next.Value) + (more != null ? $"\n<size=80%>{more}</size>" : "") +
-                   $"\n<size=75%>Tip {index} of {_ctx.Hints.Skills.Count}. Palm up: Hide hints to turn these off.</size>";
+                   $"\n<size=75%>Tip {index} of {_ctx.Hints.Skills.Count}. Hand menu: Hide hints to turn these off.</size>";
         }
 
         // F09: how much help the current tip shows, rising the longer it stays undone.
@@ -142,7 +142,7 @@ namespace DrMole.Presentation
         }
 
         void OnCompleted(string id) =>
-            SetStatus(_ctx.Experiments.ProgressProblem ?? "Saved to your progress. Palm up: Experiments for the next one, or keep exploring.");
+            SetStatus(_ctx.Experiments.ProgressProblem ?? "Saved to your progress. Hand menu: Experiments for the next one, or keep exploring.");
 
         public void SetStatus(string text) => _speech.SetStatus(text);
         public string Status => _status.text;

@@ -3,19 +3,30 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.Interactors.Casters;
 
 namespace DrMole.Presentation
 {
     public enum ToolId { Guide, PeriodicTable, Cradle, MatterMaker, ThermalChamber, WhyLens, ComparisonStand, DiscoveryCabinet, RecoveryTray, ReactionStation }
 
-    // A lab tool that can be taken out, carried by its grip bar and set down anywhere. Released over a
+    // A lab tool that can be taken out, picked up by its body and set down anywhere. Released over a
     // confirmed workbench it rests on the surface and rides along with the bench; elsewhere it floats.
     // Tools stay upright and turn to face the user when let go.
+    //
+    // Pick-up: an invisible volume around the tool's housing is grabbable from close by (pinch or grip
+    // anywhere on the tool). The tool's own controls win: within ControlClearance of a tile, button, dial or
+    // molecule the hand works that control instead. A soft footprint shows when a hand can pick the tool up.
+    // The volume is on its own physics layer, which far rays ignore, so pointing still reaches the controls.
     public sealed class ToolBody : MonoBehaviour
     {
         const float SettleSpeed = 1.2f;
+        // Physics layer of the pick-up volumes ("ToolGrab" in the tag manager).
+        public const int GrabLayer = 8;
+        const float GrabPadding = 0.012f;
+        const float ControlClearance = 0.03f;
 
         Toolkit _kit;
         LabContext _ctx;
@@ -40,16 +51,19 @@ namespace DrMole.Presentation
         public bool IsOut => gameObject.activeSelf;
         public bool IsHeld => _grab != null && _grab.isSelected;
         public XRGrabInteractable Grab => _grab;
+        // Where the hand holds the tool: the pinch point of the current grab (the volume's top while idle).
         public Transform GripPoint { get; private set; }
+        public BoxCollider GrabVolume { get; private set; }
+        GameObject _footprint;
         internal bool ReleasePending => _releasePending;
 
         // Called before the tool is put away (e.g. the Why Lens returns to its dock).
         public event Action Stowing;
 
         public static ToolBody Attach(LabContext ctx, Toolkit kit, GameObject root, ToolId id, string title, string blurb,
-            Vector3 defaultSlot, Vector3 gripLocal, float gripWidth, bool snaps = true)
+            Vector3 defaultSlot, bool snaps = true)
         {
-            // Measured while built at the origin, before the grip is added.
+            // Measured while built at the origin, before the pick-up volume is added.
             var bounds = new Bounds(root.transform.position, Vector3.zero);
             foreach (var r in root.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
 
@@ -66,11 +80,18 @@ namespace DrMole.Presentation
             tool.Radius = Mathf.Max(bounds.extents.x, bounds.extents.z, 0.05f);
             tool._baseLocalY = SupportHeight(root.transform, id);
 
-            var grip = Shapes.Primitive(PrimitiveType.Cube, "Grip", root.transform, gripLocal,
-                new Vector3(gripWidth, 0.012f, 0.014f), ctx.Theme.trim, keepCollider: true);
-            grip.GetComponent<MeshRenderer>().enabled = false;
-            ChemistryToolAssets.Create(id == ToolId.Guide ? "Grip" : "VillageGrip", grip.transform);
-            tool.GripPoint = grip.transform;
+            var housing = HousingBounds(root.transform, id, bounds);
+            var volume = new GameObject("Grab Volume") { layer = GrabLayer };
+            volume.transform.SetParent(root.transform, false);
+            tool.GrabVolume = volume.AddComponent<BoxCollider>();
+            tool.GrabVolume.center = housing.center;
+            tool.GrabVolume.size = housing.size + Vector3.one * (2f * GrabPadding);
+            tool.GripPoint = Shapes.Empty("Grab Point", root.transform,
+                housing.center + Vector3.up * housing.extents.y).transform;
+            tool._footprint = Shapes.Primitive(PrimitiveType.Cube, "Grab Footprint", root.transform,
+                new Vector3(housing.center.x, housing.min.y + 0.001f, housing.center.z),
+                new Vector3(housing.size.x + 0.02f, 0.002f, housing.size.z + 0.02f), ctx.Theme.hover);
+            tool._footprint.SetActive(false);
             var body = root.AddComponent<Rigidbody>();
             body.isKinematic = true;
             body.useGravity = false;
@@ -79,18 +100,99 @@ namespace DrMole.Presentation
             tool._grab.throwOnDetach = false;
             tool._grab.trackRotation = false;
             tool._grab.useDynamicAttach = true;
-            tool._grab.colliders.Add(grip.GetComponent<Collider>());
+            // The nearest point of the volume, so a hand anywhere on the tool is at distance zero.
+            tool._grab.distanceCalculationMode = XRBaseInteractable.DistanceCalculationMode.ColliderVolume;
+            tool._grab.colliders.Add(tool.GrabVolume);
+            tool._grab.hoverFilters.Add(ControlsFirst.Instance);
+            tool._grab.selectFilters.Add(ControlsFirst.Instance);
+            tool._grab.hoverEntered.AddListener(_ => tool.ShowFootprint());
+            tool._grab.hoverExited.AddListener(_ => tool.ShowFootprint());
             tool._grab.selectEntered.AddListener(args => tool.OnGrabbed(args.interactorObject));
             tool._grab.selectExited.AddListener(args =>
             {
                 tool._releaseCanceled = args.isCanceled;
                 tool._releaseOwner = args.interactorObject;
                 tool._releasePending = true;
+                tool.ShowFootprint();
             });
             root.SetActive(true);
             kit.Register(tool);
             return tool;
         }
+
+        // Root-local box around the whole tool: its authored housing and the live tiles, labels and controls
+        // drawn on it (the rendered bounds, measured while the tool is built at the origin).
+        static Bounds HousingBounds(Transform root, ToolId id, Bounds rendered)
+        {
+            string key = id == ToolId.WhyLens ? "LensDock" : id.ToString();
+            var art = root.Find("Chemistry Art - " + key);
+            var size = root.InverseTransformVector(rendered.size);
+            var local = new Bounds(root.InverseTransformPoint(rendered.center), new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)));
+            bool found = rendered.size.sqrMagnitude > 0f;
+            if (art != null)
+                foreach (var filter in art.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (filter.sharedMesh == null) continue;
+                    var mesh = filter.sharedMesh.bounds;
+                    var toRoot = root.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                    for (int corner = 0; corner < 8; corner++)
+                    {
+                        var sign = new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1);
+                        var point = toRoot.MultiplyPoint3x4(mesh.center + Vector3.Scale(mesh.extents, sign));
+                        if (found) local.Encapsulate(point);
+                        else { local = new Bounds(point, Vector3.zero); found = true; }
+                    }
+                }
+            return local;
+        }
+
+        // Pick-up yields to the tool's own controls (and to molecules) under the hand, and never interrupts a
+        // grab already in progress.
+        sealed class ControlsFirst : IXRHoverFilter, IXRSelectFilter
+        {
+            public static readonly ControlsFirst Instance = new ControlsFirst();
+            static readonly Collider[] Hits = new Collider[32];
+            public bool canProcess => true;
+            public bool Process(IXRHoverInteractor interactor, IXRHoverInteractable interactable) => Allows(interactor, interactable);
+            public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable) => Allows(interactor, interactable);
+
+            static bool Allows(IXRInteractor interactor, IXRInteractable interactable)
+            {
+                if (interactable is XRGrabInteractable grab && interactor is IXRSelectInteractor selector
+                    && grab.interactorsSelecting.Contains(selector)) return true;
+                var manager = (interactable as XRBaseInteractable)?.interactionManager;
+                var attach = interactor.GetAttachTransform(interactable);
+                if (manager == null || attach == null) return true;
+                int count = Physics.OverlapSphereNonAlloc(attach.position, ControlClearance, Hits, ~(1 << GrabLayer),
+                    QueryTriggerInteraction.Collide);
+                for (int i = 0; i < count; i++)
+                {
+                    if (!manager.TryGetInteractableForCollider(Hits[i], out var other) || ReferenceEquals(other, interactable)) continue;
+                    // Only a control this hand could actually use; poke-only boards do not block a pinch.
+                    if (interactor is IXRSelectInteractor hand && other is IXRSelectInteractable control
+                        && manager.IsSelectPossible(hand, control)) return false;
+                }
+                return true;
+            }
+        }
+
+        // Far rays skip the pick-up volumes, so pointing reaches the tiles and buttons inside them, and the
+        // near-pinch prefers the volume a hand is in. Called once the XR rig exists.
+        public static void ConfigureInteractors()
+        {
+            int volumes = 1 << GrabLayer;
+            foreach (var nearFar in FindObjectsByType<NearFarInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                nearFar.nearCasterSortingStrategy = NearFarInteractor.NearCasterSortingStrategy.InteractableBased;
+                if (nearFar.farInteractionCaster is CurveInteractionCaster far) far.raycastMask &= ~volumes;
+            }
+            foreach (var ray in FindObjectsByType<XRRayInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                ray.raycastMask &= ~volumes;
+            foreach (var poke in FindObjectsByType<XRPokeInteractor>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                poke.physicsLayerMask &= ~volumes;
+        }
+
+        void ShowFootprint() => _footprint.SetActive(_grab.isHovered && !_grab.isSelected);
 
         // The authored housing owns the contact height. Ignore text, molecule fields, controls,
         // and other descendants whose bounds must never change where the whole tool rests.
@@ -158,6 +260,9 @@ namespace DrMole.Presentation
 
         void OnGrabbed(IXRSelectInteractor owner)
         {
+            var hand = owner.GetAttachTransform(_grab);
+            if (hand != null) GripPoint.position = hand.position;
+            ShowFootprint();
             _settleTarget = null;
             _releasePending = false;
             _releaseCanceled = false;
@@ -433,7 +538,7 @@ namespace DrMole.Presentation
         static Transform Head => Camera.main != null ? Camera.main.transform : null;
     }
 
-    // F03/F09 toolkit: a card for each tool with Take out / Bring here and Put away. Opened from the palm
+    // F03/F09 toolkit: a card for each tool with Take out / Bring here and Put away. Opened from the hand
     // menu in front of the user; carry it by its title bar.
     public sealed class ToolkitPanel : MonoBehaviour
     {
@@ -544,7 +649,7 @@ namespace DrMole.Presentation
             Tooltip.Add(select.gameObject, () => "<b>" + tool.Title + "</b>\n" + tool.Blurb +
                 (_kit.IsOut(tool.Id) ? "\n<size=85%>In your lab · select to bring here or put away</size>"
                     : "\n<size=85%>In toolbox · select to take out</size>"))
-                .HoverOnly().Dwell(2f);
+                .HoverOnly().Dwell(Tooltip.HoverDwell);
             highlight.SetActive(false);
             selected.SetActive(false);
             return card;

@@ -280,6 +280,8 @@ namespace DrMole.Presentation
         public const float BondRadius = 0.0035f;
         public const float DetachPullDistance = 0.06f;
         public const float DetachCancelDistance = 0.03f;
+        // Pulled this far past the bond's rest, the red bond breaks without waiting for the release.
+        public const float DetachSnapDistance = 0.12f;
         public const float DispenseDistance = 0.08f;
 
         // Larger for period 3 and beyond, as a qualitative size cue.

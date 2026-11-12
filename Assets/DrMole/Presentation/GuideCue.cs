@@ -8,11 +8,13 @@ namespace DrMole.Presentation
     // F09 contextual demonstration: marks the station the current step needs with a pulsing ring and a
     // bobbing "Here" marker (shape and text, not color alone), and during TakeAtom shows a ghost atom
     // travelling from the periodic table's H tile to the cradle ("Dr. Mole demonstrates taking one atom").
-    // Steps done from the palm menu point at the menu hand instead of a station. While an F10 experiment
-    // runs, its current objective chooses the station instead of the intro step.
+    // Steps done from the hand menu point briefly at the menu hand instead of a station: the reminder shows for a
+    // few seconds when the step begins, never while that hand is busy, and ends once the menu opens. While an
+    // F10 experiment runs, its current objective chooses the station instead of the intro step.
     public sealed class GuideCue : MonoBehaviour
     {
         const float DemoSeconds = 2.4f;
+        const float HandCueSeconds = 4f;
 
         LabContext _ctx;
         GuideStep _step;
@@ -45,6 +47,8 @@ namespace DrMole.Presentation
         HandMenu _menu;
         TextMeshPro _label;
         bool _menuStep;
+        string _handCueKey;
+        float _handCueUntil = -1f;
 
         public static GuideCue Create(LabContext ctx, HandMenu menu)
         {
@@ -101,6 +105,13 @@ namespace DrMole.Presentation
             _menuStep = objective != null
                 ? objective.Kind == ObjectiveKind.Compare || objective.Kind == ObjectiveKind.Save
                 : _step == GuideStep.Compare || _step == GuideStep.SaveDiscovery || SandboxHint == HintSkill.Undo;
+            // Each new menu step earns one short reminder at the hand; re-resolving the same step does not.
+            string key = _menuStep ? (objective != null ? "objective " + objective.Id : _step + " " + SandboxHint) : null;
+            if (key != _handCueKey)
+            {
+                _handCueKey = key;
+                _handCueUntil = key != null ? Time.unscaledTime + HandCueSeconds : -1f;
+            }
             var name = TargetName();
             _target = name != null ? FindOut(name) : null;
             if (_cabinet == null || !_cabinet.gameObject.activeInHierarchy) _cabinet = FindOut("Tile H");
@@ -128,8 +139,11 @@ namespace DrMole.Presentation
             }
             float t = Time.time;
             var palm = Vector3.zero;
-            bool atHand = _menuStep && !_menu.IsOpen && HandPoses.TryGetPalm(!_menu.LeftHanded, out palm, out _);
-            _label.text = atHand ? "<b>Turn palm up</b>" : "<b>Here</b>";
+            bool menuHandLeft = !_menu.LeftHanded;
+            if (_menu.IsOpen) _handCueUntil = -1f;
+            bool atHand = _menuStep && Time.unscaledTime < _handCueUntil && !HandPoses.IsHolding(menuHandLeft)
+                          && HandPoses.TryGetPalm(menuHandLeft, out palm, out _);
+            _label.text = atHand ? "<b>Back of hand: menu</b>" : "<b>Here</b>";
             if (atHand)
             {
                 _ring.gameObject.SetActive(false);

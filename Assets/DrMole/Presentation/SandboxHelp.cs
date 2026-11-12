@@ -15,7 +15,7 @@ namespace DrMole.Presentation
                 case HintSkill.Join: return "<b>Join.</b> Bring an atom with an open site close to another until the connector shows, then let go.";
                 case HintSkill.Move: return "<b>Move.</b> Grab a model anywhere, move it, and let go to leave it there.";
                 case HintSkill.Detach: return "<b>Detach.</b> Hold a model with both hands and pull an atom away, or dock it on the cradle and pull one off.";
-                default: return "<b>Undo.</b> Turn your palm up and choose Undo to step back; Redo brings it back.";
+                default: return "<b>Undo.</b> Turn the back of your hand toward you and choose Undo to step back; Redo brings it back.";
             }
         }
 
@@ -34,7 +34,7 @@ namespace DrMole.Presentation
                 case HintSkill.Join: detail = "Atoms with a free site show it. Hold your model, touch its atom to another model's atom: a dashed line means they fit. Open your hand to bond."; break;
                 case HintSkill.Move: detail = "Grab the model by any atom, carry it a little way and open your hand."; break;
                 case HintSkill.Detach: detail = "Easiest with one hand: put a model in the cradle (it docks), pinch one atom and pull until the bond turns red, then let go."; break;
-                default: detail = "Turn your palm up to open the bubble menu, then poke the arrow pointing left."; break;
+                default: detail = "Raise your menu hand and turn its back toward you, like checking a watch, to open the bubble menu, then poke the arrow pointing left."; break;
             }
             if (level >= 3)
                 detail += skill == HintSkill.Undo
@@ -43,7 +43,7 @@ namespace DrMole.Presentation
             return detail;
         }
 
-        // Tool the hint points at (GuideCue), or null; Undo points at the menu palm instead.
+        // Tool the hint points at (GuideCue), or null; Undo points at the menu hand instead.
         public static string Target(HintSkill skill)
         {
             switch (skill)

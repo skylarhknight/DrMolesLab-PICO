@@ -1,0 +1,143 @@
+{
+  "id": "P13-holder",
+  "sourceId": "P13",
+  "title": "Empty three-slot micropipette holder",
+  "modelPath": "Models/P13-holder.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/P13-holder.glb",
+  "sourceSha256": "4dd07bb2907e8a1e458fff2f39f9e0a8dfea7fec0f648e1f38320f8d8f09ba2d",
+  "exportSha256": "abbc0a1d5a96b756f8b28d11a89c367952e24d6279b324c9b6cd6c75cc34a739",
+  "units": "meters",
+  "triangles": 200,
+  "boundsMin": [
+    -0.11999999731779099,
+    0.0,
+    -0.07999999821186066
+  ],
+  "boundsMax": [
+    0.11999999731779099,
+    0.25,
+    0.07999999821186066
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.0343398,
+      0.0742136,
+      0.1022417,
+      1.0
+    ],
+    [
+      0.1328684,
+      0.2501584,
+      0.3467041,
+      1.0
+    ],
+    [
+      0.3371637,
+      0.4286906,
+      0.5028865,
+      1.0
+    ],
+    [
+      0.8468735,
+      0.8549928,
+      0.8307701,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 4,
+  "colorConversion": {
+    "mode": "preserved_linear_COLOR_0",
+    "source_srgb_decode_count": 0,
+    "source_color_domain": "CORNER"
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 200,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 4,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.0343398,
+        0.0742136,
+        0.1022417,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.1328684,
+        0.2501584,
+        0.3467041,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3371637,
+        0.4286906,
+        0.5028865,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.8468735,
+        0.8549928,
+        0.8307701,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

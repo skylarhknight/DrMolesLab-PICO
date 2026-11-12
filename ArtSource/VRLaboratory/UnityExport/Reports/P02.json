@@ -1,0 +1,115 @@
+{
+  "id": "P02",
+  "sourceId": "P02",
+  "title": "Open conical flask",
+  "modelPath": "Models/P02.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/P02.glb",
+  "sourceSha256": "d54379fa44d78e96cb3d47463eb0c815ea21f6425e53df211e481f2e82f3e560",
+  "exportSha256": "36adb018f292c2f2a6ead572aed0c39817b804b27bb46365956b324c41b012d1",
+  "units": "meters",
+  "triangles": 220,
+  "boundsMin": [
+    -0.06499999761581421,
+    2.6822091214739885e-09,
+    -0.06499999761581421
+  ],
+  "boundsMax": [
+    0.06499999761581421,
+    0.23999999463558197,
+    0.06499999761581421
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.1589609,
+      0.3419144,
+      0.3277781,
+      1.0
+    ],
+    [
+      0.3515326,
+      0.6172068,
+      0.597202,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 2,
+  "colorConversion": {
+    "mode": "preserved_linear_COLOR_0",
+    "source_srgb_decode_count": 0,
+    "source_color_domain": "CORNER"
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 220,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 2,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.1589609,
+        0.3419144,
+        0.3277781,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3515326,
+        0.6172068,
+        0.597202,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

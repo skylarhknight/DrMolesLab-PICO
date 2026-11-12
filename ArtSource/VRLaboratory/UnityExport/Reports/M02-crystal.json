@@ -1,0 +1,143 @@
+{
+  "id": "M02-crystal",
+  "sourceId": "M02",
+  "title": "Single coherent specimen crystal cluster",
+  "modelPath": "Models/M02-crystal.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/M02-crystal.glb",
+  "sourceSha256": "781436bd1f68ef4800c4db3d73d7ed9bdba39df54c4ab06086f6e5e09d46faaf",
+  "exportSha256": "5322457a55d9eb19b7e4d7d6c33c78e4c3d67a63f6fcdab765fef47bcb146f3f",
+  "units": "meters",
+  "triangles": 220,
+  "boundsMin": [
+    -0.05000000074505806,
+    1.3411045607369942e-09,
+    -0.03999999910593033
+  ],
+  "boundsMax": [
+    0.05000000074505806,
+    0.11999999731779099,
+    0.03999999910593033
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.1620294,
+      0.3915726,
+      0.3762622,
+      1.0
+    ],
+    [
+      0.3371637,
+      0.4286906,
+      0.5028865,
+      1.0
+    ],
+    [
+      0.3515326,
+      0.6172068,
+      0.597202,
+      1.0
+    ],
+    [
+      0.8468735,
+      0.8549928,
+      0.8307701,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 4,
+  "colorConversion": {
+    "mode": "preserved_linear_COLOR_0",
+    "source_srgb_decode_count": 0,
+    "source_color_domain": "CORNER"
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 220,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 4,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.1620294,
+        0.3915726,
+        0.3762622,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3371637,
+        0.4286906,
+        0.5028865,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3515326,
+        0.6172068,
+        0.597202,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.8468735,
+        0.8549928,
+        0.8307701,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

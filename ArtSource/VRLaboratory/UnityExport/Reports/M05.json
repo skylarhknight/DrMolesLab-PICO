@@ -1,0 +1,171 @@
+{
+  "id": "M05",
+  "sourceId": "M05",
+  "title": "Closed benchtop centrifuge",
+  "modelPath": "Models/M05.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/M05.glb",
+  "sourceSha256": "a6a8589f457a2d40522f5f28d71b021cb261f8c03b03d178818380f13f79e86f",
+  "exportSha256": "9d260b5fd27eba8a0db31fbdf0b7bcb78d756e13305e72b2f973731f38e7b8c3",
+  "units": "meters",
+  "triangles": 644,
+  "boundsMin": [
+    -0.20000000298023224,
+    -5.364418242947977e-09,
+    -0.1599999964237213
+  ],
+  "boundsMax": [
+    0.20000000298023224,
+    0.27000001072883606,
+    0.1599999964237213
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.0343398,
+      0.0742136,
+      0.1022417,
+      1.0
+    ],
+    [
+      0.06301,
+      0.1301365,
+      0.1682694,
+      1.0
+    ],
+    [
+      0.1589609,
+      0.3419144,
+      0.3277781,
+      1.0
+    ],
+    [
+      0.1620294,
+      0.3915726,
+      0.3762622,
+      1.0
+    ],
+    [
+      0.3371637,
+      0.4286906,
+      0.5028865,
+      1.0
+    ],
+    [
+      0.8468735,
+      0.8549928,
+      0.8307701,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 6,
+  "colorConversion": {
+    "mode": "preserved_linear_COLOR_0",
+    "source_srgb_decode_count": 0,
+    "source_color_domain": "CORNER"
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 644,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 6,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.0343398,
+        0.0742136,
+        0.1022417,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.06301,
+        0.1301365,
+        0.1682694,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.1589609,
+        0.3419144,
+        0.3277781,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.1620294,
+        0.3915726,
+        0.3762622,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3371637,
+        0.4286906,
+        0.5028865,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.8468735,
+        0.8549928,
+        0.8307701,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

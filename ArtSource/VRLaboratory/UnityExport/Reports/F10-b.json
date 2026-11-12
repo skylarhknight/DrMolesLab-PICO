@@ -1,0 +1,129 @@
+{
+  "id": "F10-b",
+  "sourceId": "F10",
+  "title": "Laboratory gooseneck faucet",
+  "modelPath": "Models/F10-b.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/F10-b.glb",
+  "sourceSha256": "1638d453ddf0b1a5647b21b32144263126cc97913328b67b2a8c1de1c40d7c8d",
+  "exportSha256": "9d784cae5cd17369c2005573d013e2d879472a0d43b625e104addd846c25cb1d",
+  "units": "meters",
+  "triangles": 188,
+  "boundsMin": [
+    -0.07389765977859497,
+    0.0,
+    -0.034593112766742706
+  ],
+  "boundsMax": [
+    0.07389765977859497,
+    0.3799999952316284,
+    0.15391120314598083
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.0343398,
+      0.0742136,
+      0.1022417,
+      1.0
+    ],
+    [
+      0.1620294,
+      0.3915726,
+      0.3762622,
+      1.0
+    ],
+    [
+      0.3967553,
+      0.4677838,
+      0.5394797,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 3,
+  "colorConversion": {
+    "mode": "preserved_linear_COLOR_0",
+    "source_srgb_decode_count": 0,
+    "source_color_domain": "CORNER"
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 188,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 3,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.0343398,
+        0.0742136,
+        0.1022417,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.1620294,
+        0.3915726,
+        0.3762622,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3967553,
+        0.4677838,
+        0.5394797,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

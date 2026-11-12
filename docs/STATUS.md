@@ -969,4 +969,24 @@ both lightmaps and the floating worktop in each build. The shared room assets ma
 targets, and each APK contains its intended vendor loader. The repository build commands,
 artifact hashes and checks are in `artifacts/researcher-animations/target-build-validation.json`.
 Device validation was NOT_RUN for both targets because no headset was connected.
+
+2026-11-11 | User test feedback revision | UNITY TESTS PASSED, DEVICE NOT_RUN |
+Hover tooltips (toolbox, element tiles, menu bubbles) now appear after 0.5 s (`Tooltip.HoverDwell`).
+Tools no longer have grip bars. Each tool is picked up by an invisible volume around its whole body
+(housing plus live tiles and controls) on the new `ToolGrab` physics layer. Far rays skip that layer, so
+pointing still reaches controls. A hover/select filter yields to any control or molecule the hand could
+use within 3 cm, and near-far sorting uses each interactable's own distance so a hand inside a tool
+prefers it. A soft footprint shows when a tool can be lifted.
+The hand menu opens with the back of the menu hand toward the face while looking at it, leaving the
+palm-toward-face pose to the PICO/Quest system menu; the Meta aim system-gesture flag also suppresses it.
+It is ignored while that hand holds anything and for 0.6 s after release, and a grab closes it. Bubbles
+keep the menu open except Toolkit, Experiments, Load comparison, Save discovery, Confirm/Move bench,
+Swap hands and Main menu. The guide's hand cue shows for 4 s per menu step instead of persistently.
+The magnifier is removed. A detach pull past 12 cm breaks the bond while still held (red zone 6-12 cm
+still waits for release); each hand keeps its piece. The periodic table stands 20 degrees from vertical
+(was 55); `tools/art/chemistry_tools.py --only PeriodicTable` regenerated its lectern art.
+Unity 6000.3.25f1 on an APFS clone of the working project: 371/371 EditMode and 161/161 PlayMode
+(`artifacts/tests/feedback-1111-{editmode,playmode}.xml`). New tests cover controls-first pick-up,
+per-hand holding, menu stay-open/close and both held snaps. Gesture feel, system-menu separation and
+pick-up comfort need headset validation: NOT_RUN, no APK built.
 </updates>

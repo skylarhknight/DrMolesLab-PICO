@@ -1,0 +1,337 @@
+{
+  "imageId": "C03",
+  "sourceId": "C03",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/C03.glb",
+  "sourceSha256": "a567a124396cb101242e871e1a6c9ba457c81943ff34cdca7ae3f1916e32db39",
+  "modelPath": "ArtSource/VRLaboratory/UnityExport/Critters/Models/C03.fbx",
+  "modelSha256": "ff586090cabd6a026816974bbfed70f15e8b6501fc4ea32cbf9133b9bece20b9",
+  "texturePath": "ArtSource/VRLaboratory/UnityExport/Critters/Textures/C03_BaseColor.png",
+  "textureSha256": "8b3dd0b582a5efaed6bb24de6b49920a06946c71c8f6c0c47983707de4c25839",
+  "textureSrgb": true,
+  "materialName": "C03_ResearcherBaseColor",
+  "triangles": 4630,
+  "vertices": 4003,
+  "meshCount": 1,
+  "boneCount": 9,
+  "maxWeightsPerVertex": 4,
+  "maxWeightSumError": 3.864988684654236e-08,
+  "bounds": {
+    "min": [
+      -0.1881336122751236,
+      0.0,
+      -0.2413042187690735
+    ],
+    "max": [
+      0.1881336122751236,
+      0.6823309659957886,
+      0.25008267164230347
+    ],
+    "size": [
+      0.3762672245502472,
+      0.6823309659957886,
+      0.49138689041137695
+    ]
+  },
+  "heightMeters": 0.6823309659957886,
+  "approvedSourceHeightMeters": 0.68,
+  "workingHandAnchors": {
+    "L": {
+      "wrist": [
+        0.1396508663892746,
+        0.3015671968460083,
+        0.20521938800811768
+      ],
+      "tip": [
+        0.13707397878170013,
+        0.2908976972103119,
+        0.23535843193531036
+      ]
+    },
+    "R": {
+      "wrist": [
+        -0.1396508663892746,
+        0.3015671968460083,
+        0.20521938800811768
+      ],
+      "tip": [
+        -0.13707397878170013,
+        0.2908976972103119,
+        0.23535843193531036
+      ]
+    }
+  },
+  "sampledBounds": [
+    {
+      "frame": 1,
+      "bounds": {
+        "min": [
+          -0.1881336122751236,
+          0.0,
+          -0.2413042187690735
+        ],
+        "max": [
+          0.1881336122751236,
+          0.6823309659957886,
+          0.25008267164230347
+        ],
+        "size": [
+          0.3762672245502472,
+          0.6823309659957886,
+          0.49138689041137695
+        ]
+      }
+    },
+    {
+      "frame": 76,
+      "bounds": {
+        "min": [
+          -0.18596713244915009,
+          0.0,
+          -0.1745704710483551
+        ],
+        "max": [
+          0.20741212368011475,
+          0.6843093633651733,
+          0.3183082342147827
+        ],
+        "size": [
+          0.39337925612926483,
+          0.6843093633651733,
+          0.4928787052631378
+        ]
+      }
+    },
+    {
+      "frame": 244,
+      "bounds": {
+        "min": [
+          -0.1950262486934662,
+          0.0,
+          -0.19210559129714966
+        ],
+        "max": [
+          0.18801197409629822,
+          0.6777459979057312,
+          0.29776960611343384
+        ],
+        "size": [
+          0.3830382227897644,
+          0.6777459979057312,
+          0.4898751974105835
+        ]
+      }
+    },
+    {
+      "frame": 442,
+      "bounds": {
+        "min": [
+          -0.18233326077461243,
+          0.0,
+          -0.18965354561805725
+        ],
+        "max": [
+          0.2117033302783966,
+          0.6889848709106445,
+          0.3054163157939911
+        ],
+        "size": [
+          0.39403659105300903,
+          0.6889848709106445,
+          0.49506986141204834
+        ]
+      }
+    },
+    {
+      "frame": 583,
+      "bounds": {
+        "min": [
+          -0.19350427389144897,
+          0.0,
+          -0.23146039247512817
+        ],
+        "max": [
+          0.20140348374843597,
+          0.6754101514816284,
+          0.24804088473320007
+        ],
+        "size": [
+          0.39490775763988495,
+          0.6754101514816284,
+          0.47950127720832825
+        ]
+      }
+    },
+    {
+      "frame": 735,
+      "bounds": {
+        "min": [
+          -0.21354961395263672,
+          0.0,
+          -0.26581019163131714
+        ],
+        "max": [
+          0.2228173315525055,
+          0.6592496633529663,
+          0.1747726947069168
+        ],
+        "size": [
+          0.4363669455051422,
+          0.6592496633529663,
+          0.44058288633823395
+        ]
+      }
+    }
+  ],
+  "animatedBounds": {
+    "min": [
+      -0.21456915140151978,
+      0.0,
+      -0.2661399245262146
+    ],
+    "max": [
+      0.2430313527584076,
+      0.6923986077308655,
+      0.31849080324172974
+    ],
+    "size": [
+      0.45760050415992737,
+      0.6923986077308655,
+      0.5846307277679443
+    ]
+  },
+  "motionSamples": "ArtSource/VRLaboratory/UnityExport/Critters/Reports/C03-motion-samples.json",
+  "clips": [
+    {
+      "name": "WorkingRest",
+      "firstFrame": 1,
+      "lastFrame": 2,
+      "loop": false,
+      "duration": 0.041666666666666664
+    },
+    {
+      "name": "HedgehogStir",
+      "firstFrame": 5,
+      "lastFrame": 149,
+      "loop": true,
+      "duration": 6,
+      "heroFrame": 76,
+      "reviewPhase": 0.49
+    },
+    {
+      "name": "HedgehogInspect",
+      "firstFrame": 152,
+      "lastFrame": 320,
+      "loop": true,
+      "duration": 7,
+      "heroFrame": 244,
+      "reviewPhase": 0.55
+    },
+    {
+      "name": "HedgehogDrowse",
+      "firstFrame": 323,
+      "lastFrame": 515,
+      "loop": true,
+      "duration": 8,
+      "heroFrame": 442,
+      "reviewPhase": 0.62
+    },
+    {
+      "name": "HedgehogScratch",
+      "firstFrame": 518,
+      "lastFrame": 638,
+      "loop": true,
+      "duration": 5,
+      "heroFrame": 583,
+      "reviewPhase": 0.54
+    },
+    {
+      "name": "HedgehogFoam",
+      "firstFrame": 641,
+      "lastFrame": 809,
+      "loop": true,
+      "duration": 7,
+      "heroFrame": 735,
+      "reviewPhase": 0.56
+    }
+  ],
+  "defaultPoseClip": "WorkingRest",
+  "worldRootTranslation": false,
+  "localHopClip": null,
+  "previews": [
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C03_WorkingRest.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C03_HedgehogStir.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C03_HedgehogInspect.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C03_HedgehogDrowse.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C03_HedgehogScratch.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C03_HedgehogFoam.png"
+  ],
+  "geometryChanges": "Export-coordinate Y reflection, working bind-pose skin deformation and sleeve corner-normal refresh; original triangles, UVs and texture pixels preserved.",
+  "validationStatus": "PASSED_BLENDER_SKIN_CLEARANCE_AND_FBX_ROUNDTRIP",
+  "roundtripValidation": {
+    "status": "PASS",
+    "fbxTriangles": 4630,
+    "meshCount": 1,
+    "materialCount": 1,
+    "boneCount": 9,
+    "maxWeightsPerVertex": 4,
+    "sampledFrames": [
+      1,
+      2,
+      5,
+      34,
+      57,
+      73,
+      76,
+      86,
+      99,
+      117,
+      149,
+      152,
+      186,
+      212,
+      231,
+      244,
+      246,
+      261,
+      283,
+      320,
+      323,
+      361,
+      392,
+      413,
+      431,
+      442,
+      448,
+      473,
+      515,
+      518,
+      542,
+      561,
+      574,
+      583,
+      585,
+      596,
+      612,
+      638,
+      641,
+      675,
+      701,
+      720,
+      735,
+      750,
+      772,
+      809
+    ],
+    "animatedBoundsMaxErrorMeters": 1.1920928955078125e-07,
+    "bonePositionMaxErrorMeters": 9.498000144958496e-05,
+    "loopSeamMaxErrorMeters": 2.9802322387695312e-08,
+    "staticRestMaxErrorMeters": 2.9802322387695312e-08,
+    "horizontalRootDriftMeters": 0.0,
+    "ordinaryVerticalRootDriftMeters": 0.0,
+    "leftPawSampledMotionMeters": 0.14885873927110477,
+    "axisProbes": "PASS",
+    "sourcePreservation": "PASS",
+    "scope": "Blender FBX roundtrip. Unity import, scene assembly and headset performance remain separate validation gates."
+  },
+  "minimumPawClearanceM": 0.003216
+}

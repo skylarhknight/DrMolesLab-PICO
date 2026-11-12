@@ -1,0 +1,338 @@
+{
+  "imageId": "C01",
+  "sourceId": "C01",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/C01.glb",
+  "sourceSha256": "1ad3c7df0ce575d830eddae3f110adb1e9f89aab4a2c629079b062718871c77f",
+  "modelPath": "ArtSource/VRLaboratory/UnityExport/Critters/Models/C01.fbx",
+  "modelSha256": "276a0ae62c610313da8ae022278d78c17b84cba71c45bdf0a3563e1a76b8d9f5",
+  "texturePath": "ArtSource/VRLaboratory/UnityExport/Critters/Textures/C01_BaseColor.png",
+  "textureSha256": "b76f15180651ded6c8e58563403992b996b2a2162c2704de5a7f541ad2d4155a",
+  "textureSrgb": true,
+  "materialName": "C01_ResearcherBaseColor",
+  "triangles": 4653,
+  "vertices": 3850,
+  "meshCount": 1,
+  "boneCount": 10,
+  "maxWeightsPerVertex": 4,
+  "maxWeightSumError": 4.284083843231201e-08,
+  "bounds": {
+    "min": [
+      -0.21936236321926117,
+      0.0,
+      -0.38034412264823914
+    ],
+    "max": [
+      0.21936236321926117,
+      0.8445098400115967,
+      0.39099255204200745
+    ],
+    "size": [
+      0.43872472643852234,
+      0.8445098400115967,
+      0.7713366746902466
+    ]
+  },
+  "heightMeters": 0.8445098400115967,
+  "approvedSourceHeightMeters": 0.85,
+  "workingHandAnchors": {
+    "L": {
+      "wrist": [
+        0.16692492365837097,
+        0.3750531077384949,
+        0.34689241647720337
+      ],
+      "tip": [
+        0.16268740594387054,
+        0.3608747720718384,
+        0.38415610790252686
+      ]
+    },
+    "R": {
+      "wrist": [
+        -0.16692492365837097,
+        0.3750531077384949,
+        0.34689241647720337
+      ],
+      "tip": [
+        -0.16268740594387054,
+        0.3608747720718384,
+        0.38415610790252686
+      ]
+    }
+  },
+  "sampledBounds": [
+    {
+      "frame": 1,
+      "bounds": {
+        "min": [
+          -0.21936236321926117,
+          0.0,
+          -0.38034412264823914
+        ],
+        "max": [
+          0.21936236321926117,
+          0.8445098400115967,
+          0.39099255204200745
+        ],
+        "size": [
+          0.43872472643852234,
+          0.8445098400115967,
+          0.7713366746902466
+        ]
+      }
+    },
+    {
+      "frame": 81,
+      "bounds": {
+        "min": [
+          -0.24514742195606232,
+          0.0,
+          -0.3727573752403259
+        ],
+        "max": [
+          0.24014396965503693,
+          0.7945295572280884,
+          0.45479777455329895
+        ],
+        "size": [
+          0.48529139161109924,
+          0.7945295572280884,
+          0.8275551497936249
+        ]
+      }
+    },
+    {
+      "frame": 234,
+      "bounds": {
+        "min": [
+          -0.24250198900699615,
+          0.0,
+          -0.3871029019355774
+        ],
+        "max": [
+          0.25070446729660034,
+          0.7797346711158752,
+          0.47409766912460327
+        ],
+        "size": [
+          0.4932064563035965,
+          0.7797346711158752,
+          0.8612005710601807
+        ]
+      }
+    },
+    {
+      "frame": 387,
+      "bounds": {
+        "min": [
+          -0.23015277087688446,
+          0.0,
+          -0.38822442293167114
+        ],
+        "max": [
+          0.22869113087654114,
+          0.7754942178726196,
+          0.47085243463516235
+        ],
+        "size": [
+          0.4588439017534256,
+          0.7754942178726196,
+          0.8590768575668335
+        ]
+      }
+    },
+    {
+      "frame": 547,
+      "bounds": {
+        "min": [
+          -0.2346140742301941,
+          0.0,
+          -0.3690713047981262
+        ],
+        "max": [
+          0.21692951023578644,
+          0.8655092716217041,
+          0.3409644365310669
+        ],
+        "size": [
+          0.45154358446598053,
+          0.8655092716217041,
+          0.7100357413291931
+        ]
+      }
+    },
+    {
+      "frame": 702,
+      "bounds": {
+        "min": [
+          -0.21932031214237213,
+          0.03316047787666321,
+          -0.38788041472435
+        ],
+        "max": [
+          0.21940438449382782,
+          0.8629245162010193,
+          0.4391286075115204
+        ],
+        "size": [
+          0.43872469663619995,
+          0.8297640383243561,
+          0.8270090222358704
+        ]
+      }
+    }
+  ],
+  "animatedBounds": {
+    "min": [
+      -0.24909918010234833,
+      0.0,
+      -0.38832977414131165
+    ],
+    "max": [
+      0.25070446729660034,
+      0.8981236815452576,
+      0.47409766912460327
+    ],
+    "size": [
+      0.49980364739894867,
+      0.8981236815452576,
+      0.8624274432659149
+    ]
+  },
+  "motionSamples": "ArtSource/VRLaboratory/UnityExport/Critters/Reports/C01-motion-samples.json",
+  "clips": [
+    {
+      "name": "WorkingRest",
+      "firstFrame": 1,
+      "lastFrame": 2,
+      "loop": false,
+      "duration": 0.041666666666666664
+    },
+    {
+      "name": "RaccoonWeigh",
+      "firstFrame": 5,
+      "lastFrame": 149,
+      "loop": true,
+      "duration": 6,
+      "heroFrame": 81,
+      "reviewPhase": 0.53
+    },
+    {
+      "name": "RaccoonRecord",
+      "firstFrame": 152,
+      "lastFrame": 320,
+      "loop": true,
+      "duration": 7,
+      "heroFrame": 234,
+      "reviewPhase": 0.49
+    },
+    {
+      "name": "RaccoonGoggles",
+      "firstFrame": 323,
+      "lastFrame": 443,
+      "loop": true,
+      "duration": 5,
+      "heroFrame": 387,
+      "reviewPhase": 0.53
+    },
+    {
+      "name": "RaccoonThink",
+      "firstFrame": 446,
+      "lastFrame": 614,
+      "loop": true,
+      "duration": 7,
+      "heroFrame": 547,
+      "reviewPhase": 0.6
+    },
+    {
+      "name": "RaccoonCatch",
+      "firstFrame": 617,
+      "lastFrame": 761,
+      "loop": true,
+      "duration": 6,
+      "heroFrame": 702,
+      "reviewPhase": 0.59
+    }
+  ],
+  "defaultPoseClip": "WorkingRest",
+  "worldRootTranslation": false,
+  "localHopClip": "RaccoonCatch",
+  "previews": [
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C01_WorkingRest.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C01_RaccoonWeigh.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C01_RaccoonRecord.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C01_RaccoonGoggles.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C01_RaccoonThink.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C01_RaccoonCatch.png"
+  ],
+  "geometryChanges": "Export-coordinate Y reflection, working bind-pose skin deformation and sleeve corner-normal refresh; original triangles, UVs and texture pixels preserved.",
+  "validationStatus": "PASSED_BLENDER_SKIN_CLEARANCE_AND_FBX_ROUNDTRIP",
+  "roundtripValidation": {
+    "status": "PASS",
+    "fbxTriangles": 4653,
+    "meshCount": 1,
+    "materialCount": 1,
+    "boneCount": 10,
+    "maxWeightsPerVertex": 4,
+    "sampledFrames": [
+      1,
+      2,
+      5,
+      34,
+      57,
+      73,
+      81,
+      86,
+      99,
+      117,
+      149,
+      152,
+      186,
+      212,
+      231,
+      234,
+      246,
+      261,
+      283,
+      320,
+      323,
+      347,
+      366,
+      379,
+      387,
+      390,
+      401,
+      417,
+      443,
+      446,
+      480,
+      506,
+      525,
+      540,
+      547,
+      555,
+      577,
+      614,
+      617,
+      646,
+      669,
+      685,
+      698,
+      702,
+      711,
+      729,
+      761
+    ],
+    "animatedBoundsMaxErrorMeters": 4.789233207702637e-05,
+    "bonePositionMaxErrorMeters": 3.546476364135742e-06,
+    "loopSeamMaxErrorMeters": 2.9802322387695312e-08,
+    "staticRestMaxErrorMeters": 7.114731845120001e-14,
+    "horizontalRootDriftMeters": 0.0,
+    "ordinaryVerticalRootDriftMeters": 0.0,
+    "leftPawSampledMotionMeters": 0.2125982757924243,
+    "axisProbes": "PASS",
+    "sourcePreservation": "PASS",
+    "scope": "Blender FBX roundtrip. Unity import, scene assembly and headset performance remain separate validation gates."
+  },
+  "minimumPawClearanceM": 0.007212
+}

@@ -1,0 +1,40 @@
+{
+  "flaskCenterStation": [
+    -0.073,
+    0.0048,
+    -0.14
+  ],
+  "source": "P02 at uniform .49, conservative circumscribed lathe profile. Skin vertices throughout flask height tested at 24 fps.",
+  "clips": {
+    "WorkingRest": {
+      "minimumRadialVertexClearanceM": 0.044178,
+      "nearestFrame": 1,
+      "penetratingFrames": 0
+    },
+    "HedgehogStir": {
+      "minimumRadialVertexClearanceM": 0.003726,
+      "nearestFrame": 83,
+      "penetratingFrames": 0
+    },
+    "HedgehogInspect": {
+      "minimumRadialVertexClearanceM": 0.017433,
+      "nearestFrame": 225,
+      "penetratingFrames": 0
+    },
+    "HedgehogDrowse": {
+      "minimumRadialVertexClearanceM": 0.037419,
+      "nearestFrame": 459,
+      "penetratingFrames": 0
+    },
+    "HedgehogScratch": {
+      "minimumRadialVertexClearanceM": 0.04416,
+      "nearestFrame": 554,
+      "penetratingFrames": 0
+    },
+    "HedgehogFoam": {
+      "minimumRadialVertexClearanceM": 0.013778,
+      "nearestFrame": 766,
+      "penetratingFrames": 0
+    }
+  }
+}

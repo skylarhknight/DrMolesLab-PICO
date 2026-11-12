@@ -989,4 +989,46 @@ Unity 6000.3.25f1 on an APFS clone of the working project: 371/371 EditMode and 
 (`artifacts/tests/feedback-1111-{editmode,playmode}.xml`). New tests cover controls-first pick-up,
 per-hand holding, menu stay-open/close and both held snaps. Gesture feel, system-menu separation and
 pick-up comfort need headset validation: NOT_RUN, no APK built.
+
+2026-11-11 | F20 Simplified Chinese | UNITY TESTS PASSED, DEVICE NOT_RUN |
+User direction: translate everything, accept AI-generated translation for verified content and ship it
+without a Draft state or separate review (CONTRACTS `<content_verification>` and `<translations>` revised).
+`LabText` attaches a TextMeshPro text preprocessor to every lab label, so labels keep English `.text` and
+render Chinese at layout time; switching language re-renders open labels in place. Tables in
+`Resources/DrMoleContent/Translations/zh-Hans-{interface,content}.json` (846 interface and 396 content
+entries, AI-translated) cover the start screen, settings, help/privacy/credits, hand menu, tools and
+tooltips, guide and hints, rule and error messages, platform status, systematic names (binary ionic and
+molecular, oxidation states, single-ligand complexes), all 118 element names, every catalog compound,
+caption, experiment, reaction and fact. Bare "Hydrogen/Oxygen/Nitrogen" read as the elements (氢/氧/氮);
+name tags, compound log, held caption, chamber and reaction needs say 氢气/氧气/氮气. Livermorium is 鉝
+(the font lacks U+2B7F7). Simplified Chinese system language selects Chinese on first launch; the start
+screen's "English · 中文" button switches and is remembered (`drmole.language`). Font: Noto Sans SC subset
+(GB 2312 plus table characters, 2.06 MB, OFL, credited), loaded as a runtime dynamic fallback with the
+table's glyphs prewarmed into one 2048 atlas; `tools/translations/subset_cjk_font.py` regenerates it.
+GuidePanel now bolds "Hint n of 3:" so multi-sentence hints match their entries.
+Unity 6000.3.25f1 in the open Editor (Test Runner API): 400/400 EditMode and 164/164 PlayMode. New
+`TranslationTests` (table validity, every displayed content text covered, composed labels),
+`LanguageTests` (in-place switch, Noto glyphs, typed text untouched) and a translation glyph check;
+an off-scene render confirmed CJK, bold, wrapping and sub/superscripts. Not reviewed by a Chinese reader.
+Layout of longer Chinese strings on each panel, legibility at headset resolution and the prewarm time
+at launch need headset validation: NOT_RUN, no APK built.
+
+2026-11-12 | F15/F20 text size, language in Settings, text fit | UNITY TESTS PASSED, DEVICE NOT_RUN |
+User request: check that strings fit, add text size to Settings, language on the start screen and in Settings.
+Settings now leads with Language (cycles English/简体中文, also still the start-screen button) and Text size
+(Normal 1.0, Large 1.3, Largest 1.5; key `drmole.textsize`, an old Large text "on" reads as Large); master
+volume moved to the top of the Sound page and Text size off Access, so each page keeps seven rows.
+New PlayMode `LabelFitTests` visits the start screen pages, Toolkit, Experiments, element panel (H, Fe, Rf),
+reaction station, cabinet, comparison stand, chamber and Dr. Mole's bubble in English and Chinese at Normal
+and Largest, failing on text outside its button, off its board or over another label or button; renders and
+reports go to `artifacts/language-fit/`. First run: 118 findings, mostly Largest text (rows colliding, Help and
+Credits off the board, title over the language button, card and element names) and some English-only at
+Normal (element charge buttons, comparison stand buttons). Fixes: `Shapes.Fit`/`FitLabel` boxes every button
+label and fixed-slot label (grows with the setting, then shrinks to fit, at most to half; TextMeshPro's own
+auto-size snaps to 0.05-point steps and was unusable at these sizes); the element panel, tooltips and the
+speech bubble now size to the translated text (`LabText.PreferredSize`; `GetPreferredValues(text)` measured
+English); a translator fix stops a pattern spanning " · " ("Challenge · Suggested after: …" was half English).
+After: 0 findings. At Normal only width-bound labels shrink (element charge buttons 0.70-0.96, "Rutherfordium"
+0.72, the stand's "Isomers"/"异构体" 0.70/0.83 on a narrow button). Unity 6000.3.25f1 in the open Editor:
+401/401 EditMode and 166/166 PlayMode. Headset legibility at each size: NOT_RUN, no APK built.
 </updates>

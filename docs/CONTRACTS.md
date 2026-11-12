@@ -160,7 +160,9 @@ Replaces human chemistry sign-off (STATUS D03, 2026-10-20). An agent or a person
 Reliable sources: NIST (WebBook, CODATA, CCCBDB), IUPAC, CRC Handbook, PubChem, peer-reviewed
 literature and peer-reviewed open textbooks (OpenStax), and for qualitative teaching claims, ACS
 or RSC educational material. Not acceptable as the only
-source: general wikis, forums, AI-generated text, vendor marketing.
+source of a fact or claim: general wikis, forums, AI-generated text, vendor marketing.
+Translations are not sources: the verified English entry is the claim, and its translation
+(including AI-generated translation) ships with it without a separate review (`<translations>`).
 
 For each Fact or claim: open the cited source, confirm the value, unit and conditions match,
 and register the source in `docs/SOURCES.xml` with a check date. Numeric values match the
@@ -174,6 +176,41 @@ version, environment coverage and validation fixtures. Verification of a source 
 from validation of an algorithm. Reference conformers serve as test data, not runtime targets.
 Keep calibration and held-out validation fixtures separate; record errors against both.
 </content_verification>
+
+<translations>
+Interface languages (F20): English (source) and Simplified Chinese (`zh-Hans`). Code, content, saves
+and logs keep English; a language is a table keyed by that English text, applied to each label at
+layout time (`LabText`, a TextMeshPro text preprocessor), so a label's `.text` stays English.
+
+```text
+Resources/DrMoleContent/Translations/{language}-interface.json   UI, guide, rules, platform messages
+Resources/DrMoleContent/Translations/{language}-content.json     element/compound names, captions,
+                                                                  experiments, reactions, facts
+{ language, entries[{ en, translation }] }
+```
+
+A key is a whole label, a line, the text between layout tags (`<b>`, `<size>`, `<color>`; `<sub>`/`<sup>`
+stay inside the text), a `·`-separated part, or a run of whole sentences; the longest known form wins
+and unknown text stays English (logged once in dev builds). Placeholders: `{0}` any tag-free text
+within one sentence, itself translated (names, comma/semicolon lists); `{0:n}` a number; `{0:s}` shown
+as typed (search queries); `{0:t}` one word that has its own entry (built names such as `di{0:t}`).
+The loader rejects duplicate keys and translations that drop, add or retype a placeholder. Element
+symbols and formulas are never translated.
+
+AI-generated translation is accepted for every entry, including verified content, and ships without a
+separate review or Draft state; it does not change the English entry's review state or sources. Edit
+or add English content and its translation together: EditMode `TranslationTests` fails when any
+displayed content text lacks an entry, and `GlyphCoverageTests` when a translation uses a character
+outside the bundled Noto Sans SC subset (GB 2312 plus every table character; regenerate the subset
+when a new character is needed). Chinese glyphs render from that font through a runtime atlas.
+
+Layout: a label in a fixed space is boxed with `Shapes.Fit` (`FitLabel`): it takes the text size
+setting up to what its box holds, then shrinks (to half at most) to fit the translated text, so
+neither a longer translation nor Largest text overlaps a neighbour. A card or bubble sized to its
+text measures with `LabText.PreferredSize` (TextMeshPro's `GetPreferredValues(text, …)` skips the
+translation). PlayMode `LabelFitTests` visits every panel in both languages at Normal and Largest
+and fails on text outside its button, off its board or over another label or button.
+</translations>
 
 <events_and_errors>
 Application events after successful commits: `WorkspaceChanged(revision)`,

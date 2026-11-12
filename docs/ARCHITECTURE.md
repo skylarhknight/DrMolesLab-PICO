@@ -56,7 +56,7 @@ module so references enforce dependency direction.
 | platform/common | `Assets/DrMole/Platform/Common/` | XRI 3.4 + XR Hands adapters shared by PICO loader and OpenXR |
 | platform/pico, platform/quest | `Assets/DrMole/Platform/Pico/`, `Assets/DrMole/Platform/Quest/` | Passthrough, placement, capability specifics only |
 | presentation, storage | `Assets/DrMole/Presentation/`, `Assets/DrMole/Storage/` | Local discovery storage implemented in S3; full collection/session extensions planned |
-| content | `Assets/DrMole/Content/` | JSON TextAssets |
+| content | `Assets/DrMole/Content/` | JSON TextAssets; `Translations.cs` loads the F20 language tables (`Resources/DrMoleContent/Translations/`) and translates label text, applied to every TextMeshPro label by `Presentation/LabText.cs` (CONTRACTS `<translations>`) |
 | tests | `Assets/DrMole/Tests/EditMode/` | Unity Test Framework |
 | build targets | `Assets/Editor/Build/ProjectBuilder.cs`, `Assets/Settings/Build Profiles/` | Existing |
 

@@ -319,8 +319,12 @@ captions and visual feedback agree with the actual action; transitions never hid
 Glass, transparency, particles, lens layers, text and hand overlap must work in both eyes
 against bright/dark passthrough and the VR environment. Assess at headset resolution and reach.
 
-Settings include handedness, seated/standing reach and height, text/caption size, reduced
-motion, hint level and separate voice/effects/ambience volumes. Preserve them across launches.
+Settings include handedness, seated/standing reach and height, text size (Normal/Large/Largest)
+and caption size, reduced motion, hint level, separate voice/effects/ambience volumes and the
+interface language (English or Simplified Chinese, F20). Language and text size lead the main
+Settings page; the language is also a start-screen button named in both languages so either
+reader finds it.
+Preserve them across launches.
 Complete essential tasks one-handed, without color-only cues and with audio muted; provide a
 stable docked alternative to palm interaction. Keep confirmation prompts for meaningful loss
 of work, contextual help for ordinary actions, and recovery messages readable until resolved.

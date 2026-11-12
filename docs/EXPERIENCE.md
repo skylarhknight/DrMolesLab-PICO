@@ -28,8 +28,23 @@ physical surface. Avoid forced locomotion. Do not substitute a fake camera backg
 passthrough is unavailable: pause tabletop interaction and explain recovery. Offer an explicit
 transition to the immersive VR laboratory after safe-space confirmation; never silently hide
 real furniture while a user is reaching. Both modes share chemistry, discoveries and interaction
-vocabulary. VR has a reachable seated/standing layout and comfortable transitions; any optional
-locomotion must respect system boundaries and reduced-motion settings.
+vocabulary. Starting a new immersive VR lab brings out the existing digital workbench, without
+changing the saved MR workbench preference. An explicit bench command still takes precedence.
+In VR the work surface floats at the confirmed bench pose. Its chalk enamel face and powder-blue
+edge match the laboratory cabinetry. The 0.90 × 0.50 m surface follows the live bench throughout
+its movement range. The rear ledge and side pods follow within the furnished area. Stowing the
+bench or selecting a physical table hides the virtual worktop and its surround. The 6.4 m
+laboratory stays aligned to the tracking
+floor after entry or explicit workspace recovery. Looking around or adjusting work height must
+not move the room. The stationary player can work seated or standing without locomotion.
+Three background researchers have distinct working and idle animations. The raccoon weighs samples
+and records observations, the rabbit pipettes and shakes capped tubes, and the hedgehog stirs and
+inspects a flask. Each station shuffles four routines independently. A floating flask at the balance
+station and a contained foam overflow at the filtration station are occasional cosmetic events.
+An event starts at an animation boundary in a visible station. Looking away never moves the player
+or interrupts their experiment. Reduced motion holds the researchers in their working poses, returns
+props to their stations and clears dust. Distance haze is confined to the environment materials. See the
+[measured laboratory layout](../ArtSource/VRLaboratory/DESIGN.md) for station positions and reach.
 </layout>
 
 <interaction_contract>
@@ -155,7 +170,7 @@ Tool art is cosmetic. Existing roots, grips, hit targets, sample/docking coordin
 temperature pointer rotation and return-to-toolkit ownership remain authoritative. The
 thermal vessel, lens stencil and vial contents stay live; element category colors, molecule
 geometry, chemical labels and measurements are not replaced by decorative representations.
-The physical-table mode continues to hide the digital workbench surface and legs.
+The MR digital fallback uses its original surface and legs. The physical-table mode hides both.
 The lens's docked pose clears its support surface and is the center of its redock radius.
 Bench placement accounts for the authored housing's lowest point so the periodic table's
 tilted lower key remains above the work surface. Its grip clears the key. The toolbox

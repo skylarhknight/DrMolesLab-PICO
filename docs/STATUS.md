@@ -876,5 +876,97 @@ Evidence: `Production/v01/audits/delivery-verification.json`, per-component `pro
 NOT_RUN: Unity import/room assembly, final modular fitting/materials, character rigs/animation, project CLI builds/tests,
 PICO and Quest device acceptance. Runtime/configuration files and existing gameplay art were not changed by this slice.
 
+2026-11-11 | Fully VR chemistry room | UNITY ASSEMBLY, LIGHTING, PICO AND QUEST BUILDS PASSED |
+The approved pack is assembled in `Assets/DrMole/Art/VRLaboratory/Scenes/LaboratoryAuthoring.unity`.
+`LabMain` loads `Assets/DrMole/Resources/VRLaboratoryRoom.prefab` on first VR entry. The user's
+existing digital workbench follows the seated or standing setup and the MR bench preference is preserved.
+The room includes all 62 components across 49 families, 202 logical placements and 226 component placements.
+Three rigged researchers have phased 16 s working loops. Each has at least 5 mm measured paw/cuff
+clearance across 385 sampled poses. Reduced motion suspends their loops and the two window dust systems.
+
+PASSED in Unity 6000.3.25f1: all imports, UV2s on 59 static models, scene layout, Progressive CPU bake,
+14 static batch bindings and six sampled dynamic-object probe bindings. The room has 48,884 triangles,
+25 renderers/material slots, two 512² non-directional lightmaps and 52 baked probes. The conservative
+texture/lightmap estimate is 10,152,104 bytes. Dust is capped at 24 particles. A distance tint in the
+room shader provides haze. The game retains its shared URP configuration. Measured reports and ten
+mono runtime views, including a confirmed bench at both eye heights, are under `artifacts/vr-laboratory/`.
+PASSED: 371/371 EditMode and 154/154 PlayMode tests, including all eight room tests. On the first
+PlayMode run an existing electron animation check failed. It passed independently and in the final
+suite. Ten final Editor captures show the working bench 0.50 m ahead at both the standing and seated
+heights. White enamel highlights were checked after the final shader adjustment.
+
+Both ARM64 development builds passed. PICO (`com.drmoleslab.pico`) is 104,407,279 bytes, and Quest
+(`com.drmoleslab.quest`) is 101,927,995 bytes. APK inspection verified the target-specific native
+libraries and permissions, boot scene order, packaged room resource and both lightmap assets.
+The APKs, logs and CLI provenance are in `artifacts/{pico,quest}/vr-laboratory/`. See
+`artifacts/vr-laboratory/target-build-validation.json` for package checks and
+`artifacts/vr-laboratory/delivery-validation.json` for measured geometry, lighting and tests.
+NOT_RUN on both devices: installation, stereo visuals, physical reach/comfort and sustained frame
+timing. No headset was connected. Reproduction and source paths are in `ArtSource/VRLaboratory/ASSEMBLY.md`.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
+
+2026-11-11 | F09/F13 | Dr. Mole chin/neck rig repair | EDITOR, PICO AND QUEST BUILDS PASSED |
+Body and forelimb weights on the underside of the muzzle left the jaw behind during tracked and authored head turns.
+Reweighted the shared `Mole_Skin` in `ArtSource/DrMoleCharacter/DrMoleCharacter.blend` and re-exported the game FBX.
+The muzzle follows Head/Nose with a gradual transition into the throat. Nose weights, forepaw anchors, rest geometry,
+UVs, materials, skeleton and animation curves are unchanged. No runtime gaze or animation code changed.
+The original production prefab failed the new chin deformation check in both tracked directions and at both strong
+`Idle_LookAround` poses. At the guide's in-game scale, the largest measured slip dropped from 47.40 mm to below
+0.001 mm. PASSED: Blender source and FBX preservation checks; 19/19 character and speech PlayMode tests; repeated
+chin check on the exact published FBX. Matched renders and measurements: `artifacts/chin-repair/`.
+The project CLI built the PICO and Quest development APKs from a private copy of the working project with the delivered FBX.
+Both packages passed ARM64, application ID and target-specific native library checks. APKs and build logs are in
+`artifacts/pico/chin-repair/` and `artifacts/quest/chin-repair/`. PICO/Quest hardware checks were not run because
+`adb devices -l` showed no connected headset. Source and reproduction details are in `ArtSource/DrMoleCharacter/README.md`.
+2026-11-11 | Floating VR player workbench | UNITY, PICO AND QUEST BUILDS PASSED |
+The immersive lab uses a legless chalk-enamel worktop with the powder-blue F07 edge and the matching
+rear ledge and side pods. One additional instance of the approved 68-triangle F07 mesh forms the
+0.90 × 0.50 m center at the gameplay resting plane. The room now contains 203 logical placements,
+227 component placements, 48,952 triangles and 26 renderers. It uses the existing material, two 512²
+atlases, and seven sampled probe bindings. The MR digital fallback retains its dedicated art and legs.
+A placed physical table hides the digital surface. Runtime geometry checks cover bench movement,
+restore, stow and both seated/standing poses. The eight room tests passed. The first full run passed
+152/154. The electron animation and timed sandbox hint tests each passed their isolated rerun.
+A separate final run passed all eight room tests and captured ten unobstructed workbench/room views
+with the XR camera’s clipping and culling settings. PICO (104,411,783 bytes) and Quest
+(101,932,479 bytes) ARM64 development APKs passed package, baked-light and serialized worktop checks.
+Current outputs: `artifacts/{pico,quest}/floating-workbench/dr-mole.apk`. Source paths, measurements
+and CLI operations: `artifacts/floating-workbench/workbench-validation.json` and
+`artifacts/floating-workbench/target-build-validation.json`. Hardware validation NOT_RUN for both
+targets. No headset was connected.
+The earlier APKs and captures in `artifacts/{pico,quest}/vr-laboratory/` and
+`artifacts/vr-laboratory/review/` represent the previous bench appearance.
+
+2026-11-11 | Background researcher animation |
+The measurement raccoon, sample-preparation rabbit and filtration hedgehog each have two chemistry
+actions and two character-specific idle gestures. The raccoon can also hop to catch a levitating
+flask, and the hedgehog can react to foam spilling into its sample dish. The 14 actions use
+individual Blender-authored skeletal clips. Hand sockets drive the station tools in Unity.
+Each character shuffles its regular routines and blends between them over 0.4 seconds. A shared
+timer spaces the rare events and waits for a visible station to finish its current routine.
+Reduced motion, focus loss and pause park the tools and clear the foam.
+
+The three FBXs contain 17 clips including their working rests. The final Blender skin sweeps
+measure minimum paw/cuff clearance above the counters of 7.2 mm, 6.3 mm and 3.2 mm respectively.
+The raccoon's catch has a 4.6 cm vertical hop and returns to its perch. The final hedgehog sweep
+clears the flask across all six clips. Per-clip reports and editable rigs are under
+`ArtSource/VRLaboratory/UnityExport/Critters/`. The assembled room has 50,112 triangles,
+33 renderers and 14 static batches. See `ArtSource/VRLaboratory/ASSEMBLY.md` for the clip list,
+import, bake and playback review commands.
+
+PASSED in Unity 6000.3.25f1. The final import checked 2,163 posed frames in rotated active
+prefabs. All evaluated vertices fit the runtime culling bounds. The room uses two 512² lightmaps
+and 14 probe bindings. The 24 fps review reel covers all 14 actions with both rare events in
+full. Each action has a measured visible change between its start and midpoint. The test
+suite passed 371/371 EditMode and 157/157 PlayMode checks. A subsequent run of the expanded
+room fixture passed 12/12, including independent verification of live rendered skin motion
+and Reduced Motion in the running lab. Evidence is in `artifacts/researcher-animations/`.
+
+PASSED for the signed ARM64 development builds. PICO is 104,482,557 bytes and Quest is
+102,003,237 bytes. Package inspection found all 17 animation clips, the station props,
+both lightmaps and the floating worktop in each build. The shared room assets match across
+targets, and each APK contains its intended vendor loader. The repository build commands,
+artifact hashes and checks are in `artifacts/researcher-animations/target-build-validation.json`.
+Device validation was NOT_RUN for both targets because no headset was connected.
 </updates>

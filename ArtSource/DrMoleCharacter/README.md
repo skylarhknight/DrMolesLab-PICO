@@ -2,7 +2,11 @@
 
 `DrMoleCharacter.blend` is the editable, packed source copied from the corrected mole animation delivery. The source retains the rig, separate glass goggles and physical blinking eyes, ten animation actions, a performance reel, and all chemistry props/effects. Export reads this file without modifying it.
 
-Provenance: copied from the user’s existing corrected `mole_animated.blend` delivery in `Documents/Codex/2026-11-04/you-are-an-expert-3d-modeller/outputs/` on 2026-11-08. Original and repository copy have identical SHA-256 `7b2bf74aa92dd7b0518dc75d52cd3582dd61aa1806c3bb191f00cba69e7f28bb`; the earlier delivery remains untouched.
+Provenance: copied from the user’s corrected `mole_animated.blend` delivery in `Documents/Codex/2026-11-04/you-are-an-expert-3d-modeller/outputs/` on 2026-11-08. The original delivery and initial repository copy had SHA-256 `7b2bf74aa92dd7b0518dc75d52cd3582dd61aa1806c3bb191f00cba69e7f28bb`. `manifest.json` records the hash of the editable source used for the current game export.
+
+On 2026-11-11 the lower muzzle was reweighted in this source. Some cheek and chin vertices had been following the body and forelimbs when the head turned. The projecting muzzle now follows the Head/Nose bones, with a gradual blend at the throat. Nose weights, forepaw anchors, rest geometry, UVs, goggles and authored animation curves are unchanged. The repair affects the shared skin in all eleven source scenes. `tools/art/repair_dr_mole_chin.py` reproduces the one-time edit from the original hash; ordinary exports below use the already-corrected `.blend`.
+
+Regression: `DrMole.Tests.DrMoleChinDeformationTests.ImportedChinFollowsTrackedAndAuthoredHeadTurns` measures the rendered, imported lower face during two tracked turns and two poses of `Idle_LookAround`. At the live guide's 0.36 scale, the greatest measured slip among the sampled vertices dropped from 47.40 mm to below 0.001 mm. Matched Unity views and measurements are in `artifacts/chin-repair/`.
 
 Regenerate from the repository root:
 

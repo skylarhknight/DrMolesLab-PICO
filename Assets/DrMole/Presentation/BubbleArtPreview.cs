@@ -66,6 +66,7 @@ namespace DrMole.Presentation
             go.transform.SetParent(_labels, false);
             go.transform.localPosition = position;
             var label = go.AddComponent<TextMeshPro>();
+            LabText.Attach(label);
             label.text = text;
             label.fontSize = size * 0.16f;
             label.alignment = TextAlignmentOptions.Center;

@@ -42,6 +42,9 @@ namespace DrMole.Presentation
             button._normal = villageStyle ? VillageUI.Leaf(theme) : theme.button;
             button._hover = villageStyle ? VillageUI.Mint(theme) : theme.hover;
             button._label = Shapes.Label("Label", root.transform, new Vector3(0, 0, -0.0115f), text, 0.12f, size.x * 0.95f);
+            // Any language and text size stays on the button face. The line box is taller than the letters (more
+            // so for Chinese), so it may use the face's full height.
+            Shapes.Fit(button._label, new Vector2(size.x * 0.9f, size.y));
             button._villageStyle = villageStyle;
 
             var interactable = root.AddComponent<XRSimpleInteractable>();

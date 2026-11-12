@@ -388,7 +388,7 @@ namespace DrMole.Presentation
             const float y = 0.018f;
             _previous = VillageUI.Button("Cabinet Previous", transform, new Vector3(-0.072f, y, -0.01f), ControlSize, "<", _ctx.Theme);
             _previous.Pressed += PreviousPage;
-            _pageLabel = VillageUI.Label("Page", transform, new Vector3(-0.042f, y, -0.002f), "", 0.06f, 0.03f);
+            _pageLabel = Shapes.Fit(VillageUI.Label("Page", transform, new Vector3(-0.042f, y, -0.002f), "", 0.06f, 0.03f), new Vector2(0.03f, 0.02f));
             _next = VillageUI.Button("Cabinet Next", transform, new Vector3(-0.012f, y, -0.01f), ControlSize, ">", _ctx.Theme);
             _next.Pressed += NextPage;
             _find = VillageUI.Button("Cabinet Find", transform, new Vector3(0.026f, y, -0.01f), new Vector2(0.034f, 0.022f), "Find", _ctx.Theme);
@@ -482,7 +482,7 @@ namespace DrMole.Presentation
         {
             _prompt = Shapes.Empty("Prompt", transform, new Vector3(0.2f, 0.12f, -0.03f));
             VillageUI.Primitive(PrimitiveType.Cube, "Board", _prompt.transform, new Vector3(0, 0, 0.006f), new Vector3(0.2f, 0.13f, 0.01f), VillageUI.Paper(_ctx.Theme));
-            _promptText = VillageUI.Label("Text", _prompt.transform, new Vector3(0, 0.035f, 0), "", 0.07f, 0.18f);
+            _promptText = Shapes.Fit(VillageUI.Label("Text", _prompt.transform, new Vector3(0, 0.035f, 0), "", 0.07f, 0.18f), new Vector2(0.18f, 0.04f));
             _promptButtons = new PokeButton[3];
             _promptActions = new Action[3];
             for (int i = 0; i < 3; i++)
@@ -536,7 +536,8 @@ namespace DrMole.Presentation
             var face = VillageUI.Primitive(PrimitiveType.Cube, "Face", go.transform, Vector3.zero, new Vector3(size.x, size.y, 0.004f), VillageUI.Mint(ctx.Theme), keepCollider: true);
             DateTime.TryParse(entry.CreatedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var created);
             string date = created == default ? "" : created.ToLocalTime().ToString("MMM d, HH:mm", CultureInfo.InvariantCulture);
-            VillageUI.Label("Text", go.transform, new Vector3(0, 0, -0.003f), $"<b>{entry.Title}</b>\n<size=75%>{date}</size>", 0.055f, size.x * 0.92f);
+            Shapes.Fit(VillageUI.Label("Text", go.transform, new Vector3(0, 0, -0.003f), $"<b>{entry.Title}</b>\n<size=75%>{date}</size>", 0.055f, size.x * 0.92f),
+                new Vector2(size.x * 0.92f, size.y * 0.9f));
 
             var body = go.AddComponent<Rigidbody>();
             body.isKinematic = true;

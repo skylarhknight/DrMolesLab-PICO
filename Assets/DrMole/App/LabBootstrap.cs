@@ -133,6 +133,8 @@ namespace DrMole.App
             }
 
             Runtime = DetectRuntime();
+            // First, so even a startup problem is shown in the user's language.
+            _settings.ApplyLanguage();
             // Development stress run (StressRun): separate session and discovery folders keep the user's lab untouched.
             bool stress = StressRun.Requested();
             if (stress)

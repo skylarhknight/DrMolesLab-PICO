@@ -91,7 +91,7 @@ namespace DrMole.Presentation
                        run.Objective.Text;
             var hint = run.Hint;
             text += hint != null
-                ? $"\n<size=75%>Hint {run.HintLevel} of {ExperimentObjective.HintLevels}: {hint}</size>"
+                ? $"\n<size=75%><b>Hint {run.HintLevel} of {ExperimentObjective.HintLevels}:</b> {hint}</size>"
                 : "\n<size=75%>Open the hand menu and choose Hint if you are stuck.</size>";
             SetCaption(text, changed);
         }

@@ -225,7 +225,7 @@ namespace DrMole.Presentation
             };
             _searchStatus = VillageUI.Label("Search Status", _board, new Vector3(0.05f, y, -0.0055f), "Find an element by name, symbol or number.",
                 0.05f, Columns * Pitch - 0.11f, TextAlignmentOptions.MidlineLeft);
-            _searchStatus.rectTransform.sizeDelta = new Vector2(Columns * Pitch - 0.11f, 0.02f);
+            Shapes.Fit(_searchStatus, new Vector2(Columns * Pitch - 0.11f, 0.02f));
             _searchStatus.color = VillageUI.MutedInk;
             Keyboard = PokeKeyboard.Create(_ctx, transform, new Vector3(0, 0.3f, 0.06f));
             var markMaterial = _ctx.Theme.Tint(_ctx.Theme.hover, "Table Search Match", new Color(1f, 0.86f, 0.25f));

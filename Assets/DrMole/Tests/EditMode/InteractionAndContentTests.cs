@@ -462,21 +462,40 @@ namespace DrMole.Tests
         }
     }
 
-    // On-device text uses only the bundled font's static atlas: the dynamic fallback atlas is cleared on
-    // build, so glyphs outside it can drop out at runtime.
+    // On-device English text uses only the bundled Latin font's static atlas: the dynamic fallback atlas is cleared
+    // on build, so glyphs outside it can drop out at runtime. Chinese text (the translation tables and the language
+    // button's own name) renders from the bundled Noto Sans SC subset, whose atlas LabText builds at runtime.
     public class GlyphCoverageTests
     {
         const string Atlas = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+        const string ChineseFont = "DrMoleFonts/NotoSansSC-Regular";
 
-        [Test]
-        public void DisplayedText_UsesOnlyStaticAtlasGlyphs()
+        static HashSet<int> StaticAtlas()
         {
             var have = new HashSet<int>();
             foreach (System.Text.RegularExpressions.Match m in
                      System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(Atlas), @"m_Unicode: (\d+)"))
                 have.Add(int.Parse(m.Groups[1].Value));
             Assert.Greater(have.Count, 90, "atlas glyph table not found");
+            return have;
+        }
 
+        static System.Func<int, bool> ChineseGlyphs()
+        {
+            var font = UnityEngine.Resources.Load<UnityEngine.Font>(ChineseFont);
+            Assert.IsNotNull(font, "bundled Chinese font");
+            Assert.AreEqual(UnityEngine.TextCore.LowLevel.FontEngineError.Success,
+                UnityEngine.TextCore.LowLevel.FontEngine.LoadFontFace(font));
+            return code => UnityEngine.TextCore.LowLevel.FontEngine.TryGetGlyphIndex((uint)code, out var glyph) && glyph != 0;
+        }
+
+        static bool Wide(int code) => code >= 0x2E80;
+
+        [Test]
+        public void DisplayedText_UsesOnlyStaticAtlasGlyphs()
+        {
+            var have = StaticAtlas();
+            var chinese = ChineseGlyphs();
             var files = new List<string> { "Assets/DrMole/Content/Resources/DrMoleContent/lab-content.json" };
             foreach (var dir in new[] { "Assets/DrMole/Application", "Assets/DrMole/Presentation", "Assets/DrMole/App" })
                 if (System.IO.Directory.Exists(dir))
@@ -491,10 +510,30 @@ namespace DrMole.Tests
                 text = System.Text.RegularExpressions.Regex.Replace(text, @"\\u([0-9a-fA-F]{4})",
                     m => ((char)System.Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
                 foreach (var ch in text)
-                    if (ch > 127 && !have.Contains(ch))
+                    if (ch > 127 && !have.Contains(ch) && !(Wide(ch) && chinese(ch)))
                         missing.Add($"U+{(int)ch:X4} '{ch}' in {file}");
             }
             Assert.IsEmpty(missing, string.Join("\n", new HashSet<string>(missing)));
+        }
+
+        // Every character a translation shows is in the static Latin atlas or the bundled Chinese font, so a new
+        // translation never shows empty boxes on the headset.
+        [Test]
+        public void Translations_UseOnlyBundledGlyphs()
+        {
+            var have = StaticAtlas();
+            var chinese = ChineseGlyphs();
+            var missing = new HashSet<string>();
+            foreach (var entry in TranslationTable.LoadBundled("zh-Hans"))
+            {
+                var text = entry.translation;
+                for (int i = 0; i < text.Length; i++)
+                {
+                    int code = char.IsHighSurrogate(text[i]) && i + 1 < text.Length ? char.ConvertToUtf32(text[i], text[++i]) : text[i];
+                    if (code > 127 && !have.Contains(code) && !chinese(code)) missing.Add($"U+{code:X4} in '{entry.en}'");
+                }
+            }
+            Assert.IsEmpty(missing, string.Join("\n", missing));
         }
     }
 }

@@ -6,7 +6,8 @@ namespace DrMole.Presentation
     // Start screen Settings, remembered between launches (PlayerPrefs). Unreadable or unwritable prefs fall
     // back to the defaults: workbench off, right-handed (menu on the left hand), New Lab opens the sandbox
     // (the water tour is optional), hints on, name labels on, electron view off, full volume, normal text, full motion, standing,
-    // normal reach, effects and ambience at full level, sound not muted, controller haptics on.
+    // normal reach, effects and ambience at full level, sound not muted, controller haptics on, and the headset's
+    // language when it is Simplified Chinese (otherwise English).
     public sealed class LabSettings
     {
         public const string WorkbenchKey = "drmole.workbench";
@@ -17,7 +18,9 @@ namespace DrMole.Presentation
         public const string ElectronViewKey = "drmole.electrons";
         public const string HintsKey = "drmole.hints";
         public const string HintsDoneKey = "drmole.hintsdone";
+        // Before text size had steps it was on/off; an old "on" reads as Large.
         public const string LargeTextKey = "drmole.largetext";
+        public const string TextSizeKey = "drmole.textsize";
         public const string ReducedMotionKey = "drmole.reducedmotion";
         public const string SeatedKey = "drmole.seated";
         public const string ShortReachKey = "drmole.shortreach";
@@ -31,14 +34,17 @@ namespace DrMole.Presentation
         public const string CaptionSizeKey = "drmole.captionsize";
         public const string OcclusionKey = "drmole.occlusion";
         public const string RememberSpotKey = "drmole.rememberspot";
+        public const string LanguageKey = "drmole.language";
         // Caption size steps: Normal, Large, Largest (multiplies with Large text).
         public static readonly float[] CaptionScales = { 1f, 1.25f, 1.5f };
         public static readonly string[] CaptionNames = { "Normal", "Large", "Largest" };
         public const float WorkHeightStep = 0.05f;
         public const float WorkHeightLimit = 0.2f;
         public const float VolumeStep = 0.1f;
-        // F15 large text multiplies every lab label's size.
+        // F15 text size steps: Normal, Large, Largest multiply every lab label's size.
         public const float LargeTextScale = 1.3f;
+        public static readonly float[] TextScales = { 1f, LargeTextScale, 1.5f };
+        public static readonly string[] TextSizeNames = { "Normal", "Large", "Largest" };
 
         public event Action Changed;
 
@@ -88,14 +94,21 @@ namespace DrMole.Presentation
             set => SetInt(HintsDoneKey, value);
         }
 
-        // F15 access settings.
-        public bool LargeText
+        // F15 text size (index into TextScales), on the main Settings page.
+        public int TextSize
         {
-            get => GetInt(LargeTextKey, 0) == 1;
-            set => SetInt(LargeTextKey, value ? 1 : 0);
+            get => Mathf.Clamp(GetInt(TextSizeKey, GetInt(LargeTextKey, 0) == 1 ? 1 : 0), 0, TextScales.Length - 1);
+            set => SetInt(TextSizeKey, Mathf.Clamp(value, 0, TextScales.Length - 1));
         }
 
-        public float TextScale => LargeText ? LargeTextScale : 1f;
+        // Any size above Normal; setting it on chooses Large.
+        public bool LargeText
+        {
+            get => TextSize > 0;
+            set => TextSize = value ? 1 : 0;
+        }
+
+        public float TextScale => TextScales[TextSize];
 
         // Shortens or removes cosmetic motion (settle easing, bobbing cues, chamber particle speed); chemistry and
         // feedback are unchanged (EXPERIENCE <chemistry_feedback>).
@@ -205,6 +218,31 @@ namespace DrMole.Presentation
             set => SetInt(RememberSpotKey, value ? 1 : 0);
         }
 
+        // Interface language (LabText.Languages); empty follows the headset's system language.
+        public string Language
+        {
+            get => GetString(LanguageKey, "");
+            set
+            {
+                try
+                {
+                    PlayerPrefs.SetString(LanguageKey, value ?? "");
+                    PlayerPrefs.Save();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[DrMole] Could not save a setting: " + e.Message);
+                }
+                ApplyLanguage();
+                Changed?.Invoke();
+            }
+        }
+
+        // The language labels are shown in now (the setting resolved against the system language).
+        public string ActiveLanguage => LabText.Resolve(Language, UnityEngine.Application.systemLanguage);
+
+        public void ApplyLanguage() => LabText.Use(ActiveLanguage);
+
         // F12: a short chime and note the first time each catalog compound is built.
         public bool Celebrations
         {
@@ -239,11 +277,18 @@ namespace DrMole.Presentation
             Shapes.TextScale = TextScale;
             Shapes.CaptionScale = CaptionScales[CaptionSize];
             LabMotion.Reduced = ReducedMotion;
+            ApplyLanguage();
         }
 
         static int GetInt(string key, int fallback)
         {
             try { return PlayerPrefs.GetInt(key, fallback); }
+            catch (Exception) { return fallback; }
+        }
+
+        static string GetString(string key, string fallback)
+        {
+            try { return PlayerPrefs.GetString(key, fallback); }
             catch (Exception) { return fallback; }
         }
 

@@ -37,6 +37,7 @@ namespace DrMole.Tests
             StringAssert.Contains("PICO", names);
             StringAssert.Contains("Meta XR", names);
             StringAssert.Contains("Liberation Sans", names);
+            StringAssert.Contains("Noto Sans SC", names);
             Assert.IsTrue(credits.software.All(s => !string.IsNullOrEmpty(s.license)));
         }
 

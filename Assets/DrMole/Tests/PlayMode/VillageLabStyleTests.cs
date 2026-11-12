@@ -29,7 +29,7 @@ namespace DrMole.Tests
         const string ToolboxCaptureDirectory = "artifacts/toolbox-cartoon-icons";
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey,
             LabSettings.NameLabelsKey, LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey,
-            LabSettings.ReducedMotionKey, LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey,
+            LabSettings.TextSizeKey, LabSettings.ReducedMotionKey, LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey,
             LabSettings.CaptionSizeKey, LabSettings.VirtualLabKey, LabSettings.MutedKey };
         readonly string _folder = Path.GetFullPath("artifacts/village-lab");
         LabBootstrap _lab;

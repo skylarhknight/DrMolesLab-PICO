@@ -44,6 +44,7 @@ namespace DrMole.Presentation
         bool _hasFocus = true;
         bool _paused;
         float _layoutFontSize = -1f;
+        string _layoutLanguage;
 
         public bool IsVisible => _card != null && _card.gameObject.activeInHierarchy;
 
@@ -267,11 +268,12 @@ namespace DrMole.Presentation
         void Show(string text, Vector3 anchor)
         {
             if (_card == null) BuildCard();
-            if (_label.text != text || !Mathf.Approximately(_layoutFontSize, _label.fontSize))
+            if (_label.text != text || !Mathf.Approximately(_layoutFontSize, _label.fontSize) || _layoutLanguage != LabText.Current)
             {
                 _label.text = text;
                 _layoutFontSize = _label.fontSize;
-                var size = _label.GetPreferredValues(text, Width, 0f);
+                _layoutLanguage = LabText.Current;
+                var size = LabText.PreferredSize(_label, text, Width, 0f);
                 _label.rectTransform.sizeDelta = new Vector2(Width, size.y);
                 _back.localScale = new Vector3(Mathf.Min(size.x, Width) + Padding * 2f, size.y + Padding * 2f, 0.002f);
                 VillageUI.Round(_back.gameObject, _back.localScale);

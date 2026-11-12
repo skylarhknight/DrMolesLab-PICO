@@ -7,11 +7,22 @@ namespace DrMole.Presentation
     // Factory helpers for procedurally built lab geometry.
     public static class Shapes
     {
-        // F15 large text: labels keep their authored size and are rescaled when the setting changes. Captions (Dr. Mole's
-        // guide text) also follow the separate caption size.
+        // F15 text size: labels keep their authored size and are rescaled when the setting changes. Captions (Dr. Mole's
+        // guide text) also follow the separate caption size. Fitted labels (Fit) grow only as far as their box holds.
         static float _textScale = 1f;
         static float _captionScale = 1f;
-        static readonly List<(TextMeshPro text, float size, bool caption)> _labels = new List<(TextMeshPro, float, bool)>();
+
+        sealed class Sized
+        {
+            public TextMeshPro Text;
+            public float Size;
+            public bool Caption;
+            public FitLabel Fit;
+        }
+
+        static readonly List<Sized> _labels = new List<Sized>();
+        // Smallest a fitted label shrinks to, as a share of its size at the chosen text size.
+        public const float FitMinimum = 0.5f;
 
         public static float TextScale
         {
@@ -39,22 +50,43 @@ namespace DrMole.Presentation
 
         static void Rescale()
         {
-            _labels.RemoveAll(l => l.text == null);
-            foreach (var (text, size, caption) in _labels) text.fontSize = size * Scale(caption);
+            _labels.RemoveAll(l => l.Text == null);
+            foreach (var label in _labels) Apply(label);
+        }
+
+        static void Apply(Sized label)
+        {
+            float size = label.Size * Scale(label.Caption);
+            if (label.Fit != null) label.Fit.SetMax(size);
+            else label.Text.fontSize = size;
+        }
+
+        static Sized Find(TextMeshPro label)
+        {
+            for (int i = _labels.Count - 1; i >= 0; i--)
+                if (_labels[i].Text == label) return _labels[i];
+            return null;
         }
 
         // A label that also follows the caption size setting.
         public static TextMeshPro Caption(string name, Transform parent, Vector3 localPos, string text, float fontSize, float width)
         {
             var tmp = Label(name, parent, localPos, text, fontSize, width);
-            for (int i = _labels.Count - 1; i >= 0; i--)
-                if (_labels[i].text == tmp)
-                {
-                    _labels[i] = (tmp, fontSize, true);
-                    break;
-                }
-            tmp.fontSize = fontSize * Scale(true);
+            var sized = Find(tmp);
+            sized.Caption = true;
+            Apply(sized);
             return tmp;
+        }
+
+        // Keeps a label inside a box (its rect, in the label's units): the text size setting grows it up to what
+        // the box holds, then it shrinks (to FitMinimum) instead of running into its neighbours. Longer
+        // translations land here too.
+        public static TextMeshPro Fit(TextMeshPro label, Vector2 box)
+        {
+            var sized = Find(label);
+            var fit = FitLabel.Attach(label, box, sized != null ? sized.Size * Scale(sized.Caption) : label.fontSize);
+            if (sized != null) sized.Fit = fit;
+            return label;
         }
 
         public static GameObject Primitive(PrimitiveType type, string name, Transform parent, Vector3 localPos,
@@ -84,10 +116,11 @@ namespace DrMole.Presentation
         {
             var go = Empty(name, parent, localPos);
             var tmp = go.AddComponent<TextMeshPro>();
+            LabText.Attach(tmp);
             tmp.text = text;
             tmp.fontSize = fontSize * _textScale;
-            if (_labels.Count > 512) _labels.RemoveAll(l => l.text == null);
-            _labels.Add((tmp, fontSize, false));
+            if (_labels.Count > 512) _labels.RemoveAll(l => l.Text == null);
+            _labels.Add(new Sized { Text = tmp, Size = fontSize });
             tmp.alignment = align;
             tmp.color = Color.white;
             tmp.textWrappingMode = TextWrappingModes.Normal;

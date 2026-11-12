@@ -29,8 +29,12 @@ namespace DrMole.Presentation
             var keyboard = go.AddComponent<PokeKeyboard>();
             float width = Rows[0].Length * Pitch + 0.02f;
             VillageUI.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, -0.02f, 0.006f), new Vector3(width, 0.22f, 0.01f), VillageUI.Paper(ctx.Theme));
-            keyboard._prompt = VillageUI.Label("Prompt", go.transform, new Vector3(0, 0.075f, 0), "", 0.07f, width - 0.02f);
-            keyboard._field = VillageUI.Label("Field", go.transform, new Vector3(0, 0.05f, -0.002f), "", 0.09f, width - 0.02f);
+            keyboard._prompt = Shapes.Fit(VillageUI.Label("Prompt", go.transform, new Vector3(0, 0.075f, 0), "", 0.07f, width - 0.02f),
+                new Vector2(width - 0.02f, 0.03f));
+            keyboard._field = Shapes.Fit(VillageUI.Label("Field", go.transform, new Vector3(0, 0.05f, -0.002f), "", 0.09f, width - 0.02f),
+                new Vector2(width - 0.02f, 0.02f));
+            // Typed text is shown as typed ("Water" stays "Water"); only the counter is translated.
+            LabText.Attach(keyboard._field, translate: false);
             for (int r = 0; r < Rows.Length; r++)
             {
                 var row = Rows[r];
@@ -104,6 +108,6 @@ namespace DrMole.Presentation
         }
 
         // A caret marks the end of the text; the counter shows how many characters remain.
-        void Refresh() => _field.text = $"{_text}_  <size=60%>{_maxLength - _text.Length} left</size>";
+        void Refresh() => _field.text = $"{_text}_  <size=60%>{LabText.T($"{_maxLength - _text.Length} left")}</size>";
     }
 }

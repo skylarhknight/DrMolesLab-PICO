@@ -53,9 +53,10 @@ namespace DrMole.Presentation
             {
                 float x = i == 0 ? -0.075f : 0.075f;
                 stand._vials[i] = ReferenceVial.Create(ctx, go.transform, new Vector3(x, 0.01f, 0.015f), SlotNames[i]);
-                stand._choiceLabels[i] = Shapes.Label("Choice " + SlotNames[i], go.transform, new Vector3(x, 0.145f, 0.015f), "", 0.065f, 0.14f);
+                stand._choiceLabels[i] = Shapes.Fit(Shapes.Label("Choice " + SlotNames[i], go.transform, new Vector3(x, 0.145f, 0.015f), "", 0.065f, 0.14f),
+                    new Vector2(0.14f, 0.02f));
             }
-            stand._relation = Shapes.Label("Relation", go.transform, new Vector3(0, 0.175f, 0.015f), "", 0.06f, 0.29f);
+            stand._relation = Shapes.Fit(Shapes.Label("Relation", go.transform, new Vector3(0, 0.175f, 0.015f), "", 0.06f, 0.29f), new Vector2(0.29f, 0.02f));
             stand._choices = new List<CompoundDefinition>();
             foreach (var compound in ctx.Content.Catalog.Compounds)
                 if (ctx.Content.Profile(compound.BehaviorProfileId) != null) stand._choices.Add(compound);
@@ -422,7 +423,7 @@ namespace DrMole.Presentation
             vial._fill = Shapes.Primitive(PrimitiveType.Cylinder, "Fill", go.transform, new Vector3(0, 0.015f, 0),
                 new Vector3(Radius * 1.8f, 0.015f, Radius * 1.8f), ctx.Theme.liquid).transform;
             vial._molecules = Shapes.Empty("Molecules", go.transform).transform;
-            vial._label = Shapes.Label("Label", go.transform, new Vector3(0, Height + 0.02f, 0), "", 0.07f, 0.14f);
+            vial._label = Shapes.Fit(Shapes.Label("Label", go.transform, new Vector3(0, Height + 0.02f, 0), "", 0.07f, 0.14f), new Vector2(0.14f, 0.02f));
             Tooltip.Add(glass, () => vial._details);
             vial.Show(null, null, null);
             return vial;

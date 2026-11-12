@@ -20,7 +20,7 @@ namespace DrMole.Presentation
         readonly Vector3[] _drift = new Vector3[PuffCount];
         Material _paper, _puffMaterial;
         Mesh _shellMesh, _tailMesh, _puffMesh;
-        string _lastCaption, _lastStatus;
+        string _lastCaption, _lastStatus, _lastLanguage;
         float _textScale, _captionScale, _puffTime = PuffSeconds;
         bool _layoutDirty = true, _focused = true, _paused;
         int _spaceRevision;
@@ -166,7 +166,7 @@ namespace DrMole.Presentation
             if (_spaceRevision != _ctx.Gate.SpaceRevision) { _spaceRevision = _ctx.Gate.SpaceRevision; CancelSmoke(); }
             Advance(Time.unscaledDeltaTime);
             if (_layoutDirty || _textScale != Shapes.TextScale || _captionScale != Shapes.CaptionScale
-                || _lastCaption != Caption.text || _lastStatus != Status.text) RefreshLayout();
+                || _lastCaption != Caption.text || _lastStatus != Status.text || _lastLanguage != LabText.Current) RefreshLayout();
         }
 
         void LateUpdate()
@@ -188,12 +188,12 @@ namespace DrMole.Presentation
         void RefreshLayout()
         {
             _textScale = Shapes.TextScale; _captionScale = Shapes.CaptionScale;
-            _lastCaption = Caption.text; _lastStatus = Status.text;
+            _lastCaption = Caption.text; _lastStatus = Status.text; _lastLanguage = LabText.Current;
             // Grow the physical bubble with accessibility text; never shrink the requested font size.
             float width = .46f * Mathf.Max(1, _textScale);
             float contentWidth = width - .05f;
-            float captionHeight = Mathf.Max(.045f, Caption.GetPreferredValues(Caption.text, contentWidth, Mathf.Infinity).y);
-            float statusHeight = string.IsNullOrEmpty(Status.text) ? 0 : Status.GetPreferredValues(Status.text, contentWidth, Mathf.Infinity).y + .012f;
+            float captionHeight = Mathf.Max(.045f, LabText.PreferredSize(Caption, Caption.text, contentWidth, Mathf.Infinity).y);
+            float statusHeight = string.IsNullOrEmpty(Status.text) ? 0 : LabText.PreferredSize(Status, Status.text, contentWidth, Mathf.Infinity).y + .012f;
             float height = Mathf.Max(.17f, captionHeight + statusHeight + .095f);
             _size = new Vector2(width, height);
             _shell.localScale = new Vector3(width, height, 1);

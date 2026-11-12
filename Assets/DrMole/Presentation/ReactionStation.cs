@@ -58,15 +58,15 @@ namespace DrMole.Presentation
             post.GetComponent<MeshRenderer>().enabled = false;
             ChemistryToolAssets.Create("ReactionStation", go.transform);
 
-            station._equation = VillageUI.Label("Equation", go.transform, new Vector3(0, 0.345f, face), "", 0.11f, 0.3f);
-            var footer = VillageUI.Label("Footer", go.transform, new Vector3(0, 0.318f, face), Footer, 0.055f, 0.36f);
+            station._equation = Shapes.Fit(VillageUI.Label("Equation", go.transform, new Vector3(0, 0.345f, face), "", 0.11f, 0.3f), new Vector2(0.3f, 0.024f));
+            var footer = Shapes.Fit(VillageUI.Label("Footer", go.transform, new Vector3(0, 0.318f, face), Footer, 0.055f, 0.36f), new Vector2(0.36f, 0.016f));
             footer.fontStyle = FontStyles.Italic;
             station._ledger = VillageUI.Label("Ledger", go.transform, new Vector3(-0.1f, 0.25f, face), "", 0.075f, 0.18f,
                 TextAlignmentOptions.TopLeft);
-            station._ledger.rectTransform.sizeDelta = new Vector2(0.18f, 0.1f);
+            Shapes.Fit(station._ledger, new Vector2(0.18f, 0.1f));
             station._status = VillageUI.Label("Status", go.transform, new Vector3(0.105f, 0.25f, face), "", 0.07f, 0.18f,
                 TextAlignmentOptions.TopLeft);
-            station._status.rectTransform.sizeDelta = new Vector2(0.18f, 0.1f);
+            Shapes.Fit(station._status, new Vector2(0.18f, 0.1f));
 
             // Glyphs from the font's static atlas only: dynamic fallback glyphs can drop out of the atlas.
             var size = new Vector2(0.034f, 0.028f);

@@ -23,6 +23,11 @@
       "name": "Liberation Sans font",
       "by": "Red Hat, Inc.",
       "license": "SIL Open Font License 1.1"
+    },
+    {
+      "name": "Noto Sans SC font (Simplified Chinese subset)",
+      "by": "Google and Adobe (Noto CJK)",
+      "license": "SIL Open Font License 1.1"
     }
   ],
   "sources": [

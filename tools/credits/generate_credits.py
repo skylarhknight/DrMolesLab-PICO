@@ -26,6 +26,7 @@ SOFTWARE = [
      "target": "pico"},
     {"name": "Meta XR Core SDK", "by": "Meta Platforms, Inc.", "license": "Oculus SDK License Agreement", "target": "quest"},
     {"name": "Liberation Sans font", "by": "Red Hat, Inc.", "license": "SIL Open Font License 1.1"},
+    {"name": "Noto Sans SC font (Simplified Chinese subset)", "by": "Google and Adobe (Noto CJK)", "license": "SIL Open Font License 1.1"},
 ]
 
 

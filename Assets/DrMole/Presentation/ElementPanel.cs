@@ -70,9 +70,9 @@ namespace DrMole.Presentation
                 TileSize - 0.004f, TextAlignmentOptions.TopRight);
             _symbol = VillageUI.Label("Symbol", transform, new Vector3(tileCenter.x, tileCenter.y + 0.001f, textZ), "", 0.16f, TileSize);
             _tileName = VillageUI.Label("Tile Name", transform, new Vector3(tileCenter.x, tileCenter.y - 0.015f, textZ), "", 0.035f, TileSize);
-            foreach (var label in new[] { _number, _mass, _symbol, _tileName })
-                label.rectTransform.sizeDelta = new Vector2(label.rectTransform.sizeDelta.x, 0.012f);
-            _symbol.rectTransform.sizeDelta = new Vector2(TileSize, 0.025f);
+            foreach (var label in new[] { _number, _mass, _tileName })
+                Shapes.Fit(label, new Vector2(label.rectTransform.sizeDelta.x, 0.012f));
+            Shapes.Fit(_symbol, new Vector2(TileSize, 0.025f));
 
             float textLeft = left + TileSize + 0.01f;
             float textWidth = Width / 2f - Margin - 0.03f - textLeft;
@@ -81,6 +81,8 @@ namespace DrMole.Presentation
             _category = VillageUI.Label("Category", transform, new Vector3(textLeft + textWidth / 2f, tileCenter.y - 0.01f, -Depth), "",
                 0.07f, textWidth, TextAlignmentOptions.Left);
             _category.color = VillageUI.MutedInk;
+            Shapes.Fit(_name, new Vector2(textWidth, 0.02f));
+            Shapes.Fit(_category, new Vector2(textWidth, 0.012f));
 
             _close = VillageUI.Button("Close Element Panel", transform,
                 new Vector3(Width / 2f - Margin - 0.011f, -Margin - 0.011f, -0.01f), new Vector2(0.022f, 0.022f), "X", theme);
@@ -90,9 +92,11 @@ namespace DrMole.Presentation
             _caption = VillageUI.Label("Caption", transform, new Vector3(0, -HeaderHeight - Margin - ModelHeight, -Depth), "", 0.055f,
                 Width - 2 * Margin, TextAlignmentOptions.Left);
             _caption.color = VillageUI.MutedInk;
+            Shapes.Fit(_caption, new Vector2(Width - 2 * Margin, 0.012f));
             _facts = VillageUI.Label("Facts", transform, Vector3.zero, "", FactsFont, Width - 2 * Margin, TextAlignmentOptions.TopLeft);
 
             _statesTitle = VillageUI.Label("Take As", transform, Vector3.zero, "Take as:", FactsFont, 0.04f, TextAlignmentOptions.Left);
+            Shapes.Fit(_statesTitle, new Vector2(0.04f, StateButtonHeight));
             float buttonWidth = (Width - 2 * Margin - 0.04f) / StatesPerRow - 0.004f;
             for (int i = 0; i < MaxStates; i++)
             {
@@ -157,12 +161,21 @@ namespace DrMole.Presentation
             gameObject.SetActive(false);
         }
 
+        // A language change re-measures the facts in the new language.
+        void OnEnable() => LabText.Changed += Relayout;
+        void OnDisable() => LabText.Changed -= Relayout;
+
+        void Relayout()
+        {
+            if (Current != null) Layout();
+        }
+
         // The facts block sets the panel's height; the back grows to fit it.
         void Layout()
         {
             float factsTop = -HeaderHeight - Margin - ModelHeight - 0.012f;
             float width = Width - 2 * Margin;
-            var size = _facts.GetPreferredValues(_facts.text, width, 0f);
+            var size = LabText.PreferredSize(_facts, _facts.text, width, 0f);
             _facts.rectTransform.sizeDelta = new Vector2(width, size.y);
             _facts.transform.localPosition = new Vector3(0, factsTop - size.y / 2f, -Depth);
             float height = -factsTop + size.y + Margin;

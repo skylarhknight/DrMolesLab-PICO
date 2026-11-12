@@ -589,7 +589,7 @@ namespace DrMole.Presentation
                 new Vector3(.35f, .038f, .012f), VillageUI.Paper(ctx.Theme), keepCollider: true);
             var title = VillageUI.Label("Title", go.transform, new Vector3(-.098f, .048f, -.001f),
                 "<b>Toolbox</b>  <size=70%>grab to move</size>", .1f, .32f);
-            title.rectTransform.sizeDelta = new Vector2(.32f, .035f);
+            Shapes.Fit(title, new Vector2(.32f, .035f));
             var close = VillageUI.Button("Toolkit Close", go.transform, new Vector3(.239f, .048f, -.006f),
                 new Vector2(.07f, .034f), "Close", ctx.Theme);
             close.Pressed += panel.Close;
@@ -608,7 +608,7 @@ namespace DrMole.Presentation
             VillageUI.Primitive(PrimitiveType.Cube, "Action Tray", go.transform, new Vector3(0, trayY, .005f),
                 new Vector3(.43f, .089f, .01f), VillageUI.Paper(ctx.Theme));
             panel._selectedLabel = VillageUI.Label("Selected Tool", go.transform, new Vector3(0, trayY + .022f, -.002f), "", .10f, .39f);
-            panel._selectedLabel.rectTransform.sizeDelta = new Vector2(.39f, .031f);
+            Shapes.Fit(panel._selectedLabel, new Vector2(.39f, .031f));
             panel._take = VillageUI.Button("Toolkit Take", go.transform, new Vector3(-.066f, trayY - .017f, -.006f),
                 new Vector2(.118f, .034f), "Take out", ctx.Theme);
             panel._take.Pressed += () => { if (panel.CanInteract && panel._selected != null) kit.TakeOut(panel._selected.Tool.Id); };

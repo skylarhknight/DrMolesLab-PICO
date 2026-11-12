@@ -22,7 +22,7 @@ namespace DrMole.Tests
     {
         const string ScenePath = "Assets/Scenes/LabMain.unity";
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey,
-            LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.ReducedMotionKey,
+            LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.TextSizeKey, LabSettings.ReducedMotionKey,
             LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey, LabSettings.CelebrationsKey, LabSettings.VirtualLabKey,
             LabSettings.CaptionSizeKey, LabSettings.OcclusionKey, LabSettings.RememberSpotKey };
         static readonly string[] Levels = { LabSettings.EffectsVolumeKey, LabSettings.AmbienceVolumeKey, LabSettings.WorkHeightKey };
@@ -55,7 +55,7 @@ namespace DrMole.Tests
             PlayerPrefs.SetInt(LabSettings.LeftHandedKey, 0);
             PlayerPrefs.SetInt(LabSettings.IntroKey, 1);
             PlayerPrefs.SetInt(LabSettings.NameLabelsKey, 0);
-            foreach (var key in new[] { LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey,
+            foreach (var key in new[] { LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.TextSizeKey,
                          LabSettings.ReducedMotionKey, LabSettings.SeatedKey, LabSettings.ShortReachKey })
                 PlayerPrefs.DeleteKey(key);
             _sessionDir = Path.Combine(Path.GetTempPath(), "drmole-labsession-" + System.Guid.NewGuid().ToString("N"));
@@ -871,13 +871,18 @@ namespace DrMole.Tests
             Button("Settings Water tour").Press();
             Assert.IsFalse(_lab.Settings.Intro(false));
 
-            float volume = _lab.Settings.Volume;
-            _lab.Settings.Volume = 0.5f;
-            Button("Settings Volume Down").Press();
-            Assert.AreEqual(0.4f, AudioListener.volume, 1e-4f);
-
             Button("Settings Workbench").Press();
             Assert.IsTrue(_lab.Settings.Workbench);
+
+            // The master volume is the first row of the Sound page.
+            float volume = _lab.Settings.Volume;
+            _lab.Settings.Volume = 0.5f;
+            Button("Settings Sound").Press();
+            yield return null;
+            Button("Settings Volume Down").Press();
+            Assert.AreEqual(0.4f, AudioListener.volume, 1e-4f);
+            Button("Sound Back").Press();
+            yield return new WaitForSecondsRealtime(0.4f);
             Button("Settings Back").Press();
             yield return null;
 
@@ -1560,13 +1565,25 @@ namespace DrMole.Tests
             yield return BootToTitle(SimulatedSurface.Denied);
             Button("Title Settings").Press();
             yield return null;
-            Button("Settings Access").Press();
-            yield return null;
+            // Text size is on the main Settings page and steps Normal, Large, Largest.
             var probe = Shapes.Label("Probe", _lab.Context.LabRoot, Vector3.zero, "x", 0.1f);
+            Assert.AreEqual("Normal", Button("Settings Text size").Text);
             Button("Settings Text size").Press();
             Assert.AreEqual(LabSettings.LargeTextScale, Shapes.TextScale, 1e-5f);
             Assert.AreEqual(0.1f * LabSettings.LargeTextScale, probe.fontSize, 1e-5f, "existing labels rescale");
             Assert.AreEqual("Large", Button("Settings Text size").Text);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Button("Settings Text size").Press();
+            Assert.AreEqual(LabSettings.TextScales[2], Shapes.TextScale, 1e-5f);
+            Assert.AreEqual("Largest", Button("Settings Text size").Text);
+            Assert.AreEqual(2, PlayerPrefs.GetInt(LabSettings.TextSizeKey));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Button("Settings Text size").Press();
+            Assert.AreEqual(1f, Shapes.TextScale, 1e-5f, "wraps back to Normal");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Button("Settings Text size").Press();
+            Button("Settings Access").Press();
+            yield return null;
             Button("Settings Reduced motion").Press();
             Assert.IsTrue(LabMotion.Reduced);
             Button("Settings Posture").Press();

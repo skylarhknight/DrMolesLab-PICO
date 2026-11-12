@@ -55,7 +55,7 @@ namespace DrMole.Presentation
             _panel = Shapes.Empty("Placement Panel", _bench.transform, new Vector3(0.2f, 0.2f, -BenchController.Depth / 2f + 0.04f));
             _panel.transform.localRotation = Quaternion.Euler(-20f, 0, 0);
             Shapes.Primitive(PrimitiveType.Cube, "Board", _panel.transform, new Vector3(0, 0.01f, 0.006f), new Vector3(0.34f, 0.12f, 0.01f), _ctx.Theme.enamel);
-            _message = Shapes.Label("Message", _panel.transform, new Vector3(0, 0.035f, 0), "", 0.09f, 0.32f);
+            _message = Shapes.Fit(Shapes.Label("Message", _panel.transform, new Vector3(0, 0.035f, 0), "", 0.09f, 0.32f), new Vector2(0.32f, 0.04f));
             _useTable = PokeButton.Create("Use Table", _panel.transform, new Vector3(-0.08f, -0.025f, -0.01f), new Vector2(0.14f, 0.04f), "Use this table", _ctx.Theme);
             _useTable.Pressed += UseTable;
             _useDigital = PokeButton.Create("Use Digital", _panel.transform, new Vector3(0.08f, -0.025f, -0.01f), new Vector2(0.14f, 0.04f), "Use digital bench", _ctx.Theme);

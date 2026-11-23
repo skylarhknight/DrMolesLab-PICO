@@ -1,0 +1,11 @@
+[
+  {
+    "object": "geometry_0",
+    "custom_normals_cleared": true,
+    "vertices_before": 836,
+    "vertices_after": 256,
+    "weld_distance": 1e-06,
+    "winding_recalculated": true,
+    "sharp_angle_degrees": 35
+  }
+]

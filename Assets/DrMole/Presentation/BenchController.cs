@@ -29,13 +29,16 @@ namespace DrMole.Presentation
         bool _canMove;
         GameObject _top;
         GameObject _trim;
+        GameObject _art;
         GameObject _legs;
+        bool _useRoomWorktop;
         Transform[] _legParts;
         bool _snapPending;
         SurfacePlane? _table;
 
         public BenchMode Mode { get; private set; }
         public bool IsOn => gameObject.activeSelf;
+        internal bool ShowsDigitalSurface => isActiveAndEnabled && Mode == BenchMode.Digital && _top.activeSelf;
 
         // Move bench was chosen (hand menu); BenchPlacement decides between rescanning and the handle.
         public event Action MoveRequested;
@@ -77,6 +80,9 @@ namespace DrMole.Presentation
                 new Vector3(Width, 0.03f, Depth), ctx.Theme.bench);
             controller._trim = Shapes.Primitive(PrimitiveType.Cube, "Front Trim", bench.transform, new Vector3(0, -0.015f, -Depth / 2f),
                 new Vector3(Width, 0.035f, 0.01f), ctx.Theme.trim);
+            controller._top.GetComponent<MeshRenderer>().enabled = false;
+            controller._trim.GetComponent<MeshRenderer>().enabled = false;
+            controller._art = ChemistryToolAssets.Create("Workbench", bench.transform);
             controller.BuildLegs();
 
             controller._handleLocal = new Vector3(Width / 2f + 0.06f, 0.02f, -Depth / 2f + 0.05f);
@@ -95,6 +101,9 @@ namespace DrMole.Presentation
             // The handle is not a child of the bench so moving the bench cannot drag the handle with it.
             var go = Shapes.Primitive(PrimitiveType.Capsule, "Bench Handle", _ctx.LabRoot, Vector3.zero,
                 new Vector3(0.04f, 0.05f, 0.04f), _ctx.Theme.trim, keepCollider: true);
+            go.GetComponent<MeshRenderer>().enabled = false;
+            // The original capsule is two units tall; keep the visible replacement within its grab volume.
+            ChemistryToolAssets.Create("Grip", go.transform).transform.localScale = new Vector3(1, 2, 1);
             go.SetActive(false);
             var body = go.AddComponent<Rigidbody>();
             body.isKinematic = true;
@@ -151,6 +160,17 @@ namespace DrMole.Presentation
             PlaceInFrontOfUser();
             SetDigitalLook(true);
             BeginMove();
+        }
+
+        // F17 Load Lab: a digital bench back where it was saved, already confirmed.
+        public void RestoreDigital(Vector3 position, Quaternion rotation)
+        {
+            _table = null;
+            Mode = BenchMode.Digital;
+            transform.SetPositionAndRotation(position, rotation);
+            SetDigitalLook(true);
+            SnapHandle();
+            Confirm();
         }
 
         public void PlaceInFrontOfUser()
@@ -210,12 +230,19 @@ namespace DrMole.Presentation
             _handle.transform.SetPositionAndRotation(transform.TransformPoint(_handleLocal), transform.rotation);
         }
 
+        internal void UseRoomWorktop(bool useRoomWorktop)
+        {
+            _useRoomWorktop = useRoomWorktop;
+            SetDigitalLook(_top.activeSelf);
+        }
+
         void SetDigitalLook(bool digital)
         {
             // On a real table the physical surface is the bench; drawing a slab would hide it.
             _top.SetActive(digital);
             _trim.SetActive(digital);
-            _legs.SetActive(digital);
+            _art.SetActive(digital && !_useRoomWorktop);
+            _legs.SetActive(digital && !_useRoomWorktop);
         }
 
         void SetControls(bool handle, bool confirm, bool move)

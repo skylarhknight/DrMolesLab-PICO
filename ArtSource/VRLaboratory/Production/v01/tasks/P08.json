@@ -1,0 +1,18 @@
+{
+  "image_id": "P08",
+  "source_id": "P08",
+  "title": "Hanging laboratory coat",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/P08-hanging-lab-coat.png",
+  "request_id": "eb11b3a0-356b-4e45-97e2-2afdb80ae0fa",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 240,
+  "status": "SUCCEEDED",
+  "triangle_cap": 350,
+  "task_id": "01a1c66b-6460-771b-b670-59fa7d5b0d6c",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/P08.glb"
+}

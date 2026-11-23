@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e753ecc57c03f489a874f13b2a9b843c, type: 3}
+  m_Name: ToolboxIconAssets
+  m_EditorClassIdentifier: DrMole.Presentation::DrMole.Presentation.ToolboxIconAssets
+  _names:
+  - PeriodicTable
+  - Cradle
+  - MatterMaker
+  - ThermalChamber
+  - WhyLens
+  - ComparisonStand
+  - DiscoveryCabinet
+  - RecoveryTray
+  - ReactionStation
+  _prefabs:
+  - {fileID: 4078905260583682028, guid: a5f90f714741c45b7a0d7a29f5928697, type: 3}
+  - {fileID: 4835220611914410978, guid: db0a3119e6dcb44bea36a9a4f0601bc2, type: 3}
+  - {fileID: 3783316572624090775, guid: ed710bf79e72b4a54842c43cc45548c6, type: 3}
+  - {fileID: 8065395753453214601, guid: cc8e55caae74248e48e96eaed705b5f4, type: 3}
+  - {fileID: 580722405441610127, guid: 494df6aaabc214f6c9cd9199f42b5f08, type: 3}
+  - {fileID: 4085130522319948367, guid: c46d15917f2b44f5c895e7673e2c0a76, type: 3}
+  - {fileID: 8017568229779417229, guid: a1232ab24702e4454b4c7d6a014cd83b, type: 3}
+  - {fileID: 8733263125310495264, guid: 0e85832e4a16849b7838b16f174ce1b0, type: 3}
+  - {fileID: 7043208793520332772, guid: cb67ee8be3c9348fba8132e124a5177c, type: 3}

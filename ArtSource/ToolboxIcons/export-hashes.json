@@ -1,0 +1,38 @@
+{
+  "PeriodicTable": {
+    "sourceSha256": "a9efccadd707e796209c0cdd46b2b9af1ea45b1dc4c7d3d73f8a6dc53e17eb8a",
+    "fbxSha256": "f74383c1b75ae883cc723981e82bc3fd5bb78bcacd0d8a79f887f0c29a9a692e"
+  },
+  "Cradle": {
+    "sourceSha256": "aa9a4b89ecad3dba4a4b9cef4ca7d49f44b35ecaddf2d920e86c3ca14c64bdeb",
+    "fbxSha256": "45bc56d5aac8a85af689b3a6c64d6863e062b9fa3a20f95e401c9a9e1fdd98a4"
+  },
+  "MatterMaker": {
+    "sourceSha256": "0e66b9c0cd6cc27c42b616d25250acee60fb41550d48f0c02486424940a074e4",
+    "fbxSha256": "b3ea388a7a745596629b61d579944dbd6393fe09e64e096c9f551f499d7b7809"
+  },
+  "ThermalChamber": {
+    "sourceSha256": "b7448f51a28ae1b00c272a0b7076877387e20d5ce5d685bb97ec12fa6368cca4",
+    "fbxSha256": "11bc03cd39ee22fb2732da032f8bbb941c947e72ee65d4aa5086486bbc4fd9b4"
+  },
+  "WhyLens": {
+    "sourceSha256": "60e89128b724ffd89ad79a7b571db3f0f62a82af1a4fce03d130e0e3af315de7",
+    "fbxSha256": "d1be569c1f789a61ce59c3594f3d6df9a4f28be0fd6dac8882e0f568021eae39"
+  },
+  "ComparisonStand": {
+    "sourceSha256": "311b7e729ade6b9ed19df64654599ae385e6bb11a9301317fa84ce95a1cd91c7",
+    "fbxSha256": "550a4f43747c6512282589ecf9e00bad6fa0a855b198b5614c6ee59cf76d2cb5"
+  },
+  "DiscoveryCabinet": {
+    "sourceSha256": "9a4d17d15e060bbec213898e253e0983e4130e846c283c381df3c94bef2212c0",
+    "fbxSha256": "f9e5709ed3690d87c8621e8428633c980524cde6acb69423a3a5841c9711bab7"
+  },
+  "RecoveryTray": {
+    "sourceSha256": "989c0471ed084f08946646e49df04471224f9600f6e45986608705f3a704d9d4",
+    "fbxSha256": "3f7bb075a94feb26070a23c0304db0ce28028e681f8d1a7f00bf1373b44a51ae"
+  },
+  "ReactionStation": {
+    "sourceSha256": "9cbce36da7dabc88d40d9bc6ea4bffb29d4298f7d10f4400df4dcc01ac69f5cf",
+    "fbxSha256": "82830adac793042d5c7056019211daec3cb16e8f999f93e99a028ee45bd2a144"
+  }
+}

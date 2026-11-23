@@ -61,9 +61,9 @@
     <title>NIST WebBook: dimethyl ether phase change data</title>
     <use>Formula C2H6O; Tboil = 248.3 K (Majer and Svoboda 1985); listed values span 248.2-249.5 K. Dimethyl ether reference profile (gas at 298.15 K).</use>
   </source>
-  <source id="S14" checked="2026-10-20" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&amp;Mask=4">
+  <source id="S14" checked="2026-11-07" url="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&amp;Mask=4">
     <title>NIST WebBook: water phase change data</title>
-    <use>Tboil = 373.17 ± 0.04 K (average of 7 values). Water profile transition temperature at 101325 Pa.</use>
+    <use>Tboil = 373.17 ± 0.04 K (average of 7 values). Water profile transition temperature at 101325 Pa. Checked 2026-11-07: Antoine parameters, log10(P/bar) = A - B/(T/K + C), "Coefficents calculated by NIST from author's data" (Bridgeman and Aldrich, 1964): 344-373 K A 5.08354, B 1663.125, C -45.622; 334-363 K A 5.0768, B 1659.793, C -45.854. The 344-373 K fit gives 373.149 K at 1.01325 bar (0.02 K from the measured Tboil, 0.15 K past the fit's stated 373 K limit; the app allows at most 0.5 K past a fit range); F05 variable-pressure boiling point 25-101.325 kPa (338.15-373.17 K).</use>
   </source>
   <source id="S15" checked="2026-10-20" url="https://cccbdb.nist.gov/exp2x.asp?casno=7732185">
     <title>NIST CCCBDB: water experimental geometry</title>
@@ -443,7 +443,7 @@
   </source>
   <source id="C09" checked="2026-10-30" url="https://doi.org/10.1002/chem.200800987">
     <title>Pyykko and Atsumi, Molecular Single-Bond Covalent Radii for Elements 1-118 (Chem. Eur. J. 2009, 15, 186-197); companion double-bond (doi:10.1002/chem.200901472) and triple-bond (Pyykko, Riedel, Patzschke, doi:10.1002/chem.200401299) radii</title>
-    <use>Single/double/triple covalent radii (pm) for the 21 buildable elements; G2 bond-length targets are radius sums by bond order (GeometryParameters v1). Values checked 2026-10-30 against the tabulation reproduced at en.wikipedia.org/wiki/Covalent_radius; additive radii are an estimate, not a measured length for any compound.</use>
+    <use>Checked 2026-11-05: all 118 x 3 values in geometry-parameters.json match exactly the Pyykko radii reproduced on the WebElements (University of Sheffield, M. Winter) per-element atom_sizes pages ("Molecular single/double/triple bond covalent radius"), which cite Pyykko and Atsumi 2009 (single, double) and Pyykko, Riedel, Patzschke 2005 (triple). The primary papers and the 2015 summary (doi:10.1021/jp5065819) are paywalled and were not read; the author's Radii09.pdf now 404s. Single/double/triple covalent radii (pm) for all 118 elements (21 since GeometryParameters v1; the other 97 added in v4, 2026-11-04, cross-checked: the 21 existing values matched exactly); G2 bond-length targets are radius sums by bond order. Values checked 2026-10-30 and 2026-11-04 against the tabulation reproduced at en.wikipedia.org/wiki/Covalent_radius; additive radii are an estimate, not a measured length for any compound.</use>
   </source>
   <source id="C10" checked="2026-11-03" url="https://openstax.org/books/chemistry-2e/pages/7-2-covalent-bonding">
     <title>OpenStax Chemistry 2e, 7.2 Covalent Bonding (Figure 7.8, Table 7.1)</title>
@@ -453,12 +453,36 @@
     <title>NIST CCCBDB experimental electric dipole moments (exp2x.asp?casno=...)</title>
     <use>Validation only, total dipole in debye: water 1.857, ammonia 1.476, HCl 1.093, methanol 1.672, chloroform 1.040, acetone 2.880, formaldehyde 2.332, phosphine 0.580, hydrogen sulfide 0.977, dimethyl ether 1.302, dichloromethane 1.620, cis-but-2-ene 0.257; 0.000 for CO2, methane, BF3, CCl4, ethene, acetylene, Br2, trans-but-2-ene. InspectionTests compare the Why Lens qualitative polarity with these; values are not shown in the lab.</use>
   </source>
-  <source id="C12" checked="2026-11-03" url="https://en.wikipedia.org/wiki/Van_der_Waals_radius">
-    <title>Bondi, van der Waals Volumes and Radii (J. Phys. Chem. 1964, 68, 441-451; doi:10.1021/j100785a001), as tabulated in the linked article</title>
-    <use>Van der Waals radii: H 1.2, N 1.55, O 1.52, F 1.47 Å (Bondi 1964 compilation). GeometryParameters v3 vanDerWaalsRadii; a Why Lens hydrogen-bond hint needs H...acceptor below the sum (H...O 2.72 Å).</use>
+  <source id="C12" checked="2026-11-05" url="https://pmc.ncbi.nlm.nih.gov/articles/PMC3658832/">
+    <title>Bondi, van der Waals Volumes and Radii (J. Phys. Chem. 1964, 68, 441-451; doi:10.1021/j100785a001), as reproduced in Mantina, Chamberlin, Valero, Cramer, Truhlar, Consistent van der Waals Radii for the Whole Main Group (J. Phys. Chem. A 2009, 113, 5806-5812; doi:10.1021/jp8111556, open access)</title>
+    <use>Van der Waals radii: H 1.2, N 1.55, O 1.52, F 1.47 Å (Bondi 1964). Checked 2026-11-05 in Mantina et al. Tables 6, 7, 9 and 12 ("Bondi radius" N 1.55, O 1.52, F 1.47) and its introduction for H ("lowering the van der Waals radius from 1.2 Å to 1.1 Å", Rowland and Taylor); spread: Mantina et al. recommend H 1.10 Å for contacts with other elements, while 1.2 Å is Bondi's standard. Previously checked against en.wikipedia.org/wiki/Van_der_Waals_radius (2026-11-03). GeometryParameters v3 vanDerWaalsRadii; a Why Lens hydrogen-bond hint needs H...acceptor below the sum (H...O 2.72 Å).</use>
   </source>
   <source id="C13" checked="2026-11-03" url="https://doi.org/10.1107/S2059798324005515">
     <title>Szczygiel, Derewenda, Scheiner, Minor, Derewenda, A structural role for tryptophan in proteins (Acta Cryst. D 2024, 80, 551-562; open access PMC11220837), applying Arunan et al., Definition of the hydrogen bond (IUPAC Recommendations 2011, Pure Appl. Chem. 83, 1637-1641, doi:10.1351/PAC-REC-10-01-02)</title>
     <use>Contact search with H...O below the sum of van der Waals radii and "a minimum αH of 110° (recommended as a minimum hydrogen-bond angle by IUPAC)". The IUPAC primary text could not be retrieved (publisher and Gold Book refused automated access); the criterion is taken from this open-access application. GeometryParameters v3 hydrogenBondMinAngle 110.</use>
+  </source>
+  <source id="C14" checked="2026-11-04" url="https://openstax.org/books/chemistry-2e/pages/19-2-coordination-chemistry-of-transition-metals">
+    <title>OpenStax Chemistry 2e, 19.2 Coordination Chemistry of Transition Metals</title>
+    <use>Coordinate covalent bonds "in which both of the electrons in the bond are contributed by a donor (Lewis base) to an electron acceptor (Lewis acid)"; "The most common coordination numbers are two, four, and six"; Table 19.5 geometries (2 linear, 3 trigonal planar, 4 tetrahedral d0/d10 or square planar d8, 5 trigonal bipyramidal, 6 octahedral) with [Ni(CO)4] and [Ag(NH3)2]+; naming: ligands alphabetically with di-/tri-/tetra- prefixes, -o anionic ligands (fluoro, chloro, bromo, iodo, cyano, hydroxo, oxo), neutral aqua, ammine, carbonyl; Roman-numeral oxidation state; -ate for anionic complexes (ferrate, plumbate, stannate, argentate). Basis for d-block coordination (up to six), CoordinationShape and complex names. Cuprate and aurate are the usual Latin stems, not shown on this page.</use>
+  </source>
+  <source id="C15" checked="2026-11-04" url="https://openstax.org/books/chemistry-2e/pages/2-7-chemical-nomenclature">
+    <title>OpenStax Chemistry 2e, 2.7 Chemical Nomenclature</title>
+    <use>Ionic names: metal name, then the nonmetal with -ide; Roman numerals for metals with more than one charge (iron(II)/iron(III) chloride). Binary molecular names: the more metallic element first, Greek prefixes mono- to deca-, mono- dropped for the first element, "monooxide" written "monoxide" (the only elision IUPAC permits). Nomenclature.Ionic and Nomenclature.Molecular; the nonmetal order used for the second element follows common practice (B Si C Sb As P N H Te Se S At I Br Cl O F).</use>
+  </source>
+  <source id="C16" checked="2026-11-04" url="https://openstax.org/books/chemistry-2e/pages/18-12-occurrence-preparation-and-properties-of-the-noble-gases">
+    <title>OpenStax Chemistry 2e, 18.12 Occurrence, Preparation, and Properties of the Noble Gases</title>
+    <use>KrF2; XeF2, XeF4, XeF6; XeO3 and perxenate (XeO6 4-), made by replacing fluorine with oxygen; "Radon apparently forms RnF2"; "stable compounds of helium and neon are not known" and argon only at low temperature. Basis for the Kr, Xe and Rn expanded states (fluorine, and oxygen for Xe) and for He, Ne and Ar forming no bonds.</use>
+  </source>
+  <source id="C17" checked="2026-11-05" url="https://pmc.ncbi.nlm.nih.gov/articles/PMC3589100/">
+    <title>Dunning, Woon, Leiding, Chen, The First Row Anomaly and Recoupled Pair Bonding in the Halides of the Late p-Block Elements (Acc. Chem. Res. 2013, 46, 359-368; doi:10.1021/ar300154a; open access, PMC3589100)</title>
+    <use>Basis for expanded (hypervalent) valences of period 3+ late p-block centers only with electronegative partners: the abstract attributes the difference to "the ability of the late p-block elements in the second and subsequent rows of the periodic table to form recoupled pair bonds and recoupled pair bond dyads with very electronegative ligands", which "enable the late p-block elements to form remarkably stable hypervalent compounds such as PF5 and SF6"; Sec. 3.1: "recoupled pair bonds are only formed in the late p-bock [sic] elements with very electronegative ligands"; Sec. 4.1: the model "accounts for the absence of hypervalency for first row compounds". A computational (CCSD(T)/MRCI) account of halides; oxygen partners for the highest states rest on the C06/C16/C19 examples (SO3, XeO3, HClO4). Checked 2026-11-05; replaces the earlier en.wikipedia.org/wiki/Hypervalent_molecule check (2026-11-04), which is not an acceptable sole source.</use>
+  </source>
+  <source id="C18" checked="2026-11-04" url="https://openstax.org/books/chemistry-2e/pages/8-1-valence-bond-theory">
+    <title>OpenStax Chemistry 2e: Valence bond theory</title>
+    <use>F19 electron view: a single bond is a sigma bond with electron density along the internuclear axis; a double bond is one sigma and one pi bond, a triple bond one sigma and two pi bonds; pi density lies above and below the bond axis.</use>
+  </source>
+  <source id="C19" checked="2026-11-05" url="https://openstax.org/books/chemistry-2e/pages/18-11-occurrence-preparation-and-properties-of-halogens">
+    <title>OpenStax Chemistry 2e, 18.11 Occurrence, Preparation, and Properties of Halogens</title>
+    <use>Examples supporting C17's expanded-valence rule: interhalogens "consist of one atom of the heavier halogen bonded by single bonds to an odd number of atoms of the lighter halogen" (ClF3, ClF5, BrF3, BrF5, IF3, IF5, IF7; Table 18.3); "fluorine is able to oxidize iodine to its maximum oxidation state, 7+, whereas bromine and chlorine ... achieve only the 5+-oxidation state"; "when excess fluorine reacts with sulfur, SF6 forms. Chlorine gives SCl2 and bromine, S2Br2." The general electronegative-partner condition comes from C17.</use>
   </source>
 </sources>

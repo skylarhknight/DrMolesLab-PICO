@@ -19,6 +19,14 @@ namespace DrMole.Domain
             public RemoveAtom(string atomId) { AtomId = atomId; }
         }
 
+        // Explicit disposal of the complete connected model containing this atom. The caller retains
+        // the revision from its confirmed interaction; poses and animation never decide membership.
+        public sealed class RemoveModel : GraphCommand
+        {
+            public string AtomId { get; }
+            public RemoveModel(string atomId) { AtomId = atomId; }
+        }
+
         public sealed class AddBond : GraphCommand
         {
             public string AtomA { get; }
@@ -215,14 +223,27 @@ namespace DrMole.Domain
                     foreach (var b in ws.Bonds) if (!b.Touches(remove.AtomId)) bonds.Add(b);
                     return EditResult.Success(new WorkspaceSnapshot(next, atoms, bonds, ws.Stereo));
                 }
+                case GraphCommand.RemoveModel removeModel:
+                {
+                    var model = ws.ComponentOf(removeModel.AtomId);
+                    if (model == null)
+                        return EditResult.Fail(ErrorCode.NotFound, $"Atom {removeModel.AtomId} not found.", ws);
+                    var ids = new string[model.Atoms.Count];
+                    for (int i = 0; i < model.Atoms.Count; i++) ids[i] = model.Atoms[i].Id;
+                    // Reuse atomic filtering and stereo retention; Apply records RemoveModel as one edit.
+                    return EvaluateReplace(ws, new GraphCommand.Replace(ids, null), next);
+                }
                 case GraphCommand.AddBond addBond:
                 {
                     var error = ChemistryRules.JoinKind(ws, addBond.AtomA, addBond.AtomB, out var kind, out var detail);
                     if (error != ErrorCode.None) return EditResult.Fail(error, detail, ws);
                     // Joining never transfers electrons: an ionic association links ions that are already charged.
+                    string donor = kind == BondKind.Coordinate ? ChemistryRules.Donor(ws, addBond.AtomA, addBond.AtomB) : null;
                     var bond = kind == BondKind.Ionic
                         ? Bond.Association(NewBondId(), addBond.AtomA, addBond.AtomB)
-                        : new Bond(NewBondId(), addBond.AtomA, addBond.AtomB);
+                        : donor != null
+                            ? Bond.Coordinate(NewBondId(), donor, donor == addBond.AtomA ? addBond.AtomB : addBond.AtomA)
+                            : new Bond(NewBondId(), addBond.AtomA, addBond.AtomB);
                     var bonds = new List<Bond>(ws.Bonds) { bond };
                     return EditResult.Success(new WorkspaceSnapshot(next, ws.Atoms, bonds, ws.Stereo), new[] { bond.Id });
                 }
@@ -375,13 +396,18 @@ namespace DrMole.Domain
                 detail = "An ionic link's charge is set by its ions.";
                 return ErrorCode.UnsupportedOperation;
             }
+            if (bond.Kind == BondKind.Coordinate)
+            {
+                detail = "A coordinate bond is one shared lone pair.";
+                return ErrorCode.UnsupportedOperation;
+            }
             if (order < 1 || order > ConnectionRules.MaxBondOrder)
             {
                 detail = "Bonds are single, double or triple.";
                 return ErrorCode.InvalidGraph;
             }
             int extra = order - bond.Order;
-            if (graph.FreeConnections(bond.AtomA) < extra || graph.FreeConnections(bond.AtomB) < extra)
+            if (extra > 0 && (!LocalStates.CanHold(graph, bond.AtomA, extra, null) || !LocalStates.CanHold(graph, bond.AtomB, extra, null)))
             {
                 detail = "No free connection site for another bond here.";
                 return ErrorCode.InvalidGraph;
@@ -394,7 +420,7 @@ namespace DrMole.Domain
         public static int NextBondOrder(MolecularGraph graph, string bondId)
         {
             var bond = graph.FindBond(bondId);
-            if (bond == null || graph.IsIonic(bond)) return 0;
+            if (bond == null || bond.Kind != BondKind.Covalent) return 0;
             for (int order = bond.Order + 1; order <= ConnectionRules.MaxBondOrder; order++)
                 if (CheckOrder(graph, bond, order, out _) == ErrorCode.None) return order;
             return bond.Order == 1 ? 0 : 1;
@@ -422,11 +448,11 @@ namespace DrMole.Domain
                     detail = $"Duplicate bond id {bond.Id}.";
                     return ErrorCode.InvalidGraph;
                 }
-                if (bond.Kind == BondKind.Covalent
-                        ? bond.Order < 1 || bond.Order > ConnectionRules.MaxBondOrder
+                if (bond.Kind == BondKind.Covalent ? bond.Order < 1 || bond.Order > ConnectionRules.MaxBondOrder
+                        : bond.Kind == BondKind.Coordinate ? bond.Order != 1
                         : bond.Order != 0)
                 {
-                    detail = "Bonds are single, double or triple; ionic links have no bond order.";
+                    detail = "Bonds are single, double or triple; coordinate bonds single; ionic links have no bond order.";
                     return ErrorCode.InvalidGraph;
                 }
                 if (!ids.Contains(bond.AtomA) || !ids.Contains(bond.AtomB))
@@ -459,7 +485,7 @@ namespace DrMole.Domain
                 // Unlisted charged states come only from legacy partial ionic saves (Mg+ with one Cl-); they keep the
                 // legacy budget, accept no new joins, and analysis reports them Unsupported.
                 bool fits = state != null
-                    ? graph.Degree(atom.Id) <= state.ValenceUnits && graph.Associations(atom.Id) <= state.IonicSlots
+                    ? LocalStates.CanHold(graph, atom.Id, 0, null) && graph.Donated(atom.Id) <= 1
                     : atom.Charge != 0 && Math.Abs(atom.Charge) <= ConnectionRules.MaxBondOrder
                       && graph.Degree(atom.Id) + graph.Associations(atom.Id) <= ConnectionRules.MaxConnections(atom.Element);
                 if (!fits)

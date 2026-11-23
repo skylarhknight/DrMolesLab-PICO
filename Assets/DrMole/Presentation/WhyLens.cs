@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace DrMole.Presentation
 {
@@ -26,6 +27,10 @@ namespace DrMole.Presentation
         InspectionCopy _copy;
         LineRenderer _tether;
         bool _redockPending;
+        bool _releaseCanceled;
+        IXRSelectInteractor _releaseOwner;
+        double _selectTime;
+        int _selectSpaceRevision;
         bool _docked;
         LensInspector _inspector;
 
@@ -33,6 +38,8 @@ namespace DrMole.Presentation
         {
             var dock = Shapes.Empty("Lens Dock", parent).transform;
             var stand = Shapes.Primitive(PrimitiveType.Cube, "Dock Stand", dock, new Vector3(0, 0.005f, 0), new Vector3(0.1f, 0.01f, 0.06f), ctx.Theme.enamel, keepCollider: true);
+            stand.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("LensDock", dock);
             Tooltip.Add(stand, "<b>Why Lens</b>\nHold the lens near a model or the chamber to see why it is shaped and behaves the way it does.");
 
             var go = Shapes.Empty("Why Lens", ctx.LabRoot);
@@ -51,6 +58,9 @@ namespace DrMole.Presentation
             lens._disc.localRotation = Quaternion.Euler(-90f, 0, 0);
             var handle = Shapes.Primitive(PrimitiveType.Capsule, "Handle", go.transform, new Vector3(0, -0.1f, 0),
                 new Vector3(0.025f, 0.04f, 0.025f), ctx.Theme.trim, keepCollider: true);
+            rim.GetComponent<MeshRenderer>().enabled = false;
+            handle.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("WhyLens", go.transform);
             var grabCollider = go.AddComponent<SphereCollider>();
             grabCollider.radius = DiscDiameter / 2f;
 
@@ -63,8 +73,21 @@ namespace DrMole.Presentation
             lens._grab.useDynamicAttach = true;
             lens._grab.colliders.Add(handle.GetComponent<Collider>());
             lens._grab.colliders.Add(grabCollider);
-            lens._grab.selectEntered.AddListener(_ => lens._docked = false);
-            lens._grab.selectExited.AddListener(_ => lens._redockPending = true);
+            lens._grab.selectEntered.AddListener(args =>
+            {
+                lens._docked = false;
+                lens._redockPending = false;
+                lens._selectTime = ctx.Tracking.Now;
+                lens._selectSpaceRevision = ctx.Gate.SpaceRevision;
+                ctx.Trash?.BeginTool(ctx.Toolkit?.Get(ToolId.WhyLens), lens._grab, handle.transform, args.interactorObject);
+            });
+            lens._grab.selectExited.AddListener(args =>
+            {
+                lens._releaseCanceled = args.isCanceled;
+                lens._releaseOwner = args.interactorObject;
+                lens._redockPending = true;
+                ctx.Trash?.DeferToolRelease(lens._grab);
+            });
 
             lens._tether = go.AddComponent<LineRenderer>();
             lens._tether.sharedMaterial = ctx.Theme.tether;
@@ -94,7 +117,11 @@ namespace DrMole.Presentation
             if (_redockPending && !_grab.isSelected)
             {
                 _redockPending = false;
-                Redock(force: false);
+                bool canceled = _releaseCanceled || _ctx.Tracking.LostSince(_selectTime)
+                    || _selectSpaceRevision != _ctx.Gate.SpaceRevision;
+                if (_ctx.Trash?.ReleaseTool(_ctx.Toolkit?.Get(ToolId.WhyLens), _grab, _releaseOwner, canceled) == true) return;
+                _releaseOwner = null;
+                if (!canceled) Redock(force: false);
             }
             // A docked lens follows its dock when the dock is carried or rests on a moving bench.
             if (_docked && !_grab.isSelected) SnapToDock();
@@ -122,7 +149,7 @@ namespace DrMole.Presentation
 
         void Redock(bool force)
         {
-            if (force || Vector3.Distance(transform.position, _dock.position) < DockSnapRange)
+            if (force || Vector3.Distance(transform.position, DockPosePoint) < DockSnapRange)
             {
                 _docked = true;
                 SnapToDock();
@@ -130,7 +157,9 @@ namespace DrMole.Presentation
             }
         }
 
-        void SnapToDock() => transform.SetPositionAndRotation(_dock.position + _dock.up * 0.11f, _dock.rotation);
+        // The handle extends 14 cm below the disc: a 15 cm rest height leaves 1 cm above the bench.
+        Vector3 DockPosePoint => _dock.position + _dock.up * 0.15f;
+        void SnapToDock() => transform.SetPositionAndRotation(DockPosePoint, _dock.rotation);
 
         void Pluck()
         {
@@ -148,6 +177,19 @@ namespace DrMole.Presentation
             if (_copy == null) return;
             Destroy(_copy.gameObject);
             _copy = null;
+        }
+
+        void OnEnable()
+        {
+            _redockPending = false;
+            _releaseOwner = null;
+        }
+
+        void OnDisable()
+        {
+            _ctx?.Trash?.Cancel(_grab);
+            _redockPending = false;
+            _releaseOwner = null;
         }
     }
 
@@ -210,7 +252,8 @@ namespace DrMole.Presentation
             var conformer = compound.Conformer.Positions;
             var inspection = ModelInspection.Inspect(compound.Graph, conformer, ctx.Content.Electronegativity, ctx.Content.Geometry, true);
             var card = InspectionCard.Text(compound.DisplayName + " (read-only copy)", compound.Graph, inspection, null,
-                conformer, null, string.Join(", ", compound.SourceRefs));
+                conformer, null, string.Join(", ", compound.SourceRefs), electrons:
+                ElectronLedger.Build(compound.Graph, ctx.Content.Electronegativity, ctx.Content.Geometry.PolarBondDifference));
             return card + "\n<size=70%>One representative molecule, enlarged. Bring back to the lens to return.</size>";
         }
     }

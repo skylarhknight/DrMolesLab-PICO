@@ -1,0 +1,171 @@
+{
+  "id": "F02",
+  "sourceId": "F02",
+  "title": "Corner cabinet",
+  "modelPath": "Models/F02.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/blender/F02.glb",
+  "sourceSha256": "3abcc1cecab3a2d55784c932bee8d0ea2e97b36bd454b3da0115ce4b3f5aff46",
+  "exportSha256": "ded4cb990397fbf83aee4d6d4ea617095de3ca87143a8f003961a43098cdae3f",
+  "units": "meters",
+  "triangles": 272,
+  "boundsMin": [
+    -0.30000001192092896,
+    -7.1525572131747595e-09,
+    -0.30000001192092896
+  ],
+  "boundsMax": [
+    0.30000001192092896,
+    0.8600000143051147,
+    0.30000001192092896
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.0343398,
+      0.0742136,
+      0.1022417,
+      1.0
+    ],
+    [
+      0.06301,
+      0.1301365,
+      0.1682694,
+      1.0
+    ],
+    [
+      0.1328684,
+      0.2501584,
+      0.3467041,
+      1.0
+    ],
+    [
+      0.3371637,
+      0.4286906,
+      0.5028865,
+      1.0
+    ],
+    [
+      0.4910209,
+      0.5775806,
+      0.6172068,
+      1.0
+    ],
+    [
+      0.8468735,
+      0.8549928,
+      0.8307701,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 6,
+  "colorConversion": {
+    "mode": "preserved_linear_COLOR_0",
+    "source_srgb_decode_count": 0,
+    "source_color_domain": "CORNER"
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 272,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 6,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.0343398,
+        0.0742136,
+        0.1022417,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.06301,
+        0.1301365,
+        0.1682694,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.1328684,
+        0.2501584,
+        0.3467041,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3371637,
+        0.4286906,
+        0.5028865,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.4910209,
+        0.5775806,
+        0.6172068,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.8468735,
+        0.8549928,
+        0.8307701,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

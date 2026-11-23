@@ -1,0 +1,257 @@
+[
+  {
+    "image_id": "C01",
+    "source_id": "C01",
+    "title": "Raccoon researcher",
+    "file": "images/C01-raccoon-researcher.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One cute anthropomorphic raccoon scientist matching the gray raccoon at the left of reference1. Full body in neutral gentle A-pose, arms angled down about35degrees from horizontal away from torso, empty separated mitten hands, feet slightly apart. Oversized coherent head, short muzzle, charcoal eye mask, black bead eyes, gray rounded ears and cheeks, clear pale-blue safety goggles with navy strap worn on face. White knee-length laboratory coat, powder-blue cuffs and collar, two simple patch pockets, few simple buttons; charcoal paws. One compact thick gray and charcoal striped tail visibly attached behind hip, curved beside body without intersecting arms. Gentle closed-mouth smile, neutral stance, no handheld tools. Slight front three-quarter view so face, coat and tail are legible. Height about0.85m, cute short proportions. No fur strands, hair cards, floating clothing or sharp crystalline facets.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-ccb79508-fae1-4647-9649-a4b7f1532173.png",
+    "review_notes": "Inspected: full body, separated empty hands, clear goggles and compact striped tail. Goggles/coat included; retopology and rigging remain future work.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "C02",
+    "source_id": "C02",
+    "title": "Rabbit researcher",
+    "file": "images/C02-rabbit-researcher.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One cute anthropomorphic ivory rabbit scientist matching the rabbit on the right in reference1. Full body neutral gentle A-pose with empty mitten hands separated from torso, feet apart. Oversized softly faceted head, two long upright cream ears with restrained pale peach inner ears, tiny pink nose and black bead eyes, gentle closed-mouth smile. Clear pale-blue safety goggles with navy strap worn on face. White knee-length lab coat with powder-blue cuffs/collar and two patch pockets, few simple buttons, cream paws and one small round tail visible behind hip. Moderately modeled smooth broad volumes with selective planar shading. Height1m including ears, short compact body. No heldtools, no fluffy strands, no giantfootpads, no scene.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-420ceecf-6c4d-46ff-badc-7ca1813f910c.png",
+    "review_notes": "Inspected: full-body neutral pose with empty hands and distinct species anatomy. Coat/goggles included, rigging and topology remain future work.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "C03",
+    "source_id": "C03",
+    "title": "Hedgehog researcher",
+    "file": "images/C03-hedgehog-researcher.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One cute anthropomorphic hedgehog scientist matching the brown hedgehog at right in reference1. Full-body gentle neutral A-pose with empty mitten hands separated from torso and feet apart. Short broad body height0.68m; warm beige face and round small ears, tiny dark round nose, black bead eyes, gentle closed-mouth smile. Pale-blue clear safety goggles with navy strap. White knee-length labcoat, powder-blue cuffs/collar, simple two patchpockets and fewbuttons; brownpaws. Back quills are a compact coherent shell of 12-18 broad soft blunt tapered overlapping brown clumps, rounded facets, no individual needles, no crystalline spikes; visible behind head and shoulder silhouette. Coat must fit around rear shell without disconnected clothing. Threequarterview showing face and quill shape. No furstrands or props.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-3d97ccb0-bce6-48a3-9af5-fc31a79a948b.png",
+    "review_notes": "Inspected: full-body neutral pose with empty hands and distinct species anatomy. Coat/goggles included, rigging and topology remain future work.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P01",
+    "source_id": "P01",
+    "title": "Capped reagent bottle",
+    "file": "images/P01-capped-reagent-bottle.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One small amber laboratory reagent bottle, W0.12m H0.22m, broad cylindrical body with flat base, modest faceted curve, gently sloped shoulders into short narrow neck, attached closed dark navy screwcap with few broad grip ribs. Opaque amber shape proxy #C08A38, no transparent refraction or contents. One small BLANK chalk white rectangular label area on front, no writing or symbol. No lid separated beside it, just one capped bottle.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-9c96396b-b72e-410e-92ce-9fee16d5a7ef.png",
+    "review_notes": "Inspected: single capped amber reagent bottle, blank label and clear silhouette.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P02",
+    "source_id": "P02",
+    "title": "Open conical flask",
+    "file": "images/P02-conical-flask.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One empty open Erlenmeyer conical chemistry flask, W0.13m H0.24m. Broad flat circular base, tapered conical belly, slender straight open neck, small rolled rim, simple softly faceted curves with about16segments. Render pale aqua mostly opaque glass SHAPE PROXY, solid surface not clear refraction, opening and interior mouth legible. No liquid, stopper, markings, scale, labels, attached support or tubing. Single flask only.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-00ed46c1-17df-4cbe-a1a7-d2fe259b6d0e.png",
+    "review_notes": "Inspected: open conical flask with clear lip and moderately faceted body. Opaque glass shape proxy; final material separate.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P04",
+    "source_id": "P04",
+    "title": "Closed laboratory reference book",
+    "file": "images/P04-closed-lab-book.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One closed laboratory reference book lying flat, W0.16m length0.22m thickness0.04m. Matte desaturated blue hard cover, petrol navy spine, slightly inset cream page block visible along sides, modest bevelled corners, simple broad planar geometry. Cover completely blank, no lettering, symbols, bookmark, scientific diagram or other objects. Threequarter topview shows thickness and spine.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-1de408b9-dc9c-4612-9ba1-d7a69ef14de5.png",
+    "review_notes": "Inspected: isolated book, blank surfaces, clean coherent silhouette.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P05",
+    "source_id": "P05",
+    "title": "Open observation notebook",
+    "file": "images/P05-open-observation-notebook.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One open laboratory observation notebook lying flat, open width0.28m depth0.19m thickness0.025m, cream pages with broad shallow curvature into central spine, thin dark petrol blue cover visible at edges, narrow muted teal ribbon bookmark extending slightly from bottom. Pages blank, no written notes, diagrams, numbers or pen. Simple clean moderate geometry, one unified book, threequarter topview.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-2dd16700-6429-40c5-9f3f-2004e625aa71.png",
+    "review_notes": "Inspected: isolated book, blank surfaces, clean coherent silhouette.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P07",
+    "source_id": "P07",
+    "title": "Safety goggles",
+    "file": "images/P07-safety-goggles.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One pair of chemistry safety goggles, W0.18m H0.07m D0.08m. Wide gently faceted powderblue wraparound frame, distinct nosebridge recess, two lightly tinted paleaqua mostlyopaque lens SHAPE PROXIES, compact darknavy strap forming a coherent open loop behind goggles. Clearly readable front, top and sides in threequarterview. Broad simple features, small sideventindentations, no brands, writing, face, head or loose extra strap. One connected goggle assembly.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-9e027cec-3a4d-4bc3-88c0-ebdf22955f56.png",
+    "review_notes": "Inspected: single coherent goggle frame and strap, opaque lens proxy. Match worn versions during character cleanup.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P08",
+    "source_id": "P08",
+    "title": "Hanging laboratory coat",
+    "file": "images/P08-hanging-lab-coat.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One empty white laboratory coat hanging vertically as a standalone object, height0.65m width0.42m depth0.08m. Open simple collar, two lapels, few broad buttons on front, two flat patchpockets, desaturated blue cuff accents. Arms hang down naturally with slight separation from coat body, broad flat cloth folds only, few purposeful facets, no tiny wrinkles. Small darknavy simple hanger through collar included but NO coat rail, wall, hook, mannequin or person. Complete single coat visible in slight frontthreequarterview.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-ec2dc7ed-1230-46d5-b5b1-5c95b96c371b.png",
+    "review_notes": "Inspected: empty hanging coat and simple hanger; clean broad folds, no mannequin or background fixture.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P09",
+    "source_id": "P09",
+    "title": "Optional small desk plant",
+    "file": "images/P09-small-desk-plant.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One small deskplant in a simple chalkwhite tapered cylindrical pot, totalW0.18m H0.24m. Compact succulent-like rosette of8-10 broad thick opaque sagegreen leaves, gently curved coherent faceted volumes, not flat alpha cards. Pot with one modest rim and dark soil surface, no decorative print. Modest calm laboratory palette. Oneplantonly no looseleaves or accessories.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-7cdddad1-7f16-4c76-9af8-af0d54663d49.png",
+    "review_notes": "Inspected: compact plant with solid broad leaves, one pot.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P10",
+    "source_id": "P10",
+    "title": "Blank wall information plaque",
+    "file": "images/P10-wall-information-plaque.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One rectangular laboratory wall information plaque, portraitwidth0.42m height0.55m thickness0.035m. Slim desaturated bluegray frame with small bevel and flat chalkwhite blank inset panel, simple small backing lip visible. Entire panel blank with no type, symbols, icons, lines or imagery; approved graphics will be applied later. Isolated unmounted object threequarterfront view, no wall or screws lying separately.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-422bfac9-0853-4de3-b1d8-85c4b5f5ae86.png",
+    "review_notes": "Inspected: isolated blank plaque; simplify the rear mounting lip when modeling if needed. Approved graphics remain separate.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P11",
+    "source_id": "P11",
+    "title": "Laboratory wall clock",
+    "file": "images/P11-wall-clock.png",
+    "route": "MESHY_INPUT",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One small laboratory wallclock, width0.30m height0.36m depth0.08m. Gently octagonal vertically oval housing, powderbluegray casing, restrained navy shallow rim, chalkwhite face. Twelve short simple navy hourticks and two broad navy hands attached at center, no numerals or lettering. Broad moderate geometry with clean softly faceted edge, no ornamental wood orpendulum. Full clock alone, slightthreequarterfrontview.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-d76b9651-34a5-46b7-aa7a-cf1c8b1fd8c6.png",
+    "review_notes": "Inspected: isolated decorative clock with twelve ticks and two hands; no factual time requirement.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P12",
+    "source_id": "P12",
+    "title": "Empty laboratory peg drying rack",
+    "file": "images/P12-empty-drying-rack.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One EMPTY laboratory peg drying rack, W0.45m H0.42m D0.22m. Rectangular powderbluegray panel with slightly roundedcorners and six broad ivory dryingpegs angled upward and out from panel in two neatly spaced rows ofthree. Pegs clearly connect to panel, with small empty drainage holes between them and shallow bottom driptray integrated. Wallmountedtype shown isolated fromwall, threequarterfrontview makes pegdepthclear. No vessels, no flasks, no beakers, no dishes, no loosepieces.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-a73d0e9c-eced-473f-af3c-932e3fd94f14.png",
+    "review_notes": "Inspected: empty six-peg rack with readable peg connections and integrated drip tray. Add inverted vessel instances separately.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P14",
+    "source_id": "P14",
+    "title": "Open laboratory beaker",
+    "file": "images/P14-open-laboratory-beaker.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One empty open laboratory beaker, W0.12m H0.14m, straight cylindrical body, flat circular bottom, readable open interior, small rolled rim with one small pouring spout. Paleaqua mostlyOPAQUE solid glass SHAPE PROXY with darker aqua cavity so geometry and rim are clear, modest faceting around body about16segments. No refraction, contents, liquid, graduations, numbers, labels, handle or lid. Threequarter view slightly elevated toshow empty cavity.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-266bf19f-1e99-4970-a9ae-5e7a73ee94bf.png",
+    "review_notes": "Inspected: empty beaker with open cavity, clear lip/spout and flat base. Opaque glass shape proxy; final transparent material separate.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P15",
+    "source_id": "P15",
+    "title": "Graduated cylinder shape",
+    "file": "images/P15-graduated-cylinder.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One empty laboratory graduated-cylinder SHAPE, overallW0.07m H0.24m. Tall narrow cylindrical vessel with open lip and small pouring spout, clearly visible cavity at top, stable low hexagonal foot attached to bottom. Paleaqua mostlyOPAQUE glass geometry proxy, about16facetsaroundcylinder, empty and solidcolored with no transparent refraction. No graduation markings or numbers yet, no liquid, no labels, no stopper. Single upright cylinder fullsilhouette.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-0c7a3a04-147f-4c1e-b851-debf9d15bd87.png",
+    "review_notes": "Inspected: tall open cylinder with stable hexagonal foot and spout. No numerical graduations; opaque glass shape proxy.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P16-flask",
+    "source_id": "P16",
+    "title": "Round-bottom flask",
+    "file": "images/P16-flask-round-bottom.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One empty round-bottom laboratory flask SHELL, diameter0.16m overallheight0.25m. Single spherical belly with smoothlyrounded bottom and slender straight neck, open small rolledrim and visible mouth. Paleaqua mostlyOPAQUE glass geometry proxy with moderate selective facets and clean coherentcurves. No liquid, refraction, numbers, label, stopper, supportstand or tubing. Product-style isolated asset floating neutrally without ground plane; round bottom must remain ROUND and not flattened. Matching separate support ring will be authored later, do not add it to this image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-1efa22e0-fba5-410e-908a-a0b3a7cb0287.png",
+    "review_notes": "Inspected: separate empty spherical-bottom flask with open neck. This is an isolated component view; scene assembly must seat it in P16-support, never leave it unsupported.",
+    "approval_status": "APPROVED_FOR_3D"
+  },
+  {
+    "image_id": "P16-support",
+    "source_id": "P16",
+    "title": "Round-bottom flask support ring",
+    "file": "images/P16-support-ring.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept. Create one clean image-to-3D asset design reference. Use reference image 1 for the approved laboratory palette and character identity; use reference image 2 ONLY for the moderate hand-modeled geometry detail level. Broad clean planes, selective gentle faceting, small deliberate bevels, coherent rounded volumes, simple matte colors. Chalk white, powder bluegray #9DAFBC, desaturated blue #66899F, petrol navy #344D5A, restrained teal #70A8A5. No grain, no photoreal textures, no extreme low-poly crystalline triangulation, no glossy toy finish. One single object, complete uncropped silhouette centered with generous margins, three-quarter view, plain uniform light neutral gray background, soft neutral form lighting and minimal contact shadow. No text, label lettering, numbers, arrows, watermark, grid, multiple views, duplicates, room, surrounding furniture, pedestal or unrelated props. One low laboratory flask support ring for a0.16m diameter round-bottom flask, outerdiameterabout0.13m height0.035m. A compact sturdy petrolnavy annular socket with flat base and broad rounded inner concave seat forming a visible central hole. Simplified mildlyfacetedgeometry, no brand or patterns, no screws, no rods. Threequartertopview shows central opening. ONLY empty support ring, NO flask or other object.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1c636-5595-7232-8be5-bf93d4074d1b/exec-51ed4837-f972-403c-8ebc-800a656eeb96.png",
+    "review_notes": "Inspected: separate empty annular support with concave seating surface and central hole. Fit to P16-flask in Blender.",
+    "approval_status": "APPROVED_FOR_3D"
+  }
+]

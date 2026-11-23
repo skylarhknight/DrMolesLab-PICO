@@ -233,7 +233,7 @@ namespace DrMole.Domain
                     var parts = new List<string>();
                     foreach (var bond in graph.Bonds)
                         if (bond.Touches(atom.Id))
-                            parts.Add((bond.Kind == BondKind.Ionic ? "i" : bond.Order.ToString()) + ":" + classes[bond.Other(atom.Id)]);
+                            parts.Add((bond.Kind == BondKind.Ionic ? "i" : bond.Kind == BondKind.Coordinate ? (bond.AtomA == atom.Id ? "d" : "a") : bond.Order.ToString()) + ":" + classes[bond.Other(atom.Id)]);
                     parts.Sort(string.CompareOrdinal);
                     keys[atom.Id] = classes[atom.Id] + "|" + string.Join(",", parts);
                 }

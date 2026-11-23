@@ -1,0 +1,134 @@
+{
+  "id": "P08",
+  "sourceId": "P08",
+  "title": "Hanging laboratory coat",
+  "modelPath": "Models/P08.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/P08.glb",
+  "sourceSha256": "cfb8133d3578ef4bca3a775ec92d3faf714b272a9968e8f13151c1ee065b9d38",
+  "exportSha256": "75a15d1fe9113b8a1e4f280a6af6ebd0d2ac285252c4c38bca6febf0b47674d2",
+  "units": "meters",
+  "triangles": 330,
+  "boundsMin": [
+    -0.21842728555202484,
+    0.0,
+    -0.11891326308250427
+  ],
+  "boundsMax": [
+    0.21842728555202484,
+    0.6499999761581421,
+    0.11891326308250427
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.3049873,
+      0.4507858,
+      0.5209956,
+      1.0
+    ],
+    [
+      0.3419144,
+      0.5840786,
+      0.571125,
+      1.0
+    ],
+    [
+      0.7681513,
+      0.8069524,
+      0.7681513,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 3,
+  "colorConversion": {
+    "mode": "flat_palette_to_linear_COLOR_0",
+    "source_image_size": [
+      48,
+      8
+    ],
+    "source_srgb_decode_count": 1,
+    "filter": "nearest",
+    "constant_uv_faces_verified": 330
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 330,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 3,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.3049873,
+        0.4507858,
+        0.5209956,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3419144,
+        0.5840786,
+        0.571125,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.7681513,
+        0.8069524,
+        0.7681513,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

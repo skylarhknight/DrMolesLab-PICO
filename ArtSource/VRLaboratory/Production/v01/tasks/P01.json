@@ -1,0 +1,18 @@
+{
+  "image_id": "P01",
+  "source_id": "P01",
+  "title": "Capped reagent bottle",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/P01-capped-reagent-bottle.png",
+  "request_id": "fc829e72-5b48-43ca-b70a-1790af738e05",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 160,
+  "status": "SUCCEEDED",
+  "triangle_cap": 220,
+  "task_id": "01a1c66b-2998-7030-8940-a4ad536ac8e2",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/P01.glb"
+}

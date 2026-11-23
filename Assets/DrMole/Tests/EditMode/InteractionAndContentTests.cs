@@ -95,6 +95,24 @@ namespace DrMole.Tests
         }
 
         [Test]
+        public void DataFiles_WithoutReviewState_AreDraft_AndVerifiedNeedsARecord()
+        {
+            var bundled = ContentLoader.LoadBundled();
+            var lab = UnityEngine.Resources.Load<UnityEngine.TextAsset>(ContentLoader.ResourcePath).text;
+            var table = UnityEngine.Resources.Load<UnityEngine.TextAsset>(ContentLoader.PeriodicTablePath).text;
+            var geometry = UnityEngine.Resources.Load<UnityEngine.TextAsset>(ContentLoader.GeometryPath).text;
+            CollectionAssert.Contains(bundled.DataFiles, ("periodic-table", ReviewState.Verified));
+
+            var unreviewed = table.Replace("\"reviewState\": \"Verified\",", "");
+            CollectionAssert.Contains(ContentLoader.Parse(lab, unreviewed, geometry).DraftEntries(), "file:periodic-table");
+
+            var unrecorded = geometry.Replace("\"verifiedUtc\": \"2026-11-05\",", "");
+            Assert.Throws<ContentException>(() => ContentLoader.Parse(lab, table, unrecorded));
+            CollectionAssert.Contains(ContentLoader.Parse(lab, table, geometry.Replace("\"reviewState\": \"Verified\"", "\"reviewState\": \"Draft\""))
+                .DraftEntries(), "file:geometry-parameters");
+        }
+
+        [Test]
         public void BundledWater_MatchesSourcedGeometryAndBoilingPoint()
         {
             var content = ContentLoader.LoadBundled();

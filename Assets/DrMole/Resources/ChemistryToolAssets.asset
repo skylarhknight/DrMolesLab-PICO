@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db2054f14812f488a84d89ad7c9eeb14, type: 3}
+  m_Name: ChemistryToolAssets
+  m_EditorClassIdentifier: DrMole.Presentation::DrMole.Presentation.ChemistryToolAssets
+  _names:
+  - Guide
+  - PeriodicTable
+  - Cradle
+  - MatterMaker
+  - ThermalChamber
+  - LensDock
+  - WhyLens
+  - ComparisonStand
+  - ReferenceVial
+  - ReactionStation
+  - DiscoveryCabinet
+  - RecoveryTray
+  - TemperatureDial
+  - Grip
+  - Workbench
+  - VillageGrip
+  _prefabs:
+  - {fileID: 1577605623562062388, guid: 33503de104630434cbccfda7b5a534dc, type: 3}
+  - {fileID: 8665078307174069639, guid: d3b09fadaa5a549f58f27a8a72426633, type: 3}
+  - {fileID: 8216758317228472495, guid: 6f9dd907a7107425296509b03bb92542, type: 3}
+  - {fileID: 7900566674796476350, guid: 8a6d8830c073b4696b09eb6c27f61c65, type: 3}
+  - {fileID: 1191413021592853366, guid: b3b18f0eee45842bda247ba7001b7e7e, type: 3}
+  - {fileID: 3365081048107661262, guid: 9a6a4760eea3b411cb7cbfdb9dba364a, type: 3}
+  - {fileID: 4855404820005918369, guid: a0164ee0a94a448b7b5f2ceba897fc05, type: 3}
+  - {fileID: 6674732967493075508, guid: 42e5c0576860d4035ad1b3c0fa50cb89, type: 3}
+  - {fileID: 2429360385777813307, guid: 05d35d5b35e4d4b19be023c6dc2aad43, type: 3}
+  - {fileID: 6926253741634441498, guid: 4a208c8b1eafd4423bbb2ad1d4640508, type: 3}
+  - {fileID: 871457033877760100, guid: 7563997ac002c4c159301e41a166a2ed, type: 3}
+  - {fileID: 5682304942717389529, guid: 7f909566e48c3460ea3639156b2fcee4, type: 3}
+  - {fileID: 3518574806315251857, guid: 1f3c38c2943474bfabfacb32b185631a, type: 3}
+  - {fileID: 6661900016711923558, guid: 875f3315104d24906b8a0f39645bdd1a, type: 3}
+  - {fileID: 3343931818190072769, guid: 2dd88aac442d645108e07ad375100141, type: 3}
+  - {fileID: 8402932458631488020, guid: e0756c99fdfe34be7a7c5f016a3e8f2b, type: 3}

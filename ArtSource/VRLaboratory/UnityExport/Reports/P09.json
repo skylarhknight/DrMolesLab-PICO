@@ -1,0 +1,120 @@
+{
+  "id": "P09",
+  "sourceId": "P09",
+  "title": "Optional small desk plant",
+  "modelPath": "Models/P09.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/P09.glb",
+  "sourceSha256": "8ae1df65c9200e45e56b9b768063e258b70aef2012e94b5358a800221242ef94",
+  "exportSha256": "2a583e0b2fe2159a8db6e24962c9869fefb03634e7ef7c1aa2d2236ca7e7f3f4",
+  "units": "meters",
+  "triangles": 290,
+  "boundsMin": [
+    -0.09273432195186615,
+    0.0,
+    -0.10182612389326096
+  ],
+  "boundsMax": [
+    0.09273432195186615,
+    0.23999999463558197,
+    0.10182612389326096
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.1946179,
+      0.381326,
+      0.1559265,
+      1.0
+    ],
+    [
+      0.7681513,
+      0.8069524,
+      0.7681513,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 2,
+  "colorConversion": {
+    "mode": "flat_palette_to_linear_COLOR_0",
+    "source_image_size": [
+      48,
+      8
+    ],
+    "source_srgb_decode_count": 1,
+    "filter": "nearest",
+    "constant_uv_faces_verified": 290
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 290,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 2,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.1946179,
+        0.381326,
+        0.1559265,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.7681513,
+        0.8069524,
+        0.7681513,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

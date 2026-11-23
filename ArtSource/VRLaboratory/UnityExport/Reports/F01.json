@@ -1,0 +1,134 @@
+{
+  "id": "F01",
+  "sourceId": "F01",
+  "title": "Enamel base cabinet",
+  "modelPath": "Models/F01.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/F01.glb",
+  "sourceSha256": "59ac56e755df7d6548d52a72576464a5ef22b954554c693c690f3a008c686908",
+  "exportSha256": "8fe6af603da9c6b256c5f66e10ed75d7b41e383b632f8c4f5fcd4f371066196b",
+  "units": "meters",
+  "triangles": 412,
+  "boundsMin": [
+    -0.5858206748962402,
+    0.0,
+    -0.3667272627353668
+  ],
+  "boundsMax": [
+    0.5858206748962402,
+    0.8600000143051147,
+    0.3667272627353668
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.0331048,
+      0.1070231,
+      0.1559265,
+      1.0
+    ],
+    [
+      0.3049873,
+      0.4507858,
+      0.5209956,
+      1.0
+    ],
+    [
+      0.7681513,
+      0.8069524,
+      0.7681513,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 3,
+  "colorConversion": {
+    "mode": "flat_palette_to_linear_COLOR_0",
+    "source_image_size": [
+      32,
+      8
+    ],
+    "source_srgb_decode_count": 1,
+    "filter": "nearest",
+    "constant_uv_faces_verified": 412
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 412,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 3,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.0331048,
+        0.1070231,
+        0.1559265,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3049873,
+        0.4507858,
+        0.5209956,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.7681513,
+        0.8069524,
+        0.7681513,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

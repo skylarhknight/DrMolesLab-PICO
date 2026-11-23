@@ -200,6 +200,6 @@ namespace DrMole.Domain
         }
 
         // 0 = not bonded, 1-3 = covalent order, -1 = ionic association.
-        static int Edge(Bond bond) => bond == null ? 0 : bond.Kind == BondKind.Ionic ? -1 : bond.Order;
+        static int Edge(Bond bond) => bond == null ? 0 : bond.Kind == BondKind.Ionic ? -1 : bond.Kind == BondKind.Coordinate ? -2 : bond.Order;
     }
 }

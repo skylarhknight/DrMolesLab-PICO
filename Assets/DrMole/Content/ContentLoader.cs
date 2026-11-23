@@ -73,8 +73,11 @@ namespace DrMole.Content
 
             var table = periodicTableJson == null ? null : ParsePeriodicTable(periodicTableJson);
             var geometry = geometryJson == null ? null : ParseGeometry(geometryJson);
+            var dataFiles = new List<(string, ReviewState)>();
+            if (periodicTableJson != null) dataFiles.Add(("periodic-table", FileReview(periodicTableJson, "periodic-table")));
+            if (geometryJson != null) dataFiles.Add(("geometry-parameters", FileReview(geometryJson, "geometry-parameters")));
             return new LabContent(elements, catalog, profiles, new CaptionSet(captions), table,
-                experiments, reactions, geometry);
+                experiments, reactions, geometry, dataFiles);
         }
 
         // CHEMISTRY "Implementation": one parameter family, explicit units, no duplicate or missing keys.
@@ -335,9 +338,18 @@ namespace DrMole.Content
             var state = ParseReview(p.reviewState, p.id);
             try
             {
+                PressureRange pressure = null;
+                // JsonUtility fills an absent object with defaults: no fits means a fixed-pressure profile.
+                if (p.pressure != null && p.pressure.antoine != null && p.pressure.antoine.Length > 0)
+                {
+                    RequireSource(p.pressure.sourceRef, $"profile {p.id} pressure fits");
+                    var fits = new List<AntoineFit>();
+                    foreach (var f in p.pressure.antoine) fits.Add(new AntoineFit(f.minK, f.maxK, f.a, f.b, f.c));
+                    pressure = new PressureRange(p.pressure.minPa, p.pressure.maxPa, fits);
+                }
                 return new BehaviorProfile(p.id, p.version, p.kind, p.minTemperatureK, p.maxTemperatureK, p.pressurePa,
                     p.transitionTemperatureK, p.transitionBandK, presets, facts, p.sourceRefs, state,
-                    Verification(state, p.verifiedBy, p.verifiedUtc, p.id));
+                    Verification(state, p.verifiedBy, p.verifiedUtc, p.id), pressure);
             }
             catch (ArgumentException e)
             {
@@ -372,6 +384,17 @@ namespace DrMole.Content
             if (string.IsNullOrEmpty(by) || string.IsNullOrEmpty(utc))
                 throw new ContentException($"{id} is Verified but has no verifiedBy/verifiedUtc record.");
             return new Verification(by, utc);
+        }
+
+        // Whole-file review state for the periodic table and geometry parameters (CONTRACTS <content_verification>:
+        // reusable parameters are verified like entries). A file without one is Draft.
+        static ReviewState FileReview(string json, string id)
+        {
+            var file = JsonUtility.FromJson<FileReviewDto>(json);
+            if (file == null || string.IsNullOrEmpty(file.reviewState)) return ReviewState.Draft;
+            var state = ParseReview(file.reviewState, id);
+            Verification(state, file.verifiedBy, file.verifiedUtc, id);
+            return state;
         }
 
         static ReviewState ParseReview(string value, string id)
@@ -413,6 +436,8 @@ namespace DrMole.Content
             public RadiusDto[] radii;
             public VanDerWaalsDto[] vanDerWaalsRadii;
         }
+
+        [Serializable] class FileReviewDto { public string reviewState, verifiedBy, verifiedUtc; }
 
         [Serializable] class VanDerWaalsDto { public string symbol; public double radius; }
 
@@ -463,7 +488,12 @@ namespace DrMole.Content
             public PresetDto[] presets;
             public FactDto[] facts;
             public string[] sourceRefs;
+            // F05 (optional): sourced vapor-pressure fits over a pressure range.
+            public PressureDto pressure;
         }
+
+        [Serializable] class PressureDto { public double minPa, maxPa; public string sourceRef; public AntoineDto[] antoine; }
+        [Serializable] class AntoineDto { public double minK, maxK, a, b, c; }
 
         [Serializable] class CaptionDto { public string step, text; }
 

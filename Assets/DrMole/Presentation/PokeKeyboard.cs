@@ -28,9 +28,9 @@ namespace DrMole.Presentation
             var go = Shapes.Empty("Keyboard", parent, localPos);
             var keyboard = go.AddComponent<PokeKeyboard>();
             float width = Rows[0].Length * Pitch + 0.02f;
-            Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, -0.02f, 0.006f), new Vector3(width, 0.22f, 0.01f), ctx.Theme.enamel);
-            keyboard._prompt = Shapes.Label("Prompt", go.transform, new Vector3(0, 0.075f, 0), "", 0.07f, width - 0.02f);
-            keyboard._field = Shapes.Label("Field", go.transform, new Vector3(0, 0.05f, -0.002f), "", 0.09f, width - 0.02f);
+            VillageUI.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, -0.02f, 0.006f), new Vector3(width, 0.22f, 0.01f), VillageUI.Paper(ctx.Theme));
+            keyboard._prompt = VillageUI.Label("Prompt", go.transform, new Vector3(0, 0.075f, 0), "", 0.07f, width - 0.02f);
+            keyboard._field = VillageUI.Label("Field", go.transform, new Vector3(0, 0.05f, -0.002f), "", 0.09f, width - 0.02f);
             for (int r = 0; r < Rows.Length; r++)
             {
                 var row = Rows[r];
@@ -38,20 +38,20 @@ namespace DrMole.Presentation
                 for (int i = 0; i < row.Length; i++)
                 {
                     char c = row[i];
-                    var key = PokeButton.Create("Key " + c, go.transform, new Vector3(left + i * Pitch, 0.018f - r * Pitch, -0.01f), KeySize, c.ToString(), ctx.Theme);
+                    var key = VillageUI.Button("Key " + c, go.transform, new Vector3(left + i * Pitch, 0.018f - r * Pitch, -0.01f), KeySize, c.ToString(), ctx.Theme);
                     key.Pressed += () => keyboard.Type(c);
                 }
             }
             float y = 0.018f - Rows.Length * Pitch;
-            var shift = PokeButton.Create("Key Shift", go.transform, new Vector3(-0.12f, y, -0.01f), new Vector2(0.05f, 0.026f), "Shift", ctx.Theme);
+            var shift = VillageUI.Button("Key Shift", go.transform, new Vector3(-0.12f, y, -0.01f), new Vector2(0.05f, 0.026f), "Shift", ctx.Theme);
             shift.Pressed += () => keyboard._shift = !keyboard._shift;
-            var space = PokeButton.Create("Key Space", go.transform, new Vector3(-0.045f, y, -0.01f), new Vector2(0.09f, 0.026f), "space", ctx.Theme);
+            var space = VillageUI.Button("Key Space", go.transform, new Vector3(-0.045f, y, -0.01f), new Vector2(0.09f, 0.026f), "space", ctx.Theme);
             space.Pressed += () => keyboard.Type(' ');
-            var back = PokeButton.Create("Key Delete", go.transform, new Vector3(0.035f, y, -0.01f), new Vector2(0.06f, 0.026f), "Delete", ctx.Theme);
+            var back = VillageUI.Button("Key Delete", go.transform, new Vector3(0.035f, y, -0.01f), new Vector2(0.06f, 0.026f), "Delete", ctx.Theme);
             back.Pressed += keyboard.Backspace;
-            var done = PokeButton.Create("Key Done", go.transform, new Vector3(0.1f, y, -0.01f), new Vector2(0.06f, 0.026f), "Done", ctx.Theme);
+            var done = VillageUI.Button("Key Done", go.transform, new Vector3(0.1f, y, -0.01f), new Vector2(0.06f, 0.026f), "Done", ctx.Theme);
             done.Pressed += keyboard.Submit;
-            var cancel = PokeButton.Create("Key Cancel", go.transform, new Vector3(0, y - Pitch, -0.01f), new Vector2(0.09f, 0.026f), "Cancel", ctx.Theme);
+            var cancel = VillageUI.Button("Key Cancel", go.transform, new Vector3(0, y - Pitch, -0.01f), new Vector2(0.09f, 0.026f), "Cancel", ctx.Theme);
             cancel.Pressed += keyboard.Cancel;
             go.SetActive(false);
             return keyboard;

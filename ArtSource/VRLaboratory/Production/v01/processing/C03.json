@@ -1,0 +1,500 @@
+{
+  "schema_version": 1,
+  "image_id": "C03",
+  "source_id": "C03",
+  "status": "VISUALLY_REVIEWED_SOURCE_DERIVATIVE",
+  "blender_version": "5.2.3 LTS",
+  "raw_model": "models/raw/C03.glb",
+  "raw_sha256": "fafddc50cb2118ec2f09496f01d47d67aa6474c277225ed78735b1100163c310",
+  "vr_model": "models/vr/C03.glb",
+  "blend_scene": "scenes/blender/C03.blend",
+  "preview": "previews/C03.png",
+  "component_budget": {
+    "source_id": "C03",
+    "target_polycount": 4500,
+    "cap": 6000,
+    "instances_per_source": 1,
+    "allocation_notes": "Hedgehog including coat, face, paws, broad spine clumps and depicted goggles. Final target one skinned renderer/material."
+  },
+  "geometry_processing": {
+    "before": 4630,
+    "after": 4630,
+    "cap": 6000,
+    "status": "UNCHANGED_UNDER_CAP",
+    "operations": [],
+    "imported_geometry_sha256_before": "df5b25a23ab221952bd04baa57e1c9147d7c1951a7683743ec52b895ab1bf053",
+    "imported_geometry_sha256_after": "df5b25a23ab221952bd04baa57e1c9147d7c1951a7683743ec52b895ab1bf053",
+    "hash_scope": "Exact local vertex coordinates and polygon indices before origin translation; excludes shading.",
+    "stage": "Historical pre-cleanup triangle-cap check; later repair and scale stages describe the final mesh."
+  },
+  "normal_repair": {
+    "status": "NOT_REQUIRED_BY_CURRENT_REVIEW",
+    "operations": []
+  },
+  "cabinet_panel_repair": {
+    "status": "NOT_APPLICABLE"
+  },
+  "prop_cleanup": {
+    "status": "NOT_APPLICABLE"
+  },
+  "metric_normalization": {
+    "status": "UNIFORM_APPROVED_CHARACTER_HEIGHT_INCLUDING_EARS_OR_QUILLS",
+    "basis": "ArtSource/VRLaboratory/asset-manifest.csv dimensions_m",
+    "scale_xyz": [
+      0.7141746878623962,
+      0.7141746878623962,
+      0.7141746878623962
+    ],
+    "dimensions_before_blender_xyz": [
+      0.6743159890174866,
+      0.6772459745407104,
+      0.9521479606628418
+    ],
+    "dimensions_after_blender_xyz": [
+      0.48157942295074463,
+      0.4836719334125519,
+      0.6799999475479126
+    ],
+    "shape_preserved_under_uniform_scale": true,
+    "triangle_count_unchanged": true,
+    "uv_coordinates_unchanged_by_scale": true,
+    "character_apose_width_not_forced_to_body_footprint": true,
+    "planned_body_or_module_bounds_blender_xyz_m": [
+      0.5,
+      0.47,
+      0.68
+    ],
+    "measured_secondary_bounds_not_forced": true,
+    "difference_from_planned_bounds_blender_xyz_m": [
+      -0.01842057704925537,
+      0.013671933412551907,
+      -5.245208745119356e-08
+    ],
+    "fit_limitation": "Character pose, tail and ears extend beyond nominal body footprint; preserve proportions for rigging."
+  },
+  "texture_max_dimension": 512,
+  "materials": [
+    {
+      "material": "Material_0",
+      "original_node_types": [
+        "BSDF_PRINCIPLED",
+        "OUTPUT_MATERIAL",
+        "TEX_IMAGE"
+      ],
+      "derived_node_types": [
+        "BSDF_PRINCIPLED",
+        "OUTPUT_MATERIAL",
+        "TEX_IMAGE"
+      ],
+      "basecolor_textures": [
+        {
+          "source_name": "Image_0",
+          "original_size": [
+            2048,
+            2048
+          ],
+          "reduced_size": [
+            512,
+            512
+          ],
+          "file": "textures/vr/C03_BaseColor_01.png",
+          "sha256": "8b3dd0b582a5efaed6bb24de6b49920a06946c71c8f6c0c47983707de4c25839",
+          "packed_in_blend": true
+        }
+      ],
+      "fixed_shader_values": {
+        "Metallic": 0.0,
+        "Roughness": 0.82,
+        "Alpha": 1.0,
+        "Transmission Weight": 0.0,
+        "Coat Weight": 0.0,
+        "Emission Strength": 0.0,
+        "Subsurface Weight": 0.0,
+        "Specular IOR Level": 0.5
+      },
+      "final_shared_atlas": "NOT_AUTHORED"
+    }
+  ],
+  "origin_normalization": {
+    "translation_applied": [
+      -0.0,
+      0.0009769946336746216,
+      0.47582998871803284
+    ],
+    "scale_applied": 1.0,
+    "rotation_applied": [
+      0,
+      0,
+      0
+    ],
+    "exact_source_dimensions": "See metric_normalization; secondary dimensions are not forced",
+    "stage": "Ground-center translation before documented local geometry repair and uniform scale"
+  },
+  "bounds_before_blender_axes": {
+    "min": [
+      -0.3371579945087433,
+      -0.33959999680519104,
+      -0.47582998871803284
+    ],
+    "max": [
+      0.3371579945087433,
+      0.3376460075378418,
+      0.47631800174713135
+    ],
+    "dimensions": [
+      0.6743159890174866,
+      0.6772459745407104,
+      0.9521479606628418
+    ],
+    "axes": "Blender X-right, Y-depth, Z-up; authoring scale unvalidated"
+  },
+  "bounds_after_blender_axes": {
+    "min": [
+      -0.24078971147537231,
+      -0.24183596670627594,
+      0.0
+    ],
+    "max": [
+      0.24078971147537231,
+      0.24183596670627594,
+      0.6799999475479126
+    ],
+    "dimensions": [
+      0.48157942295074463,
+      0.4836719334125519,
+      0.6799999475479126
+    ],
+    "axes": "Meters; Blender X-right, Y-depth, Z-up. Primary dimension normalized uniformly; secondary bounds measured."
+  },
+  "raw_audit": {
+    "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/raw/C03.glb",
+    "file_bytes": 2429368,
+    "sha256": "fafddc50cb2118ec2f09496f01d47d67aa6474c277225ed78735b1100163c310",
+    "audit_status": "MEASURED",
+    "generator": "https://github.com/mikedh/trimesh",
+    "extensions_used": [],
+    "extensions_required": [],
+    "mesh_count": 1,
+    "node_count": 1,
+    "primitive_count": 1,
+    "unique_mesh_triangles": 4630,
+    "mesh_triangle_counts": [
+      4630
+    ],
+    "scene": {
+      "index": 0,
+      "visited_nodes": 1,
+      "mesh_instances": 1,
+      "triangles_submitted": 4630,
+      "primitive_material_slots": 1
+    },
+    "base_geometry_scene_bounds_m": {
+      "min": [
+        -0.3371579945087433,
+        -0.47582998871803284,
+        -0.3376460075378418
+      ],
+      "max": [
+        0.3371579945087433,
+        0.47631800174713135,
+        0.33959999680519104
+      ],
+      "dimensions": [
+        0.6743159890174866,
+        0.9521479904651642,
+        0.6772460043430328
+      ]
+    },
+    "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+    "materials_defined": 1,
+    "used_material_ids": [
+      0
+    ],
+    "used_material_count": 1,
+    "uses_default_material": false,
+    "primitive_material_slots": 1,
+    "texture_count": 1,
+    "image_count": 1,
+    "image_encoded_bytes": 2244152,
+    "all_images_rgba8_base_bytes_estimate": 16777216,
+    "all_images_rgba8_full_mip_bytes_estimate": 22369620,
+    "image_memory_estimate_complete": true,
+    "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+    "images": [
+      {
+        "image": 0,
+        "name": null,
+        "declared_mime_type": "image/png",
+        "encoded_bytes": 2244152,
+        "sha256": "01ab4e105de897eb2d5ab1377dc6f8d6db05695b1c15a97c54c3209fe6067dca",
+        "format": "PNG",
+        "width": 2048,
+        "height": 2048,
+        "rgba8_base_bytes_estimate": 16777216,
+        "rgba8_full_mip_bytes_estimate": 22369620
+      }
+    ],
+    "skin_count": 0,
+    "skin_joint_counts": [],
+    "unique_joint_node_count": 0,
+    "skinned_node_count": 0,
+    "animation_count": 0,
+    "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+    "primitives": [
+      {
+        "mesh": 0,
+        "primitive": 0,
+        "mode": "TRIANGLES",
+        "position_accessor": 1,
+        "positions": 4003,
+        "index_count": 13890,
+        "triangles_submitted": 4630,
+        "repeated_index_degenerate_triangles": 0,
+        "material": 0,
+        "position_bounds": {
+          "min": [
+            -0.3371579945087433,
+            -0.47582998871803284,
+            -0.3376460075378418
+          ],
+          "max": [
+            0.3371579945087433,
+            0.47631800174713135,
+            0.33959999680519104
+          ],
+          "dimensions": [
+            0.6743159890174866,
+            0.9521479904651642,
+            0.6772460043430328
+          ]
+        },
+        "referenced_position_bounds": {
+          "min": [
+            -0.3371579945087433,
+            -0.47582998871803284,
+            -0.3376460075378418
+          ],
+          "max": [
+            0.3371579945087433,
+            0.47631800174713135,
+            0.33959999680519104
+          ],
+          "dimensions": [
+            0.6743159890174866,
+            0.9521479904651642,
+            0.6772460043430328
+          ]
+        },
+        "declared_position_bounds": {
+          "min": [
+            -0.3371579945087433,
+            -0.47582998871803284,
+            -0.3376460075378418
+          ],
+          "max": [
+            0.3371579945087433,
+            0.47631800174713135,
+            0.33959999680519104
+          ]
+        },
+        "morph_target_count": 0,
+        "has_joint_weights": false
+      }
+    ],
+    "warnings": [],
+    "not_evaluated": [
+      "watertightness",
+      "manifoldness",
+      "geometric zero-area triangles",
+      "UV quality",
+      "rig usability",
+      "visual quality",
+      "headset performance"
+    ]
+  },
+  "derived_audit": {
+    "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/vr/C03.glb",
+    "file_bytes": 455024,
+    "sha256": "a567a124396cb101242e871e1a6c9ba457c81943ff34cdca7ae3f1916e32db39",
+    "audit_status": "MEASURED",
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "extensions_used": [],
+    "extensions_required": [],
+    "mesh_count": 1,
+    "node_count": 1,
+    "primitive_count": 1,
+    "unique_mesh_triangles": 4630,
+    "mesh_triangle_counts": [
+      4630
+    ],
+    "scene": {
+      "index": 0,
+      "visited_nodes": 1,
+      "mesh_instances": 1,
+      "triangles_submitted": 4630,
+      "primitive_material_slots": 1
+    },
+    "base_geometry_scene_bounds_m": {
+      "min": [
+        -0.24078971147537231,
+        0.0,
+        -0.24183596670627594
+      ],
+      "max": [
+        0.24078971147537231,
+        0.6799999475479126,
+        0.24183596670627594
+      ],
+      "dimensions": [
+        0.48157942295074463,
+        0.6799999475479126,
+        0.4836719334125519
+      ]
+    },
+    "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+    "materials_defined": 1,
+    "used_material_ids": [
+      0
+    ],
+    "used_material_count": 1,
+    "uses_default_material": false,
+    "primitive_material_slots": 1,
+    "texture_count": 1,
+    "image_count": 1,
+    "image_encoded_bytes": 297729,
+    "all_images_rgba8_base_bytes_estimate": 1048576,
+    "all_images_rgba8_full_mip_bytes_estimate": 1398100,
+    "image_memory_estimate_complete": true,
+    "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+    "images": [
+      {
+        "image": 0,
+        "name": "C03_BaseColor_01",
+        "declared_mime_type": "image/png",
+        "encoded_bytes": 297729,
+        "sha256": "8b3dd0b582a5efaed6bb24de6b49920a06946c71c8f6c0c47983707de4c25839",
+        "format": "PNG",
+        "width": 512,
+        "height": 512,
+        "rgba8_base_bytes_estimate": 1048576,
+        "rgba8_full_mip_bytes_estimate": 1398100
+      }
+    ],
+    "skin_count": 0,
+    "skin_joint_counts": [],
+    "unique_joint_node_count": 0,
+    "skinned_node_count": 0,
+    "animation_count": 0,
+    "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+    "primitives": [
+      {
+        "mesh": 0,
+        "primitive": 0,
+        "mode": "TRIANGLES",
+        "position_accessor": 0,
+        "positions": 4003,
+        "index_count": 13890,
+        "triangles_submitted": 4630,
+        "repeated_index_degenerate_triangles": 0,
+        "material": 0,
+        "position_bounds": {
+          "min": [
+            -0.24078971147537231,
+            0.0,
+            -0.24183596670627594
+          ],
+          "max": [
+            0.24078971147537231,
+            0.6799999475479126,
+            0.24183596670627594
+          ],
+          "dimensions": [
+            0.48157942295074463,
+            0.6799999475479126,
+            0.4836719334125519
+          ]
+        },
+        "referenced_position_bounds": {
+          "min": [
+            -0.24078971147537231,
+            0.0,
+            -0.24183596670627594
+          ],
+          "max": [
+            0.24078971147537231,
+            0.6799999475479126,
+            0.24183596670627594
+          ],
+          "dimensions": [
+            0.48157942295074463,
+            0.6799999475479126,
+            0.4836719334125519
+          ]
+        },
+        "declared_position_bounds": {
+          "min": [
+            -0.24078971147537231,
+            0,
+            -0.24183596670627594
+          ],
+          "max": [
+            0.24078971147537231,
+            0.6799999475479126,
+            0.24183596670627594
+          ]
+        },
+        "morph_target_count": 0,
+        "has_joint_weights": false
+      }
+    ],
+    "warnings": [],
+    "not_evaluated": [
+      "watertightness",
+      "manifoldness",
+      "geometric zero-area triangles",
+      "UV quality",
+      "rig usability",
+      "visual quality",
+      "headset performance"
+    ]
+  },
+  "preview_settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 32,
+    "resolution": [
+      1024,
+      1024
+    ],
+    "camera": "orthographic",
+    "view_transform": "AgX",
+    "azimuth_degrees_from_blender_negative_y": 25,
+    "background": "neutral world, no floor geometry",
+    "studio_exported": false
+  },
+  "checks": {
+    "raw_unchanged": true,
+    "exported_triangles_within_component_cap": true,
+    "exported_texture_dimensions_within_limit": true,
+    "basecolor_only_material_graphs": true,
+    "no_preview_camera_or_lights_in_glb": true,
+    "packed_blend_readback_verified": true,
+    "primary_dimension_uniformly_normalized": true
+  },
+  "not_completed": [
+    "secondary dimension/module/attachment fits",
+    "final shared atlases/materials",
+    "manual hidden-surface and interaction-collider inspection",
+    "character rigging/animation",
+    "Unity import",
+    "PICO/Quest device performance"
+  ],
+  "visual_review": {
+    "date": "2026-11-10",
+    "status": "PASS_FOR_INITIAL_SOURCE_PACK",
+    "view": "Actual Blender Cycles orthographic front three-quarter PNG",
+    "preview_sha256": "ea826b6c87c93b8401f7ea70ad614855363e2c409edbc555a3145e18e8358911",
+    "findings": "Whole hedgehog silhouette, coherent quill clumps and outfit intact; minor original coat/quill texture seams remain for later material/rig work.",
+    "scope": "Visible appearance reviewed; no animation, hidden-surface, assembly or device-performance approval is implied."
+  }
+}

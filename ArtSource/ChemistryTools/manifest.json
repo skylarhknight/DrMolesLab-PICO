@@ -1,0 +1,507 @@
+{
+  "schemaVersion": 1,
+  "generator": "tools/art/chemistry_tools.py",
+  "style": "Village Lab; Guide, Grip and Workbench are preserved legacy assets",
+  "protectedModels": [
+    "Grip",
+    "Guide",
+    "Workbench"
+  ],
+  "units": "meters; Grip and VillageGrip are normalized to unit dimensions for per-axis runtime scaling",
+  "coordinateSystem": "Unity-local (x,y,z) mapped to Blender (x,z,y); FBX -Z forward/Y up; Unity presentation wrapper Y180; exported axis probes validate exact placement",
+  "materials": [
+    {
+      "name": "Tool_Cream",
+      "color": [
+        0.82,
+        0.71,
+        0.51,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Coral",
+      "color": [
+        0.78,
+        0.3,
+        0.22,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Teal",
+      "color": [
+        0.075,
+        0.43,
+        0.37,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Mustard",
+      "color": [
+        0.91,
+        0.61,
+        0.22,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Ink",
+      "color": [
+        0.1,
+        0.14,
+        0.14,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Mint",
+      "color": [
+        0.37,
+        0.68,
+        0.47,
+        1
+      ]
+    },
+    {
+      "name": "Tool_Paper",
+      "color": [
+        0.97,
+        0.9,
+        0.75,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_Cream",
+      "color": [
+        1.0,
+        0.9450980392156862,
+        0.8,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_Paper",
+      "color": [
+        1.0,
+        0.9764705882352941,
+        0.9098039215686274,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_Leaf",
+      "color": [
+        0.4,
+        0.5176470588235295,
+        0.2784313725490196,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_Mint",
+      "color": [
+        0.7137254901960784,
+        0.8352941176470589,
+        0.6431372549019608,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_Peach",
+      "color": [
+        0.9294117647058824,
+        0.6666666666666666,
+        0.4823529411764706,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_Berry",
+      "color": [
+        0.7254901960784313,
+        0.33725490196078434,
+        0.3607843137254902,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_Butter",
+      "color": [
+        0.9490196078431372,
+        0.8117647058823529,
+        0.4588235294117647,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_Wood",
+      "color": [
+        0.7372549019607844,
+        0.5254901960784314,
+        0.34509803921568627,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_WoodLight",
+      "color": [
+        0.8549019607843137,
+        0.6941176470588235,
+        0.48627450980392156,
+        1
+      ]
+    },
+    {
+      "name": "VillageTool_Ink",
+      "color": [
+        0.2549019607843137,
+        0.30980392156862746,
+        0.2196078431372549,
+        1
+      ]
+    }
+  ],
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0,
+        0.1,
+        0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0,
+        0,
+        0.1
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "Guide",
+      "description": "Matte ink caption clipboard in a broad teal folded frame with cream binding, asymmetric mustard tab and coral corner; root-space -15 degree face tilt preserves live captions.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/Guide.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/Guide.blend",
+      "triangles": 124,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.2525,
+        -0.0976025,
+        -0.028493
+      ],
+      "boundsMax": [
+        0.245,
+        0.0993888,
+        0.0463558
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "PeriodicTable",
+      "description": "Village Lab rounded wood classroom lectern with warm paper face, honey key ledge, berry bookmark and carved rear shoes. Original 55-degree board pose, support height and all live element tiles/labels remain unchanged.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/PeriodicTable.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/PeriodicTable.blend",
+      "triangles": 816,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.252,
+        -0.0632498,
+        -0.0601244
+      ],
+      "boundsMax": [
+        0.252,
+        0.1411015,
+        0.2279749
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "Cradle",
+      "description": "Village Lab mint pebble foot, carved wood stem and butter ceramic wishbone tips. The original docking point at (0,.1,0) remains open; no molecule or interaction geometry is baked into the art.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/Cradle.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/Cradle.blend",
+      "triangles": 312,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0579555,
+        0.0,
+        -0.0531259
+      ],
+      "boundsMax": [
+        0.0579555,
+        0.0903148,
+        0.0531259
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "MatterMaker",
+      "description": "Village Lab squat apricot pottery pad with a cream landing platter, rolled mint lip and honey feet. Landing surface remains y=.01, PadTop y=.06 stays clear, and sample/chemistry content remains live.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/MatterMaker.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/MatterMaker.blend",
+      "triangles": 660,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0763081,
+        0.0,
+        -0.0755
+      ],
+      "boundsMax": [
+        0.0763081,
+        0.012,
+        0.0725781
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "ThermalChamber",
+      "description": "Village Lab ceramic warmer with a cream base, mint heater ring, slender wood handles and apricot acorn-topped lid. Glass r=.06/y=.012-.192, liquid, molecule field, readout and dial mount remain runtime-owned and clear.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/ThermalChamber.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/ThermalChamber.blend",
+      "triangles": 1000,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.074,
+        0.0,
+        -0.116
+      ],
+      "boundsMax": [
+        0.074,
+        0.224,
+        0.071
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "LensDock",
+      "description": "Village Lab carved wooden lens dock with mint receiving shoulders and a genuine open-front handle slot. The docked disc center and hanging handle clearance are preserved.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/LensDock.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/LensDock.blend",
+      "triangles": 584,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.051,
+        0.0,
+        -0.0335
+      ],
+      "boundsMax": [
+        0.051,
+        0.041,
+        0.033
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "WhyLens",
+      "description": "Village Lab mint ceramic magnifier with cream aperture lip, carved honey handle and berry hanging pin. The live r=.0595 aperture remains open, and the handle remains within the original y=-.14..-.06 span.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/WhyLens.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/WhyLens.blend",
+      "triangles": 804,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0696358,
+        -0.1395,
+        -0.015
+      ],
+      "boundsMax": [
+        0.0696358,
+        0.0696358,
+        0.0125
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "ComparisonStand",
+      "description": "Village Lab mint twin-specimen tray with cream sockets and honey shoes. Live vials remain at x=+/-.075,y=.01,z=.015; their samples and comparison models are not baked into this static skin.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/ComparisonStand.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/ComparisonStand.blend",
+      "triangles": 736,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.154,
+        0.0,
+        -0.0515
+      ],
+      "boundsMax": [
+        0.154,
+        0.015,
+        0.0517052
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "ReferenceVial",
+      "description": "Village Lab specimen-vial cream foot and collar with a shallow honey cork. The transparent r=.03 live vessel and its contents remain visible, with the label anchor at y=.1 clear.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/ReferenceVial.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/ReferenceVial.blend",
+      "triangles": 256,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0318756,
+        0.0,
+        -0.0318756
+      ],
+      "boundsMax": [
+        0.0318756,
+        0.0855,
+        0.0318756
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "ReactionStation",
+      "description": "Village Lab rounded honey recipe board and apricot work tray with a warm paper ledger face. All equations, atom/charge ledger, actions and working molecules remain live; the original work-area and display anchors stay clear.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/ReactionStation.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/ReactionStation.blend",
+      "triangles": 904,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.239,
+        0.0,
+        -0.1495
+      ],
+      "boundsMax": [
+        0.239,
+        0.381,
+        0.1201646
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "DiscoveryCabinet",
+      "description": "Village Lab six-slot toy cabinet with a warm wood back, mint sides and thick cream shelves. It preserves the actual two-column/three-row card openings and live controls, without baking cards, records or progress.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/DiscoveryCabinet.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/DiscoveryCabinet.blend",
+      "triangles": 1116,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.104,
+        0.0,
+        -0.017
+      ],
+      "boundsMax": [
+        0.104,
+        0.256,
+        0.034
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "RecoveryTray",
+      "description": "Village Lab shallow apricot recovery basket with honey base and cream lining. The center remains an open basin, below the three runtime recovery positions at y=.05.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/RecoveryTray.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/RecoveryTray.blend",
+      "triangles": 868,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.095,
+        0.0,
+        -0.0675
+      ],
+      "boundsMax": [
+        0.095,
+        0.025,
+        0.0655
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "TemperatureDial",
+      "description": "Village Lab cream ceramic knob with a leaf-green rotary face and tactile butter pointer. The existing dial owns the 270-degree rotation; no invented numerical scale, value or chemistry state is baked.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/TemperatureDial.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/TemperatureDial.blend",
+      "triangles": 292,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.0441353,
+        -0.0441353,
+        -0.0215
+      ],
+      "boundsMax": [
+        0.0441353,
+        0.0441353,
+        0.015
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "Grip",
+      "description": "Normalized unit-size folded teal grip with broad cream and mustard end wraps; scale to (gripWidth,.012,.014) meters without changing its center or collider.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/Grip.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/Grip.blend",
+      "triangles": 116,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "boundsMax": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "units": "normalized"
+    },
+    {
+      "name": "Workbench",
+      "description": "Full-size cream workbench top with a deep folded teal underside, paper front binding and restrained corner patches; surface stays exactly y=0 and adjustable legs remain runtime-owned.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/Workbench.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/Workbench.blend",
+      "triangles": 160,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.454,
+        -0.032,
+        -0.259
+      ],
+      "boundsMax": [
+        0.454,
+        0.0,
+        0.254
+      ],
+      "units": "meters"
+    },
+    {
+      "name": "VillageGrip",
+      "description": "Village Lab honey wooden grip with leaf-green sockets and three restrained carved bands. Normalized bounds match the original unit-size grip; the runtime applies (gripWidth,.012,.014) scaling. The original Grip remains reserved for Dr. Mole and the workbench.",
+      "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/VillageGrip.fbx",
+      "sourcePath": "ArtSource/ChemistryTools/VillageGrip.blend",
+      "triangles": 424,
+      "meshCount": 1,
+      "boundsMin": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "boundsMax": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "units": "normalized"
+    }
+  ]
+}

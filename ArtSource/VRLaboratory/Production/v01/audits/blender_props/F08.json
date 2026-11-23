@@ -1,0 +1,38 @@
+{
+  "image_id": "F08",
+  "source_id": "F08",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 112,
+  "component_cap": 320,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.225,
+    "depth_y": 0.5,
+    "height_z": 0.12
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/F08.blend",
+  "glb": "models/blender/F08.glb",
+  "preview": "previews/F08.png",
+  "glb_sha256": "c0021e7a213ef39df176a32cd50b96e9974e875321c274b0d546c9a4dba6f979",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "blend_scene": "scenes/blender/F08.blend",
+  "vr_model": "models/blender/F08.glb",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+  "independent_glb_audit": {
+    "triangles": 112,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.22499999403953552,
+      0.11999999597668642,
+      0.5
+    ],
+    "status": "PASS"
+  }
+}

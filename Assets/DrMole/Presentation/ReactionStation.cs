@@ -30,6 +30,8 @@ namespace DrMole.Presentation
         string _statusText = "Rest reactants in the tray, or press Load reactants.";
         float _nextLedger;
 
+        public ReactionAnimation Animation { get; private set; }
+
         public Reaction Selected => _reactions.Count > 0 ? _reactions[_index] : null;
 
         public static ReactionStation Create(LabContext ctx, Transform parent)
@@ -39,41 +41,47 @@ namespace DrMole.Presentation
             station._ctx = ctx;
             station._reactions = ctx.Content.Reactions;
 
-            var tray = Shapes.Primitive(PrimitiveType.Cube, "Tray", go.transform, new Vector3(0, 0.005f, -0.03f),
-                new Vector3(0.46f, 0.01f, 0.22f), ctx.Theme.enamel, keepCollider: true);
-            Shapes.Primitive(PrimitiveType.Cube, "Tray Rim", go.transform, new Vector3(0, 0.002f, -0.03f),
-                new Vector3(0.475f, 0.004f, 0.235f), ctx.Theme.trim);
+            var tray = VillageUI.Primitive(PrimitiveType.Cube, "Tray", go.transform, new Vector3(0, 0.005f, -0.03f),
+                new Vector3(0.46f, 0.01f, 0.22f), VillageUI.Paper(ctx.Theme), keepCollider: true);
+            tray.GetComponent<MeshRenderer>().enabled = false;
+            var rim = VillageUI.Primitive(PrimitiveType.Cube, "Tray Rim", go.transform, new Vector3(0, 0.002f, -0.03f),
+                new Vector3(0.475f, 0.004f, 0.235f), VillageUI.Wood(ctx.Theme));
+            rim.GetComponent<MeshRenderer>().enabled = false;
             station._tip = Tooltip.Add(tray, () => "<b>Reaction station</b>\n" + station._statusText).HoverOnly();
 
             const float boardZ = 0.1f, face = boardZ - 0.006f;
-            Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0.26f, boardZ),
-                new Vector3(0.42f, 0.22f, 0.01f), ctx.Theme.trim);
-            Shapes.Primitive(PrimitiveType.Cube, "Post", go.transform, new Vector3(0, 0.075f, boardZ + 0.004f),
-                new Vector3(0.02f, 0.15f, 0.01f), ctx.Theme.trim);
+            var board = VillageUI.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, 0.26f, boardZ),
+                new Vector3(0.42f, 0.22f, 0.01f), VillageUI.Wood(ctx.Theme));
+            var post = VillageUI.Primitive(PrimitiveType.Cube, "Post", go.transform, new Vector3(0, 0.075f, boardZ + 0.004f),
+                new Vector3(0.02f, 0.15f, 0.01f), VillageUI.Wood(ctx.Theme));
+            board.GetComponent<MeshRenderer>().enabled = false;
+            post.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("ReactionStation", go.transform);
 
-            station._equation = Shapes.Label("Equation", go.transform, new Vector3(0, 0.345f, face), "", 0.11f, 0.3f);
-            var footer = Shapes.Label("Footer", go.transform, new Vector3(0, 0.318f, face), Footer, 0.055f, 0.36f);
+            station._equation = VillageUI.Label("Equation", go.transform, new Vector3(0, 0.345f, face), "", 0.11f, 0.3f);
+            var footer = VillageUI.Label("Footer", go.transform, new Vector3(0, 0.318f, face), Footer, 0.055f, 0.36f);
             footer.fontStyle = FontStyles.Italic;
-            station._ledger = Shapes.Label("Ledger", go.transform, new Vector3(-0.1f, 0.25f, face), "", 0.075f, 0.18f,
+            station._ledger = VillageUI.Label("Ledger", go.transform, new Vector3(-0.1f, 0.25f, face), "", 0.075f, 0.18f,
                 TextAlignmentOptions.TopLeft);
             station._ledger.rectTransform.sizeDelta = new Vector2(0.18f, 0.1f);
-            station._status = Shapes.Label("Status", go.transform, new Vector3(0.105f, 0.25f, face), "", 0.07f, 0.18f,
+            station._status = VillageUI.Label("Status", go.transform, new Vector3(0.105f, 0.25f, face), "", 0.07f, 0.18f,
                 TextAlignmentOptions.TopLeft);
             station._status.rectTransform.sizeDelta = new Vector2(0.18f, 0.1f);
 
             // Glyphs from the font's static atlas only: dynamic fallback glyphs can drop out of the atlas.
             var size = new Vector2(0.034f, 0.028f);
-            var prev = PokeButton.Create("Reaction Prev", go.transform, new Vector3(-0.18f, 0.345f, face - 0.004f), size, "<b>\u2039</b>", ctx.Theme);
+            var prev = VillageUI.Button("Reaction Prev", go.transform, new Vector3(-0.18f, 0.345f, face - 0.004f), size, "<b>\u2039</b>", ctx.Theme);
             prev.Pressed += () => station.Step(-1);
-            var next = PokeButton.Create("Reaction Next", go.transform, new Vector3(0.18f, 0.345f, face - 0.004f), size, "<b>\u203a</b>", ctx.Theme);
+            var next = VillageUI.Button("Reaction Next", go.transform, new Vector3(0.18f, 0.345f, face - 0.004f), size, "<b>\u203a</b>", ctx.Theme);
             next.Pressed += () => station.Step(1);
-            var load = PokeButton.Create("Reaction Load", go.transform, new Vector3(-0.08f, 0.175f, face - 0.004f),
+            var load = VillageUI.Button("Reaction Load", go.transform, new Vector3(-0.08f, 0.175f, face - 0.004f),
                 new Vector2(0.12f, 0.03f), "Load reactants", ctx.Theme);
             load.Pressed += station.LoadReactants;
-            var react = PokeButton.Create("Reaction Run", go.transform, new Vector3(0.08f, 0.175f, face - 0.004f),
+            var react = VillageUI.Button("Reaction Run", go.transform, new Vector3(0.08f, 0.175f, face - 0.004f),
                 new Vector2(0.12f, 0.03f), "React", ctx.Theme);
             react.Pressed += station.React;
 
+            station.Animation = ReactionAnimation.Create(ctx, go.transform);
             station.Refresh();
             return station;
         }
@@ -151,15 +159,43 @@ namespace DrMole.Presentation
         {
             var reaction = Selected;
             if (reaction == null) return;
-            var outcome = _ctx.Reactions.Run(reaction, Candidates());
+            var candidates = Candidates();
+            // Poses of every tray atom before the edit, for the animation; only the matched reactants are removed.
+            var before = new Dictionary<string, ReactionAnimation.AtomPose>();
+            var beforeBonds = new List<(string, string)>();
+            foreach (var model in candidates)
+            {
+                foreach (var atom in model.Atoms)
+                    before[atom.Id] = new ReactionAnimation.AtomPose { Id = atom.Id, Element = atom.Element, Position = _ctx.Workspace.AtomPosition(atom.Id) };
+                foreach (var bond in model.Bonds) beforeBonds.Add((bond.AtomA, bond.AtomB));
+            }
+            var outcome = _ctx.Reactions.Run(reaction, candidates);
             if (!outcome.Ok)
             {
                 Say(outcome.Detail + " Rest them in the tray or press Load reactants.");
+                LabAudio.Play(SoundCue.Reject, transform.position);
                 return;
             }
+            var after = new List<ReactionAnimation.AtomPose>();
+            var afterBonds = new List<(string, string)>();
             for (int i = 0; i < outcome.Products.Count; i++)
-                Place(outcome.Products[i], outcome.IdMaps[i], Spot(i, outcome.Products.Count));
+            {
+                var placed = Place(outcome.Products[i], outcome.IdMaps[i], Spot(i, outcome.Products.Count));
+                foreach (var atom in outcome.Products[i].Graph.Atoms)
+                {
+                    var id = outcome.IdMaps[i][atom.Id];
+                    after.Add(new ReactionAnimation.AtomPose { Id = id, Element = atom.Element, Position = placed[id] });
+                }
+                foreach (var bond in outcome.Products[i].Graph.Bonds)
+                    afterBonds.Add((outcome.IdMaps[i][bond.AtomA], outcome.IdMaps[i][bond.AtomB]));
+            }
+            var ws = _ctx.Editor.Current;
+            var reactants = new List<ReactionAnimation.AtomPose>();
+            foreach (var pose in before.Values) if (ws.FindAtom(pose.Id) == null) reactants.Add(pose);
+            var removedBonds = beforeBonds.FindAll(b => ws.FindAtom(b.Item1) == null);
+            Animation.Play(reactants, removedBonds, after, afterBonds);
             Say("<b>New substances.</b> " + reaction.Explanation + " Undo restores the reactants.");
+            LabAudio.Play(SoundCue.React, transform.position);
         }
 
         // Two per row, front row first; a lone model in a row is centered.
@@ -172,10 +208,17 @@ namespace DrMole.Presentation
             return new Vector3(x, SpotY, z);
         }
 
-        void Place(CompoundDefinition compound, IReadOnlyDictionary<string, string> idMap, Vector3 spot)
+        // Returns the world pose given to each new atom id.
+        Dictionary<string, Vector3> Place(CompoundDefinition compound, IReadOnlyDictionary<string, string> idMap, Vector3 spot)
         {
+            var placed = new Dictionary<string, Vector3>();
             foreach (var pair in ComparisonStand.LayOut(compound, spot))
-                _ctx.Workspace.SetPose(idMap[pair.Key], transform.TransformPoint(pair.Value));
+            {
+                var world = transform.TransformPoint(pair.Value);
+                _ctx.Workspace.SetPose(idMap[pair.Key], world);
+                placed[idMap[pair.Key]] = world;
+            }
+            return placed;
         }
 
         // Shown on the board; a flashed tooltip would cover the tray.

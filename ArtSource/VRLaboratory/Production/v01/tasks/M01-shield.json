@@ -1,0 +1,26 @@
+{
+  "image_id": "M01-shield",
+  "source_id": "M01",
+  "title": "Analytical balance draft-shield frame",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/M01-shield-draft-frame.png",
+  "request_id": "ca439bde-cda4-4028-9292-ae3917d8a8c4",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 240,
+  "status": "SUCCEEDED",
+  "triangle_cap": 340,
+  "task_id": "01a1c668-f469-70fb-a06e-263a1d1c3588",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/M01-shield.glb"
+}

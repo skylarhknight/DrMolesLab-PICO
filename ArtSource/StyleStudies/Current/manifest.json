@@ -1,0 +1,130 @@
+{
+  "created_utc": "2026-11-07T21:54:08.688109+00:00",
+  "title": "Current app visual style",
+  "scope": "Existing Unity captures copied byte-for-byte for comparison; not a new rendering or device validation run.",
+  "images": [
+    {
+      "file": "tools.png",
+      "source": "artifacts/chemistry-tools/tool-catalog.png",
+      "title": "Assembled chemistry tools",
+      "kind": "Unity Editor runtime tool capture sheet",
+      "source_mtime_utc": "2026-11-07T12:15:51.409757+00:00",
+      "resolution": [
+        2400,
+        1350
+      ],
+      "sha256": "316658b202b76e00928f0ae1e024f86d1e3544f77e9aa927e33fb411f02d624e",
+      "copied_without_pixel_changes": true
+    },
+    {
+      "file": "bubbles.png",
+      "source": "artifacts/bubble-menu/bubble-catalog.png",
+      "title": "Twenty bubble miniatures",
+      "kind": "Unity Editor asset preview",
+      "source_mtime_utc": "2026-11-05T20:33:35.840418+00:00",
+      "resolution": [
+        1800,
+        1200
+      ],
+      "sha256": "4bf7ceebcea7a5f4567733f941d05a668845f07f1736a73c6ed546f353a27887",
+      "copied_without_pixel_changes": true
+    },
+    {
+      "file": "home.png",
+      "source": "artifacts/release-features/title-main.png",
+      "title": "Main menu",
+      "kind": "Unity Editor runtime screen capture",
+      "source_mtime_utc": "2026-11-07T12:16:35.831774+00:00",
+      "resolution": [
+        1200,
+        900
+      ],
+      "sha256": "7a6a4f7b2096d6f872e43de69bbafb02fd237971b79f600f8f504241f7c8598a",
+      "copied_without_pixel_changes": true
+    },
+    {
+      "file": "toolkit.png",
+      "source": "artifacts/chemistry-tools/ToolkitPanel.png",
+      "title": "Toolkit",
+      "kind": "Unity Editor runtime screen capture",
+      "source_mtime_utc": "2026-11-07T12:15:51.518499+00:00",
+      "resolution": [
+        1600,
+        1500
+      ],
+      "sha256": "60f433bffe3f8f43ecf0786a4eeb25dcda1525890cbfcde995b91b6a28902b52",
+      "copied_without_pixel_changes": true
+    },
+    {
+      "file": "palm.png",
+      "source": "artifacts/bubble-menu/integration/live-menu.png",
+      "title": "Live palm menu",
+      "kind": "Unity Editor runtime integration capture",
+      "source_mtime_utc": "2026-11-07T12:15:54.759958+00:00",
+      "resolution": [
+        1280,
+        900
+      ],
+      "sha256": "9b53c70e8355f7d4fbae4ba7cc8d4b2f3f91b4729141529ac5388b64998af7ce",
+      "copied_without_pixel_changes": true
+    },
+    {
+      "file": "trash.png",
+      "source": "artifacts/bubble-menu/trash-sequence.png",
+      "title": "Trash states",
+      "kind": "Unity Editor cosmetic storyboard with a dummy object",
+      "source_mtime_utc": "2026-11-05T20:33:35.912533+00:00",
+      "resolution": [
+        1800,
+        800
+      ],
+      "sha256": "954b4d24ab3cc13854b33c41807187018b8321474157dd0d47d26f8a4fee147e",
+      "copied_without_pixel_changes": true
+    },
+    {
+      "file": "settings.png",
+      "source": "artifacts/release-features/title-settings.png",
+      "title": "Settings",
+      "kind": "Unity Editor runtime screen capture",
+      "source_mtime_utc": "2026-11-07T12:16:35.870099+00:00",
+      "resolution": [
+        1200,
+        900
+      ],
+      "sha256": "3a4d7ac49c9ee39a653c0bcb4cea39cd4efca64ae2bebd612203bce4287ac31f",
+      "copied_without_pixel_changes": true
+    },
+    {
+      "file": "access.png",
+      "source": "artifacts/release-features/title-access.png",
+      "title": "Access and comfort",
+      "kind": "Unity Editor runtime screen capture",
+      "source_mtime_utc": "2026-11-07T12:16:36.363685+00:00",
+      "resolution": [
+        1200,
+        900
+      ],
+      "sha256": "6fa758c7543a4e9c08f95f85d05be68ba50cb76f071c82e28229b5bd1a784cb5",
+      "copied_without_pixel_changes": true
+    },
+    {
+      "file": "sound.png",
+      "source": "artifacts/release-features/title-sound.png",
+      "title": "Sound and feel",
+      "kind": "Unity Editor runtime screen capture",
+      "source_mtime_utc": "2026-11-07T12:16:35.908649+00:00",
+      "resolution": [
+        1200,
+        900
+      ],
+      "sha256": "58c01231b117af7fdb885818842026a44e9bedbda1756fc09b643ffbab8d1809",
+      "copied_without_pixel_changes": true
+    }
+  ],
+  "notes": [
+    "Current-style frames use existing test/preview states, not the user's live preferences or progress.",
+    "No genuine current full-lab hero was available: overview uses the assembled-tool sheet plus Home and live palm captures.",
+    "Options2 and3 remain offline Blender concepts; different lighting and feature coverage mean this is an art-direction comparison, not a same-renderer benchmark.",
+    "No app assets, UI, runtime source or original captures are modified."
+  ]
+}

@@ -1,0 +1,865 @@
+{
+  "schema_version": 1,
+  "route": "BLENDER_REFERENCE",
+  "components_completed": 18,
+  "expected_components": 18,
+  "measurement": "Blender source triangles, meters; GLB also emitted for independent audit",
+  "material_policy": "One shared opaque vertex-color material per asset; zero texture images; no transparent overdraw.",
+  "families": {
+    "F02": {
+      "room_instances": 2,
+      "component_multiplicity": {
+        "F02": 1
+      },
+      "actual_room_triangles": 544,
+      "manifest_target_total": 800,
+      "manifest_cap_total": 1120,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "F03": {
+      "room_instances": 4,
+      "component_multiplicity": {
+        "F03": 1
+      },
+      "actual_room_triangles": 672,
+      "manifest_target_total": 1120,
+      "manifest_cap_total": 1600,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "F07": {
+      "room_instances": 1,
+      "component_multiplicity": {
+        "F07": 1
+      },
+      "actual_room_triangles": 68,
+      "manifest_target_total": 400,
+      "manifest_cap_total": 600,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "F08": {
+      "room_instances": 2,
+      "component_multiplicity": {
+        "F08": 1
+      },
+      "actual_room_triangles": 224,
+      "manifest_target_total": 440,
+      "manifest_cap_total": 640,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "F09": {
+      "room_instances": 1,
+      "component_multiplicity": {
+        "F09": 1
+      },
+      "actual_room_triangles": 312,
+      "manifest_target_total": 240,
+      "manifest_cap_total": 360,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "P03": {
+      "room_instances": 5,
+      "component_multiplicity": {
+        "P03-rack": 1,
+        "P03-tube": 2
+      },
+      "actual_room_triangles": 2220,
+      "manifest_target_total": 1600,
+      "manifest_cap_total": 2250,
+      "cap_status": "PASS",
+      "notes": "Five six-slot racks; two tubes per rack (ten tube instances), four empty slots each. Tube base z=.04m seats on rack base, assembly height .18m. Plate uses a two-sided thin sheet with hole collars; no hidden underside duplicate."
+    },
+    "P04": {
+      "room_instances": 4,
+      "component_multiplicity": {
+        "P04": 1
+      },
+      "actual_room_triangles": 320,
+      "manifest_target_total": 320,
+      "manifest_cap_total": 480,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "P05": {
+      "room_instances": 3,
+      "component_multiplicity": {
+        "P05": 1
+      },
+      "actual_room_triangles": 264,
+      "manifest_target_total": 540,
+      "manifest_cap_total": 780,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "P06": {
+      "room_instances": 7,
+      "component_multiplicity": {
+        "P06-bin": 4,
+        "P06-organizer": 1,
+        "P06-dish": 2
+      },
+      "actual_room_triangles": 896,
+      "manifest_target_total": 1120,
+      "manifest_cap_total": 1680,
+      "cap_status": "PASS",
+      "notes": "Seven placed instances: four bins, one six-compartment organizer, two dishes; individually capped, not seven copies of every variant."
+    },
+    "P10": {
+      "room_instances": 2,
+      "component_multiplicity": {
+        "P10": 1
+      },
+      "actual_room_triangles": 192,
+      "manifest_target_total": 240,
+      "manifest_cap_total": 360,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "P12": {
+      "room_instances": 1,
+      "component_multiplicity": {
+        "P12": 1
+      },
+      "actual_room_triangles": 524,
+      "manifest_target_total": 420,
+      "manifest_cap_total": 600,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "P14": {
+      "room_instances": 3,
+      "component_multiplicity": {
+        "P14": 1
+      },
+      "actual_room_triangles": 756,
+      "manifest_target_total": 750,
+      "manifest_cap_total": 1050,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "P15": {
+      "room_instances": 3,
+      "component_multiplicity": {
+        "P15": 1
+      },
+      "actual_room_triangles": 720,
+      "manifest_target_total": 660,
+      "manifest_cap_total": 960,
+      "cap_status": "PASS",
+      "notes": "One source-derived instance per manifest placement."
+    },
+    "P16": {
+      "room_instances": 1,
+      "component_multiplicity": {
+        "P16-flask": 1,
+        "P16-support": 1
+      },
+      "actual_room_triangles": 414,
+      "manifest_target_total": 300,
+      "manifest_cap_total": 420,
+      "cap_status": "PASS",
+      "notes": "Flask and support ring are separate components of one source family. Co-center both at base z=0; ring cradles the spherical lower body. Opaque inner neck cavity terminates below shoulder, not a physics liquid container."
+    }
+  },
+  "components": {
+    "F02": {
+      "image_id": "F02",
+      "source_id": "F02",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 272,
+      "component_cap": 560,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.6,
+        "depth_y": 0.6,
+        "height_z": 0.86
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/F02.blend",
+      "glb": "models/blender/F02.glb",
+      "preview": "previews/F02.png",
+      "glb_sha256": "3abcc1cecab3a2d55784c932bee8d0ea2e97b36bd454b3da0115ce4b3f5aff46",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/F02.blend",
+      "vr_model": "models/blender/F02.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 272,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.6000000238418579,
+          0.860000021457672,
+          0.6000000238418579
+        ],
+        "status": "PASS"
+      }
+    },
+    "F03": {
+      "image_id": "F03",
+      "source_id": "F03",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 168,
+      "component_cap": 400,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 1.1,
+        "depth_y": 0.25,
+        "height_z": 0.85
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/F03.blend",
+      "glb": "models/blender/F03.glb",
+      "preview": "previews/F03.png",
+      "glb_sha256": "552f352ff6caba148e78bf45ae7976ed8b862cd298b8cdade20f50043971434b",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/F03.blend",
+      "vr_model": "models/blender/F03.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 168,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          1.100000023841858,
+          0.850000035762787,
+          0.25
+        ],
+        "status": "PASS"
+      }
+    },
+    "F07": {
+      "image_id": "F07",
+      "source_id": "F07",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 68,
+      "component_cap": 600,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 1.35,
+        "depth_y": 0.15,
+        "height_z": 0.1
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/F07.blend",
+      "glb": "models/blender/F07.glb",
+      "preview": "previews/F07.png",
+      "glb_sha256": "d0d75ef717d62d2777662b28073c6e89d51525f0b5345b9fb9e2ee314ad1c743",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/F07.blend",
+      "vr_model": "models/blender/F07.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 68,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          1.350000023841858,
+          0.10000000223517419,
+          0.15000000596046448
+        ],
+        "status": "PASS"
+      }
+    },
+    "F08": {
+      "image_id": "F08",
+      "source_id": "F08",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 112,
+      "component_cap": 320,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.225,
+        "depth_y": 0.5,
+        "height_z": 0.12
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/F08.blend",
+      "glb": "models/blender/F08.glb",
+      "preview": "previews/F08.png",
+      "glb_sha256": "c0021e7a213ef39df176a32cd50b96e9974e875321c274b0d546c9a4dba6f979",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/F08.blend",
+      "vr_model": "models/blender/F08.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 112,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.22499999403953552,
+          0.11999999597668642,
+          0.5
+        ],
+        "status": "PASS"
+      }
+    },
+    "F09": {
+      "image_id": "F09",
+      "source_id": "F09",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 312,
+      "component_cap": 360,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.75,
+        "depth_y": 0.1,
+        "height_z": 0.16
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/F09.blend",
+      "glb": "models/blender/F09.glb",
+      "preview": "previews/F09.png",
+      "glb_sha256": "a4571313104aca1bad79c4fd752bd094c6d50c056212c57b51879b7d964448af",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/F09.blend",
+      "vr_model": "models/blender/F09.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 312,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.75,
+          0.159999994635582,
+          0.09999999403953552
+        ],
+        "status": "PASS"
+      }
+    },
+    "P03-rack": {
+      "image_id": "P03-rack",
+      "source_id": "P03",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 292,
+      "component_cap": 294,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.28,
+        "depth_y": 0.12,
+        "height_z": 0.13
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P03-rack.blend",
+      "blend_scene": "scenes/blender/P03-rack.blend",
+      "glb": "models/blender/P03-rack.glb",
+      "vr_model": "models/blender/P03-rack.glb",
+      "preview": "previews/P03-rack.png",
+      "glb_sha256": "0f9f1ec231bec0bfe79f13d7798f63c545c2017c922e68335e125f737aa0dc88",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected final rerender: six open slots, joined supports; seam overlap removed. Thin folded upper sheet intentionally uses two-sided faces, no underside duplicate.",
+      "independent_glb_audit": {
+        "triangles": 292,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.2800000011920929,
+          0.12999999284744268,
+          0.11999999731779099
+        ],
+        "status": "PASS"
+      }
+    },
+    "P03-tube": {
+      "image_id": "P03-tube",
+      "source_id": "P03",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 76,
+      "component_cap": 78,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.025,
+        "depth_y": 0.025,
+        "height_z": 0.14
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P03-tube.blend",
+      "glb": "models/blender/P03-tube.glb",
+      "preview": "previews/P03-tube.png",
+      "glb_sha256": "77b44b27ef6f382f828c758941e75eddc9b7833bf0daf7383b590b880dadfd3d",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/P03-tube.blend",
+      "vr_model": "models/blender/P03-tube.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected: capped eight-sided 25mm background tube; two copies per rack, not six.",
+      "independent_glb_audit": {
+        "triangles": 76,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.02500000037252903,
+          0.14000000089406966,
+          0.02500000037252903
+        ],
+        "status": "PASS"
+      }
+    },
+    "P04": {
+      "image_id": "P04",
+      "source_id": "P04",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 80,
+      "component_cap": 120,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.16,
+        "depth_y": 0.22,
+        "height_z": 0.04
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P04.blend",
+      "glb": "models/blender/P04.glb",
+      "preview": "previews/P04.png",
+      "glb_sha256": "5fcdf6e7625a2bda3aca24f072596ebf452c551cd515c05c7799c974f19089cb",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/P04.blend",
+      "vr_model": "models/blender/P04.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 80,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.1599999964237213,
+          0.0399999986588955,
+          0.2199999988079071
+        ],
+        "status": "PASS"
+      }
+    },
+    "P05": {
+      "image_id": "P05",
+      "source_id": "P05",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 88,
+      "component_cap": 260,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.28,
+        "depth_y": 0.19,
+        "height_z": 0.025
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P05.blend",
+      "glb": "models/blender/P05.glb",
+      "preview": "previews/P05.png",
+      "glb_sha256": "4e03bf587dbff910a6572e2cda415fcebfc8cd80d62185000ec030955cdca3c9",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/P05.blend",
+      "vr_model": "models/blender/P05.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 88,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.2800000011920929,
+          0.025000000558793548,
+          0.1899999976158142
+        ],
+        "status": "PASS"
+      }
+    },
+    "P06-bin": {
+      "image_id": "P06-bin",
+      "source_id": "P06",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 116,
+      "component_cap": 240,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.27,
+        "depth_y": 0.18,
+        "height_z": 0.1
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P06-bin.blend",
+      "glb": "models/blender/P06-bin.glb",
+      "preview": "previews/P06-bin.png",
+      "glb_sha256": "8b50bbed5402704de93af2b58796c23fb731481d16d2bd55e031c04e2255c892",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/P06-bin.blend",
+      "vr_model": "models/blender/P06-bin.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 116,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.27000001072883606,
+          0.10000000223517419,
+          0.18000000715255737
+        ],
+        "status": "PASS"
+      }
+    },
+    "P06-organizer": {
+      "image_id": "P06-organizer",
+      "source_id": "P06",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 120,
+      "component_cap": 240,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.27,
+        "depth_y": 0.18,
+        "height_z": 0.04
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P06-organizer.blend",
+      "blend_scene": "scenes/blender/P06-organizer.blend",
+      "glb": "models/blender/P06-organizer.glb",
+      "vr_model": "models/blender/P06-organizer.glb",
+      "preview": "previews/P06-organizer.png",
+      "glb_sha256": "e9e688210d671efc6c0cdfeae7645be15de353aed7291bba7ce620eeeb119888",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected final rerender: six empty compartments with split divider joints; coplanar intersection artifacts removed.",
+      "independent_glb_audit": {
+        "triangles": 120,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.27000001072883606,
+          0.0399999986588955,
+          0.18000000715255737
+        ],
+        "status": "PASS"
+      }
+    },
+    "P06-dish": {
+      "image_id": "P06-dish",
+      "source_id": "P06",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 156,
+      "component_cap": 240,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.18,
+        "depth_y": 0.18,
+        "height_z": 0.025
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P06-dish.blend",
+      "glb": "models/blender/P06-dish.glb",
+      "preview": "previews/P06-dish.png",
+      "glb_sha256": "620d3823558e206437130514000cd972f679d1ec671a7b138cf54663ff51a805",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/P06-dish.blend",
+      "vr_model": "models/blender/P06-dish.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 156,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.18000000715255737,
+          0.025000000558793548,
+          0.18000000715255737
+        ],
+        "status": "PASS"
+      }
+    },
+    "P10": {
+      "image_id": "P10",
+      "source_id": "P10",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 96,
+      "component_cap": 180,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.42,
+        "depth_y": 0.035,
+        "height_z": 0.55
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P10.blend",
+      "glb": "models/blender/P10.glb",
+      "preview": "previews/P10.png",
+      "glb_sha256": "b5b7eb0694b95ec8355a73b1b4c092df0ae16653ca1498bed3b7d8d1a362dae1",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/P10.blend",
+      "vr_model": "models/blender/P10.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+      "independent_glb_audit": {
+        "triangles": 96,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.41999998688697815,
+          0.5500000178813935,
+          0.03500000014901161
+        ],
+        "status": "PASS"
+      }
+    },
+    "P12": {
+      "image_id": "P12",
+      "source_id": "P12",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 524,
+      "component_cap": 600,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.45,
+        "depth_y": 0.22,
+        "height_z": 0.42
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P12.blend",
+      "blend_scene": "scenes/blender/P12.blend",
+      "glb": "models/blender/P12.glb",
+      "vr_model": "models/blender/P12.glb",
+      "preview": "previews/P12.png",
+      "glb_sha256": "e6df12fea806ec7afa3ead3d38a99b529e4c02192be3538bc9446bc116544164",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected final rerender: six attached upward pegs, six real drain holes and empty drip tray; no separate vessels.",
+      "independent_glb_audit": {
+        "triangles": 524,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.44999998807907104,
+          0.41999998033046726,
+          0.2199999988079071
+        ],
+        "status": "PASS"
+      }
+    },
+    "P14": {
+      "image_id": "P14",
+      "source_id": "P14",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 252,
+      "component_cap": 350,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.12,
+        "depth_y": 0.12,
+        "height_z": 0.14
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P14.blend",
+      "glb": "models/blender/P14.glb",
+      "preview": "previews/P14.png",
+      "glb_sha256": "d857d00b8d25764ae83c64df19db8312fbaa0a25aa0bedfcbe25084eb2769afe",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/P14.blend",
+      "vr_model": "models/blender/P14.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected: open rim, modeled inner cavity, flat base and small pouring spout; no graduations or contents.",
+      "independent_glb_audit": {
+        "triangles": 252,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.11999999731779099,
+          0.14000000089406966,
+          0.11999999731779099
+        ],
+        "status": "PASS"
+      }
+    },
+    "P15": {
+      "image_id": "P15",
+      "source_id": "P15",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 240,
+      "component_cap": 320,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.07,
+        "depth_y": 0.07,
+        "height_z": 0.24
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P15.blend",
+      "glb": "models/blender/P15.glb",
+      "preview": "previews/P15.png",
+      "glb_sha256": "bce989361b74af77010b3bb058c78a40dfaaf538c02dc3963f84b66a85617c46",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "blend_scene": "scenes/blender/P15.blend",
+      "vr_model": "models/blender/P15.glb",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected: stable six-sided foot, tall open mouth with cavity and pouring lip; no calibration marks.",
+      "independent_glb_audit": {
+        "triangles": 240,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.07000000029802322,
+          0.23999999195337285,
+          0.07000000029802322
+        ],
+        "status": "PASS"
+      }
+    },
+    "P16-flask": {
+      "image_id": "P16-flask",
+      "source_id": "P16",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 286,
+      "component_cap": 292,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.16,
+        "depth_y": 0.16,
+        "height_z": 0.25
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P16-flask.blend",
+      "blend_scene": "scenes/blender/P16-flask.blend",
+      "glb": "models/blender/P16-flask.glb",
+      "vr_model": "models/blender/P16-flask.glb",
+      "preview": "previews/P16-flask.png",
+      "glb_sha256": "314123eadce32304af5564f248aa6793fd1ad3ffd72c02ebbe813c1815016b9b",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected final rerender: spherical lower pole, shaped shoulder, open neck cavity; matched support required.",
+      "independent_glb_audit": {
+        "triangles": 286,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.1599999964237213,
+          0.25,
+          0.1599999964237213
+        ],
+        "status": "PASS"
+      }
+    },
+    "P16-support": {
+      "image_id": "P16-support",
+      "source_id": "P16",
+      "route": "BLENDER_REFERENCE",
+      "triangles": 128,
+      "component_cap": 128,
+      "cap_status": "PASS",
+      "dimensions_m": {
+        "width_x": 0.13,
+        "depth_y": 0.13,
+        "height_z": 0.035
+      },
+      "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+      "mesh_objects": 1,
+      "materials": 1,
+      "textures": 0,
+      "vertex_color": "COLOR_0",
+      "source": "scenes/blender/P16-support.blend",
+      "blend_scene": "scenes/blender/P16-support.blend",
+      "glb": "models/blender/P16-support.glb",
+      "vr_model": "models/blender/P16-support.glb",
+      "preview": "previews/P16-support.png",
+      "glb_sha256": "c7a8aaca6b7f57478123b7f7ba60818a8e07e8f2b25b7d5f80073b32408f2afa",
+      "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+      "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+      "visual_review": "Inspected final rerender:16-sector annular support, inner seat fitted to flask lower profile. Align flask and support at same floor origin.",
+      "independent_glb_audit": {
+        "triangles": 128,
+        "materials": 1,
+        "images": 0,
+        "dimensions_gltf_xyz_m": [
+          0.12999999523162842,
+          0.035000000223517416,
+          0.12999999523162842
+        ],
+        "status": "PASS"
+      }
+    }
+  },
+  "limitations": [
+    "No Unity import, runtime draw-call measurement or headset performance verification.",
+    "Glass is an approved opaque shape proxy. No numeric calibration or chemical contents.",
+    "F07/F08 remain optional cosmetic add-ons; exact fit against current functional bench is a scene-assembly step.",
+    "P12 is the approved empty drying rack. Added drying vessels must use its remaining family allowance or replace other geometry."
+  ],
+  "actual_room_triangles": 8126,
+  "room_target_triangles": 8950,
+  "room_cap_triangles": 12900,
+  "visual_review_status": "ALL_18_RENDERED_AND_INSPECTED",
+  "independent_glb_check": "PASS: all18 triangle counts match Blender sources; one material, COLOR_0 present, no images; dimensions within0.00001m."
+}

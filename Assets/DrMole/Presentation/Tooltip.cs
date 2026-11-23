@@ -27,6 +27,7 @@ namespace DrMole.Presentation
         Func<Vector3, string> _textAt;
         Collider _collider;
         XRBaseInteractable _interactable;
+        XRBaseInteractable _boundInteractable;
         Transform _card;
         Transform _back;
         TextMeshPro _label;
@@ -35,6 +36,14 @@ namespace DrMole.Presentation
         float _flashUntil = -10f;
         string _flashText;
         bool _nearHand = true;
+        float _dwell;
+        float _sensedSince = -1f;
+        string _dwellText;
+        bool _hasFocus = true;
+        bool _paused;
+        float _layoutFontSize = -1f;
+
+        public bool IsVisible => _card != null && _card.gameObject.activeInHierarchy;
 
         public static void Init(LabTheme theme) => _theme = theme;
 
@@ -70,6 +79,7 @@ namespace DrMole.Presentation
                 _interactable = simple;
                 gameObject.SetActive(wasActive);
             }
+            BindHoverEvents();
             return this;
         }
 
@@ -77,6 +87,15 @@ namespace DrMole.Presentation
         public Tooltip HoverOnly()
         {
             _nearHand = false;
+            return this;
+        }
+
+        // The card appears only after the same target (for AddAt, the same pointed-at text) has been hovered this long.
+        public Tooltip Dwell(float seconds)
+        {
+            _dwell = Mathf.Max(0f, seconds);
+            ResetHover();
+            if (_dwell > 0f && Time.unscaledTime >= _flashUntil) Hide();
             return this;
         }
 
@@ -91,28 +110,102 @@ namespace DrMole.Presentation
 
         void Update()
         {
+            if (!_hasFocus || _paused) return;
+            float now = Time.unscaledTime;
             if (Sensed(out var point))
             {
-                _lastSeen = Time.unscaledTime;
+                if (_sensedSince < 0f) _sensedSince = now;
+                _lastSeen = now;
                 _point = point;
             }
-            bool flashing = Time.unscaledTime < _flashUntil;
-            bool show = flashing || Time.unscaledTime - _lastSeen < HideDelay;
-            string text = !show ? null
-                : flashing ? _flashText
+            // Immediate tooltips retain their short exit grace. A dwell tooltip must
+            // never finish its wait after the pointer has left, even inside that grace.
+            else if (_dwell > 0f || now - _lastSeen >= HideDelay) ResetHover();
+            bool flashing = now < _flashUntil;
+            bool hovered = _sensedSince >= 0f;
+            string text = flashing ? _flashText
+                : !hovered ? null
                 : _textAt != null ? _textAt(_point)
                 : _text?.Invoke();
+            if (!flashing && _dwell > 0f)
+            {
+                // Moving across cells or an empty gap is not one continuous hover
+                // over the same explanation.
+                if (string.IsNullOrEmpty(text)) ResetHover();
+                else
+                {
+                    if (text != _dwellText) { _dwellText = text; _sensedSince = now; }
+                    if (now - _sensedSince < _dwell) text = null;
+                }
+            }
             if (string.IsNullOrEmpty(text))
             {
-                if (_card != null && _card.gameObject.activeSelf) _card.gameObject.SetActive(false);
+                Hide();
                 return;
             }
             Show(text, _textAt != null && !flashing ? _point : Anchor());
         }
 
+        void OnEnable()
+        {
+            ResetHover();
+            BindHoverEvents();
+        }
+
         void OnDisable()
         {
-            if (_card != null) _card.gameObject.SetActive(false);
+            UnbindHoverEvents();
+            ResetHover();
+            Hide();
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            _hasFocus = focused;
+            ResetHover();
+            Hide();
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            _paused = paused;
+            ResetHover();
+            Hide();
+        }
+
+        void BindHoverEvents()
+        {
+            if (!isActiveAndEnabled || _boundInteractable == _interactable) return;
+            UnbindHoverEvents();
+            _boundInteractable = _interactable;
+            if (_boundInteractable != null) _boundInteractable.hoverExited.AddListener(OnHoverExited);
+        }
+
+        void UnbindHoverEvents()
+        {
+            if (_boundInteractable != null) _boundInteractable.hoverExited.RemoveListener(OnHoverExited);
+            _boundInteractable = null;
+        }
+
+        void OnHoverExited(HoverExitEventArgs _)
+        {
+            // XRI removes the exiting interactor before this event. Keep a genuine
+            // overlap from another hand, but catch even a leave/reenter in one frame.
+            if (_dwell <= 0f || Sensed(out var point)) return;
+            ResetHover();
+            if (Time.unscaledTime >= _flashUntil) Hide();
+        }
+
+        void ResetHover()
+        {
+            _lastSeen = -10f;
+            _sensedSince = -1f;
+            _dwellText = null;
+        }
+
+        void Hide()
+        {
+            if (_card != null && _card.gameObject.activeSelf) _card.gameObject.SetActive(false);
         }
 
         void OnDestroy()
@@ -123,7 +216,7 @@ namespace DrMole.Presentation
         bool Sensed(out Vector3 point)
         {
             point = default;
-            if (_interactable != null)
+            if (_interactable != null && _interactable.isActiveAndEnabled)
             {
                 var hovering = _interactable.interactorsHovering;
                 for (int i = 0; i < hovering.Count; i++)
@@ -172,12 +265,14 @@ namespace DrMole.Presentation
         void Show(string text, Vector3 anchor)
         {
             if (_card == null) BuildCard();
-            if (_label.text != text)
+            if (_label.text != text || !Mathf.Approximately(_layoutFontSize, _label.fontSize))
             {
                 _label.text = text;
+                _layoutFontSize = _label.fontSize;
                 var size = _label.GetPreferredValues(text, Width, 0f);
                 _label.rectTransform.sizeDelta = new Vector2(Width, size.y);
                 _back.localScale = new Vector3(Mathf.Min(size.x, Width) + Padding * 2f, size.y + Padding * 2f, 0.002f);
+                VillageUI.Round(_back.gameObject, _back.localScale);
             }
             var cam = Camera.main;
             float lift = _back.localScale.y * 0.5f + 0.02f;
@@ -198,9 +293,9 @@ namespace DrMole.Presentation
         {
             if (_cardRoot == null) _cardRoot = new GameObject("[DrMole] Tooltips").transform;
             _card = Shapes.Empty("Tooltip " + name, _cardRoot).transform;
-            _back = Shapes.Primitive(PrimitiveType.Cube, "Back", _card, new Vector3(0, 0, 0.002f), Vector3.one * 0.01f,
-                _theme != null ? _theme.enamel : null).transform;
-            _label = Shapes.Label("Text", _card, Vector3.zero, "", FontSize, Width);
+            _back = VillageUI.Primitive(PrimitiveType.Cube, "Back", _card, new Vector3(0, 0, 0.002f), Vector3.one * 0.01f,
+                _theme != null ? VillageUI.Paper(_theme) : null).transform;
+            _label = VillageUI.Label("Text", _card, Vector3.zero, "", FontSize, Width);
             _card.gameObject.SetActive(false);
         }
 

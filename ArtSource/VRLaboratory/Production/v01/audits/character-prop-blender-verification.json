@@ -1,0 +1,236 @@
+{
+  "status": "PASS",
+  "blender_version": "5.2.3 LTS",
+  "assets": [
+    {
+      "image_id": "C01",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 4653,
+      "texture_sizes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "packed_images": [
+        "C01_BaseColor_01_Packed"
+      ],
+      "mesh_objects": 1
+    },
+    {
+      "image_id": "C02",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 4635,
+      "texture_sizes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "packed_images": [
+        "C02_BaseColor_01_Packed"
+      ],
+      "mesh_objects": 1
+    },
+    {
+      "image_id": "C03",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 4630,
+      "texture_sizes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "packed_images": [
+        "C03_BaseColor_01_Packed"
+      ],
+      "mesh_objects": 1
+    },
+    {
+      "image_id": "F01",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 412,
+      "texture_sizes": [
+        [
+          32,
+          8
+        ]
+      ],
+      "packed_images": [
+        "F01_CleanPalette"
+      ],
+      "mesh_objects": 1
+    },
+    {
+      "image_id": "F04",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 720,
+      "texture_sizes": [
+        [
+          32,
+          8
+        ]
+      ],
+      "packed_images": [
+        "F04_CleanPalette"
+      ],
+      "mesh_objects": 1
+    },
+    {
+      "image_id": "P01",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 152,
+      "texture_sizes": [
+        [
+          48,
+          8
+        ]
+      ],
+      "packed_images": [
+        "P01_CleanPalette"
+      ],
+      "mesh_objects": 1
+    },
+    {
+      "image_id": "P07",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 230,
+      "texture_sizes": [
+        [
+          48,
+          8
+        ]
+      ],
+      "packed_images": [
+        "P07_CleanPalette"
+      ],
+      "mesh_objects": 1
+    },
+    {
+      "image_id": "P08",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 330,
+      "texture_sizes": [
+        [
+          48,
+          8
+        ]
+      ],
+      "packed_images": [
+        "P08_CleanPalette"
+      ],
+      "mesh_objects": 1
+    },
+    {
+      "image_id": "P09",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 290,
+      "texture_sizes": [
+        [
+          48,
+          8
+        ]
+      ],
+      "packed_images": [
+        "P09_CleanPalette"
+      ],
+      "mesh_objects": 1
+    },
+    {
+      "image_id": "P11",
+      "checks": {
+        "raw_sha_unchanged": true,
+        "triangle_count_matches_glb": true,
+        "within_component_cap": true,
+        "single_material": true,
+        "single_packed_basecolor": true,
+        "texture_dimensions_within_limit": true,
+        "no_rig_claim": true
+      },
+      "triangles": 272,
+      "texture_sizes": [
+        [
+          48,
+          8
+        ]
+      ],
+      "packed_images": [
+        "P11_CleanPalette"
+      ],
+      "mesh_objects": 1
+    }
+  ]
+}

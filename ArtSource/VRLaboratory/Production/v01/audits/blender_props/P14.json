@@ -1,0 +1,38 @@
+{
+  "image_id": "P14",
+  "source_id": "P14",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 252,
+  "component_cap": 350,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.12,
+    "depth_y": 0.12,
+    "height_z": 0.14
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P14.blend",
+  "glb": "models/blender/P14.glb",
+  "preview": "previews/P14.png",
+  "glb_sha256": "d857d00b8d25764ae83c64df19db8312fbaa0a25aa0bedfcbe25084eb2769afe",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "blend_scene": "scenes/blender/P14.blend",
+  "vr_model": "models/blender/P14.glb",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected: open rim, modeled inner cavity, flat base and small pouring spout; no graduations or contents.",
+  "independent_glb_audit": {
+    "triangles": 252,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.11999999731779099,
+      0.14000000089406966,
+      0.11999999731779099
+    ],
+    "status": "PASS"
+  }
+}

@@ -5,8 +5,8 @@ namespace DrMole.Presentation
 {
     // Start screen Settings, remembered between launches (PlayerPrefs). Unreadable or unwritable prefs fall
     // back to the defaults: workbench off, right-handed (menu on the left palm), New Lab opens the sandbox
-    // (the water tour is optional), hints on, name labels on, full volume, normal text, full motion, standing,
-    // normal reach.
+    // (the water tour is optional), hints on, name labels on, electron view off, full volume, normal text, full motion, standing,
+    // normal reach, effects and ambience at full level, sound not muted, controller haptics on.
     public sealed class LabSettings
     {
         public const string WorkbenchKey = "drmole.workbench";
@@ -14,12 +14,28 @@ namespace DrMole.Presentation
         public const string IntroKey = "drmole.intro";
         public const string VolumeKey = "drmole.volume";
         public const string NameLabelsKey = "drmole.namelabels";
+        public const string ElectronViewKey = "drmole.electrons";
         public const string HintsKey = "drmole.hints";
         public const string HintsDoneKey = "drmole.hintsdone";
         public const string LargeTextKey = "drmole.largetext";
         public const string ReducedMotionKey = "drmole.reducedmotion";
         public const string SeatedKey = "drmole.seated";
         public const string ShortReachKey = "drmole.shortreach";
+        public const string EffectsVolumeKey = "drmole.effectsvolume";
+        public const string AmbienceVolumeKey = "drmole.ambiencevolume";
+        public const string MutedKey = "drmole.muted";
+        public const string HapticsKey = "drmole.haptics";
+        public const string CelebrationsKey = "drmole.celebrations";
+        public const string VirtualLabKey = "drmole.virtuallab";
+        public const string WorkHeightKey = "drmole.workheight";
+        public const string CaptionSizeKey = "drmole.captionsize";
+        public const string OcclusionKey = "drmole.occlusion";
+        public const string RememberSpotKey = "drmole.rememberspot";
+        // Caption size steps: Normal, Large, Largest (multiplies with Large text).
+        public static readonly float[] CaptionScales = { 1f, 1.25f, 1.5f };
+        public static readonly string[] CaptionNames = { "Normal", "Large", "Largest" };
+        public const float WorkHeightStep = 0.05f;
+        public const float WorkHeightLimit = 0.2f;
         public const float VolumeStep = 0.1f;
         // F15 large text multiplies every lab label's size.
         public const float LargeTextScale = 1.3f;
@@ -45,6 +61,13 @@ namespace DrMole.Presentation
         {
             get => GetInt(NameLabelsKey, 1) == 1;
             set => SetInt(NameLabelsKey, value ? 1 : 0);
+        }
+
+        // F19: electron clouds and dots on every model (off by default).
+        public bool ElectronView
+        {
+            get => GetInt(ElectronViewKey, 0) == 1;
+            set => SetInt(ElectronViewKey, value ? 1 : 0);
         }
 
         // F09: New Lab plays the water tour only when chosen; otherwise it opens the sandbox with hints.
@@ -98,32 +121,123 @@ namespace DrMole.Presentation
 
         public void SetIntro(bool on) => SetInt(IntroKey, on ? 1 : 0);
 
+        // F14 master volume; effects and ambience are levels under it.
         public float Volume
         {
             get => Mathf.Clamp01(GetFloat(VolumeKey, 1f));
+            set => SetLevel(VolumeKey, value);
+        }
+
+        // Action sounds: joins, breaks, samples, reactions, buttons.
+        public float EffectsVolume
+        {
+            get => Mathf.Clamp01(GetFloat(EffectsVolumeKey, 1f));
+            set => SetLevel(EffectsVolumeKey, value);
+        }
+
+        // The lab's quiet room tone.
+        public float AmbienceVolume
+        {
+            get => Mathf.Clamp01(GetFloat(AmbienceVolumeKey, 1f));
+            set => SetLevel(AmbienceVolumeKey, value);
+        }
+
+        // Silences everything without losing the levels.
+        public bool Muted
+        {
+            get => GetInt(MutedKey, 0) == 1;
+            set => SetInt(MutedKey, value ? 1 : 0);
+        }
+
+        // Controller vibration on joins, breaks and rejected joins (hands have none).
+        public bool Haptics
+        {
+            get => GetInt(HapticsKey, 1) == 1;
+            set => SetInt(HapticsKey, value ? 1 : 0);
+        }
+
+        // F01: the immersive virtual laboratory instead of passthrough (mixed reality is the default).
+        public bool VirtualLab
+        {
+            get => GetInt(VirtualLabKey, 0) == 1;
+            set => SetInt(VirtualLabKey, value ? 1 : 0);
+        }
+
+        // F15: meters added to the height the lab is laid out at (-0.2 to +0.2 in 5 cm steps).
+        public float WorkHeight
+        {
+            get => Mathf.Clamp(GetFloat(WorkHeightKey, 0f), -WorkHeightLimit, WorkHeightLimit);
             set
             {
-                // Whole steps so repeated +/- presses land on round percentages.
-                float stepped = Mathf.Round(Mathf.Clamp01(value) / VolumeStep) * VolumeStep;
+                float stepped = Mathf.Round(Mathf.Clamp(value, -WorkHeightLimit, WorkHeightLimit) / WorkHeightStep) * WorkHeightStep;
                 try
                 {
-                    PlayerPrefs.SetFloat(VolumeKey, stepped);
+                    PlayerPrefs.SetFloat(WorkHeightKey, stepped);
                     PlayerPrefs.Save();
                 }
                 catch (Exception e)
                 {
                     Debug.LogWarning("[DrMole] Could not save a setting: " + e.Message);
                 }
-                Apply();
                 Changed?.Invoke();
             }
+        }
+
+        // F15: size of Dr. Mole's guide captions and status line (index into CaptionScales).
+        public int CaptionSize
+        {
+            get => Mathf.Clamp(GetInt(CaptionSizeKey, 0), 0, CaptionScales.Length - 1);
+            set => SetInt(CaptionSizeKey, Mathf.Clamp(value, 0, CaptionScales.Length - 1));
+        }
+
+        // F17: in mixed reality, real things in front of a model (hands, furniture) hide it where the headset
+        // reports depth. Has no effect where depth is unavailable or in the virtual lab.
+        public bool Occlusion
+        {
+            get => GetInt(OcclusionKey, 1) == 1;
+            set => SetInt(OcclusionKey, value ? 1 : 0);
+        }
+
+        // F17: Load Lab puts the lab back where it was in the room (a spatial anchor) when the headset finds it.
+        public bool RememberSpot
+        {
+            get => GetInt(RememberSpotKey, 1) == 1;
+            set => SetInt(RememberSpotKey, value ? 1 : 0);
+        }
+
+        // F12: a short chime and note the first time each catalog compound is built.
+        public bool Celebrations
+        {
+            get => GetInt(CelebrationsKey, 1) == 1;
+            set => SetInt(CelebrationsKey, value ? 1 : 0);
+        }
+
+        void SetLevel(string key, float value)
+        {
+            // Whole steps so repeated +/- presses land on round percentages.
+            float stepped = Mathf.Round(Mathf.Clamp01(value) / VolumeStep) * VolumeStep;
+            try
+            {
+                PlayerPrefs.SetFloat(key, stepped);
+                PlayerPrefs.Save();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[DrMole] Could not save a setting: " + e.Message);
+            }
+            Apply();
+            Changed?.Invoke();
         }
 
         // Settings with an engine-wide effect.
         public void Apply()
         {
-            AudioListener.volume = Volume;
+            AudioListener.volume = Muted ? 0f : Volume;
+            LabAudio.Effects = EffectsVolume;
+            LabAudio.Ambience = AmbienceVolume;
+            LabHaptics.Enabled = Haptics;
             Shapes.TextScale = TextScale;
+            Shapes.CaptionScale = CaptionScales[CaptionSize];
             LabMotion.Reduced = ReducedMotion;
         }
 

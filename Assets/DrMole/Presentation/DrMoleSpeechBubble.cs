@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+namespace DrMole.Presentation
+{
+    // A world-space, solid speech bubble. Only its presentation turns toward the viewer;
+    // the character/tool pose and application guidance remain independently owned.
+    public sealed class DrMoleSpeechBubble : MonoBehaviour
+    {
+        public const int PuffCount = 12;
+        public const float PuffSeconds = .7f;
+        static readonly Color Ink = new Color(.16f, .19f, .18f);
+        LabContext _ctx;
+        Transform _viewer, _face, _shell, _tail, _smoke;
+        TextMeshPro _title, _badge;
+        readonly Transform[] _puffs = new Transform[PuffCount];
+        readonly Vector3[] _origins = new Vector3[PuffCount];
+        readonly Vector3[] _drift = new Vector3[PuffCount];
+        Material _paper, _puffMaterial;
+        Mesh _shellMesh, _tailMesh, _puffMesh;
+        string _lastCaption, _lastStatus;
+        float _textScale, _captionScale, _puffTime = PuffSeconds;
+        bool _layoutDirty = true, _focused = true, _paused;
+        int _spaceRevision;
+        Vector2 _size;
+
+        public TextMeshPro Caption { get; private set; }
+        public TextMeshPro Status { get; private set; }
+        public PokeButton CloseButton { get; private set; }
+        public PokeButton TalkButton { get; private set; }
+        public Transform Face => _face;
+        public bool IsOpen { get; private set; } = true;
+        public bool IsDispersing => _puffTime < PuffSeconds;
+        public Vector2 Size => _size;
+        public event Action<bool> VisibilityChanged;
+
+        public static DrMoleSpeechBubble Create(LabContext ctx, Transform parent, string badge)
+        {
+            var bubble = parent.gameObject.AddComponent<DrMoleSpeechBubble>();
+            bubble._ctx = ctx;
+            bubble._spaceRevision = ctx.Gate.SpaceRevision;
+            bubble._viewer = Camera.main != null ? Camera.main.transform : null;
+            bubble._face = Shapes.Empty("Face", parent, new Vector3(0, .15f, -.025f)).transform;
+            bubble._paper = new Material(ctx.Theme.enamel) { name = "Dr Mole • warm porcelain speech" };
+            bubble._paper.color = new Color(.97f, .94f, .84f);
+            if (bubble._paper.HasProperty("_Smoothness")) bubble._paper.SetFloat("_Smoothness", .12f);
+            bubble._puffMaterial = new Material(bubble._paper) { name = "Dr Mole • smoke puffs" };
+            bubble._shellMesh = RoundedVolume();
+            bubble._tailMesh = TailVolume();
+            bubble._puffMesh = PuffMesh();
+            bubble._shell = bubble.MeshObject("Speech volume", bubble._face, bubble._shellMesh, bubble._paper);
+            bubble._tail = bubble.MeshObject("Speech tail", bubble._face, bubble._tailMesh, bubble._paper);
+            bubble._title = Shapes.Label("Title", bubble._face, Vector3.zero, "<b>Dr. Mole</b>", .11f, .32f, TextAlignmentOptions.TopLeft);
+            bubble.Caption = Shapes.Caption("Caption", bubble._face, Vector3.zero, "", .1f, .42f);
+            bubble.Status = Shapes.Caption("Status", bubble._face, Vector3.zero, "", .08f, .42f);
+            bubble._badge = Shapes.Label("Badge", bubble._face, Vector3.zero, badge, .055f, .40f, TextAlignmentOptions.BottomLeft);
+            foreach (var text in new[] { bubble._title, bubble.Caption, bubble.Status, bubble._badge })
+            {
+                text.color = Ink;
+                text.overflowMode = TextOverflowModes.Overflow;
+            }
+            bubble.Caption.alignment = bubble.Status.alignment = TextAlignmentOptions.TopLeft;
+            bubble.CloseButton = PokeButton.Create("Speech Close", bubble._face, Vector3.zero, new Vector2(.065f, .034f), "Close", ctx.Theme);
+            bubble.CloseButton.Pressed += bubble.Close;
+            bubble.TalkButton = PokeButton.Create("Talk to Dr. Mole", parent, new Vector3(0, -.22f, -.19f), new Vector2(.12f, .04f), "Talk", ctx.Theme);
+            bubble.TalkButton.Pressed += bubble.Open;
+            bubble.TalkButton.gameObject.SetActive(false);
+            bubble._smoke = Shapes.Empty("Speech smoke", parent).transform;
+            var props = new MaterialPropertyBlock();
+            var palette = new[] { new Color(.85f, .82f, .74f), new Color(.77f, .84f, .80f), new Color(.82f, .78f, .86f) };
+            for (int i = 0; i < PuffCount; i++)
+            {
+                var puff = bubble.MeshObject("Smoke puff " + i, bubble._smoke, bubble._puffMesh, bubble._puffMaterial);
+                props.SetColor("_BaseColor", palette[i % palette.Length]);
+                puff.GetComponent<Renderer>().SetPropertyBlock(props);
+                puff.gameObject.SetActive(false);
+                bubble._puffs[i] = puff;
+            }
+            ctx.Tracking.TrackingLost += bubble.CancelSmoke;
+            bubble.RefreshLayout();
+            return bubble;
+        }
+
+        Transform MeshObject(string name, Transform parent, Mesh mesh, Material material)
+        {
+            var go = Shapes.Empty(name, parent);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return go.transform;
+        }
+
+        public void SetCaption(string text, bool reopen = false)
+        {
+            text ??= "";
+            if (Caption.text != text) { Caption.text = text; _layoutDirty = true; }
+            if (reopen) Open();
+        }
+
+        public void SetStatus(string text)
+        {
+            text ??= "";
+            if (Status.text == text) return;
+            Status.text = text;
+            _layoutDirty = true;
+            // A new recovery/error notice must not disappear behind a previously dismissed tip.
+            if (!string.IsNullOrEmpty(text)) Open();
+        }
+
+        public void Open()
+        {
+            CancelSmoke();
+            IsOpen = true;
+            _face.gameObject.SetActive(true);
+            TalkButton.gameObject.SetActive(false);
+            _layoutDirty = true;
+            VisibilityChanged?.Invoke(true);
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            _face.gameObject.SetActive(false);
+            TalkButton.gameObject.SetActive(true);
+            if (!LabMotion.Reduced && _focused && !_paused && gameObject.activeInHierarchy)
+            {
+                _smoke.SetPositionAndRotation(_face.position, _face.rotation);
+                _puffTime = 0;
+                for (int i = 0; i < PuffCount; i++)
+                {
+                    float angle = i * Mathf.PI * 2f / PuffCount;
+                    _origins[i] = new Vector3(Mathf.Cos(angle) * _size.x * .32f, Mathf.Sin(angle) * _size.y * .30f, -.015f);
+                    _drift[i] = new Vector3(Mathf.Cos(angle) * .12f, Mathf.Sin(angle) * .07f + .065f, -.025f - .01f * (i % 3));
+                    _puffs[i].gameObject.SetActive(true);
+                    _puffs[i].localRotation = Quaternion.Euler(i * 29, i * 47, i * 13);
+                }
+                Advance(0);
+            }
+            VisibilityChanged?.Invoke(false);
+        }
+
+        // Fixed-size reused puff set; callers/tests may advance the cosmetic clock explicitly.
+        public void Advance(float seconds)
+        {
+            if (!IsDispersing) return;
+            if (LabMotion.Reduced || !_focused || _paused) { CancelSmoke(); return; }
+            _puffTime += Mathf.Max(0, seconds);
+            float t = Mathf.Clamp01(_puffTime / PuffSeconds);
+            for (int i = 0; i < PuffCount; i++)
+            {
+                _puffs[i].localPosition = _origins[i] + _drift[i] * Mathf.SmoothStep(0, 1, t);
+                float swell = Mathf.Lerp(.65f, 1.15f, Mathf.Clamp01(t * 4)) * (1 - Mathf.SmoothStep(.22f, 1, t));
+                float size = (.037f + (i % 4) * .007f) * swell;
+                _puffs[i].localScale = new Vector3(size, size * (1 + .13f * (i % 2)), size);
+            }
+            if (t >= 1) CancelSmoke();
+        }
+
+        void Update()
+        {
+            if (_ctx == null) return;
+            if (_spaceRevision != _ctx.Gate.SpaceRevision) { _spaceRevision = _ctx.Gate.SpaceRevision; CancelSmoke(); }
+            Advance(Time.unscaledDeltaTime);
+            if (_layoutDirty || _textScale != Shapes.TextScale || _captionScale != Shapes.CaptionScale
+                || _lastCaption != Caption.text || _lastStatus != Status.text) RefreshLayout();
+        }
+
+        void LateUpdate()
+        {
+            if (_viewer == null && Camera.main != null) _viewer = Camera.main.transform;
+            if (_viewer == null) return;
+            FaceViewer(_face);
+            if (!IsOpen) FaceViewer(TalkButton.transform);
+        }
+
+        void FaceViewer(Transform face)
+        {
+            Vector3 away = face.position - _viewer.position;
+            if (away.sqrMagnitude < .000001f) return;
+            Vector3 up = Mathf.Abs(Vector3.Dot(away.normalized, Vector3.up)) > .98f ? _viewer.up : Vector3.up;
+            face.rotation = Quaternion.LookRotation(away, up);
+        }
+
+        void RefreshLayout()
+        {
+            _textScale = Shapes.TextScale; _captionScale = Shapes.CaptionScale;
+            _lastCaption = Caption.text; _lastStatus = Status.text;
+            // Grow the physical bubble with accessibility text; never shrink the requested font size.
+            float width = .46f * Mathf.Max(1, _textScale);
+            float contentWidth = width - .05f;
+            float captionHeight = Mathf.Max(.045f, Caption.GetPreferredValues(Caption.text, contentWidth, Mathf.Infinity).y);
+            float statusHeight = string.IsNullOrEmpty(Status.text) ? 0 : Status.GetPreferredValues(Status.text, contentWidth, Mathf.Infinity).y + .012f;
+            float height = Mathf.Max(.17f, captionHeight + statusHeight + .095f);
+            _size = new Vector2(width, height);
+            _shell.localScale = new Vector3(width, height, 1);
+            _tail.localPosition = new Vector3(-width * .12f, -height / 2f + .008f, .004f);
+            // Anchor the lower edge above Dr Mole rather than letting long captions cover his face.
+            _face.localPosition = new Vector3(0, .035f + height / 2f, -.025f);
+            float top = height / 2f;
+            SetTextRect(_title, new Vector3(-width / 2f + .025f, top - .016f, -.019f), contentWidth - .075f, .03f);
+            SetTextRect(Caption, new Vector3(-width / 2f + .025f, top - .054f, -.019f), contentWidth, captionHeight + .004f);
+            SetTextRect(Status, new Vector3(-width / 2f + .025f, top - .062f - captionHeight, -.019f), contentWidth, Mathf.Max(.01f, statusHeight));
+            SetTextRect(_badge, new Vector3(-width / 2f + .025f, -height / 2f + .040f, -.019f), contentWidth, .017f);
+            CloseButton.transform.localPosition = new Vector3(width / 2f - .049f, top - .029f, -.022f);
+            _layoutDirty = false;
+        }
+
+        static void SetTextRect(TextMeshPro text, Vector3 at, float width, float height)
+        {
+            text.rectTransform.pivot = new Vector2(0, 1);
+            text.rectTransform.sizeDelta = new Vector2(width, height);
+            text.transform.localPosition = at;
+        }
+
+        void CancelSmoke()
+        {
+            _puffTime = PuffSeconds;
+            foreach (var puff in _puffs) if (puff != null) puff.gameObject.SetActive(false);
+        }
+        void OnDisable() => CancelSmoke();
+        void OnApplicationFocus(bool focus) { _focused = focus; if (!focus) CancelSmoke(); }
+        void OnApplicationPause(bool pause) { _paused = pause; if (pause) CancelSmoke(); }
+        void OnDestroy()
+        {
+            if (_ctx != null) _ctx.Tracking.TrackingLost -= CancelSmoke;
+            foreach (var asset in new UnityEngine.Object[] { _paper, _puffMaterial, _shellMesh, _tailMesh, _puffMesh })
+                if (asset != null) Destroy(asset);
+        }
+
+        static Mesh RoundedVolume()
+        {
+            const int steps = 5, count = steps * 4;
+            var points = new Vector2[count];
+            for (int corner = 0; corner < 4; corner++)
+            {
+                float a0 = corner * Mathf.PI / 2;
+                Vector2 center = new Vector2(corner == 0 || corner == 3 ? .39f : -.39f, corner < 2 ? .28f : -.28f);
+                for (int s = 0; s < steps; s++)
+                {
+                    float a = a0 + s * Mathf.PI / (2 * (steps - 1));
+                    points[corner * steps + s] = center + new Vector2(Mathf.Cos(a) * .11f, Mathf.Sin(a) * .22f);
+                }
+            }
+            var verts = new List<Vector3>(); var triangles = new List<int>();
+            foreach (var p in points) verts.Add(new Vector3(p.x * .97f, p.y * .94f, -.014f));
+            foreach (var p in points) verts.Add(new Vector3(p.x, p.y, -.006f));
+            foreach (var p in points) verts.Add(new Vector3(p.x, p.y, .009f));
+            verts.Add(new Vector3(0, 0, -.014f)); verts.Add(new Vector3(0, 0, .009f));
+            for (int i = 0; i < count; i++)
+            {
+                int n = (i + 1) % count;
+                triangles.AddRange(new[] { count * 3, n, i, count * 3 + 1, count * 2 + i, count * 2 + n });
+                for (int ring = 0; ring < 2; ring++)
+                {
+                    int a = ring * count + i, b = ring * count + n, c = (ring + 1) * count + i, d = (ring + 1) * count + n;
+                    triangles.AddRange(new[] { a, b, c, b, d, c });
+                }
+            }
+            return FlatMesh("Faceted speech bubble", verts, triangles);
+        }
+
+        static Mesh TailVolume()
+        {
+            var v = new List<Vector3> { new Vector3(-.035f, 0, -.011f), new Vector3(.025f, 0, -.011f), new Vector3(.018f, -.043f, -.006f),
+                new Vector3(-.035f, 0, .012f), new Vector3(.025f, 0, .012f), new Vector3(.018f, -.043f, .007f) };
+            return FlatMesh("Speech tail", v, new List<int> { 0,1,2, 5,4,3, 0,3,4, 0,4,1, 1,4,5, 1,5,2, 2,5,3, 2,3,0 });
+        }
+
+        static Mesh PuffMesh()
+        {
+            float t = (1 + Mathf.Sqrt(5)) / 2;
+            var v = new List<Vector3> { new Vector3(-1,t,0), new Vector3(1,t,0), new Vector3(-1,-t,0), new Vector3(1,-t,0),
+                new Vector3(0,-1,t),new Vector3(0,1,t),new Vector3(0,-1,-t),new Vector3(0,1,-t),
+                new Vector3(t,0,-1),new Vector3(t,0,1),new Vector3(-t,0,-1),new Vector3(-t,0,1) };
+            for (int i = 0; i < v.Count; i++) v[i] = v[i].normalized * .5f;
+            return FlatMesh("Faceted smoke", v, new List<int> {0,11,5,0,5,1,0,1,7,0,7,10,0,10,11,1,5,9,5,11,4,11,10,2,10,7,6,7,1,8,3,9,4,3,4,2,3,2,6,3,6,8,3,8,9,4,9,5,2,4,11,6,2,10,8,6,7,9,8,1});
+        }
+        static Mesh FlatMesh(string name, List<Vector3> vertices, List<int> indices)
+        {
+            var v = new Vector3[indices.Count]; var tris = new int[indices.Count];
+            for (int i = 0; i < v.Length; i++) { v[i] = vertices[indices[i]]; tris[i] = i; }
+            var mesh = new Mesh { name = name, vertices = v, triangles = tris };
+            mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
+        }
+    }
+}

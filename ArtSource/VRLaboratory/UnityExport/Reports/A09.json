@@ -1,0 +1,148 @@
+{
+  "id": "A09",
+  "sourceId": "A09",
+  "title": "Entrance door and casing",
+  "modelPath": "Models/A09.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/blender/A09.glb",
+  "sourceSha256": "218adfdf713b2f29af8a60a15005b3a47f81d376d69c427fac6361db9d4ecb7e",
+  "exportSha256": "6d5e5ae9cceb1e50287e874248f16565fe349415dfc61c5c3422fd79aa9da08e",
+  "units": "meters",
+  "triangles": 358,
+  "boundsMin": [
+    -0.5499999523162842,
+    0.0,
+    -0.07999999821186066
+  ],
+  "boundsMax": [
+    0.5499999523162842,
+    2.25,
+    0.07999999821186066
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.0027317,
+      0.0065121,
+      0.0103298,
+      1.0
+    ],
+    [
+      0.093059,
+      0.1529262,
+      0.2158605,
+      1.0
+    ],
+    [
+      0.1946179,
+      0.2917707,
+      0.3564002,
+      1.0
+    ],
+    [
+      0.6038275,
+      0.6172067,
+      0.590619,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 4,
+  "colorConversion": {
+    "mode": "flat_palette_to_linear_COLOR_0",
+    "source_image_size": [
+      128,
+      128
+    ],
+    "source_srgb_decode_count": 1,
+    "filter": "bilinear_linear_space",
+    "constant_uv_faces_verified": 358
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 358,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 4,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.0027317,
+        0.0065121,
+        0.0103298,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.093059,
+        0.1529262,
+        0.2158605,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.1946179,
+        0.2917707,
+        0.3564002,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.6038275,
+        0.6172067,
+        0.590619,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

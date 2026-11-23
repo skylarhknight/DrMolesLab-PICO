@@ -1,0 +1,26 @@
+{
+  "image_id": "F01",
+  "source_id": "F01",
+  "title": "Enamel base cabinet",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/F01-enamel-base-cabinet.png",
+  "request_id": "78602e1a-42e0-4396-a743-c203268e1a15",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 400,
+  "status": "SUCCEEDED",
+  "triangle_cap": 560,
+  "task_id": "01a1c666-fcdf-726e-aba5-307196547bf7",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/F01.glb"
+}

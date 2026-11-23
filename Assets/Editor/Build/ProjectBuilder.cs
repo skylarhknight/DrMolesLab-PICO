@@ -53,6 +53,7 @@ public static class ProjectBuilder
 
     static void Build(TargetConfig target)
     {
+        DrMole.Editor.VRLaboratorySceneBuilder.ValidateForBuild();
         var args = Environment.GetCommandLineArgs();
         bool release = Array.IndexOf(args, "-release") >= 0;
         string output = GetArg(args, "-buildOutput")
@@ -67,7 +68,9 @@ public static class ProjectBuilder
         var prevTargetSdk = PlayerSettings.Android.targetSdkVersion;
         bool prevPicoLoader = HasLoader(settings, PicoLoader);
         bool prevOpenXRLoader = HasLoader(settings, OpenXRLoader);
-        bool prevPlaneDetection = PicoPlaneDetection;
+        var prevSpatial = PicoSpatial;
+        // Development builds report GPU frame time to the stress run (StressRun); release builds skip the overhead.
+        bool prevFrameTiming = PlayerSettings.enableFrameTimingStats;
         // Signing comes from env vars per build; keep the keystore path and alias out of ProjectSettings.asset.
         bool prevCustomKeystore = PlayerSettings.Android.useCustomKeystore;
         string prevKeystore = KeystoreSetting("AndroidKeystoreName");
@@ -80,8 +83,11 @@ public static class ProjectBuilder
                 throw new BuildFailedException($"Could not enable XR loader {target.Loader} for {target.Name}.");
             PlayerSettings.SetApplicationIdentifier(namedTarget, target.AppId);
             if (target.Name == "pico") DrMole.Editor.QuestXRSetup.ResetMetaManifest();
-            // PICO table placement (F01). Adds SPATIAL_DATA + enable_plane_detection to the PICO manifest only.
-            PicoPlaneDetection = target.Name == "pico";
+            // PICO table placement (F01), room anchors and depth occlusion (F17). Adds SPATIAL_DATA,
+            // enable_plane_detection, enable_spatial_anchor and enable_environment_depth to the PICO manifest only.
+            bool pico = target.Name == "pico";
+            PicoSpatial = (pico, pico, pico);
+            PlayerSettings.enableFrameTimingStats = !release;
             ApplySigning();
 
             if (target.Name == "quest")
@@ -116,7 +122,8 @@ public static class ProjectBuilder
             PlayerSettings.SetApplicationIdentifier(namedTarget, prevAppId);
             PlayerSettings.Android.targetSdkVersion = prevTargetSdk;
             DrMole.Editor.QuestXRSetup.ResetMetaManifest();
-            PicoPlaneDetection = prevPlaneDetection;
+            PicoSpatial = prevSpatial;
+            PlayerSettings.enableFrameTimingStats = prevFrameTiming;
             PlayerSettings.Android.useCustomKeystore = prevCustomKeystore;
             KeystoreSetting("AndroidKeystoreName", prevKeystore);
             KeystoreSetting("AndroidKeyaliasName", prevKeyAlias);
@@ -127,12 +134,19 @@ public static class ProjectBuilder
         }
     }
 
-    static bool PicoPlaneDetection
+    static (bool planes, bool anchors, bool depth) PicoSpatial
     {
-        get => ByteDance.PICO.XR.PXR_ProjectSetting.GetProjectConfig().planeDetection;
+        get
+        {
+            var config = ByteDance.PICO.XR.PXR_ProjectSetting.GetProjectConfig();
+            return (config.planeDetection, config.spatialAnchor, config.environmentDepth);
+        }
         set
         {
-            ByteDance.PICO.XR.PXR_ProjectSetting.GetProjectConfig().planeDetection = value;
+            var config = ByteDance.PICO.XR.PXR_ProjectSetting.GetProjectConfig();
+            config.planeDetection = value.planes;
+            config.spatialAnchor = value.anchors;
+            config.environmentDepth = value.depth;
             ByteDance.PICO.XR.PXR_ProjectSetting.SaveAssets();
         }
     }

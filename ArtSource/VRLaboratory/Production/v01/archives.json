@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "archives": [
+    {
+      "file": "Production/vr-laboratory-models-v01.zip",
+      "bytes": 1657328,
+      "sha256": "0c0f183de9f74e9d0ec2190804fb0e6e20daaa6d1f1e5c71410bee3f472c3f28",
+      "entries": 128,
+      "zip_crc": "PASSED"
+    },
+    {
+      "file": "Production/vr-laboratory-sources-v01.zip",
+      "bytes": 198554762,
+      "sha256": "60a53019c46a4cc4d0050f3ed947298ed918f7cb4948c8aaf50b56e68e027d15",
+      "entries": 486,
+      "zip_crc": "PASSED"
+    }
+  ],
+  "compact_note": "Prepared GLBs, manifests and processing reports. Raw files, editable Blender sources, approved images and actual renders are in the full source archive.",
+  "source_note": "Portable VRLaboratory tree preserving relative input/production paths; excludes temporary renders and historical repair probes."
+}

@@ -7,9 +7,11 @@ namespace DrMole.Presentation
     // Factory helpers for procedurally built lab geometry.
     public static class Shapes
     {
-        // F15 large text: labels keep their authored size and are rescaled when the setting changes.
+        // F15 large text: labels keep their authored size and are rescaled when the setting changes. Captions (Dr. Mole's
+        // guide text) also follow the separate caption size.
         static float _textScale = 1f;
-        static readonly List<(TextMeshPro text, float size)> _labels = new List<(TextMeshPro, float)>();
+        static float _captionScale = 1f;
+        static readonly List<(TextMeshPro text, float size, bool caption)> _labels = new List<(TextMeshPro, float, bool)>();
 
         public static float TextScale
         {
@@ -18,9 +20,41 @@ namespace DrMole.Presentation
             {
                 if (Mathf.Approximately(_textScale, value)) return;
                 _textScale = value;
-                _labels.RemoveAll(l => l.text == null);
-                foreach (var (text, size) in _labels) text.fontSize = size * value;
+                Rescale();
             }
+        }
+
+        public static float CaptionScale
+        {
+            get => _captionScale;
+            set
+            {
+                if (Mathf.Approximately(_captionScale, value)) return;
+                _captionScale = value;
+                Rescale();
+            }
+        }
+
+        static float Scale(bool caption) => _textScale * (caption ? _captionScale : 1f);
+
+        static void Rescale()
+        {
+            _labels.RemoveAll(l => l.text == null);
+            foreach (var (text, size, caption) in _labels) text.fontSize = size * Scale(caption);
+        }
+
+        // A label that also follows the caption size setting.
+        public static TextMeshPro Caption(string name, Transform parent, Vector3 localPos, string text, float fontSize, float width)
+        {
+            var tmp = Label(name, parent, localPos, text, fontSize, width);
+            for (int i = _labels.Count - 1; i >= 0; i--)
+                if (_labels[i].text == tmp)
+                {
+                    _labels[i] = (tmp, fontSize, true);
+                    break;
+                }
+            tmp.fontSize = fontSize * Scale(true);
+            return tmp;
         }
 
         public static GameObject Primitive(PrimitiveType type, string name, Transform parent, Vector3 localPos,
@@ -53,7 +87,7 @@ namespace DrMole.Presentation
             tmp.text = text;
             tmp.fontSize = fontSize * _textScale;
             if (_labels.Count > 512) _labels.RemoveAll(l => l.text == null);
-            _labels.Add((tmp, fontSize));
+            _labels.Add((tmp, fontSize, false));
             tmp.alignment = align;
             tmp.color = Color.white;
             tmp.textWrappingMode = TextWrappingModes.Normal;

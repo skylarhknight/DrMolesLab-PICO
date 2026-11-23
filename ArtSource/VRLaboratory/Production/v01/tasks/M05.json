@@ -1,0 +1,18 @@
+{
+  "image_id": "M05",
+  "source_id": "M05",
+  "title": "Closed benchtop centrifuge",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/M05-closed-centrifuge.png",
+  "request_id": "4f5970fb-0f55-4681-9374-80b8c6e61955",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 900,
+  "status": "SUCCEEDED",
+  "triangle_cap": 1400,
+  "task_id": "01a1c66b-197e-75e8-826e-d2813979869a",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/M05.glb"
+}

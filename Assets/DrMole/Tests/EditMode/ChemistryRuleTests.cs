@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using DrMole.Application;
@@ -147,6 +148,32 @@ namespace DrMole.Tests
         {
             var ids = TestGraphs.AddIons(_editor, (a, qa), (b, qb));
             Assert.AreEqual(ErrorCode.InvalidGraph, TestGraphs.Bond(_editor, ids[0], ids[1]).Error);
+        }
+
+        // F02 whole table: every element can be taken; noble gases never join; other metals link as their S18 cations.
+        [Test]
+        public void WholeTable_RulesFollowFamily()
+        {
+            Assert.AreEqual(118, System.Enum.GetValues(typeof(Element)).Length);
+            Assert.AreEqual(0, ConnectionRules.MaxConnections(Element.He));
+            Assert.AreEqual(new[] { 0 }, LocalStates.Charges(Element.Xe).ToArray());
+            Assert.IsTrue(ConnectionRules.IsMetal(Element.Fe));
+            Assert.AreEqual(new[] { 0, 3, 2 }, LocalStates.Charges(Element.Fe).ToArray());
+            Assert.AreEqual(3, LocalStates.DefaultCharge(Element.Fe));
+            Assert.AreEqual(3, ConnectionRules.MaxConnections(Element.Sb));
+            Assert.AreEqual(2, LocalStates.Find(Element.Sb, 0).NonbondingElectrons, "One lone pair on Sb");
+            Assert.IsNotNull(LocalStates.Find(Element.At, -1), "Astatide like iodide");
+            Assert.IsNull(LocalStates.Find(Element.Mn, 7), "Above +6 is outside the ionic model");
+            Assert.AreEqual(6, LocalStates.Period(Element.Au));
+        }
+
+        [Test]
+        public void NobleGas_JoinExplainsNoBonds()
+        {
+            var ids = TestGraphs.AddIons(_editor, (Element.Ne, 0), (Element.H, 0));
+            var result = TestGraphs.Bond(_editor, ids[0], ids[1]);
+            Assert.AreEqual(ErrorCode.InvalidGraph, result.Error);
+            StringAssert.Contains("noble gas", result.Detail);
         }
 
         [Test]

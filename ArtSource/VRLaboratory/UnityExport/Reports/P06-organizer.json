@@ -1,0 +1,101 @@
+{
+  "id": "P06-organizer",
+  "sourceId": "P06",
+  "title": "Six-compartment laboratory organizer tray",
+  "modelPath": "Models/P06-organizer.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/blender/P06-organizer.glb",
+  "sourceSha256": "e9e688210d671efc6c0cdfeae7645be15de353aed7291bba7ce620eeeb119888",
+  "exportSha256": "409cfc9f54be3d2789636ce50b78a7cc5a38f8b560bbe73f89c8ed1bee24eea6",
+  "units": "meters",
+  "triangles": 120,
+  "boundsMin": [
+    -0.13500000536441803,
+    4.4703482582342247e-10,
+    -0.09000000357627869
+  ],
+  "boundsMax": [
+    0.13500000536441803,
+    0.03999999910593033,
+    0.09000000357627869
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.8468735,
+      0.8549928,
+      0.8307701,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 1,
+  "colorConversion": {
+    "mode": "preserved_linear_COLOR_0",
+    "source_srgb_decode_count": 0,
+    "source_color_domain": "CORNER"
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 120,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 1,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.8468735,
+        0.8549928,
+        0.8307701,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

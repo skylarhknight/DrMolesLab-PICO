@@ -1,0 +1,821 @@
+{
+  "schemaVersion": 1,
+  "generator": "tools/art/bubble_icons.py",
+  "fps": 30,
+  "coordinateSystem": "Blender Z up, front -Y; FBX export forward -Z, up Y",
+  "bubbleRadius": 0.5,
+  "iconRestRadius": 0.325,
+  "iconAnimatedRadiusMaximum": 0.43,
+  "intendedBubbleDiameterMeters": 0.065,
+  "style": "Village Lab production icons",
+  "materialColorSpace": "sRGB; Blender node colors are explicitly converted to linear",
+  "materials": [
+    {
+      "name": "VillageBubble_Cream",
+      "color": [
+        1.0,
+        0.9450980392156862,
+        0.8,
+        1
+      ],
+      "colorHex": "#fff1cc"
+    },
+    {
+      "name": "VillageBubble_Paper",
+      "color": [
+        1.0,
+        0.9764705882352941,
+        0.9098039215686274,
+        1
+      ],
+      "colorHex": "#fff9e8"
+    },
+    {
+      "name": "VillageBubble_Leaf",
+      "color": [
+        0.4,
+        0.5176470588235295,
+        0.2784313725490196,
+        1
+      ],
+      "colorHex": "#668447"
+    },
+    {
+      "name": "VillageBubble_Mint",
+      "color": [
+        0.7137254901960784,
+        0.8352941176470589,
+        0.6431372549019608,
+        1
+      ],
+      "colorHex": "#b6d5a4"
+    },
+    {
+      "name": "VillageBubble_Peach",
+      "color": [
+        0.9294117647058824,
+        0.6666666666666666,
+        0.4823529411764706,
+        1
+      ],
+      "colorHex": "#edaa7b"
+    },
+    {
+      "name": "VillageBubble_Berry",
+      "color": [
+        0.7254901960784313,
+        0.33725490196078434,
+        0.3607843137254902,
+        1
+      ],
+      "colorHex": "#b9565c"
+    },
+    {
+      "name": "VillageBubble_Sky",
+      "color": [
+        0.6431372549019608,
+        0.792156862745098,
+        0.8235294117647058,
+        1
+      ],
+      "colorHex": "#a4cad2"
+    },
+    {
+      "name": "VillageBubble_Butter",
+      "color": [
+        0.9490196078431372,
+        0.8117647058823529,
+        0.4588235294117647,
+        1
+      ],
+      "colorHex": "#f2cf75"
+    },
+    {
+      "name": "VillageBubble_Wood",
+      "color": [
+        0.7372549019607844,
+        0.5254901960784314,
+        0.34509803921568627,
+        1
+      ],
+      "colorHex": "#bc8658"
+    },
+    {
+      "name": "VillageBubble_WoodLight",
+      "color": [
+        0.8549019607843137,
+        0.6941176470588235,
+        0.48627450980392156,
+        1
+      ],
+      "colorHex": "#dab17c"
+    },
+    {
+      "name": "VillageBubble_Ink",
+      "color": [
+        0.2549019607843137,
+        0.30980392156862746,
+        0.2196078431372549,
+        1
+      ],
+      "colorHex": "#414f38"
+    },
+    {
+      "name": "VillageBubble_Plum",
+      "color": [
+        0.4,
+        0.2784313725490196,
+        0.32941176470588235,
+        1
+      ],
+      "colorHex": "#664754"
+    }
+  ],
+  "animationNotes": [
+    "Idle and Hover have matching endpoint poses; no skeletal animation is used.",
+    "Activate includes miniature shrink; shell pop and audio are presenter effects.",
+    "Trash Ready holds the lid open; Cancel reseats it without disposing anything.",
+    "Trash Dispose reserves its first half for external held-object shrink/suction.",
+    "Electron icon is decorative, not a scientific depiction of an atom."
+  ],
+  "icons": [
+    {
+      "name": "Home",
+      "description": "Village cream toy cottage with berry roof, mint windows and a rounded wooden door",
+      "hoverAction": "The large hinged door opens invitingly, pauses, and closes",
+      "sourcePath": "ArtSource/BubbleMenu/Home.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Home.fbx",
+      "triangles": 1336,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3681050271922522,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Toolkit",
+      "description": "Peach lunchbox toolkit with carved wood carrying arch, cream clasp and leaf-green spanner",
+      "hoverAction": "Lid opens while the spanner peeks out",
+      "sourcePath": "ArtSource/BubbleMenu/Toolkit.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Toolkit.fbx",
+      "triangles": 628,
+      "meshCount": 3,
+      "restRadius": 0.31534624445520704,
+      "animatedRadius": 0.43,
+      "animationFit": 0.9702961367852524,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "ConfirmBench",
+      "description": "Carved wood miniature workbench with stout green legs and a cream placement check",
+      "hoverAction": "Check stamps down onto the confirmed bench",
+      "sourcePath": "ArtSource/BubbleMenu/ConfirmBench.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/ConfirmBench.fbx",
+      "triangles": 776,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3681446210701316,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Experiments",
+      "description": "Sky-blue pottery flask with a cream neck, leaf-green lip and mint bubbles",
+      "hoverAction": "Flask swirls gently as three reagent bubbles rise",
+      "sourcePath": "ArtSource/BubbleMenu/Experiments.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Experiments.fbx",
+      "triangles": 744,
+      "meshCount": 4,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3694864384563434,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Hint",
+      "description": "Round butter-yellow idea bulb with a wooden base and cream sparkle rays",
+      "hoverAction": "Bulb nods and its idea sparkles twinkle in sequence",
+      "sourcePath": "ArtSource/BubbleMenu/Hint.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Hint.fbx",
+      "triangles": 488,
+      "meshCount": 4,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3693950298119316,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "EndExperiment",
+      "description": "Rounded wood clipboard with a cream result sheet, berry clip and leaf-green check",
+      "hoverAction": "Completed result receives a confident check-mark stamp",
+      "sourcePath": "ArtSource/BubbleMenu/EndExperiment.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/EndExperiment.fbx",
+      "triangles": 560,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.36793621974559937,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Workbench",
+      "description": "Small wooden workbench with green legs, a sky-blue flask and peach field notebook",
+      "hoverAction": "Flask gives a little welcoming hop and notebook tilts",
+      "sourcePath": "ArtSource/BubbleMenu/Workbench.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Workbench.fbx",
+      "triangles": 1248,
+      "meshCount": 3,
+      "restRadius": 0.325,
+      "animatedRadius": 0.35266863404638377,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Electrons",
+      "description": "Rounded berry-and-butter nucleus with cream electrons on three leaf-green ribbons",
+      "hoverAction": "Electrons orbit the nucleus at staggered phases; decorative symbol, not a scientific model",
+      "sourcePath": "ArtSource/BubbleMenu/Electrons.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Electrons.fbx",
+      "triangles": 1164,
+      "meshCount": 7,
+      "restRadius": 0.325,
+      "animatedRadius": 0.355590732082064,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Undo",
+      "description": "Rounded berry return arrow with a clear left-pointing head",
+      "hoverAction": "Arrow turns slightly backward and gently returns",
+      "sourcePath": "ArtSource/BubbleMenu/Undo.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Undo.fbx",
+      "triangles": 600,
+      "meshCount": 1,
+      "restRadius": 0.325,
+      "animatedRadius": 0.35246624121839326,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Redo",
+      "description": "Rounded berry return arrow, exactly mirroring Undo with a right-pointing head",
+      "hoverAction": "Arrow turns slightly forward and gently returns",
+      "sourcePath": "ArtSource/BubbleMenu/Redo.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Redo.fbx",
+      "triangles": 600,
+      "meshCount": 1,
+      "restRadius": 0.325,
+      "animatedRadius": 0.35244083356929684,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Reset",
+      "description": "Clockwise leaf-green circular arrow with a connected tangent head around a small mint sprout",
+      "hoverAction": "Loop completes one clockwise turn while the separate sprout grows",
+      "sourcePath": "ArtSource/BubbleMenu/Reset.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Reset.fbx",
+      "triangles": 642,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3693269900630604,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Undock",
+      "description": "Berry-and-cream molecular symbol above a rounded wooden docking cradle",
+      "hoverAction": "Sample lifts clear of its cradle beneath an upward arrow",
+      "sourcePath": "ArtSource/BubbleMenu/Undock.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Undock.fbx",
+      "triangles": 764,
+      "meshCount": 3,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3693825586313549,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Compare",
+      "description": "Sky-blue and mint specimen vials with wooden corks on a shared wood stand",
+      "hoverAction": "The two specimens take alternating turns presenting themselves",
+      "sourcePath": "ArtSource/BubbleMenu/Compare.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Compare.fbx",
+      "triangles": 716,
+      "meshCount": 3,
+      "restRadius": 0.325,
+      "animatedRadius": 0.34984035027936183,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "SaveDiscovery",
+      "description": "Rounded leaf-green discovery archive receiving a cream field card with a butter star",
+      "hoverAction": "Discovery card settles into the archive then rises for the next loop",
+      "sourcePath": "ArtSource/BubbleMenu/SaveDiscovery.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/SaveDiscovery.fbx",
+      "triangles": 568,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.34918458267947383,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "SkipTour",
+      "description": "Two substantial peach and butter forward chevrons with rounded toy edges",
+      "hoverAction": "Chevrons step forward in a quick sequential invitation",
+      "sourcePath": "ArtSource/BubbleMenu/SkipTour.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/SkipTour.fbx",
+      "triangles": 328,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.36457076671917016,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "WaterTour",
+      "description": "Soft sky-blue water droplet with a cream glint and a mint ripple",
+      "hoverAction": "Water droplet bounces softly and squashes on its mint ripple",
+      "sourcePath": "ArtSource/BubbleMenu/WaterTour.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/WaterTour.fbx",
+      "triangles": 412,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.34919162918020036,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Hints",
+      "description": "Rounded mint field-guide book with thick cream pages, wood spine and a butter guiding star",
+      "hoverAction": "Book pages fan open while its guiding star twinkles",
+      "sourcePath": "ArtSource/BubbleMenu/Hints.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Hints.fbx",
+      "triangles": 1972,
+      "meshCount": 4,
+      "restRadius": 0.325,
+      "animatedRadius": 0.36903050681244165,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "MoveBench",
+      "description": "A miniature workbench between two mustard directional arrows",
+      "hoverAction": "Bench glides left then right to demonstrate repositioning",
+      "sourcePath": "ArtSource/BubbleMenu/MoveBench.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/MoveBench.fbx",
+      "triangles": 804,
+      "meshCount": 2,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3641225879261319,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "SwapHands",
+      "description": "Cream toy mittens with peach and mint cuffs and opposing leaf-green swap arrows",
+      "hoverAction": "Left and right hands wave in alternating greeting",
+      "sourcePath": "ArtSource/BubbleMenu/SwapHands.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/SwapHands.fbx",
+      "triangles": 1560,
+      "meshCount": 3,
+      "restRadius": 0.325,
+      "animatedRadius": 0.3690736124952932,
+      "animationFit": 1,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "Trash",
+      "description": "Hollow peach pottery bin with cream ribs, a cream lid and carved wooden handles",
+      "hoverAction": "The hinged lid tips open invitingly, then reseats; Ready/Cancel/Dispose are separate actions",
+      "sourcePath": "ArtSource/BubbleMenu/Trash.blend",
+      "modelPath": "Assets/DrMole/Art/BubbleMenu/Models/Trash.fbx",
+      "triangles": 772,
+      "meshCount": 2,
+      "restRadius": 0.23970649834589342,
+      "animatedRadius": 0.43,
+      "animationFit": 0.7375584564489028,
+      "animationFps": 30,
+      "clips": [
+        {
+          "name": "Idle",
+          "firstFrame": 1,
+          "lastFrame": 121,
+          "loop": true
+        },
+        {
+          "name": "Hover",
+          "firstFrame": 131,
+          "lastFrame": 191,
+          "loop": true
+        },
+        {
+          "name": "Activate",
+          "firstFrame": 201,
+          "lastFrame": 219,
+          "loop": false
+        },
+        {
+          "name": "Ready",
+          "firstFrame": 231,
+          "lastFrame": 240,
+          "loop": false
+        },
+        {
+          "name": "Cancel",
+          "firstFrame": 251,
+          "lastFrame": 260,
+          "loop": false
+        },
+        {
+          "name": "Dispose",
+          "firstFrame": 271,
+          "lastFrame": 300,
+          "loop": false
+        }
+      ]
+    }
+  ]
+}

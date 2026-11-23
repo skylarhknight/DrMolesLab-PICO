@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 namespace DrMole.Presentation
@@ -16,12 +17,22 @@ namespace DrMole.Presentation
         const float OpenDelay = 0.25f;
         const float CloseDelay = 0.3f;
         const float Lift = 0.09f;
-        const float RowHeight = 0.04f;
-        static readonly Vector2 ButtonSize = new Vector2(0.11f, 0.033f);
+        const float ToggleClearance = 0.12f;
+        const int ActionsPerPage = 8;
+        const float RingRadius = 0.115f;
 
         LabContext _ctx;
         Transform _panel;
         readonly List<Entry> _entries = new List<Entry>();
+        readonly List<Entry> _visible = new List<Entry>();
+        BubbleButton _previous;
+        BubbleButton _next;
+        BubbleButton _pending;
+        TextMeshPro _pageLabel;
+        int _pageIndex;
+        int _pageCount = 1;
+        int _labelPage = -1;
+        int _labelPageCount = -1;
         float _palmUpSince = -1f;
         float _palmDownSince = -1f;
         bool _palmOpen;
@@ -32,39 +43,142 @@ namespace DrMole.Presentation
         bool _toggleOpen;
         Transform _toggle;
         bool _menuWasDown;
+        bool _focused = true;
+        bool _paused;
         float _nextLog;
 
         public bool LeftHanded { get; set; }
         public bool IsOpen => _panel.gameObject.activeSelf;
+        public int PageIndex => _pageIndex;
+        public int PageCount => _pageCount;
 
         sealed class Entry
         {
-            public PokeButton Button;
+            public BubbleButton Button;
             public Func<bool> Visible;
         }
 
         public static HandMenu Create(LabContext ctx)
         {
             var go = Shapes.Empty("Hand Menu", ctx.LabRoot);
+            go.SetActive(false);
             var menu = go.AddComponent<HandMenu>();
             menu._ctx = ctx;
             menu._panel = Shapes.Empty("Panel", go.transform).transform;
             menu._panel.gameObject.SetActive(false);
+            menu._previous = BubbleButton.Create("Menu Previous page", menu._panel, new Vector3(-0.034f, 0, 0),
+                "Previous page", "Undo", 0.05f);
+            menu._next = BubbleButton.Create("Menu Next page", menu._panel, new Vector3(0.034f, 0, 0),
+                "Next page", "Redo", 0.05f);
+            menu._pageLabel = Shapes.Label("Menu Page", menu._panel, new Vector3(0, -0.049f, -0.012f), "", 0.07f, 0.13f);
+            menu._previous.PressStarted += () => menu.BeginPress(menu._previous);
+            menu._next.PressStarted += () => menu.BeginPress(menu._next);
+            menu._previous.Pressed += () => menu.CompletePagePress(menu._previous, -1);
+            menu._next.Pressed += () => menu.CompletePagePress(menu._next, 1);
+            go.SetActive(true);
             return menu;
         }
 
         // Adds an action. `visible` hides entries that do not apply right now (e.g. Skip after the intro).
         public void Add(string label, Action action, Func<bool> visible = null)
         {
-            var button = PokeButton.Create("Menu " + label, _panel, Vector3.zero, ButtonSize, label, _ctx.Theme);
+            var button = BubbleButton.Create("Menu " + label, _panel, Vector3.zero, label, IconFor(label));
+            var entry = new Entry { Button = button, Visible = visible };
+            button.PressStarted += () => BeginPress(button);
             button.Pressed += () =>
             {
-                Debug.Log("[DrMole] Hand menu: " + label);
-                action();
+                if (_pending != button) return;
+                bool stillAvailable = entry.Visible == null || entry.Visible();
                 Close();
                 _palmRearm = true;
+                if (!stillAvailable) return;
+                Debug.Log("[DrMole] Hand menu: " + label);
+                action();
             };
-            _entries.Add(new Entry { Button = button, Visible = visible });
+            _entries.Add(entry);
+            LayoutPage();
+        }
+
+        static string IconFor(string label) => label switch
+        {
+            "Main menu" or "Home" => "Home",
+            "Toolkit" => "Toolkit",
+            "Confirm bench" => "ConfirmBench",
+            "Experiments" => "Experiments",
+            "Hint" => "Hint",
+            "End experiment" => "EndExperiment",
+            "Workbench on" or "Workbench off" => "Workbench",
+            "Electrons on" or "Electrons off" => "Electrons",
+            "Undo" => "Undo",
+            "Redo" => "Redo",
+            "Reset" => "Reset",
+            "Undock" => "Undock",
+            "Load comparison" => "Compare",
+            "Save discovery" => "SaveDiscovery",
+            "Skip tour" => "SkipTour",
+            "Water tour" => "WaterTour",
+            "Hide hints" or "Show hints" => "Hints",
+            "Move bench" => "MoveBench",
+            "Swap hands" => "SwapHands",
+            _ => throw new ArgumentException("No bubble icon is mapped for hand-menu action: " + label, nameof(label)),
+        };
+
+        void OnEnable()
+        {
+            if (_ctx?.Tracking != null) _ctx.Tracking.TrackingLost += Suspend;
+        }
+
+        void OnDisable()
+        {
+            if (_ctx?.Tracking != null) _ctx.Tracking.TrackingLost -= Suspend;
+            Suspend();
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            _focused = focused;
+            if (!focused) Suspend();
+        }
+        void OnApplicationPause(bool paused)
+        {
+            _paused = paused;
+            if (paused) Suspend();
+        }
+
+        void Suspend()
+        {
+            Close();
+            _palmRearm = true;
+            // A controller button held through suspension must be released before reopening.
+            _menuWasDown = true;
+        }
+
+        void BeginPress(BubbleButton button)
+        {
+            _pending = button;
+            foreach (var entry in _entries) entry.Button.SetInputEnabled(false);
+            _previous.SetInputEnabled(false);
+            _next.SetInputEnabled(false);
+        }
+
+        void CompletePagePress(BubbleButton button, int direction)
+        {
+            if (_pending != button) return;
+            _pending = null;
+            ChangePage(direction);
+        }
+
+        public void NextPage() { if (_pending == null) ChangePage(1); }
+        public void PreviousPage() { if (_pending == null) ChangePage(-1); }
+
+        void ChangePage(int direction)
+        {
+            LayoutPage();
+            _pageIndex = (_pageIndex + direction + _pageCount) % _pageCount;
+            foreach (var entry in _entries) entry.Button.ResetForReuse();
+            _previous.ResetForReuse();
+            _next.ResetForReuse();
+            LayoutPage();
         }
 
         // Bench-anchored Menu button: toggles the menu above itself.
@@ -73,6 +187,7 @@ namespace DrMole.Presentation
             var button = PokeButton.Create("Menu Toggle", parent, localPos, new Vector2(0.07f, 0.03f), "Menu", _ctx.Theme);
             button.Pressed += () =>
             {
+                if (!_focused || _paused || !isActiveAndEnabled) return;
                 bool open = !_toggleOpen;
                 Close();
                 _toggleOpen = open;
@@ -83,15 +198,22 @@ namespace DrMole.Presentation
 
         public void Close()
         {
+            _pending = null;
             _palmOpen = false;
             _controllerOpen = false;
             _toggleOpen = false;
             _palmUpSince = -1f;
-            _panel.gameObject.SetActive(false);
+            _palmDownSince = -1f;
+            _pageIndex = 0;
+            if (_panel != null) _panel.gameObject.SetActive(false);
         }
 
         void LateUpdate()
         {
+            if (!_focused || _paused) return;
+            // Hold the selected bubble still and visible until the pop completes. Tracking/focus
+            // loss and explicit Close still cancel the pending action immediately.
+            if (_pending != null) return;
             bool menuHandLeft = !LeftHanded;
             UpdateController(menuHandLeft);
             if (_controllerOpen && HandPoses.TryGetController(menuHandLeft, out var controller))
@@ -102,7 +224,14 @@ namespace DrMole.Presentation
             _controllerOpen = false;
             if (_toggleOpen && _toggle != null && _toggle.gameObject.activeInHierarchy)
             {
-                Place(_toggle.position + Vector3.up * 0.05f);
+                // The fallback button lives on the guide. Bring the entire ring in front of
+                // that tilted board so the lower bubbles are visible and reachable.
+                var viewer = Camera.main;
+                var towardViewer = viewer != null
+                    ? Vector3.ProjectOnPlane(viewer.transform.position - _toggle.position, Vector3.up)
+                    : -_toggle.forward;
+                if (towardViewer.sqrMagnitude < 1e-6f) towardViewer = -_toggle.forward;
+                Place(_toggle.position + Vector3.up * 0.05f + towardViewer.normalized * ToggleClearance);
                 return;
             }
             _toggleOpen = false;
@@ -141,7 +270,7 @@ namespace DrMole.Presentation
                     _nextLog = Time.unscaledTime + LogInterval;
                     Debug.Log($"[DrMole] Hand menu palm: not found ({HandPoses.Describe()})");
                 }
-                _palmRearm = false;
+                _palmRearm = true;
                 Hide();
                 return;
             }
@@ -191,16 +320,8 @@ namespace DrMole.Presentation
 
         void Place(Vector3 bottom)
         {
-            int row = 0;
-            for (int i = _entries.Count - 1; i >= 0; i--)
-            {
-                var entry = _entries[i];
-                bool visible = entry.Visible == null || entry.Visible();
-                if (entry.Button.gameObject.activeSelf != visible) entry.Button.gameObject.SetActive(visible);
-                if (!visible) continue;
-                entry.Button.transform.localPosition = new Vector3(0, row++ * RowHeight, 0);
-            }
-            _panel.position = bottom;
+            LayoutPage();
+            _panel.position = bottom + Vector3.up * RingRadius;
             var cam = Camera.main;
             if (cam != null)
             {
@@ -209,6 +330,36 @@ namespace DrMole.Presentation
                 if (toPanel.sqrMagnitude > 1e-6f) _panel.rotation = Quaternion.LookRotation(toPanel, Vector3.up);
             }
             if (!_panel.gameObject.activeSelf) _panel.gameObject.SetActive(true);
+        }
+
+        void LayoutPage()
+        {
+            _visible.Clear();
+            foreach (var entry in _entries)
+                if (entry.Visible == null || entry.Visible()) _visible.Add(entry);
+            _pageCount = Mathf.Max(1, Mathf.CeilToInt(_visible.Count / (float)ActionsPerPage));
+            _pageIndex = Mathf.Clamp(_pageIndex, 0, _pageCount - 1);
+            int first = _pageIndex * ActionsPerPage;
+            int count = Mathf.Min(ActionsPerPage, _visible.Count - first);
+            foreach (var entry in _entries)
+            {
+                int index = _visible.IndexOf(entry) - first;
+                bool shown = index >= 0 && index < count;
+                if (entry.Button.gameObject.activeSelf != shown) entry.Button.gameObject.SetActive(shown);
+                if (!shown) continue;
+                float angle = (90f - index * 360f / count) * Mathf.Deg2Rad;
+                entry.Button.transform.localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0) * RingRadius;
+            }
+            bool paged = _pageCount > 1;
+            _previous.gameObject.SetActive(paged);
+            _next.gameObject.SetActive(paged);
+            _pageLabel.gameObject.SetActive(paged);
+            if (_labelPage != _pageIndex || _labelPageCount != _pageCount)
+            {
+                _labelPage = _pageIndex;
+                _labelPageCount = _pageCount;
+                _pageLabel.text = (_pageIndex + 1) + " / " + _pageCount;
+            }
         }
     }
 }

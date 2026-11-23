@@ -1,0 +1,18 @@
+{
+  "image_id": "P13-pipette",
+  "source_id": "P13",
+  "title": "Single manual micropipette",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/P13-single-micropipette.png",
+  "request_id": "8306bc8f-c831-48a1-b4b7-8d8263c50aa5",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 180,
+  "status": "SUCCEEDED",
+  "triangle_cap": 260,
+  "task_id": "01a1c66b-ad59-73a2-b9ee-b0cd47ea21f0",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/P13-pipette.glb"
+}

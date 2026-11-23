@@ -1,0 +1,143 @@
+{
+  "id": "M03-stand",
+  "sourceId": "M03",
+  "title": "Filtration stand and empty funnel clamp",
+  "modelPath": "Models/M03-stand.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/M03-stand.glb",
+  "sourceSha256": "6522e339f83263c468406353e5d6c8661b5786cb56e1535339ed3a5254baa0e2",
+  "exportSha256": "c080355acb7ad2311f362c7a12071cab05fcc2e11c15a7e343fdc8c244e1e3e4",
+  "units": "meters",
+  "triangles": 392,
+  "boundsMin": [
+    -0.10999999940395355,
+    5.9604645663569045e-09,
+    -0.09000000357627869
+  ],
+  "boundsMax": [
+    0.10999999940395355,
+    0.44999998807907104,
+    0.09000000357627869
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.0343398,
+      0.0742136,
+      0.1022417,
+      1.0
+    ],
+    [
+      0.1328684,
+      0.2501584,
+      0.3467041,
+      1.0
+    ],
+    [
+      0.1620294,
+      0.3915726,
+      0.3762622,
+      1.0
+    ],
+    [
+      0.3967553,
+      0.4677838,
+      0.5394797,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 4,
+  "colorConversion": {
+    "mode": "preserved_linear_COLOR_0",
+    "source_srgb_decode_count": 0,
+    "source_color_domain": "CORNER"
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 392,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 4,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.0343398,
+        0.0742136,
+        0.1022417,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.1328684,
+        0.2501584,
+        0.3467041,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.1620294,
+        0.3915726,
+        0.3762622,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3967553,
+        0.4677838,
+        0.5394797,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

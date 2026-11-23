@@ -3,13 +3,22 @@ using System.Collections.Generic;
 
 namespace DrMole.Domain
 {
-    // F02 buildable set. Other elements are reference-only and never enter a graph.
-    // Saves store the numeric value: append new members, never reorder.
-    public enum Element { H, C, O, N, F, Si, P, S, Cl, Se, Br, I, B, Ge, As, Te, Li, Na, K, Mg, Al }
+    // F02 buildable set: every element of the periodic table. Saves store the numeric value: append new members,
+    // never reorder. The CHEM01-08 set comes first, then the rest of the table in atomic-number order.
+    public enum Element
+    {
+        H, C, O, N, F, Si, P, S, Cl, Se, Br, I, B, Ge, As, Te, Li, Na, K, Mg, Al,
+        He, Be, Ne, Ar, Ca, Sc, Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn, Ga, Kr, Rb, Sr, Y, Zr, Nb, Mo, Tc, Ru, Rh, Pd, Ag,
+        Cd, In, Sn, Sb, Xe, Cs, Ba, La, Ce, Pr, Nd, Pm, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu, Hf, Ta, W, Re, Os,
+        Ir, Pt, Au, Hg, Tl, Pb, Bi, Po, At, Rn, Fr, Ra, Ac, Th, Pa, U, Np, Pu, Am, Cm, Bk, Cf, Es, Fm, Md, No, Lr,
+        Rf, Db, Sg, Bh, Hs, Mt, Ds, Rg, Cn, Nh, Fl, Mc, Lv, Ts, Og
+    }
 
     // Covalent bond, or a CHEM08 ionic assembly association between explicitly charged ions. An association
-    // has no covalent order (Order 0) and never enters covalent valence or geometry.
-    public enum BondKind { Covalent, Ionic }
+    // has no covalent order (Order 0) and never enters covalent valence or geometry. Coordinate: a bond whose two
+    // electrons both come from the donor (AtomA) to a Lewis acid (AtomB) [C06, C14]; order 1, outside both atoms'
+    // covalent valence.
+    public enum BondKind { Covalent, Ionic, Coordinate }
 
     public static class ConnectionRules
     {
@@ -23,6 +32,8 @@ namespace DrMole.Domain
         // groups. CHEM07: a bond of order n uses n connections at each end.
         // CHEM08: metals form ionic links only; their limit is the ion charge (Li/Na/K +1, Mg +2, Al +3).
         // Expanded octets (PCl5, SF6) are outside these rule sets. Not a universal valence or stability rule.
+        // Whole-table elements (ElementData, S18): noble gases form no bonds; other metals join as cations, their limit
+        // the default cation charge; other nonmetals and metalloids follow the octet rule by group.
         public static int MaxConnections(Element element)
         {
             switch (element)
@@ -48,13 +59,18 @@ namespace DrMole.Domain
                 case Element.K: return 1;
                 case Element.Mg: return 2;
                 case Element.Al: return 3;
-                default: throw new ArgumentOutOfRangeException(nameof(element));
+            }
+            switch (ElementData.FamilyOf(element))
+            {
+                case ElementData.Family.Metal:
+                    var cations = ElementData.Cations(element);
+                    return cations.Count > 0 ? cations[0] : 0;
+                case ElementData.Family.NobleGas: return 0;
+                default: return ElementData.OctetConnections(element);
             }
         }
 
-        public static bool IsMetal(Element element) =>
-            element == Element.Li || element == Element.Na || element == Element.K
-            || element == Element.Mg || element == Element.Al;
+        public static bool IsMetal(Element element) => ElementData.FamilyOf(element) == ElementData.Family.Metal;
 
         // Legacy (schema <= 3 saves): a link touching a metal was ionic, its order the charge transferred.
         public static bool IsLegacyIonicPair(Element a, Element b) => IsMetal(a) != IsMetal(b);
@@ -96,6 +112,7 @@ namespace DrMole.Domain
         }
 
         public static Bond Association(string id, string atomA, string atomB) => new Bond(id, atomA, atomB, 0, BondKind.Ionic);
+        public static Bond Coordinate(string id, string donor, string acceptor) => new Bond(id, donor, acceptor, 1, BondKind.Coordinate);
 
         public bool Touches(string atomId) => AtomA == atomId || AtomB == atomId;
         public string Other(string atomId) => AtomA == atomId ? AtomB : AtomA;
@@ -172,6 +189,31 @@ namespace DrMole.Domain
 
         public bool IsIonic(Bond bond) => bond.Kind == BondKind.Ionic;
 
+        // Coordinate bonds the atom gives (as donor) or takes (as Lewis acid).
+        public int Donated(string atomId)
+        {
+            int count = 0;
+            for (int i = 0; i < Bonds.Count; i++)
+                if (Bonds[i].Kind == BondKind.Coordinate && Bonds[i].AtomA == atomId) count++;
+            return count;
+        }
+
+        public int Accepted(string atomId)
+        {
+            int count = 0;
+            for (int i = 0; i < Bonds.Count; i++)
+                if (Bonds[i].Kind == BondKind.Coordinate && Bonds[i].AtomB == atomId) count++;
+            return count;
+        }
+
+        // The same graph with one atom's charge replaced (charge edit checks).
+        public MolecularGraph WithCharge(string atomId, int charge)
+        {
+            var atoms = new List<Atom>();
+            foreach (var atom in Atoms) atoms.Add(atom.Id == atomId ? new Atom(atom.Id, atom.Element, charge) : atom);
+            return new MolecularGraph(atoms, Bonds, Stereo);
+        }
+
         public int Charge(string atomId) => FindAtom(atomId)?.Charge ?? 0;
 
         // Sum of explicit atomic charges; independent of how the graph is split into components.
@@ -205,24 +247,34 @@ namespace DrMole.Domain
             }
         }
 
-        // Open covalent valence units in the atom's local state; 0 when the state is unsupported.
+        // Open covalent valence units in the atom's current local state (LocalStates.Resolve); 0 when unsupported.
         public int FreeConnections(string atomId)
         {
-            var atom = FindAtom(atomId);
-            var state = atom == null ? null : LocalStates.Find(atom.Element, atom.Charge);
-            return state == null ? 0 : state.ValenceUnits - Degree(atomId);
+            var state = LocalStates.Resolve(this, atomId);
+            return state == null ? 0 : Math.Max(0, state.ValenceUnits - Degree(atomId));
         }
 
         // Ionic associations the atom's local state can still take.
         public int FreeIonicSlots(string atomId)
         {
-            var atom = FindAtom(atomId);
-            var state = atom == null ? null : LocalStates.Find(atom.Element, atom.Charge);
+            var state = LocalStates.Resolve(this, atomId);
             return state == null ? 0 : state.IonicSlots - Associations(atomId);
         }
 
-        // Some join could still use this atom; the editor decides which (ChemistryRules.JoinKind).
-        public bool HasOpenSite(string atomId) => FreeConnections(atomId) > 0 || FreeIonicSlots(atomId) > 0;
+        // Coordinate bonds the atom can still accept as a Lewis acid.
+        public int FreeCoordination(string atomId)
+        {
+            var state = LocalStates.Resolve(this, atomId);
+            return state == null ? 0 : state.CoordinationSlots - Accepted(atomId);
+        }
+
+        // An unfinished site: open valence, or optional ionic or coordination capacity.
+        public bool HasOpenSite(string atomId) => FreeConnections(atomId) > 0 || FreeIonicSlots(atomId) > 0 || FreeCoordination(atomId) > 0;
+
+        // Some join could still use this atom (open site, an expanded octet, or a lone pair to share); the editor
+        // decides which (ChemistryRules.JoinKind).
+        public bool CanJoinMore(string atomId) =>
+            HasOpenSite(atomId) || LocalStates.CanHold(this, atomId, 1, null) || ChemistryRules.CanDonate(this, atomId);
 
         public IEnumerable<string> Neighbors(string atomId)
         {

@@ -11,7 +11,7 @@ vendor-specific gesture. Preserve the same interaction vocabulary on PICO and Qu
 
 <layout>
 The workspace is free-floating by default: a workspace frame in front of the user at working
-height, the guide panel, and only the tools in use. Tools (periodic table, construction cradle,
+height, Dr. Mole with a world-space speech bubble, and only the tools in use. Tools (periodic table, construction cradle,
 Matter Maker, thermal chamber, Why Lens, comparison stand, Discovery Cabinet, recovery tray, guide)
 come from the Toolkit on the palm menu, one of each; during the introduction each step's tool
 appears at its default slot (foreground: periodic table and cradle; center: workspace; side:
@@ -28,8 +28,23 @@ physical surface. Avoid forced locomotion. Do not substitute a fake camera backg
 passthrough is unavailable: pause tabletop interaction and explain recovery. Offer an explicit
 transition to the immersive VR laboratory after safe-space confirmation; never silently hide
 real furniture while a user is reaching. Both modes share chemistry, discoveries and interaction
-vocabulary. VR has a reachable seated/standing layout and comfortable transitions; any optional
-locomotion must respect system boundaries and reduced-motion settings.
+vocabulary. Starting a new immersive VR lab brings out the existing digital workbench, without
+changing the saved MR workbench preference. An explicit bench command still takes precedence.
+In VR the work surface floats at the confirmed bench pose. Its chalk enamel face and powder-blue
+edge match the laboratory cabinetry. The 0.90 × 0.50 m surface follows the live bench throughout
+its movement range. The rear ledge and side pods follow within the furnished area. Stowing the
+bench or selecting a physical table hides the virtual worktop and its surround. The 6.4 m
+laboratory stays aligned to the tracking
+floor after entry or explicit workspace recovery. Looking around or adjusting work height must
+not move the room. The stationary player can work seated or standing without locomotion.
+Three background researchers have distinct working and idle animations. The raccoon weighs samples
+and records observations, the rabbit pipettes and shakes capped tubes, and the hedgehog stirs and
+inspects a flask. Each station shuffles four routines independently. A floating flask at the balance
+station and a contained foam overflow at the filtration station are occasional cosmetic events.
+An event starts at an animation boundary in a visible station. Looking away never moves the player
+or interrupts their experiment. Reduced motion holds the researchers in their working poses, returns
+props to their stations and clears dust. Distance haze is confined to the environment materials. See the
+[measured laboratory layout](../ArtSource/VRLaboratory/DESIGN.md) for station positions and reach.
 </layout>
 
 <interaction_contract>
@@ -37,10 +52,11 @@ locomotion must respect system boundaries and reduced-motion settings.
 | Intent | Action and commitment | Feedback/recovery |
 | --- | --- | --- |
 | Take atom | Pinch (or grab) a buildable periodic-table tile and pull, up close or along the hand ray; the atom appears in the hand only while pulled; dispense once per completed take. The element panel's "Take as" buttons choose the supported state (Cl or Cl-, O, O- or O2-); metals start as their cation. Ionic links join only atoms taken as opposite ions. | Socket replenishes; cancel returns the preview without duplicating atoms. |
-| Inspect element | Point a ray at any periodic-table tile or bring a fingertip near it. | Tooltip card; hides shortly after the hand leaves. Non-buildable elements say "Reference only". |
+| Inspect element | Point a ray at any periodic-table tile or bring a fingertip near it. | Tooltip card after 3 s on the same tile; hides shortly after the hand leaves. Every element can be taken; the card states its rule in this lab (noble gases form no bonds; metals join as cations). |
 | Element panel | Tap any tile with a fingertip, trigger-point it with a ray, or pinch a bright tile and release without pulling. | Panel beside the table: animated simplified Bohr model (shells from the sourced configuration, nucleus capped at 60 spheres) and S18 facts; tapping another tile switches it; X closes; stows with the table. |
 | Explain object | Ray hover or fingertip within ~6 cm of a station (ray only on work surfaces: cradle, Matter Maker pad). | Tooltip with name, how to use it, and live status; results flash briefly. Keep persistent text for essential conditions, safety/recovery and accessibility when needed; avoid visual clutter. |
 | Lab actions | Turn the menu palm (left by default, right when sides are swapped) toward the face; controllers press the menu button or turn the controller palm side up; the bench-corner Menu button opens it with any input (runtimes without hand joints, e.g. PICO Emulator). | Prioritize Toolkit, Undo/Redo, recovery, Save, settings and help. Preserve Workbench on/off, Reset, Undock, comparison, Water tour / Skip tour, Hide/Show hints, Move bench, Swap hands and Main menu in legible groups. F10 library visibility is D08; do not add it as a required release flow. |
+| Toolbox inventory | Poke or ray-select a tool miniature, then use the shared Take out / Bring here / Put away controls. Selecting alone never spawns or stows a tool. Grab the header to move the panel; Tidy up keeps its existing lab-layout action. | Five columns of icons on one organic cream panel, teal hover/selection disc and a separate selected marker. Selected name, ownership status and actions stay visible. Name, description and status tooltip appears after 2 seconds of continuous hover; leaving, switching targets, closing, focus loss or pause restarts the dwell. Short reach brings the panel closer. |
 | Make sample | Rest a model on the Matter Maker pad for 0.75 s. | Made once per edit; incomplete models only update the tooltip; other failures flash. |
 | Join | Bring compatible connection sites together; release to commit the preview. | Model-derived open-site cues and dashed cyan connector while a valid join is in range; release grows the connector with a soft tone and relaxes supported geometry, even without a name. Preview and commit share chemistry validation. Explain rejection or unavailable geometry without claiming chemical impossibility. No bonding from incidental contact. |
 | Move | One-hand grab moves the connected model as a unit. | A cyan outline identifies the entire held component without replacing element colors. Topology never changes from movement alone. |
@@ -104,7 +120,9 @@ input does not satisfy the separate hands-first acceptance gate.
 </failure_and_comfort>
 
 <visual_direction>
-Miniature cabinet-of-curiosities lab: restrained enamel, glass, warm trim, clean molecules.
+Village Lab (style option 3): playful low-poly pottery and carved wood tools, warm paper
+panels, rounded ceramic buttons and leafy green accents. Dr. Mole (including his speech
+bubble and controls) and the existing workbench retain their authored appearance.
 Editable molecules follow the supplied 2026-10-26 reference recording: glossy vivid CPK
 spheres (red oxygen, silver hydrogen), slender sky-blue connectors, mint rings at grasped
 atoms, and compact floating name/formula labels. Studio shading keeps their form readable
@@ -117,6 +135,113 @@ Distinguish element symbols, editable models, real-material representations, and
 Dr. Mole points and demonstrates instead of lecturing. Short settling sounds and local
 animation mark successful actions; effects never obscure a target or imply hand haptics.
 </visual_direction>
+
+<dr_mole_character>
+2026-11-08 user direction: the live guide is the authored mole in his hole, with clear lab
+goggles and separate physical eyes. A solid, rounded speech bubble above him turns its
+front toward the player. It keeps the existing application-owned guidance, experiment
+objectives, captions and recovery notices. Caption and text-size preferences enlarge the
+bubble instead of reducing the requested type size. Close disperses the bubble into twelve
+short-lived faceted cream, mint and lilac smoke puffs; Dr. Mole remains in the scene, with
+a Talk control to reopen it. New objectives, requested experiment hints and new recovery
+notices reopen the bubble; routine caption polling respects dismissal.
+
+Breathing is interleaved with paw drumming, looking around and an occasional complete
+two-flask experiment (pour, small reaction, soot, shake, return to rest). The performance
+is cosmetic and never changes lab chemistry. Limited, eased head following yields to the
+authored look-around and experiment. Reduced motion holds the neutral pose and dismisses
+speech immediately; focus, tracking and recenter interruptions clear transient effects and
+return props to rest. The character retains the guide's carry/stow/recovery ownership and
+has a static miniature in the Toolkit. Editable source and export provenance live in
+`ArtSource/DrMoleCharacter/`; the import builder is
+`Assets/DrMole/Editor/DrMoleCharacterAssetBuilder.cs`.
+</dr_mole_character>
+
+<chemistry_tool_art>
+2026-11-08 user direction: the chemistry toolkit uses Village Lab pottery and wood forms,
+chunky beveled edges, broad low-poly planes, cream, leaf green, mint, peach and butter accents.
+The authored Dr. Mole guide and digital workbench are excluded from this replacement.
+The complete set includes the preserved guide and restyled periodic-table frames,
+construction cradle, Matter Maker, thermal chamber and dial, Why Lens and dock, comparison
+stand and reference vials, reaction station, discovery cabinet, recovery tray, grip bars and
+digital workbench. Decorative geometry must leave working areas and reading surfaces clear.
+
+Tool art is cosmetic. Existing roots, grips, hit targets, sample/docking coordinates, live
+temperature pointer rotation and return-to-toolkit ownership remain authoritative. The
+thermal vessel, lens stencil and vial contents stay live; element category colors, molecule
+geometry, chemical labels and measurements are not replaced by decorative representations.
+The MR digital fallback uses its original surface and legs. The physical-table mode hides both.
+The lens's docked pose clears its support surface and is the center of its redock radius.
+Bench placement accounts for the authored housing's lowest point so the periodic table's
+tilted lower key remains above the work surface. Its grip clears the key. The toolbox
+inventory uses nine dedicated cartoony 3D tool symbols plus the preserved Dr. Mole miniature
+in a five-by-two icon grid, without individual text cards. The inventory symbols have
+chunky proportions, dark-brown silhouette edges, broad colored faces and small cream
+highlights so they remain recognizable at menu scale. They illustrate each tool's purpose;
+they do not display live samples or chemical evidence. Dedicated invisible poke/ray targets provide
+selection; cosmetic meshes never duplicate tool logic. A shared action tray below the
+cream panel operates on the selected existing tool. The original static Dr. Mole miniature
+is preserved, along with the guide and workbench assets and controls.
+
+Inventory icon sources and exports are separate from the functional tool art:
+`ArtSource/ToolboxIcons/`, `tools/art/toolbox_icons.py`, and
+`Assets/DrMole/Art/ToolboxIcons/`. `ToolboxIconAssetBuilder` imports the nine cosmetic
+prefabs and their own palette into `Resources/ToolboxIconAssets.asset`. Only the toolbox
+uses this catalog; the lab's existing tools retain their geometry, controls and state.
+
+Editable Blender sources: `ArtSource/ChemistryTools/`; generator:
+`tools/art/chemistry_tools.py`. FBX models, shared URP materials and cosmetic prefabs:
+`Assets/DrMole/Art/ChemistryTools/`. `Resources/ChemistryToolAssets.asset` includes sixteen
+models in both players: the original Guide, Workbench and Grip remain, while VillageGrip
+serves the other tools. Separate VillageTool materials avoid recoloring protected furniture. Unity's builder validates source units, axes, bounds, triangle
+budgets and absence of behavior/collider components before saving prefabs. Headset checks
+for target alignment, stereo/readability and frame time remain part of T11/T7.
+</chemistry_tool_art>
+
+<bubble_menu_art>
+2026-11-05 user direction: the palm menu becomes a circle of bubbles above the palm;
+contextual trash appears in front of the user while moving a tool or molecule. Each bubble
+contains a small original Village Lab 3D sculpture (selected 2026-11-08): pottery, carved
+wood, chunky softened corners and matte cream, leaf green, mint, peach and butter accents.
+Icons include a cottage, lunchbox toolkit, carved arrows, cozy book, sculpted mittens,
+corked vials and a hollow peach bin. Each symbol must remain recognizable at its menu size.
+The shell follows the supplied soap-bubble references: a mostly clear center, broken pastel
+cyan/pink/yellow reflection ribbons and curved white highlights. Its smooth surface has a
+very slight, slow distortion (at most 1.2% of radius), rather than staying perfectly spherical.
+Hover enlarges both shell and sculpture slightly, adds a teal glow and gentle pulse, and
+plays the sculpture's action (Home opens its door). A tooltip appears only after more than
+two seconds of continuous hover. Selection pops the bubble with a short sound.
+
+Trash contains a slowly turning/bobbing, hollow lidded can. A valid held item in range opens
+the lid and enlarges/tints the bubble red. Retreat cancels and returns to idle without deleting
+anything. A confirmed disposal shrinks a visual copy into the can with a swoosh, closes the
+lid, then pops the shell. Tracking loss, focus loss and cancelled selection cannot confirm
+disposal. Tools must use their existing return/stow ownership; molecule removal must remain
+an explicit application/domain command. Cosmetic animation never authorizes a deletion.
+
+The initial model/animation asset stage provided 20 authored icon concepts covering the
+existing 22 conditional menu actions plus trash, with on/off pairs sharing geometry. Source,
+clip map and regeneration instructions: `ArtSource/BubbleMenu/README.md`. Unity prefabs and
+an isolated art-review scene: `Assets/DrMole/Art/BubbleMenu/`. The live `HandMenu` now uses
+65 mm action bubbles on a 115 mm-radius ring above the palm, with at most eight actions per
+page and separate 50 mm previous/next controls. Existing palm/controller opening and the
+guide's Menu fallback remain. Actions execute after the selection pop; closing, focus loss,
+pause or tracking loss cancels a pending selection. Tooltips require more than two continuous
+seconds of hover. Conditional visibility is rechecked before an action executes.
+
+Contextual trash stays fixed in front of the user for each grab, adjusted for handedness,
+seated mode and short reach. The held atom or tool grip must move at least 4 cm and enter
+the target's 55 mm ready radius; the ready state must be displayed before release. Release
+rechecks position, owner, tracking and space revision; molecule removal also rechecks the
+captured workspace revision. Merely entering the target does not delete anything. Tool
+disposal returns the existing instance and companions to the Toolkit. Molecular disposal
+removes one complete connected component through `GraphCommand.RemoveModel`, and Undo
+restores its identity. The suction effect uses a non-interactive render copy after a successful
+commit. Reduced motion retains static hover/ready cues and suppresses continuous
+motion, including freezing the current soap-film deformation without a shape jump; audio
+respects the user's volume. Physical reach, two-eye rendering and interaction comfort still
+require device testing; Editor evidence is not headset verification.
+</bubble_menu_art>
 
 <complete_journey>
 Implemented start screen (2026-10-25): "Dr. Mole's Lab" with New Lab (intro per Settings; asks before
@@ -176,6 +301,12 @@ recalculate the appropriate geometry; plain movement and scale do not alter iden
 connector strain remains a detach affordance, not a temperature, energy or stability indicator.
 The optional attraction overlay is visually distinct from editable covalent connectors, never
 steals the user's grip, and never auto-joins nearby models. Save accepts unnamed/unfinished work.
+
+F19 electron view (Settings > Electrons, palm menu Electrons on/off; off by default): atom spheres
+shrink toward nuclei, shared and lone-pair clouds appear with drifting electron dots, and a join
+preview lights the electrons the bond would use. Committed edits fly the moved electrons (about
+0.6 s) into their new groups. Reduced motion stops the drift and skips the flight. Grab colliders
+keep full size, so interaction is unchanged.
 </chemistry_feedback>
 
 <polish_acceptance>

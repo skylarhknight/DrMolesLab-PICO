@@ -1,0 +1,266 @@
+{
+  "schema_version": 2,
+  "image_id": "F06",
+  "source_id": "F06",
+  "status": "CLEAN_RECONSTRUCTION_VISUALLY_REVIEWED",
+  "route": "MESHY_INPUT_THEN_BLENDER_RECONSTRUCTION",
+  "blender_version": "5.2.3 LTS",
+  "paths": {
+    "model": "models/vr/F06.glb",
+    "blend": "scenes/blender/F06.blend",
+    "preview": "previews/F06.png",
+    "report": "processing/F06.json"
+  },
+  "raw_model": "models/raw/F06.glb",
+  "raw_sha256": "33093bae4aa7323587f03cc773b35d8f8569f0271a933eca9c5072fcc5f63531",
+  "raw_preserved": true,
+  "vr_model": "models/vr/F06.glb",
+  "blend_scene": "scenes/blender/F06.blend",
+  "preview": "previews/F06.png",
+  "model_sha256": "2ad7ef1319d084a8b28386cbce24c0cccf4ce28b067d53dd8bb0eafb178da0b5",
+  "approved_reference": "../../Inputs/v01/images/F06-step-perch.png",
+  "provenance": {
+    "initial_generation": "Meshy image-to-3D; immutable raw retained.",
+    "final_geometry": "Reconstructed in Blender from approved reference after normal-repair probe still showed overlapping/baked triangular creases. Raw mesh is not used verbatim.",
+    "normal_probe_operations": [
+      {
+        "object": "geometry_0",
+        "custom_normals_cleared": true,
+        "vertices_before": 512,
+        "vertices_after": 127,
+        "weld_distance": 1e-06,
+        "winding_recalculated": true,
+        "sharp_angle_degrees": 35
+      }
+    ],
+    "normal_probe_preview": "previews/fixture-normal-probes/F06.png",
+    "prior_processing_report": "processing/fixture_cleanup_history/F06.json",
+    "clean_material": "One shared-style vertex-color material, zero image textures; no baked crease shading."
+  },
+  "component_budget": {
+    "source_id": "F06",
+    "target_polycount": 220,
+    "cap": 330,
+    "instances_per_source": 1,
+    "allocation_notes": "One stool/perch with complete silhouette; source reserve covers foot/contact cleanup."
+  },
+  "triangle_cap": 330,
+  "actual_triangles": 276,
+  "geometry_processing": {
+    "before": 206,
+    "after": 276,
+    "cap": 330,
+    "status": "RECONSTRUCTED_FROM_APPROVED_REFERENCE"
+  },
+  "authored_dimensions_before_scale_xyz_m": [
+    0.3499999940395355,
+    0.3499999940395355,
+    0.41999998688697815
+  ],
+  "authoring_axis_scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "actual_dimensions_xyz_m": [
+    0.3499999940395355,
+    0.41999998688697815,
+    0.3499999940395355
+  ],
+  "actual_bounds_xyz_m": {
+    "min": [
+      -0.17499999701976776,
+      0.0,
+      -0.17499999701976776
+    ],
+    "max": [
+      0.17499999701976776,
+      0.41999998688697815,
+      0.17499999701976776
+    ],
+    "dimensions": [
+      0.3499999940395355,
+      0.41999998688697815,
+      0.3499999940395355
+    ]
+  },
+  "component_fit_notes": "Meter bounds fitted to approved source dimensions; static fixture.",
+  "mesh_count": 1,
+  "material_count": 1,
+  "texture_count": 0,
+  "image_encoded_bytes": 0,
+  "texture_rgba8_base_bytes_estimate": 0,
+  "texture_rgba8_full_mip_bytes_estimate": 0,
+  "vertex_color": "COLOR_0",
+  "preview_settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 32,
+    "resolution": [
+      896,
+      768
+    ],
+    "background": "World only; no preview floor or hidden mesh",
+    "cameras_lights_exported": false
+  },
+  "glb_audit": {
+    "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/vr/F06.glb",
+    "file_bytes": 21992,
+    "sha256": "2ad7ef1319d084a8b28386cbce24c0cccf4ce28b067d53dd8bb0eafb178da0b5",
+    "audit_status": "MEASURED",
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "extensions_used": [
+      "KHR_materials_specular"
+    ],
+    "extensions_required": [],
+    "mesh_count": 1,
+    "node_count": 1,
+    "primitive_count": 1,
+    "unique_mesh_triangles": 276,
+    "mesh_triangle_counts": [
+      276
+    ],
+    "scene": {
+      "index": 0,
+      "visited_nodes": 1,
+      "mesh_instances": 1,
+      "triangles_submitted": 276,
+      "primitive_material_slots": 1
+    },
+    "base_geometry_scene_bounds_m": {
+      "min": [
+        -0.17499999701976776,
+        0.0,
+        -0.17499999701976776
+      ],
+      "max": [
+        0.17499999701976776,
+        0.41999998688697815,
+        0.17499999701976776
+      ],
+      "dimensions": [
+        0.3499999940395355,
+        0.41999998688697815,
+        0.3499999940395355
+      ]
+    },
+    "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+    "materials_defined": 1,
+    "used_material_ids": [
+      0
+    ],
+    "used_material_count": 1,
+    "uses_default_material": false,
+    "primitive_material_slots": 1,
+    "texture_count": 0,
+    "image_count": 0,
+    "image_encoded_bytes": 0,
+    "all_images_rgba8_base_bytes_estimate": 0,
+    "all_images_rgba8_full_mip_bytes_estimate": 0,
+    "image_memory_estimate_complete": true,
+    "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+    "images": [],
+    "skin_count": 0,
+    "skin_joint_counts": [],
+    "unique_joint_node_count": 0,
+    "skinned_node_count": 0,
+    "animation_count": 0,
+    "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+    "primitives": [
+      {
+        "mesh": 0,
+        "primitive": 0,
+        "mode": "TRIANGLES",
+        "position_accessor": 0,
+        "positions": 528,
+        "index_count": 828,
+        "triangles_submitted": 276,
+        "repeated_index_degenerate_triangles": 0,
+        "material": 0,
+        "position_bounds": {
+          "min": [
+            -0.17499999701976776,
+            0.0,
+            -0.17499999701976776
+          ],
+          "max": [
+            0.17499999701976776,
+            0.41999998688697815,
+            0.17499999701976776
+          ],
+          "dimensions": [
+            0.3499999940395355,
+            0.41999998688697815,
+            0.3499999940395355
+          ]
+        },
+        "referenced_position_bounds": {
+          "min": [
+            -0.17499999701976776,
+            0.0,
+            -0.17499999701976776
+          ],
+          "max": [
+            0.17499999701976776,
+            0.41999998688697815,
+            0.17499999701976776
+          ],
+          "dimensions": [
+            0.3499999940395355,
+            0.41999998688697815,
+            0.3499999940395355
+          ]
+        },
+        "declared_position_bounds": {
+          "min": [
+            -0.17499999701976776,
+            0,
+            -0.17499999701976776
+          ],
+          "max": [
+            0.17499999701976776,
+            0.41999998688697815,
+            0.17499999701976776
+          ]
+        },
+        "morph_target_count": 0,
+        "has_joint_weights": false
+      }
+    ],
+    "warnings": [],
+    "not_evaluated": [
+      "watertightness",
+      "manifoldness",
+      "geometric zero-area triangles",
+      "UV quality",
+      "rig usability",
+      "visual quality",
+      "headset performance"
+    ]
+  },
+  "checks": {
+    "triangle_cap_passed": true,
+    "raw_hash_unchanged": true,
+    "one_material": true,
+    "zero_image_textures": true,
+    "vertex_colors_exported": true,
+    "finite_positive_bounds": true,
+    "approved_dimensions_passed": true,
+    "model_hash_verified": true,
+    "preview_png_dimensions_passed": true
+  },
+  "not_run": [
+    "Unity import",
+    "PICO device test",
+    "Quest device test",
+    "Functional assembly/rig/physics"
+  ],
+  "budget_source": "budgets.json",
+  "visual_review": {
+    "status": "PASSED",
+    "method": "Actual final Blender render opened with view_image; one view per asset.",
+    "notes": "Continuous flat seat region, regular splayed legs meeting level foot caps, front tread.",
+    "preview_sha256": "f8f5246e6050b1e7d34271e943716a76f50e5c4db60d774af2063e00ba10ac29",
+    "limits": "Not a Unity scene, rig, interaction or headset validation."
+  }
+}

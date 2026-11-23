@@ -1,0 +1,18 @@
+{
+  "image_id": "M04-probe",
+  "source_id": "M04",
+  "title": "Support stand with clamped vertical probe",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/M04-stand-probe.png",
+  "request_id": "58adba96-e3ef-4584-ab6a-866577dd7b2c",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 400,
+  "status": "SUCCEEDED",
+  "triangle_cap": 600,
+  "task_id": "01a1c66b-0527-719a-847a-b8340453b0ae",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/M04-probe.glb"
+}

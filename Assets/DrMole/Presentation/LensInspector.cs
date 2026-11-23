@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using DrMole.Application;
 using DrMole.Domain;
 using TMPro;
 using UnityEngine;
@@ -78,9 +79,13 @@ namespace DrMole.Presentation
             var inspection = ModelInspection.Inspect(component, pose, _ctx.Content.Electronegativity, _ctx.Content.Geometry, settled);
             var recognition = _ctx.Content.Catalog.Recognize(component);
 
+            var systematic = recognition.Status == RecognitionStatus.Recognized ? null
+                : Nomenclature.Name(component, e => _ctx.Content.Card(e)?.Name ?? e.ToString());
             string title = recognition.Status == RecognitionStatus.Recognized
                 ? recognition.Compound.DisplayName + " · " + component.Formula()
-                : component.Atoms.Count == 1 ? component.Atoms[0].Element.ToString() : "Unnamed · " + component.Formula();
+                : component.Atoms.Count == 1 ? component.Atoms[0].Element.ToString()
+                : systematic?.Name != null ? systematic.Name + " · " + component.Formula() + "\n<size=70%>Named by rule (C14/C15); no catalog data.</size>"
+                : "Unnamed · " + component.Formula() + (systematic?.Suggestion != null ? "\n<size=70%>" + systematic.Suggestion + "</size>" : "");
             var reference = recognition.Status == RecognitionStatus.Recognized && !recognition.Compound.Conformer.IsIllustration
                 ? recognition.Compound : null;
             var views = new Dictionary<string, AtomView>();
@@ -90,7 +95,8 @@ namespace DrMole.Presentation
             if (settled) AddHydrogenBondHints(model, component, inspection, views);
             _card.text = InspectionCard.Text(title, component, inspection, settled ? pose : null,
                 reference?.Conformer.Positions, recognition.AtomMapping, reference == null ? null : string.Join(", ", reference.SourceRefs),
-                _bestHint, _ctx.Content.Geometry.HydrogenBondMinAngle);
+                _bestHint, _ctx.Content.Geometry.HydrogenBondMinAngle,
+                ElectronLedger.Build(component, _ctx.Content.Electronegativity, _ctx.Content.Geometry.PolarBondDifference));
             _card.gameObject.SetActive(true);
             if (!settled) return;
 
@@ -219,7 +225,7 @@ namespace DrMole.Presentation
         public static string Text(string title, MolecularGraph graph, Inspection inspection,
             IReadOnlyDictionary<string, Vec3> estimate, IReadOnlyDictionary<string, Vec3> reference,
             IReadOnlyDictionary<string, string> toReference, string referenceSources, string hydrogenBondHint = null,
-            double hydrogenBondMinAngle = double.NaN)
+            double hydrogenBondMinAngle = double.NaN, ElectronLedger electrons = null)
         {
             var sb = new StringBuilder();
             sb.Append("<b>").Append(title).Append("</b>\n");
@@ -264,12 +270,14 @@ namespace DrMole.Presentation
             else if (donor) attractions.Add("donates hydrogen bonds");
             if (attractions.Count > 0) sb.Append("Attractions: ").Append(string.Join(", ", attractions)).Append('\n');
             if (hydrogenBondHint != null) sb.Append(hydrogenBondHint).Append('\n');
+            if (electrons != null) sb.Append(electrons.Summary()).Append('\n');
 
             sb.Append("<size=70%>");
             if (estimate != null) sb.Append("est. = this model's estimated shape. ");
             if (reference != null) sb.Append("ref. = measured reference geometry (").Append(referenceSources).Append("). ");
             sb.Append("Polarity is a qualitative estimate from electronegativity and shape; weak polarity can be missed. ")
                 .Append("Lobes, bars and dots are illustrations");
+            if (electrons != null) sb.Append("; electron counts are Lewis bookkeeping (C02), not a computed density");
             if (!double.IsNaN(hydrogenBondMinAngle))
                 sb.Append("; dots join H and an N/O/F acceptor closer than their van der Waals radii (C12) at ")
                     .Append(hydrogenBondMinAngle.ToString("0")).Append("° or more (C13)");
@@ -288,6 +296,13 @@ namespace DrMole.Presentation
                 case ShapeClass.Bent: return "bent";
                 case ShapeClass.Tetrahedral: return "tetrahedral";
                 case ShapeClass.TrigonalPyramidal: return "trigonal pyramidal";
+                case ShapeClass.TrigonalBipyramidal: return "trigonal bipyramidal";
+                case ShapeClass.Seesaw: return "seesaw";
+                case ShapeClass.TShaped: return "T-shaped";
+                case ShapeClass.Octahedral: return "octahedral";
+                case ShapeClass.SquarePyramidal: return "square pyramidal";
+                case ShapeClass.SquarePlanar: return "square planar";
+                case ShapeClass.PentagonalBipyramidal: return "pentagonal bipyramidal";
                 default: return "shape not modeled";
             }
         }

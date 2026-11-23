@@ -1,0 +1,26 @@
+{
+  "image_id": "F04",
+  "source_id": "F04",
+  "title": "Empty reagent wall cabinet",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/F04-reagent-wall-cabinet.png",
+  "request_id": "4968b699-d0f7-48ac-9099-fa1f34a75145",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 660,
+  "status": "SUCCEEDED",
+  "triangle_cap": 890,
+  "task_id": "01a1c667-10e9-75c7-9c26-96844dadae94",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/F04.glb"
+}

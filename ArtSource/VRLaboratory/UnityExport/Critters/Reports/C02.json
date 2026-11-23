@@ -1,0 +1,298 @@
+{
+  "imageId": "C02",
+  "sourceId": "C02",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/C02.glb",
+  "sourceSha256": "d555ec9a8d64508b720d162a2171e70afb3a4f4d00da737a124f6e2d67b12536",
+  "modelPath": "ArtSource/VRLaboratory/UnityExport/Critters/Models/C02.fbx",
+  "modelSha256": "c61ae5f2c9d110028c83d3ec9ab7b2e50e41ec0a5482e9ccc2f50834960327fd",
+  "texturePath": "ArtSource/VRLaboratory/UnityExport/Critters/Textures/C02_BaseColor.png",
+  "textureSha256": "a498f0c3a2e3b4750214d10c9e48620af0350ae572b4e41b66c70df5f51e13ca",
+  "textureSrgb": true,
+  "materialName": "C02_ResearcherBaseColor",
+  "triangles": 4635,
+  "vertices": 3975,
+  "meshCount": 1,
+  "boneCount": 12,
+  "maxWeightsPerVertex": 4,
+  "maxWeightSumError": 4.7497451305389404e-08,
+  "bounds": {
+    "min": [
+      -0.1983071267604828,
+      0.0,
+      -0.21831689774990082
+    ],
+    "max": [
+      0.19933268427848816,
+      1.0001914501190186,
+      0.2817070782184601
+    ],
+    "size": [
+      0.39763981103897095,
+      1.0001914501190186,
+      0.5000239759683609
+    ]
+  },
+  "heightMeters": 1.0001914501190186,
+  "approvedSourceHeightMeters": 1.0,
+  "workingHandAnchors": {
+    "L": {
+      "wrist": [
+        0.16113516688346863,
+        0.43819358944892883,
+        0.25370949506759644
+      ],
+      "tip": [
+        0.16228976845741272,
+        0.42598000168800354,
+        0.2992561161518097
+      ]
+    },
+    "R": {
+      "wrist": [
+        -0.16113516688346863,
+        0.43819358944892883,
+        0.25370949506759644
+      ],
+      "tip": [
+        -0.16228976845741272,
+        0.42598000168800354,
+        0.2992561161518097
+      ]
+    }
+  },
+  "sampledBounds": [
+    {
+      "frame": 1,
+      "bounds": {
+        "min": [
+          -0.1983071267604828,
+          0.0,
+          -0.21831689774990082
+        ],
+        "max": [
+          0.19933268427848816,
+          1.0001914501190186,
+          0.2817070782184601
+        ],
+        "size": [
+          0.39763981103897095,
+          1.0001914501190186,
+          0.5000239759683609
+        ]
+      }
+    },
+    {
+      "frame": 101,
+      "bounds": {
+        "min": [
+          -0.276354044675827,
+          0.0,
+          -0.21831689774990082
+        ],
+        "max": [
+          0.23118996620178223,
+          0.9485855102539062,
+          0.34193915128707886
+        ],
+        "size": [
+          0.5075440108776093,
+          0.9485855102539062,
+          0.5602560490369797
+        ]
+      }
+    },
+    {
+      "frame": 232,
+      "bounds": {
+        "min": [
+          -0.2715373635292053,
+          0.0,
+          -0.21831689774990082
+        ],
+        "max": [
+          0.19373133778572083,
+          0.9977284669876099,
+          0.2807466983795166
+        ],
+        "size": [
+          0.46526870131492615,
+          0.9977284669876099,
+          0.4990635961294174
+        ]
+      }
+    },
+    {
+      "frame": 378,
+      "bounds": {
+        "min": [
+          -0.2058313935995102,
+          0.0,
+          -0.2845951020717621
+        ],
+        "max": [
+          0.2459758222103119,
+          1.0011931657791138,
+          0.25304973125457764
+        ],
+        "size": [
+          0.4518072158098221,
+          1.0011931657791138,
+          0.5376448333263397
+        ]
+      }
+    },
+    {
+      "frame": 537,
+      "bounds": {
+        "min": [
+          -0.2757859230041504,
+          0.0,
+          -0.25120604038238525
+        ],
+        "max": [
+          0.2723764181137085,
+          0.957070529460907,
+          0.18959912657737732
+        ],
+        "size": [
+          0.5481623411178589,
+          0.957070529460907,
+          0.4408051669597626
+        ]
+      }
+    }
+  ],
+  "animatedBounds": {
+    "min": [
+      -0.2867431640625,
+      0.0,
+      -0.2845951020717621
+    ],
+    "max": [
+      0.2763657569885254,
+      1.014760971069336,
+      0.3559938967227936
+    ],
+    "size": [
+      0.5631089210510254,
+      1.014760971069336,
+      0.6405889987945557
+    ]
+  },
+  "motionSamples": "ArtSource/VRLaboratory/UnityExport/Critters/Reports/C02-motion-samples.json",
+  "clips": [
+    {
+      "name": "WorkingRest",
+      "firstFrame": 1,
+      "lastFrame": 2,
+      "loop": false,
+      "duration": 0.041666666666666664
+    },
+    {
+      "name": "RabbitPipette",
+      "firstFrame": 5,
+      "lastFrame": 173,
+      "loop": true,
+      "duration": 7,
+      "heroFrame": 101,
+      "reviewPhase": 0.57
+    },
+    {
+      "name": "RabbitShake",
+      "firstFrame": 176,
+      "lastFrame": 296,
+      "loop": true,
+      "duration": 5,
+      "heroFrame": 232,
+      "reviewPhase": 0.47
+    },
+    {
+      "name": "RabbitListen",
+      "firstFrame": 299,
+      "lastFrame": 443,
+      "loop": true,
+      "duration": 6,
+      "heroFrame": 378,
+      "reviewPhase": 0.55
+    },
+    {
+      "name": "RabbitStretch",
+      "firstFrame": 446,
+      "lastFrame": 614,
+      "loop": true,
+      "duration": 7,
+      "heroFrame": 537,
+      "reviewPhase": 0.54
+    }
+  ],
+  "defaultPoseClip": "WorkingRest",
+  "worldRootTranslation": false,
+  "localHopClip": null,
+  "previews": [
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C02_WorkingRest.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C02_RabbitPipette.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C02_RabbitShake.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C02_RabbitListen.png",
+    "ArtSource/VRLaboratory/UnityExport/Critters/Previews/C02_RabbitStretch.png"
+  ],
+  "geometryChanges": "Export-coordinate Y reflection, working bind-pose skin deformation and sleeve corner-normal refresh; original triangles, UVs and texture pixels preserved.",
+  "validationStatus": "PASSED_BLENDER_SKIN_CLEARANCE_AND_FBX_ROUNDTRIP",
+  "roundtripValidation": {
+    "status": "PASS",
+    "fbxTriangles": 4635,
+    "meshCount": 1,
+    "materialCount": 1,
+    "boneCount": 12,
+    "maxWeightsPerVertex": 4,
+    "sampledFrames": [
+      1,
+      2,
+      5,
+      39,
+      65,
+      84,
+      99,
+      101,
+      114,
+      136,
+      173,
+      176,
+      200,
+      219,
+      232,
+      243,
+      254,
+      270,
+      296,
+      299,
+      328,
+      351,
+      367,
+      378,
+      380,
+      393,
+      411,
+      443,
+      446,
+      480,
+      506,
+      525,
+      537,
+      540,
+      555,
+      577,
+      614
+    ],
+    "animatedBoundsMaxErrorMeters": 1.341104507446289e-06,
+    "bonePositionMaxErrorMeters": 1.7881393432617188e-07,
+    "loopSeamMaxErrorMeters": 8.940696716308594e-08,
+    "staticRestMaxErrorMeters": 4.023907942962701e-12,
+    "horizontalRootDriftMeters": 0.0,
+    "ordinaryVerticalRootDriftMeters": 0.0,
+    "leftPawSampledMotionMeters": 0.22604580241293143,
+    "axisProbes": "PASS",
+    "sourcePreservation": "PASS",
+    "scope": "Blender FBX roundtrip. Unity import, scene assembly and headset performance remain separate validation gates."
+  },
+  "minimumPawClearanceM": 0.006295
+}

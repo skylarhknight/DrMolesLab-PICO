@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "image_id": "A03",
+  "source_id": "A03",
+  "name": "Enamel lower wall panel",
+  "route": "BLENDER_REFERENCE",
+  "status": "BUILT_VISUALLY_REVIEWED",
+  "blender_version": "5.2.3 LTS",
+  "paths": {
+    "model": "models/blender/A03.glb",
+    "blend": "scenes/blender/A03.blend",
+    "preview": "previews/A03.png",
+    "report": "processing/A03.json"
+  },
+  "model_sha256": "b4e17f3975c0ffcd34a5deb77fbaf2ac5815e13cb3c02e81ca191fa216d01128",
+  "triangle_target": 100,
+  "triangle_cap": 160,
+  "actual_triangles": 44,
+  "actual_dimensions_xyz_m": [
+    0.800000011920929,
+    0.8999999761581421,
+    0.02500000037252903
+  ],
+  "source_dimensions_whd_m": [
+    0.8,
+    0.9,
+    0.025
+  ],
+  "material_count": 1,
+  "preview_settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 24,
+    "resolution": [
+      896,
+      768
+    ],
+    "background": "World only; no preview floor or hidden mesh",
+    "cameras_lights_exported": false
+  },
+  "notes": {},
+  "glb_audit": {
+    "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/blender/A03.glb",
+    "file_bytes": 5944,
+    "sha256": "b4e17f3975c0ffcd34a5deb77fbaf2ac5815e13cb3c02e81ca191fa216d01128",
+    "audit_status": "MEASURED",
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "extensions_used": [],
+    "extensions_required": [],
+    "mesh_count": 1,
+    "node_count": 1,
+    "primitive_count": 1,
+    "unique_mesh_triangles": 44,
+    "mesh_triangle_counts": [
+      44
+    ],
+    "scene": {
+      "index": 0,
+      "visited_nodes": 1,
+      "mesh_instances": 1,
+      "triangles_submitted": 44,
+      "primitive_material_slots": 1
+    },
+    "base_geometry_scene_bounds_m": {
+      "min": [
+        -0.4000000059604645,
+        0.0,
+        -0.012500000186264515
+      ],
+      "max": [
+        0.4000000059604645,
+        0.8999999761581421,
+        0.012500000186264515
+      ],
+      "dimensions": [
+        0.800000011920929,
+        0.8999999761581421,
+        0.02500000037252903
+      ]
+    },
+    "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+    "materials_defined": 1,
+    "used_material_ids": [
+      0
+    ],
+    "used_material_count": 1,
+    "uses_default_material": false,
+    "primitive_material_slots": 1,
+    "texture_count": 1,
+    "image_count": 1,
+    "image_encoded_bytes": 1148,
+    "all_images_rgba8_base_bytes_estimate": 65536,
+    "all_images_rgba8_full_mip_bytes_estimate": 87380,
+    "image_memory_estimate_complete": true,
+    "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+    "images": [
+      {
+        "image": 0,
+        "name": "LaboratorySharedPalette128",
+        "declared_mime_type": "image/png",
+        "encoded_bytes": 1148,
+        "sha256": "a762fe991a9961e21ff73a6e07914d239195b3754597800827282968e6efd051",
+        "format": "PNG",
+        "width": 128,
+        "height": 128,
+        "rgba8_base_bytes_estimate": 65536,
+        "rgba8_full_mip_bytes_estimate": 87380
+      }
+    ],
+    "skin_count": 0,
+    "skin_joint_counts": [],
+    "unique_joint_node_count": 0,
+    "skinned_node_count": 0,
+    "animation_count": 0,
+    "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+    "primitives": [
+      {
+        "mesh": 0,
+        "primitive": 0,
+        "mode": "TRIANGLES",
+        "position_accessor": 0,
+        "positions": 96,
+        "index_count": 132,
+        "triangles_submitted": 44,
+        "repeated_index_degenerate_triangles": 0,
+        "material": 0,
+        "position_bounds": {
+          "min": [
+            -0.4000000059604645,
+            0.0,
+            -0.012500000186264515
+          ],
+          "max": [
+            0.4000000059604645,
+            0.8999999761581421,
+            0.012500000186264515
+          ],
+          "dimensions": [
+            0.800000011920929,
+            0.8999999761581421,
+            0.02500000037252903
+          ]
+        },
+        "referenced_position_bounds": {
+          "min": [
+            -0.4000000059604645,
+            0.0,
+            -0.012500000186264515
+          ],
+          "max": [
+            0.4000000059604645,
+            0.8999999761581421,
+            0.012500000186264515
+          ],
+          "dimensions": [
+            0.800000011920929,
+            0.8999999761581421,
+            0.02500000037252903
+          ]
+        },
+        "declared_position_bounds": {
+          "min": [
+            -0.4000000059604645,
+            0,
+            -0.012500000186264515
+          ],
+          "max": [
+            0.4000000059604645,
+            0.8999999761581421,
+            0.012500000186264515
+          ]
+        },
+        "morph_target_count": 0,
+        "has_joint_weights": false
+      }
+    ],
+    "warnings": [],
+    "not_evaluated": [
+      "watertightness",
+      "manifoldness",
+      "geometric zero-area triangles",
+      "UV quality",
+      "rig usability",
+      "visual quality",
+      "headset performance"
+    ]
+  },
+  "checks": {
+    "finite_dimensions": true,
+    "dimensions_match": true,
+    "triangle_cap_passed": true,
+    "one_material": true,
+    "no_preview_geometry_exported": true,
+    "preview_png_dimensions_match": true,
+    "model_hash_verified": true
+  },
+  "not_run": [
+    "Unity import",
+    "PICO device test",
+    "Quest device test"
+  ],
+  "budget_source": "../../asset-manifest.csv",
+  "actual_bounds_xyz_m": {
+    "min": [
+      -0.4000000059604645,
+      0.0,
+      -0.012500000186264515
+    ],
+    "max": [
+      0.4000000059604645,
+      0.8999999761581421,
+      0.012500000186264515
+    ],
+    "dimensions": [
+      0.800000011920929,
+      0.8999999761581421,
+      0.02500000037252903
+    ]
+  },
+  "mesh_count": 1,
+  "primitive_count": 1,
+  "texture_count": 1,
+  "image_encoded_bytes": 1148,
+  "texture_rgba8_base_bytes_estimate": 65536,
+  "texture_rgba8_full_mip_bytes_estimate": 87380,
+  "visual_review": {
+    "status": "PASSED",
+    "method": "Actual Blender render opened with view_image, one rendered view per asset.",
+    "notes": "Plain pale blue enamel panel with restrained bevel.",
+    "preview_sha256": "43a7be55bdf5ab04a726505bda9084f731479a1d5244a74abc97a0ec65a0a308",
+    "limits": "No Unity material/import or assembled-room/device review."
+  }
+}

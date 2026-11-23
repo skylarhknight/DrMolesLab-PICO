@@ -3,6 +3,7 @@
  "sourceRef": "S18",
  "reviewState": "Verified",
  "verifiedBy": "PubChem periodic table CSV (S18), fetched 2026-10-28",
+ "verifiedUtc": "2026-10-28",
  "note": "period/group/row/column derived from atomic number (IUPAC 18-column layout; La-Lu and Ac-Lr in rows 9-10)",
  "elements": [
   {

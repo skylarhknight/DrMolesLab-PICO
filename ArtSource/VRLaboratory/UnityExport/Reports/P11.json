@@ -1,0 +1,148 @@
+{
+  "id": "P11",
+  "sourceId": "P11",
+  "title": "Laboratory wall clock",
+  "modelPath": "Models/P11.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/vr/P11.glb",
+  "sourceSha256": "515ee5c4947520944ec9c9e8c2721239dd2ccf0a09034f4b082a86ff20132183",
+  "exportSha256": "08365151b48cbf023ef55fe340ef556dcbbc4f2d27429d98bc5cd61c95091c9a",
+  "units": "meters",
+  "triangles": 272,
+  "boundsMin": [
+    -0.14388886094093323,
+    0.0,
+    -0.04607315734028816
+  ],
+  "boundsMax": [
+    0.14388886094093323,
+    0.35999998450279236,
+    0.04906696453690529
+  ],
+  "materialClass": "environment",
+  "materialName": "VRLab_Environment",
+  "texturePath": "",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      0.0331048,
+      0.1070231,
+      0.1559265,
+      1.0
+    ],
+    [
+      0.3049873,
+      0.4507858,
+      0.5209956,
+      1.0
+    ],
+    [
+      0.3419144,
+      0.5840786,
+      0.571125,
+      1.0
+    ],
+    [
+      0.7681513,
+      0.8069524,
+      0.7681513,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 4,
+  "colorConversion": {
+    "mode": "flat_palette_to_linear_COLOR_0",
+    "source_image_size": [
+      48,
+      8
+    ],
+    "source_srgb_decode_count": 1,
+    "filter": "nearest",
+    "constant_uv_faces_verified": 272
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 272,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 4,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        0.0331048,
+        0.1070231,
+        0.1559265,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3049873,
+        0.4507858,
+        0.5209956,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.3419144,
+        0.5840786,
+        0.571125,
+        1.0
+      ]
+    },
+    {
+      "rgba": [
+        0.7681513,
+        0.8069524,
+        0.7681513,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": ""
+}

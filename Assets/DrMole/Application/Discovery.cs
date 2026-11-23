@@ -82,13 +82,15 @@ namespace DrMole.Application
         // 4: explicit atom charges, bond kinds and the local-state rule version (CHEM11). Schema 1-3 models migrate
         // their ionic links once on read.
         // 5: specified stereo per model (CHEM11 G3). Schema 1-4 models read as unspecified.
-        public const int CurrentSchemaVersion = 5;
+        // 6: found compound IDs, the F12 compound log. Schema 1-5 files read as none found.
+        public const int CurrentSchemaVersion = 6;
         public const int FirstChargeSchema = 4;
 
         public int SchemaVersion = CurrentSchemaVersion;
         public int RuleVersion = LocalStates.RuleVersion;
         public bool IntroCompleted;
         public List<string> CompletedExperiments = new List<string>();
+        public List<string> FoundCompounds = new List<string>();
         public List<DiscoveryRecord> Entries = new List<DiscoveryRecord>();
     }
 
@@ -174,6 +176,10 @@ namespace DrMole.Application
         public bool IsFull => _file.Entries.Count >= Capacity;
         public bool IntroCompleted => _file.IntroCompleted;
         public bool IsExperimentCompleted(string id) => _file.CompletedExperiments.Contains(id);
+        // F12 compound log: catalog compounds the user has built (or made by a reaction) at least once, in order.
+        public IReadOnlyList<string> FoundCompounds => _found;
+        public bool IsFound(string compoundId) => _found.Contains(compoundId);
+        readonly List<string> _found = new List<string>();
         // Saving is refused (with this reason) when the stored file must not be overwritten.
         public string ReadOnlyReason { get; private set; }
         public bool CanSave => ReadOnlyReason == null;
@@ -220,6 +226,8 @@ namespace DrMole.Application
                     OpenProblem = ReadOnlyReason;
                     break;
             }
+            _found.Clear();
+            _found.AddRange(_file.FoundCompounds);
         }
 
         // replaceOldest must be true to save into a full cabinet; the caller confirms that with the user.
@@ -343,11 +351,25 @@ namespace DrMole.Application
             return "d" + (max + 1);
         }
 
+        // Adds a compound to the log; true the first time. It counts for this session even when it cannot be kept
+        // (read-only or failed write); the log is never a reason to block building.
+        public bool MarkFound(string compoundId)
+        {
+            if (string.IsNullOrEmpty(compoundId) || _found.Contains(compoundId)) return false;
+            _found.Add(compoundId);
+            if (!CanSave) return true;
+            var next = Copy(_file);
+            if (!next.FoundCompounds.Contains(compoundId)) next.FoundCompounds.Add(compoundId);
+            if (_store.Write(next, out _)) _file = next;
+            return true;
+        }
+
         static DiscoveryFile Copy(DiscoveryFile file) => new DiscoveryFile
         {
             SchemaVersion = DiscoveryFile.CurrentSchemaVersion,
             IntroCompleted = file.IntroCompleted,
             CompletedExperiments = new List<string>(file.CompletedExperiments),
+            FoundCompounds = new List<string>(file.FoundCompounds),
             Entries = new List<DiscoveryRecord>(file.Entries),
         };
 

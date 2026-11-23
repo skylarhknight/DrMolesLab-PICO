@@ -3,7 +3,8 @@
     "rootNamespace": "DrMole.Platform.Quest",
     "references": [
         "DrMole.Application",
-        "Oculus.VR"
+        "Oculus.VR",
+        "Meta.XR.EnvironmentDepth"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

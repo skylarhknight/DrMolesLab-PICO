@@ -1,0 +1,18 @@
+{
+  "image_id": "M03-funnel",
+  "source_id": "M03",
+  "title": "Empty laboratory filtration funnel",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/M03-funnel.png",
+  "request_id": "93fd3ecb-e885-4342-87d1-5f9c36c5f3ac",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 300,
+  "status": "SUCCEEDED",
+  "triangle_cap": 400,
+  "task_id": "01a1c66a-c79d-7307-9a5d-374d67636893",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/M03-funnel.glb"
+}

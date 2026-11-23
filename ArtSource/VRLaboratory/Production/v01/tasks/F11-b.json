@@ -1,0 +1,26 @@
+{
+  "image_id": "F11-b",
+  "source_id": "F11",
+  "title": "Fume hood sash frame",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/F11-b-fume-hood-sash.png",
+  "request_id": "6c37cc9c-7617-4b73-8276-9d4e648209ad",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 300,
+  "status": "SUCCEEDED",
+  "triangle_cap": 400,
+  "task_id": "01a1c668-952f-701a-b1fc-306f5e0666ac",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/F11-b.glb"
+}

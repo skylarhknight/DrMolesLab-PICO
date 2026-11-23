@@ -1,0 +1,18 @@
+{
+  "image_id": "P09",
+  "source_id": "P09",
+  "title": "Optional small desk plant",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/P09-small-desk-plant.png",
+  "request_id": "d329a1df-fe09-4d5b-8d38-5d9870e5b81a",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 300,
+  "status": "SUCCEEDED",
+  "triangle_cap": 420,
+  "task_id": "01a1c66b-74d6-720e-b7f6-4cb257a995ed",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/P09.glb"
+}

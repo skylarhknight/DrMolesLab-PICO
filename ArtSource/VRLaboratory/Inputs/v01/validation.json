@@ -1,0 +1,668 @@
+{
+  "status": "PASSED_FILE_VALIDATION",
+  "checks": [
+    "62 unique image IDs and image paths",
+    "49 NEW source families covered",
+    "PNG signatures, IHDR dimensions, chunk CRCs and IEND",
+    "image SHA-256",
+    "required metadata",
+    "reference files exist and validate as PNGs"
+  ],
+  "exclusions": [
+    "image approval",
+    "pixel decoding",
+    "mesh quality",
+    "target/device performance"
+  ],
+  "expected_image_count": 62,
+  "actual_image_count": 62,
+  "expected_new_source_count": 49,
+  "actual_new_source_count": 49,
+  "covered_source_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "C01",
+    "C02",
+    "C03",
+    "E01",
+    "E02",
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11",
+    "L01",
+    "L02",
+    "M01",
+    "M02",
+    "M03",
+    "M04",
+    "M05",
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09",
+    "P10",
+    "P11",
+    "P12",
+    "P13",
+    "P14",
+    "P15",
+    "P16"
+  ],
+  "missing_source_ids": [],
+  "duplicate_image_ids": [],
+  "duplicate_files": [],
+  "approval_status": "APPROVED_FOR_3D",
+  "approval_record": "APPROVAL.md",
+  "three_d_generation": "TRACKED_SEPARATELY_FROM_INPUT_PACK",
+  "mesh_validation": "NOT_RUN",
+  "pico_device_validation": "NOT_RUN",
+  "quest_device_validation": "NOT_RUN",
+  "browser_preview": {
+    "status": "NOT_RUN",
+    "reason": "In-app browser file:// preview was rejected by URL policy. No alternate browser or server workaround was used; HTML structure and local links were checked directly."
+  },
+  "images": [
+    {
+      "image_id": "C01",
+      "source_id": "C01",
+      "file": "images/C01-raccoon-researcher.png",
+      "pixel_width": 1199,
+      "pixel_height": 1312,
+      "bytes": 1383650,
+      "sha256": "bfef42a495803c2933f80a0ba9a4dbb857eb616a42a1678475243a4377d7ef8f"
+    },
+    {
+      "image_id": "C02",
+      "source_id": "C02",
+      "file": "images/C02-rabbit-researcher.png",
+      "pixel_width": 1086,
+      "pixel_height": 1448,
+      "bytes": 1332689,
+      "sha256": "b2c7b9a05dd0925e3e3d6397f8b8db28c2d51ab035d9f341c1afc5350a5604bd"
+    },
+    {
+      "image_id": "C03",
+      "source_id": "C03",
+      "file": "images/C03-hedgehog-researcher.png",
+      "pixel_width": 1199,
+      "pixel_height": 1312,
+      "bytes": 1405706,
+      "sha256": "19755316252c32280746494488f2e012ddb4911c57b54f99b3b73cff4f131328"
+    },
+    {
+      "image_id": "F01",
+      "source_id": "F01",
+      "file": "images/F01-enamel-base-cabinet.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1270821,
+      "sha256": "b9c2ec1903288ca0798d1d22a0a39c7f18d7237255ed56a1b0dfb6ccb7a24183"
+    },
+    {
+      "image_id": "F02",
+      "source_id": "F02",
+      "file": "images/F02-corner-cabinet.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1264748,
+      "sha256": "f7e2f42d172145f8ef2c4589dbe96439b196e1afe04de3157081cf6e69cb936f"
+    },
+    {
+      "image_id": "F03",
+      "source_id": "F03",
+      "file": "images/F03-empty-wall-shelf.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1169988,
+      "sha256": "f9426adb2e045a8b3606be8e02bf9aecfb44bc81d5df362ad9badc991cdc2876"
+    },
+    {
+      "image_id": "F04",
+      "source_id": "F04",
+      "file": "images/F04-reagent-wall-cabinet.png",
+      "pixel_width": 1312,
+      "pixel_height": 1199,
+      "bytes": 1278544,
+      "sha256": "dcdf7ff27a44ea9c4b643b83e9c0a5a046be0d6a71b11771a82c5eb73f9b48d0"
+    },
+    {
+      "image_id": "F05",
+      "source_id": "F05",
+      "file": "images/F05-critter-workbench.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1292250,
+      "sha256": "fbe4cc1b03d6d603e88de401aed54346dc869c54bdb4aa24f147a01d5aebe596"
+    },
+    {
+      "image_id": "F06",
+      "source_id": "F06",
+      "file": "images/F06-step-perch.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1377390,
+      "sha256": "7fee357510b12ee7f45fd576a6fedc68eb9735c22aa95d5b88a51983194835ad"
+    },
+    {
+      "image_id": "F07",
+      "source_id": "F07",
+      "file": "images/F07-player-rear-surround.png",
+      "pixel_width": 2172,
+      "pixel_height": 724,
+      "bytes": 1112559,
+      "sha256": "ae638c970bbf2e0945cbb5f956ec38ad85c6e5d49b227ba3e6b5afe3d52924ca"
+    },
+    {
+      "image_id": "F08",
+      "source_id": "F08",
+      "file": "images/F08-player-side-pod.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1268870,
+      "sha256": "24a638d44adb5d964dc9b52495e3d847512af232cc753912fb57b187b59ac702"
+    },
+    {
+      "image_id": "F09",
+      "source_id": "F09",
+      "file": "images/F09-coat-hook-rail.png",
+      "pixel_width": 1774,
+      "pixel_height": 887,
+      "bytes": 1232036,
+      "sha256": "c7643614ab7a4e17177a78de449ad5ea87735a26576b7e5c5bae20d8466641d9"
+    },
+    {
+      "image_id": "F10-a",
+      "source_id": "F10",
+      "file": "images/F10-a-sink-cabinet.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1294243,
+      "sha256": "1b9f5baacfd62c8e6918a6a869147e3c58ca65040ff99891735c359d8f6f1fe7"
+    },
+    {
+      "image_id": "F10-b",
+      "source_id": "F10",
+      "file": "images/F10-b-gooseneck-faucet.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1186249,
+      "sha256": "177a0f37b3dbe6bfed1a76e9aa939b368fbce207c93bb3511f74b446fd9ccfff"
+    },
+    {
+      "image_id": "F10-c",
+      "source_id": "F10",
+      "file": "images/F10-c-eyewash-assembly.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1375262,
+      "sha256": "75233d281e73aeae922f023abfcbc2c77421facf06ffc694c64298a50b24c384"
+    },
+    {
+      "image_id": "F11-a",
+      "source_id": "F11",
+      "file": "images/F11-a-fume-hood-body.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1340805,
+      "sha256": "44291b691df58414d0617aa01bf68118d92ec0f9eeac235bbab8d92e23060a22"
+    },
+    {
+      "image_id": "F11-b",
+      "source_id": "F11",
+      "file": "images/F11-b-fume-hood-sash.png",
+      "pixel_width": 1774,
+      "pixel_height": 887,
+      "bytes": 1280712,
+      "sha256": "0966ca494668e77eeb0dc42273ba11f24d769af8f6544e07e1fb0761e5c3e920"
+    },
+    {
+      "image_id": "F11-c",
+      "source_id": "F11",
+      "file": "images/F11-c-fume-hood-duct.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1198528,
+      "sha256": "7d7877645ace0b6ca813da451d02049063a3e23b204ebb1fac517fa503bad340"
+    },
+    {
+      "image_id": "L01",
+      "source_id": "L01",
+      "file": "images/L01-suspended-light.png",
+      "pixel_width": 1752,
+      "pixel_height": 897,
+      "bytes": 1171832,
+      "sha256": "76017e87d6aa32503d97f975817c1ce109aade8e95a8e5abd44551f497486e1a"
+    },
+    {
+      "image_id": "L02",
+      "source_id": "L02",
+      "file": "images/L02-task-lamp.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1213091,
+      "sha256": "eddb699b42a0b462a291f28bf719694a90278383e7ecb8231796464fdc4b48be"
+    },
+    {
+      "image_id": "M01-base",
+      "source_id": "M01",
+      "file": "images/M01-base-analytical-balance.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1243193,
+      "sha256": "3c419025128651d1ed05b51ef74d8dcb0f8c6070996ab475fe229dabb726df12"
+    },
+    {
+      "image_id": "M01-shield",
+      "source_id": "M01",
+      "file": "images/M01-shield-draft-frame.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1213863,
+      "sha256": "c2273729c536ad225ae9c2c30baa6bd112c94ee1b0311f3792f98752d4558a9a"
+    },
+    {
+      "image_id": "M02-crystal",
+      "source_id": "M02",
+      "file": "images/M02-crystal-cluster.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1237166,
+      "sha256": "3600c26d8153a51776a0779603cdaa1a9a554866b46988522b1dae9b32cc07a5"
+    },
+    {
+      "image_id": "M02-jar",
+      "source_id": "M02",
+      "file": "images/M02-jar-lidded-shell.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1196044,
+      "sha256": "258e98d33e779a52e2c7baa31f1207125df7d2d83b4c8e4ae0eda526924bc692"
+    },
+    {
+      "image_id": "M03-funnel",
+      "source_id": "M03",
+      "file": "images/M03-funnel.png",
+      "pixel_width": 1199,
+      "pixel_height": 1312,
+      "bytes": 1149210,
+      "sha256": "a31fbbf28293310124451841a8885e629eb07d751bd8d17a6faefbab197242be"
+    },
+    {
+      "image_id": "M03-stand",
+      "source_id": "M03",
+      "file": "images/M03-stand-clamp.png",
+      "pixel_width": 1024,
+      "pixel_height": 1536,
+      "bytes": 1109835,
+      "sha256": "8c7ef394358bb89e499f2e8a9b2371621bd5aa4c129efee7a841aa8d409314b0"
+    },
+    {
+      "image_id": "M04-hotplate",
+      "source_id": "M04",
+      "file": "images/M04-hotplate-stirrer.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1413740,
+      "sha256": "502a795a228fa80fd22260f468c47e25962ece6af560cd647716e9ac94a4e2dc"
+    },
+    {
+      "image_id": "M04-probe",
+      "source_id": "M04",
+      "file": "images/M04-stand-probe.png",
+      "pixel_width": 1086,
+      "pixel_height": 1448,
+      "bytes": 1491272,
+      "sha256": "55de61d60cecdc1053966c3e94a16911030d85382359da37b5e2ee7c3df1feaf"
+    },
+    {
+      "image_id": "M05",
+      "source_id": "M05",
+      "file": "images/M05-closed-centrifuge.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1361370,
+      "sha256": "b942d63486c05accf4e97d87a56657cc8b2c76806b2898817a09cdf3be3f6dfa"
+    },
+    {
+      "image_id": "P01",
+      "source_id": "P01",
+      "file": "images/P01-capped-reagent-bottle.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1203390,
+      "sha256": "35af2e41f99eba24f5ef585aa4391b85401ed7f925d4ff2526a30c91e72acdbc"
+    },
+    {
+      "image_id": "P02",
+      "source_id": "P02",
+      "file": "images/P02-conical-flask.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1177020,
+      "sha256": "202951582953b7901e7510191c9a4efe240063ad5801a5464df008f60869e52f"
+    },
+    {
+      "image_id": "P03-rack",
+      "source_id": "P03",
+      "file": "images/P03-empty-tube-rack.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1357693,
+      "sha256": "cf3ccc70654abf00d696a5986cd5cb6fc9f6c63e2dbf2f2bbb31766d455b2d94"
+    },
+    {
+      "image_id": "P03-tube",
+      "source_id": "P03",
+      "file": "images/P03-capped-sample-tube.png",
+      "pixel_width": 1086,
+      "pixel_height": 1448,
+      "bytes": 1108006,
+      "sha256": "02cee474a3c337fb7748b693b37f6629006b3e6a7afc83e6c6b93f3bb28a2455"
+    },
+    {
+      "image_id": "P04",
+      "source_id": "P04",
+      "file": "images/P04-closed-lab-book.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1341526,
+      "sha256": "97545517b2ed689b9edaed68151c02ac00c9d91cace9b1aea03049826d15c6df"
+    },
+    {
+      "image_id": "P05",
+      "source_id": "P05",
+      "file": "images/P05-open-observation-notebook.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1330522,
+      "sha256": "f1ff5cdece6a62c4f5683ed0c23c2dc450d67e8bc0cdf06c35c450f6dfa63eae"
+    },
+    {
+      "image_id": "P06-bin",
+      "source_id": "P06",
+      "file": "images/P06-storage-bin.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1243512,
+      "sha256": "3d486b822a10d55251a3958f7e6dd6c8993c9e577a2b4e4c525b3b972d302345"
+    },
+    {
+      "image_id": "P06-dish",
+      "source_id": "P06",
+      "file": "images/P06-shallow-sample-dish.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1310230,
+      "sha256": "2555f9d01e08ecdc8c6653217077385380f18710ca7bda2714f5ad9c891e696d"
+    },
+    {
+      "image_id": "P06-organizer",
+      "source_id": "P06",
+      "file": "images/P06-compartment-organizer.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1282873,
+      "sha256": "502f9efb79fb30d04ab791f511250befa91f7cd5ebd20b8b89491fc601758323"
+    },
+    {
+      "image_id": "P07",
+      "source_id": "P07",
+      "file": "images/P07-safety-goggles.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1323745,
+      "sha256": "1f4849fb1a3e9cad2860ed1e04c3fc2fe6c29233ab8783437dd0b4a33a31682d"
+    },
+    {
+      "image_id": "P08",
+      "source_id": "P08",
+      "file": "images/P08-hanging-lab-coat.png",
+      "pixel_width": 1148,
+      "pixel_height": 1370,
+      "bytes": 1301714,
+      "sha256": "b5588406ca1131c86af8798ceeded7227f8e25af5c585cec5f24ec5a14493e45"
+    },
+    {
+      "image_id": "P09",
+      "source_id": "P09",
+      "file": "images/P09-small-desk-plant.png",
+      "pixel_width": 1199,
+      "pixel_height": 1312,
+      "bytes": 1313138,
+      "sha256": "0d08882a368bf6a6b5325207fc82569407b937d90046dc76f6c5dbf21913bbb6"
+    },
+    {
+      "image_id": "P10",
+      "source_id": "P10",
+      "file": "images/P10-wall-information-plaque.png",
+      "pixel_width": 1122,
+      "pixel_height": 1402,
+      "bytes": 1295574,
+      "sha256": "7f8bae5b7cc40217b976b2a46b49123487b16b45debf6473e5a67f9404b49fa5"
+    },
+    {
+      "image_id": "P11",
+      "source_id": "P11",
+      "file": "images/P11-wall-clock.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1347875,
+      "sha256": "a589607b056b00a71e475dee185164036ca2ef6fdcb418b7df10244240b1a05f"
+    },
+    {
+      "image_id": "P12",
+      "source_id": "P12",
+      "file": "images/P12-empty-drying-rack.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1374305,
+      "sha256": "30ac81c72786b239a26ed5a31b077247fe1b2cff05faca9c850ad63aac1b7486"
+    },
+    {
+      "image_id": "P13-holder",
+      "source_id": "P13",
+      "file": "images/P13-empty-micropipette-holder.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1370287,
+      "sha256": "8a6b3799cddb776f0aa648ea3ac1eaaddb137553603e6e2e362b0e1c230e9c3b"
+    },
+    {
+      "image_id": "P13-pipette",
+      "source_id": "P13",
+      "file": "images/P13-single-micropipette.png",
+      "pixel_width": 1086,
+      "pixel_height": 1448,
+      "bytes": 1146215,
+      "sha256": "d0ad5159486dcc9175aa63fdb890fe60273ef6143b8468a202564cdd73f09ac8"
+    },
+    {
+      "image_id": "P14",
+      "source_id": "P14",
+      "file": "images/P14-open-laboratory-beaker.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1199780,
+      "sha256": "5c34e01d61a262894b4448e13a2095e606f32822269d67d0473f726303070930"
+    },
+    {
+      "image_id": "P15",
+      "source_id": "P15",
+      "file": "images/P15-graduated-cylinder.png",
+      "pixel_width": 1024,
+      "pixel_height": 1536,
+      "bytes": 1117086,
+      "sha256": "31c1588a8fcdbb82e4b8ff095fb280fe379c374442bcb63d5573d2b0a3f1fc98"
+    },
+    {
+      "image_id": "P16-flask",
+      "source_id": "P16",
+      "file": "images/P16-flask-round-bottom.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1153870,
+      "sha256": "eaaa145ac47ac2c048c422654178b3f926c3da234183a5215dbc65937b964535"
+    },
+    {
+      "image_id": "P16-support",
+      "source_id": "P16",
+      "file": "images/P16-support-ring.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1296892,
+      "sha256": "057a9a51285b99a24e0cc1c71e3831044706f4d30778b7bdcacb4773cb4865a7"
+    },
+    {
+      "image_id": "A01",
+      "source_id": "A01",
+      "file": "images/A01-wall-panel.png",
+      "pixel_width": 1024,
+      "pixel_height": 1536,
+      "bytes": 1230728,
+      "sha256": "cc881492984857d611bd33d072a64be0657890ee80d1cc6beab791d524bca390"
+    },
+    {
+      "image_id": "A02",
+      "source_id": "A02",
+      "file": "images/A02-corner-pilaster-trim.png",
+      "pixel_width": 1024,
+      "pixel_height": 1536,
+      "bytes": 1044960,
+      "sha256": "5578939bd79af3ee73466e557dda0eee38de7c29954455d92f470a4cf9ee5fd5"
+    },
+    {
+      "image_id": "A03",
+      "source_id": "A03",
+      "file": "images/A03-enamel-lower-wall-panel.png",
+      "pixel_width": 1312,
+      "pixel_height": 1199,
+      "bytes": 1285812,
+      "sha256": "75a4aa43057bf5951ad49b77e1df590ead88684c9406d9d404e460223bdcd9c1"
+    },
+    {
+      "image_id": "A04",
+      "source_id": "A04",
+      "file": "images/A04-skirting-crown-trim.png",
+      "pixel_width": 1774,
+      "pixel_height": 887,
+      "bytes": 1181761,
+      "sha256": "a3c5fed72dca8f96376aa123ef2c7a6afc2570b424b0e1b1d00aa446a2b55ba1"
+    },
+    {
+      "image_id": "A05",
+      "source_id": "A05",
+      "file": "images/A05-floor-tile-module.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1330902,
+      "sha256": "0d64cc1dc0b275afbd3844be57e3839eb4c3858754fa01fc238664eef2ee8c3c"
+    },
+    {
+      "image_id": "A06",
+      "source_id": "A06",
+      "file": "images/A06-ceiling-panel.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1244839,
+      "sha256": "4e7967d9b7b438b9a4706e95c2b6ac9d7339f47e2ae524fada63077828e266dd"
+    },
+    {
+      "image_id": "A07",
+      "source_id": "A07",
+      "file": "images/A07-laboratory-window-frame.png",
+      "pixel_width": 2172,
+      "pixel_height": 724,
+      "bytes": 1205890,
+      "sha256": "3844e36aa0ea9cffe0dfa6c0d438752dc20a3d4e0990d5dee5218b6b9d1e5a56"
+    },
+    {
+      "image_id": "A08",
+      "source_id": "A08",
+      "file": "images/A08-distant-window-view.png",
+      "pixel_width": 2172,
+      "pixel_height": 724,
+      "bytes": 1141768,
+      "sha256": "e9275ec3343a645b1e441f83de28e68802fc466adbcf4f0b36d66542364c3772"
+    },
+    {
+      "image_id": "A09",
+      "source_id": "A09",
+      "file": "images/A09-entrance-door-casing.png",
+      "pixel_width": 1024,
+      "pixel_height": 1536,
+      "bytes": 1242941,
+      "sha256": "c03562f0d19cbec994d9fd544ffbd311ccdfff3928cbc35d80fefc3581ffc930"
+    },
+    {
+      "image_id": "A10",
+      "source_id": "A10",
+      "file": "images/A10-tiled-laboratory-splashback.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1468319,
+      "sha256": "355590c2cfdcdb3fdacf6b44900ac8b0dad5bffe54b42c740f479f6f0284adcd"
+    },
+    {
+      "image_id": "E01",
+      "source_id": "E01",
+      "file": "images/E01-wall-ventilation-grille.png",
+      "pixel_width": 1672,
+      "pixel_height": 941,
+      "bytes": 1330166,
+      "sha256": "6e766fd93aca6915a95302b97e65e9b4023486b5cd945e606965392c2bd5eba7"
+    },
+    {
+      "image_id": "E02",
+      "source_id": "E02",
+      "file": "images/E02-player-station-floor-mat.png",
+      "pixel_width": 1536,
+      "pixel_height": 1024,
+      "bytes": 1299667,
+      "sha256": "ee35705a4c105609aeb2fb40dc4bb0361c53ac50388305776dee803ad2326f37"
+    }
+  ],
+  "references": [
+    {
+      "file": "refs/exec-0e4400ba-18db-43be-a98a-6e4a70f259e8.png",
+      "pixel_width": 1086,
+      "pixel_height": 1448,
+      "bytes": 1205249,
+      "sha256": "72452b60fd94db5b4746e08e041946fb72adedd3959fc1c5a6ea5bf235281240"
+    },
+    {
+      "file": "refs/geometry-study-v09.png",
+      "pixel_width": 1448,
+      "pixel_height": 1086,
+      "bytes": 1384734,
+      "sha256": "f6bb5d90cc3ac78971a6e9625ddc1cf8e0f53bd111f05f9f0ba4909051d8fd59"
+    },
+    {
+      "file": "refs/room-concept-v10.png",
+      "pixel_width": 1671,
+      "pixel_height": 941,
+      "bytes": 1738537,
+      "sha256": "831d04bd2e4f5ebcabc7b3cdc42af80a5509aacf0c30a9eaee0796ca98fda5ec"
+    }
+  ]
+}

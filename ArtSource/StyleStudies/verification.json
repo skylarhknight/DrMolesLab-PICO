@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "completed_utc": "2026-11-07T07:42:48.585510+00:00",
+  "slice": "Isolated original Blender model and UI studies for style options2 and3",
+  "status": "passed",
+  "models_per_option": {
+    "chemistry_tools": 15,
+    "menu_icons": 20
+  },
+  "renders": [
+    {
+      "path": "Option2/hero.png",
+      "resolution": [
+        2560,
+        1700
+      ],
+      "bytes": 4077209,
+      "sha256": "c8f6f57691a4428d596d2342f6c60e8592608da4696b27a66e7d874d36fd26a5",
+      "png_integrity": "passed",
+      "visual_review": "passed"
+    },
+    {
+      "path": "Option2/catalog.png",
+      "resolution": [
+        2800,
+        1900
+      ],
+      "bytes": 4831395,
+      "sha256": "e59925317bdfc268271f49f76e155aeaa1901c6962dce82778983a8ece4ae4a2",
+      "png_integrity": "passed",
+      "visual_review": "passed"
+    },
+    {
+      "path": "Option2/ui.png",
+      "resolution": [
+        2800,
+        2000
+      ],
+      "bytes": 4927967,
+      "sha256": "fa31ebadf46f18f56026c3b47fb65330f339dab12055f5e945e9f14970d6cbaf",
+      "png_integrity": "passed",
+      "visual_review": "passed"
+    },
+    {
+      "path": "Option2/ui-details.png",
+      "resolution": [
+        3000,
+        1800
+      ],
+      "bytes": 4488194,
+      "sha256": "a8e8e9c03d746dfb04bfb3a6e6ca2bf572c22731851187c29b460ae89c3bb362",
+      "png_integrity": "passed",
+      "visual_review": "passed"
+    },
+    {
+      "path": "Option3/hero.png",
+      "resolution": [
+        2600,
+        1800
+      ],
+      "bytes": 5271342,
+      "sha256": "f6cfc17294d330642594627419fa20250f05d04d470fd268e6a6aa5ec86c9a0e",
+      "png_integrity": "passed",
+      "visual_review": "passed"
+    },
+    {
+      "path": "Option3/catalog.png",
+      "resolution": [
+        3000,
+        2500
+      ],
+      "bytes": 8157633,
+      "sha256": "33974fa47909e552aa85d767a8649b04dde0a9b63c64e1894ad99d9e81759a75",
+      "png_integrity": "passed",
+      "visual_review": "passed"
+    },
+    {
+      "path": "Option3/ui.png",
+      "resolution": [
+        3000,
+        2300
+      ],
+      "bytes": 7612159,
+      "sha256": "d0e14798fcac8c68e002ff0d42efdce3b0670afd59c79627021d32e3c5c1cc4c",
+      "png_integrity": "passed",
+      "visual_review": "passed"
+    },
+    {
+      "path": "Option3/ui-details.png",
+      "resolution": [
+        2800,
+        1900
+      ],
+      "bytes": 5709045,
+      "sha256": "95e686c0cfe43d919fbf927665c23ab50b99dd1588f6269428f60263b0206fa4",
+      "png_integrity": "passed",
+      "visual_review": "passed"
+    }
+  ],
+  "sources": [
+    {
+      "path": "Option2/generate.py",
+      "bytes": 42963,
+      "sha256": "587e0f7e0c6d5d783136f024997229e88576c794d6173413846b5716e510cf6b"
+    },
+    {
+      "path": "Option2/audit.py",
+      "bytes": 2625,
+      "sha256": "d9c060aeef9d7221f81e4279de0e92d1a0408256213c93fffc2bb175a5530391"
+    },
+    {
+      "path": "Option2/manifest.json",
+      "bytes": 18549,
+      "sha256": "bd10a4b291356307f32d33c9604521cb5d8f46c26c288fbeb4d5ff8ed73d5d15"
+    },
+    {
+      "path": "Option2/hero.blend",
+      "bytes": 938844,
+      "sha256": "441eb96cc9b4e7c59fac38bf90fba7f8107d9a2f4d418ce3d3b79cb6ee939b76"
+    },
+    {
+      "path": "Option2/catalog.blend",
+      "bytes": 1256101,
+      "sha256": "6518953c963aefef47e9b67ed7675ed3f762e035d6186aa340422d469594e3ba"
+    },
+    {
+      "path": "Option2/ui.blend",
+      "bytes": 1576273,
+      "sha256": "bde4e4523737fabf50f99d22e2c3e83ec4e7a33d37760dc522da34ab7b9e81f2"
+    },
+    {
+      "path": "Option2/ui-details.blend",
+      "bytes": 1599850,
+      "sha256": "121caf46285d70611028d6aad6421fc1e85f6df3d9406f604e082e50cb6f835e"
+    },
+    {
+      "path": "Option3/generator.py",
+      "bytes": 49219,
+      "sha256": "b6d4edba8dbb347e735292d74768e60dd47ce0cab69d5d8577f407fcbc6cffed"
+    },
+    {
+      "path": "Option3/manifest.json",
+      "bytes": 5847,
+      "sha256": "37e2bbe66f8ede5711ed40594cee0dfdef2310c2f52f6ac5b8744b97d0ca5318"
+    },
+    {
+      "path": "Option3/Option3_VillageLab.blend",
+      "bytes": 1125143,
+      "sha256": "a9ddb8463b8a8d1aa7a1320368505477dbd22ab4476a35c3e2a3fa5596369a94"
+    }
+  ],
+  "commands_actually_run": [
+    {
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python-exit-code 1 --python ArtSource/StyleStudies/Option2/generate.py > ArtSource/StyleStudies/Option2/final-render.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python-exit-code 1 --python ArtSource/StyleStudies/Option2/audit.py > ArtSource/StyleStudies/Option2/audit.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python ArtSource/StyleStudies/Option3/generator.py",
+      "exit_code": 0,
+      "purpose": "Full four-scene batch; later corrected views listed below"
+    },
+    {
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python ArtSource/StyleStudies/Option3/generator.py -- --only 1 2 3",
+      "exit_code": 0,
+      "purpose": "Refresh scientific category colors"
+    },
+    {
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background --threads 4 --python ArtSource/StyleStudies/Option3/generator.py -- --only 3",
+      "exit_code": 0,
+      "purpose": "Final UI paging alignment"
+    },
+    {
+      "command": "/Applications/Blender.app/Contents/MacOS/Blender --background ArtSource/StyleStudies/Option3/Option3_VillageLab.blend --threads 4 --python ArtSource/StyleStudies/Option3/generator.py -- --verify",
+      "exit_code": 0
+    }
+  ],
+  "command_evidence": "Observed exit codes reported by the agents running local Blender; Option2 logs retained alongside sources.",
+  "saved_source_reports": [
+    "Option2/audit.json",
+    "Option3/validation.json"
+  ],
+  "source_checks": {
+    "status": "passed",
+    "scope": "Saved native geometry, scene cameras, model inventory, supported scientific content and final render dimensions; static mechanism poses/limited pose keys only."
+  },
+  "visual_checks": {
+    "status": "passed",
+    "scope": "All8 final PNGs inspected for framing, model visibility, text legibility, missing glyphs, material consistency and interaction storyboard meanings."
+  },
+  "gallery_checks": {
+    "static_references": "passed",
+    "render_views": 4,
+    "external_assets": false,
+    "browser_behavior": "not-run",
+    "reason": "Browser automation rejects file URLs; no workaround attempted. Local file links and all8 dynamic render targets checked on disk."
+  },
+  "isolation": {
+    "study_writes_confined_to": "ArtSource/StyleStudies",
+    "generator_output_review": "passed",
+    "baseline_sha256": "4b16984e57af3e6bc5b78861ac75ed63d810cd3dd5452dab4075518b4e51524f",
+    "baseline_unchanged": true,
+    "comparison": {
+      "captured_files": 1355,
+      "current_files": 1381,
+      "changed": [
+        "Assets/DrMole/App/LabBootstrap.cs",
+        "Assets/DrMole/Application/Discovery.cs",
+        "Assets/DrMole/Content/ContentLoader.cs",
+        "Assets/DrMole/Domain/Behavior.cs",
+        "Assets/DrMole/Platform/Common/FileDiscoveryStore.cs",
+        "Assets/DrMole/Presentation/BubbleVisual.cs",
+        "Assets/DrMole/Presentation/ChemistryStations.cs",
+        "Assets/DrMole/Presentation/ComparisonStand.cs",
+        "Assets/DrMole/Presentation/DiscoveryCabinet.cs",
+        "Assets/DrMole/Presentation/GuidePanel.cs",
+        "Assets/DrMole/Presentation/LabSettings.cs",
+        "Assets/DrMole/Presentation/MoleculeFeedback.cs",
+        "Assets/DrMole/Presentation/PeriodicTable.cs",
+        "Assets/DrMole/Presentation/PokeButton.cs",
+        "Assets/DrMole/Presentation/ReactionStation.cs",
+        "Assets/DrMole/Presentation/TitleScreen.cs",
+        "Assets/DrMole/Presentation/WorkspacePresenter.cs",
+        "Assets/DrMole/Tests/EditMode/DiscoveryTests.cs",
+        "Assets/DrMole/Tests/EditMode/StereoTests.cs",
+        "Assets/DrMole/Tests/PlayMode/LabToolkitTests.cs"
+      ],
+      "added": [
+        "Assets/DrMole/Application/ElementSearch.cs",
+        "Assets/DrMole/Application/ElementSearch.cs.meta",
+        "Assets/DrMole/Content/Credits.cs",
+        "Assets/DrMole/Content/Credits.cs.meta",
+        "Assets/DrMole/Content/Resources/DrMoleContent/credits.json",
+        "Assets/DrMole/Content/Resources/DrMoleContent/credits.json.meta",
+        "Assets/DrMole/Domain/Cip.cs",
+        "Assets/DrMole/Domain/Cip.cs.meta",
+        "Assets/DrMole/Domain/Comparison.cs",
+        "Assets/DrMole/Domain/Comparison.cs.meta",
+        "Assets/DrMole/Presentation/LabAudio.cs",
+        "Assets/DrMole/Presentation/LabAudio.cs.meta",
+        "Assets/DrMole/Presentation/ReactionAnimation.cs",
+        "Assets/DrMole/Presentation/ReactionAnimation.cs.meta",
+        "Assets/DrMole/Presentation/StartupProblem.cs",
+        "Assets/DrMole/Presentation/StartupProblem.cs.meta",
+        "Assets/DrMole/Tests/EditMode/CipTests.cs",
+        "Assets/DrMole/Tests/EditMode/CipTests.cs.meta",
+        "Assets/DrMole/Tests/EditMode/CompoundLogTests.cs",
+        "Assets/DrMole/Tests/EditMode/CompoundLogTests.cs.meta",
+        "Assets/DrMole/Tests/EditMode/CreditsTests.cs",
+        "Assets/DrMole/Tests/EditMode/CreditsTests.cs.meta",
+        "Assets/DrMole/Tests/EditMode/ElementSearchTests.cs",
+        "Assets/DrMole/Tests/EditMode/ElementSearchTests.cs.meta",
+        "Assets/DrMole/Tests/EditMode/StructureComparisonTests.cs",
+        "Assets/DrMole/Tests/EditMode/StructureComparisonTests.cs.meta"
+      ],
+      "missing": [],
+      "unstable_during_read": []
+    },
+    "interpretation": "Concurrent app changes were observed and preserved. Hash differences do not identify authors. This task authored only separate study files; neither option was imported or applied to the app. No claim that the entire worktree stayed byte-identical."
+  },
+  "targets": {
+    "Unity_runtime": {
+      "status": "not-run",
+      "reason": "No app integration or runtime change in this art-only task."
+    },
+    "PICO": {
+      "status": "not-run",
+      "reason": "Offline visual study; no build or device validation."
+    },
+    "Meta_Quest": {
+      "status": "not-run",
+      "reason": "Offline visual study; no build or device validation."
+    }
+  },
+  "remaining_blockers": []
+}

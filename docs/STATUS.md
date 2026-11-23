@@ -2,7 +2,7 @@
 
 <summary>
 Revised 2026-10-30. Confirmed: complete polished XR application due 2026-11-15, custom CLI,
-PICO primary and Meta Quest delivery path. FEATURES F01-F18 define the product; there are no
+PICO primary and Meta Quest delivery path. FEATURES F01-F19 define the product; there are no
 partial-build checkpoints. The app centers on the molecule sandbox; F10 lessons are deferred to a
 later version. ROADMAP lists the features being built; the water tour becomes optional help.
 New direction: a shared chemistry model generates sandbox geometry/interaction assistance;
@@ -539,5 +539,434 @@ confirming; Access settings rescale text, reduce motion, move tools closer and p
 cooldown, so a repeated letter needs a short pause; voiced lines (D07), separate volume channels (F14), a full
 controller-path audit and progressive help levels are not done.
 
+2026-11-04 | F02 | IMPLEMENTED (shared tests only): whole periodic table buildable; table numbers, colors, hover delay |
+`Element` now lists all 118 elements (the CHEM01-08 21 keep their values and hand-written rows; the other 97 appended in
+atomic-number order). New `Domain/ElementData` (generated from periodic-table.json, S18) supplies period, group, family
+and cation charges: noble gases form no bonds; metals are isolated atoms or join only as cations of their listed positive
+oxidation states from +1 to +6 (p-block capped at group valence with an even electron count, so no Fl+; Nh has none);
+Sb, Po, At and Ts follow the octet rule by group, and At/Ts also take a halide. Pyykko covalent radii (C09) for the 97
+(GeometryParameters v4; the 21 existing values matched the fetched table exactly); element cards from S18; Jmol CPK atom
+colors (jmol_constants.js) up to Mt, gray beyond. Join rejection says when an atom is a noble gas; the element panel
+holds up to eight states in two rows. Periodic table: atomic numbers on every tile, category colors, no heading, cards
+only after a 3 s hover on the same tile (`Tooltip.Dwell`). Passed (CLI, project closed): EditMode
+`artifacts/tests/elements-editmode.xml` 295/295 (new whole-table rules, noble-gas rejection, FeCl3 ionic limit); PlayMode
+`artifacts/tests/elements-playmode.xml` 34/34 (numbers, colors, no title, 118 takeable tiles, Lu states). Not run: device;
+118 grab tiles' frame cost on PICO. Limits: no catalog compounds use the new elements yet, so they never get a name;
+multiple oxidation states are offered as choices, not predicted; transition-metal covalent bonding is outside the model.
+
+2026-11-04 | CHEM12 | IMPLEMENTED (shared tests only): whole-table bonding model, coordination, rule-based names |
+Local states may now have several rows per element and charge; `LocalStates.Resolve` picks the smallest valence that
+holds an atom's bonds with its current partners. Expanded octets for period 3+ centers only with electronegative
+partners (P/As/Sb 5; S/Se/Te/Po 4 and 6; Cl/Br/I/At 3, 5, 7; F, Cl, O, with F and O for the highest) [C06, C17];
+noble-gas compounds as sourced: KrF2, RnF2, Xe 2/4/6 with F or O and 8 with O; He, Ne, Ar none [C16]; Be, Al, Ga,
+In covalent and Lewis acids, Sn/Pb 2 and 4; CO and CN- formal-charge states [C02]. New `BondKind.Coordinate`
+(donor first): a finished nonmetal with a lone pair gives it to B/Al (BF3-NH3) or to a transition-metal ion, which now
+takes up to six ligands instead of ionic links; neutral d-block atoms take carbonyls only (Ni(CO)4) [C14]. Shapes for
+5-7 domains and coordination (TBP, seesaw, T, octahedral, square pyramidal, square planar for d8, pentagonal
+bipyramid) with per-pair solver targets matched to the starting pose. `Nomenclature` names unknown finished models
+by rule (calcium chloride, iron(III) chloride, sulfur hexafluoride, dichlorine monoxide, hexaaquairon(III) ion,
+diamminedichloroplatinum(II), tetracarbonylnickel(0)) and suggests the cation charge or anion count that balances
+an assembly. Periodic table: group and period numbers, a family color key that dims the other families, ray-only
+tile cards (fewer per-frame checks); `[DrMole] Frames:` logs fps and worst frame every 30 s. Rule version 2.
+Passed (CLI, project closed): EditMode `artifacts/tests/bonding-editmode.xml` 315/315 (new `BondingModelTests`:
+expanded octets and shapes, ligand gating, SO3, noble gases, BF3-NH3, Cu/Fe/Pt/Ni complexes, names, octahedral
+relaxation); PlayMode `artifacts/tests/bonding-playmode.xml` 34/34 (axes, key filter). Not modeled: oxidation states
+above +6 (MnO4-, OsO4), metal-metal bonds, bridging and chelating ligands, radicals (NO, O2 triplet), resonance,
+crystal structures; d-block CN4 other than d8 is drawn tetrahedral; names cover binary, AXn and simple-ligand complexes
+only. Not run: device.
+
+2026-11-04 | F19 | IN_PROGRESS: electron view (Domain/Electrons.cs ledger + diff, Presentation/ElectronView.cs overlay, Settings/palm toggle) | Editor CLI: EditMode 333/333 (artifacts/tests/electrons-editmode.xml, 18 ElectronLedgerTests), PlayMode 35/35 (artifacts/tests/electrons-playmode.xml, ElectronView_TogglesAndAnimatesBondFormation). 2026-11-05: Why Lens card gains an electron line (`ElectronLedger.Summary`: valence, shared/pi pairs, lone pairs, available-for-bonding, unpaired, d/f group, core; "not counted" for an inconsistent atom) on live and read-only cards; EditMode 334/334 (artifacts/tests/electron-line-editmode.xml); PlayMode 64/65 (artifacts/tests/electron-line-playmode.xml): the one failure is `BubbleVisualTests.SoapShader_ChangesTheRenderedSilhouette_AndReducedMotionFreezesIt` (silhouette change 0, expected >6), also failing alone, unrelated to this change. Not done: visual review, instanced rendering, 128-atom profiling, headset evidence. |
+
+2026-11-05 | F13/F15 BUBBLE ART | IMPLEMENTED (shared Editor evidence): requested model/animation stage for the palm menu and contextual trash |
+Twenty original faceted Blender sources, FBX models and Unity prefabs cover the 22 existing conditional
+palm actions plus trash (toggle pairs share geometry); 63 imported clips, a stereo-aware URP bubble-film
+shader, cosmetic hover/ready/cancel/intake/pop presentation, two original audio cues and an isolated
+circle/catalog/trash review scene. Current exported art: 6,266 icon triangles total, maximum 640 per icon.
+Blender export and Unity asset-reference/clip checks PASSED; focused CLI PlayMode tests PASSED 26/26
+(`artifacts/tests/bubble-visual-playmode.xml`). Unity camera renders and a six-second motion reel are in
+`artifacts/bubble-menu/`. This is shared Editor evidence only. Both target APK builds and all headset
+stereo/interaction/performance gates NOT_RUN. Live HandMenu replacement and real trash commit/cancel
+remain integration work; the preview only moves a dummy object and never changes application data.
+Final visual-review fixes (animated-bounds fit for the opened lid, glyph winding, water ripple,
+preview camera pitch) were re-exported after explicit user approval. `BubbleAssetBuilder.BuildAndRender`
+PASSED; final PlayMode rerun PASSED 26/26. Blender samples every authored animation frame and bounds
+all icon geometry within radius 0.43 inside the 0.5-radius shell. Final Unity renders reviewed: the Home
+door opens, arrows face correctly, decorative surfaces are visible, and the trash cavity and open lid
+fit inside the bubble. Approval-review timeouts are resolved. This completes the requested art stage,
+not F13/F15 product integration or device acceptance. Source, clip map and commands:
+`ArtSource/BubbleMenu/README.md`.
+
+2026-11-05 soap-film follow-up to the supplied image references: clear centers, pastel
+cyan/pink/yellow reflection ribbons and white glints replace the plain glass appearance.
+All 20 prefabs use one shared smooth 3,968-triangle shell; slow shader deformation is bounded
+at 1.2% of radius. Its clock stays continuous through state transitions, freezes at the
+current shape under either reduced-motion setting, and resets on reuse. Renderer bounds
+cover the deformation. Final `BubbleAssetBuilder.BuildAndRender` PASSED; focused CLI
+PlayMode tests PASSED 30/30 (`artifacts/tests/bubble-visual-playmode.xml`), including actual
+rendered-contour deformation and reduced-motion freezing. This supersedes the earlier
+soap-silhouette failure observed while the shader change was still in progress. Final
+catalog/circle/trash PNGs and the 1280x720 motion reel regenerated and visually reviewed.
+PICO and Quest builds/device/stereo/GPU checks remain NOT_RUN; live integration scope is unchanged.
+
+2026-11-05 miniature-style follow-up: all 20 editable Blender sources and FBX models now use
+broader paper folds, chunky tapered volumes, asymmetry and matte color blocks, following the
+requested Sneepsnorp3D reference direction. Home/Toolkit/Trash silhouettes were rebuilt;
+arrows, book, hands, leaves, droplet, flasks and other symbols have sculpted paper geometry.
+The trash can was made taller/narrower after review to preserve its standalone meaning.
+Its intake target now lives inside the authored model and follows fitting/animation.
+Blender export and Unity `BuildAndRender` PASSED; final focused CLI PlayMode tests PASSED
+30/30. All 63 clips and asset IDs retained; all baked geometry fits radius 0.43. Refreshed
+catalog, circular layout, trash-state sheet and six-second motion reel visually reviewed.
+PICO/Quest APK and headset readability/stereo/GPU evidence remain NOT_RUN; small hand-icon
+readability still requires the normal device acceptance check. Commands/source notes:
+`ArtSource/BubbleMenu/README.md`.
+
+2026-11-05 Undo/Redo/Reset correction: connected, beveled arrow outlines replace the
+oversized detached heads. Undo points left, Redo is its exact right-pointing mirror;
+both hover with a small directional turn and return. Reset uses a separate clockwise
+ring with clear space around the smaller sprout. Only these three Blender/FBX sources
+were re-exported; all asset IDs and clip ranges retained. Blender export and Unity
+`BuildAndRender` PASSED; focused CLI PlayMode tests PASSED 30/30 at 20:36 UTC.
+Idle/hover PNGs visually reviewed; isolated three-second arrow motion preview generated.
+PICO/Quest APK and headset checks NOT_RUN. Commands: `ArtSource/BubbleMenu/README.md`.
+
+2026-11-06 | F13/F15 bubble runtime integration | IMPLEMENTED; DEVICE ACCEPTANCE NOT_RUN |
+`LabMain` now composes the circular bubble hand menu and contextual trash. All twenty
+existing prefabs are included through `Resources/BubbleAssets.asset`, validated by build
+preflight. Eight 65 mm actions per page preserve the existing palm/controller/guide paths;
+actual XRI hover/poke/select drives tint, icon action, strict two-second tooltip dwell,
+pop sound and delayed action. Trash supports workspace molecules, toolkit grips and the
+handheld Why Lens: approach opens/red-tints the can, retreat cancels, and deliberate release
+commits before the intake/lid/pop animation. Molecules use revision-checked, undoable
+`GraphCommand.RemoveModel`; tools return through their existing toolkit ownership.
+Focus/pause/tracking loss, recenter, stale graph, canceled release and multiple owners do
+not commit. Live app renders were inspected; guide fallback occlusion was corrected.
+Shared CLI EditMode PASSED 345/345; PlayMode PASSED 86/86, including fourteen actual-XRI
+trash cases and real LabMain menu actions. PICO and Quest ARM64 development APK builds
+PASSED; package IDs and opposite-vendor native plugin exclusion checked. No connected
+device (`adb devices -l`): palm/poke/ray comfort, stereo/readability, audio and GPU/device
+acceptance remain NOT_RUN. Store-signed release builds NOT_RUN for this slice.
+Commands/changed-source map: `ArtSource/BubbleMenu/README.md`; test XML:
+`artifacts/tests/bubble-integration-{editmode,playmode}.xml`; renders/build logs/hashes:
+`artifacts/bubble-menu/integration/verification.md`; APKs:
+`artifacts/{pico,quest}/bubble-integration/dr-mole.apk`.
+
+2026-11-06 | F13 chemistry tool art | IMPLEMENTED; DEVICE ACCEPTANCE NOT_RUN |
+Fifteen original sculpted models now replace the primitive tool housings in the actual
+`LabMain` factories: guide, periodic table, cradle, Matter Maker, thermal chamber/dial,
+Why Lens/dock, comparison stand/vials, reaction station, discovery cabinet, recovery
+tray, grips and digital workbench. Editable Blender sources, FBX exports and cosmetic
+prefabs share seven matte palette materials (4,120 triangles across all fifteen models).
+Runtime catalog/build preflight includes the complete set in both target players.
+Existing colliders, XRI selection, chemistry data, live samples, labels and lens mask
+remain authoritative. Toolkit cards use static render-only miniatures of the real tools.
+Visual review corrected lens dock clearance, periodic-table base contact/grip placement
+and long family-key labels. Five new real-app tests cover these cases plus tool
+grab/release/cancel/stow/reuse, control behavior, sample data and physical-table hiding.
+Blender source/Unity import audits PASSED all 15. Shared CLI EditMode PASSED 345/345;
+final PlayMode PASSED 91/91. PICO and Quest ARM64 development APK builds PASSED;
+package IDs and opposite-vendor native plugin exclusion checked. No connected headset
+(`adb devices -l`): target alignment, stereo/text readability, hand/controller comfort,
+audio and GPU/frame-time acceptance remain NOT_RUN. Store-signed release NOT_RUN.
+Source/changed-file notes and CLI commands: `ArtSource/ChemistryTools/README.md`;
+tests: `artifacts/tests/chemistry-tools-{editmode,playmode}.xml`; live-app renders,
+build logs, package audits and hashes: `artifacts/chemistry-tools/verification.md`;
+APKs: `artifacts/{pico,quest}/chemistry-tools/dr-mole.apk`.
+
+2026-11-05 | CONTENT FREEZE | ALL SHIPPED CHEMISTRY VERIFIED; release gate covers every content file |
+`ContentReleaseCheck` and `LabContent.DraftEntries` checked only `lab-content.json`. They now also read the whole-file
+review state of `periodic-table.json` and `geometry-parameters.json` (`file:<name>` entries; a file without one is Draft;
+Verified needs verifiedBy/verifiedUtc). Periodic table: Verified (S18; added the missing `verifiedUtc` 2026-10-28).
+Geometry parameters: Verified 2026-11-05. C09: all 118 x 3 covalent radii match exactly the Pyykko values on the
+WebElements (University of Sheffield) per-element pages, read in Chrome; previously only a Wikipedia copy had been
+checked. The primary papers (Wiley 2005/2009, ACS 2015 summary) are paywalled for the browser's institution and were not
+read; the author's Radii09.pdf 404s. C12: Bondi van der Waals radii confirmed in Mantina et al. 2009 (open access; H 1.2 Å
+is Bondi's standard, Rowland-Taylor/Mantina recommend 1.10 Å). C17 (expanded octets only with electronegative partners,
+used by `LocalStates`) re-sourced from Wikipedia to Dunning et al., Acc. Chem. Res. 2013 (open access, PMC3589100;
+computational, halides), with OpenStax examples in new C19. No Wikipedia-only source remains. All 102 lab-content entries
+were already Verified (not re-fetched). Evidence: EditMode `artifacts/tests/content-freeze-editmode.xml` 335/335 (+1
+review-state gate test; bundled content has no Draft entries); PICO release build (`--args "-release"`, debug-signed: no
+signing env vars) `artifacts/pico/release-gate/dr-mole.apk` succeeded through `ContentReleaseCheck`. Not run: Quest
+release build, signed release builds, device.
+
+2026-11-07 | F01/F02/F04/F05/F07/F09/F11/F12/F14/F16/F17/F18 | IMPLEMENTED (shared Editor evidence); DEVICE ACCEPTANCE NOT_RUN |
+F14: procedural cues for rejected join, sample, reaction, save, button press and first-build celebration through a pooled
+spatial source set; boiling loop in the chamber; room tone while a lab is open; controller haptics on join, break and
+rejected join via the rig's HapticImpulsePlayer (hands skipped); Settings > Sound: effects and ambience levels, mute,
+vibration, new-compound chime. Every cue repeats something shown on screen.
+F02: periodic-table Search (poke keyboard) by symbol, name or atomic number; matching tiles ringed, best match opens.
+F07: comparison stand chooses any two catalog compounds, steps through same-formula catalog pairs (ethanol/dimethyl ether,
+cis/trans-but-2-ene) and sets a fixed stereocenter beside its mirror image; states identical / mirror images /
+stereoisomers / structural isomers / different formulas from connectivity and specified stereo. Domain `Cip`: R/S and
+E/Z by CIP rule 1a over the hierarchical digraph (duplicates for multiple bonds and ring closures; no descriptor when
+tied); checked on L-alanine (S), D-glyceraldehyde (R), but-2-ene (Z/E). Name tags carry descriptors.
+F04: every catalog compound makes a sample; reference-phase samples sit in the chamber fixed at 25 °C/101.325 kPa (dial
+off, solids packed); a complete uncatalogued model is described with formula, rule-based name and same-formula catalog
+compounds. F11: cosmetic replay over the committed reaction edit (bonds retract, each atom travels to the nearest
+same-element product atom, product bonds grow; real models hidden meanwhile; reduced motion skips; any edit stops it).
+F12: compound log (discovery schema 6) with first-build note and chime; start screen Compound log (count, paged list,
+formulas only for unbuilt compounds). F16: failed autosave stays visible on the guide panel until a save succeeds; one-off
+notices last 12 s; content load failure shows a board with the reason. F18: start screen Help and about (Help, Privacy,
+Credits, Sources); credits generated from SOURCES.xml (103 cited sources). F05: water pressure 25-101.325 kPa in the chamber
+with a 1 atm reset; boiling point from the NIST (S14) Bridgeman and Aldrich Antoine fits anchored to 373.17 K at 1 atm
+(the 344-373 K fit is used 0.15 K past its stated limit at 1 atm; at most 0.5 K is allowed); water profile re-verified
+2026-11-07 and kept at version 1 because behavior at every previously savable condition (101.325 kPa) is unchanged.
+F01: Settings > Access > Surroundings switches to a cosmetic virtual lab room (passthrough off, opaque background, bench
+digital) and back (table search resumes); workspace, tools and samples are untouched; in MR the passthrough pause keeps
+the palm menu usable and says how to switch. No palm-menu entry: it would need a new authored bubble icon. F17: lab
+session schema 5 stores the bench; Load Lab restores a digital bench at its pose; Toolkit Tidy up resets tool slots.
+F09: a tip left undone gains step-by-step detail after 25 s and the controller way after 50 s.
+F15 (later 11-07): Settings > Access > Work height (-20 to +20 cm in 5 cm steps; a running lab moves at once); a
+controller's thumbstick turns a model held in that controller about the grab point (ControllerTwistTransformer after
+XRI's general follow; hands unaffected; LabMain has locomotion off, so the stick is free). PICO and Quest ARM64 dev
+APKs built (`artifacts/{pico,quest}/release-features/dr-mole.apk`, before the height/twist commits).
+Signed release builds (`--args "-release"`, user keystores from `~/keys`, commit dfa70b0): PICO
+`artifacts/pico/release-signed-1107/dr-mole.apk` (com.drmoleslab.pico, cert SHA-256 3ad553bc...) and the first Quest
+release `artifacts/quest/release-signed-1107/dr-mole.apk` (com.drmoleslab.quest, cert SHA-256 f68b29e2...); both passed
+ContentReleaseCheck, apksigner verify and are non-debuggable. Install/update on a headset NOT_RUN.
+Evidence: CLI EditMode 370/370 (`artifacts/tests/final-editmode.xml`), PlayMode 107/107 after the F15 additions (`artifacts/tests/final-playmode.xml`);
+Editor review renders `artifacts/release-features/*.png` (start-screen pages, stand, pressure gauge, table search,
+virtual lab), with text-size and overlap fixes from that review. Not run: headset stereo/readability, haptics and audio
+on device, VR comfort, signed release builds for this change. Not done: occlusion and spatial anchors, one-handed model
+scale (inspection size) and caption size, G4, 128-atom profiling.
+
+2026-11-07 (late) | F03/F15/F17 | IMPLEMENTED (shared Editor evidence); DEVICE ACCEPTANCE NOT_RUN |
+F03/F15 inspection scale: a held model that can be enlarged shows a Magnify button above it (poke with the other hand or
+point and pull the trigger). It opens a view-only copy at eye level, up and to the right of the default layout. The copy
+mirrors the model's meshes every frame, turns with it, is 2-4x (-, +, Close) and is capped at a 25 cm radius. Its size is
+measured once, so idle atom motion does not make it pulse. It follows the same atoms through rebuilds. The real model
+keeps its size, so joins, detach, cradle and solver are untouched; nothing is overloaded on two-hand detach.
+F15: Settings > Access > Room and view > Captions: Normal/Large/Largest (1x/1.25x/1.5x) for the guide caption and
+status only, combined with Large text.
+F17 room anchors: lab session schema 6 `roomAnchor`. New Lab anchors the frame pose without the work height. Load Lab
+moves the lab rigidly to the found anchor. When the anchor is not found, the lab stays in front with a 12 s notice,
+keeps the new spot and erases the stale anchor. A recenter re-anchors the lab. Room and view adds Remember spot and
+Forget spot; Privacy text updated. Adapters:
+- PICO: `PicoRoomAnchors` (PXR_MixedReality create/persist/query/locate/unpersist; tracking-space mapping as for planes).
+- Quest: `QuestRoomAnchors` (OVRSpatialAnchor save/load/localize/erase).
+- Build manifests: PICO gets `enable_spatial_anchor`; Quest gets `com.oculus.permission.USE_ANCHOR_API` (Quest build
+  only, restored afterwards).
+F17 depth occlusion: Room and view > Real things in front (default on). It is requested only in room view and dropped in
+the virtual lab. DrMole/MoleculeSurface has a global SOFT_OCCLUSION variant implementing the PICO/Meta SDKs' shared
+soft-occlusion math, with premultiplied output so alpha 0 shows passthrough. `_EnvironmentOcclusionEnabled` fades it in,
+so without depth it draws as before.
+- PICO: `PicoDepthOcclusion` drives the SDK's PXR_EnvironmentDepthManager with the tracking origin; PICO builds now set
+  `enable_environment_depth`.
+- Quest: `QuestDepthOcclusion` uses Meta's EnvironmentDepthManager, which on the OpenXR loader needs the Unity Meta
+  OpenXR package. That package is not installed, so Quest reports depth unavailable. Installing it is a package change
+  left for a decision.
+- Scope: only molecules (MoleculeSurface) are occluded; tools use URP Lit and are not.
+Evidence: EditMode 371/371 (`artifacts/tests/editmode-1107b.xml`, + room-anchor session round trip); PlayMode 113/113
+(`artifacts/tests/playmode-1107b.xml`, + caption size, magnifier, depth requests, anchor return/stale room/forget with
+fake adapters, review renders `artifacts/release-features/{title-room,title-access-room-button,guide-captions-largest,magnifier}.png`).
+Dev APKs `artifacts/{pico,quest}/room-1107/dr-mole.apk` built (shader variants compiled for Android); manifests checked
+with aapt. Not run: anything on a headset. The SDK anchor and depth calls, real occlusion edges, anchor relocalization
+across launches and rooms, and permission prompts are unverified. G4 qualification and 128-atom device profiling
+(StressRun) need a headset and were not run; no headset was connected (`adb devices` empty).
+
+2026-11-08 | F09/F13/F15 | IMPLEMENTED (shared Editor + both development builds); DEVICE ACCEPTANCE NOT_RUN |
+The live Guide tool now uses the authored mole in his hole with separate physical eyes and transparent lab goggles,
+replacing the old "Dr Mole says" board. A solid, faceted speech bubble faces the player's camera, expands for text and
+caption preferences, and closes into twelve reused pastel smoke puffs. Dr. Mole remains present with a Talk button.
+Existing application guidance, explicit experiment hints, objectives, status/recovery and carry/stow ownership remain;
+routine polling respects dismissal, while new objectives, requested hints and new notices reopen speech.
+The runtime alternates breathing, paw drumming, looking around and the complete two-flask experiment (pour, reaction,
+soot, shake, rest). Limited head following yields to authored performances. Reduced motion holds a neutral pose;
+focus/tracking/recenter and logical lab pause clear transient props and effects. The Toolkit uses a static mole icon.
+Editable source/provenance: `ArtSource/DrMoleCharacter/README.md`; export: `tools/art/dr_mole_character.py`; Unity import:
+`Assets/DrMole/Editor/DrMoleCharacterAssetBuilder.cs`. Complete hierarchy export preserves object effects with the rig;
+an animated-empty export workaround preserves bone-parented soot visibility. Curves retain all reset paths with
+94.16% fewer scalar keys (395 MiB to 33.17 MiB serialized source clips; approximately 2.1 MiB compiled clip data).
+Source Blender file remains unchanged. Chemistry performances are cosmetic and do not change application chemistry.
+Evidence PASSED: Blender transform/skin round trips and Unity import assertions (`artifacts/dr-mole-character/`),
+EditMode 371/371 (`artifacts/tests/dr-mole-editmode.xml`), PlayMode 131/131 (`artifacts/tests/dr-mole-playmode.xml`),
+and the optional real-controller recording (`artifacts/tests/dr-mole-preview.xml`). Reviewed actual LabMain renders
+under `artifacts/dr-mole/`, including largest captions, raised-paw pouring/reaction, smoke and Talk. Skinned capture
+timing was corrected by yielding player-loop frames; it required no runtime or source-rig workaround. The 60-second
+`dr-mole-scene-preview.mp4` uses the normal idle waits and complete performances; other lab tools are culled for review.
+PICO and Quest development ARM64 APKs PASSED: `artifacts/{pico,quest}/dr-mole-guide/dr-mole.apk` (99,015,837 and
+96,535,540 bytes respectively). aapt and ZIP inspection confirm target package IDs, ARM64-only libraries and absence
+of the other vendor's native libraries. PICO-first project settings restored after builds. Exact CLI commands, source
+file groups and results: `artifacts/dr-mole/verification.json`; package details/hashes: `build-validation.json` there.
+NOT_RUN: installation, stereo transparency/readability, reach, comfort and frame-time checks on PICO/Quest, because
+`adb devices -l` showed no connected headset. No signed release or headset acceptance is claimed.
+
+2026-11-08 | Village Lab UI/icon/tool replacement | IMPLEMENTED (shared Editor + both development builds); DEVICE ACCEPTANCE NOT_RUN |
+The user selected style option 3 for production UI, icons and tools, explicitly excluding Dr. Mole and the workbench.
+The live application now uses warm paper panels, rounded ceramic controls and separate leaf/mint/wood UI materials;
+all 20 bubble miniatures use Village Lab pottery/carved-wood forms while retaining all 63 clip ranges and existing
+hover, tooltip, pop, safe trash commit/cancel and reduced-motion behavior. Twelve chemistry tool skins were replaced,
+with a separate VillageGrip for non-guide tools. The 16-entry runtime catalog preserves original Guide, Grip and
+Workbench assets. Scientific colors, live vessel/lens contents, chemistry state, controls and interaction anchors remain.
+Dr. Mole's model, static icon, rig, animations, speech, Talk/Close/Menu controls and guide handle remain unchanged.
+The original workbench, legs, handle, placement controls and shared legacy palette also remain unchanged. Immutable
+pre-change hashes and final verification confirm all 148 protected files are byte-identical; 32 changed import metadata
+files retain their existing GUIDs. No manual scene wiring is required. Source ownership: `tools/art/bubble_icons.py`,
+`tools/art/chemistry_tools.py`, `Assets/DrMole/Presentation/VillageUI.cs`, existing presentation factories and asset builders.
+
+Evidence PASSED: Blender source/export audits; Unity units/axes/bounds/material validation; EditMode 371/371
+(`artifacts/tests/village-lab-editmode.xml`); complete PlayMode 133/133 (`village-lab-final-playmode.xml` in that folder);
+4 focused visual/protection checks after the final UI shadow treatment (`village-lab-final-visuals.xml`). Real LabMain
+captures reviewed in `artifacts/village-lab/index.html`. PICO and Quest ARM64 development APKs passed:
+`artifacts/{pico,quest}/village-lab/dr-mole.apk` (99,376,093 / 96,896,220 bytes). aapt and ZIP checks confirm correct app IDs,
+ARM64-only packaging and absence of the other vendor's native libraries. Project settings, package locks, LabMain and
+LabTheme returned byte-identical to their pre-build snapshots. Existing licensing refresh diagnostics did not prevent
+build success. Exact commands, source groups, initial resolved test assertion, hashes and results:
+`artifacts/village-lab/verification.json`, `commands.json`, `build-validation.json` and `protected-final.json`.
+NOT_RUN: headset installation, stereo/readability, hand/controller reach, audio, comfort and frame time; `adb devices -l`
+reported no connected headset. No signed release or device acceptance is claimed.
+
+
+2026-11-08 | Toolbox inventory UI | IMPLEMENTED (shared Editor + PICO/Quest development builds); DEVICE ACCEPTANCE NOT_RUN |
+The user's inventory reference replaces the toolbox's individual text cards with a five-by-two grid of larger
+static 3D miniatures on one organic cream panel. Teal hover/selection discs and a distinct selected marker accompany
+a shared action tray with the selected tool's name, ownership state and Take out / Bring here / Put away controls.
+Selection alone never spawns or stows tools; external toolkit changes refresh the same selected actions. The header
+remains the only panel grab collider, while each invisible poke plane aligns with its miniature's front. Ray/controller
+trigger input is retained, short reach brings the panel closer, and interrupted or closed panels reject actions.
+Hover explanations require two continuous seconds and reset on exit, switching text/target, closing, focus loss or pause.
+Larger text resizes the tooltip backing. Immediate tooltips retain their existing grace and explicit Flash behavior.
+Dr. Mole, the authored guide icon, workbench and protected shared materials remain unchanged (148 hashes matched).
+
+Source: `Assets/DrMole/Presentation/Toolkit.cs`, `PokeButton.cs`, `Tooltip.cs`; contract: EXPERIENCE inventory row and
+chemistry-tool-art section. PASSED: initial 17 focused checks and final complete PlayMode 144/144, including actual XRI
+selection/action, tooltip timing/interruption, larger text, poke alignment, short reach and original character/bench
+regressions. Final report: `artifacts/tests/toolbox-inventory-playmode.xml`. Live Editor captures reviewed at
+`artifacts/toolbox-inventory/index.html`. PICO and Quest ARM64 development packages both passed (99,381,173 / 96,901,296
+bytes); app IDs, vendor-library isolation and all 29 restored build inputs verified. Existing licensing refresh diagnostics
+did not prevent successful builds. Exact commands, changed files, hashes and outcomes: `artifacts/toolbox-inventory/verification.json`,
+`commands.json` and `build-validation.json`. EditMode was not rerun for this presentation-only slice. NOT_RUN: installation,
+stereo/readability, hand/controller reach, comfort and frame timing on either headset; `adb devices -l` returned no devices.
+No signed release or device acceptance is claimed.
+
+2026-11-08 | Cartoony toolbox representations | IMPLEMENTED (shared Editor + PICO/Quest development builds); DEVICE ACCEPTANCE NOT_RUN |
+Nine dedicated, outlined 3D relief icons replace scaled copies of the functional tools in the inventory grid.
+Chunky silhouettes, broad pastel colors and cream highlights follow the user's inventory reference. The original
+Dr. Mole icon retains its orientation and assets; the workbench and functional world tools are unchanged. The existing
+selection/actions, input planes, two-second continuous-hover tooltip, interruption handling and larger text remain.
+Source: `tools/art/toolbox_icons.py`, `ArtSource/ToolboxIcons/`; import: `Assets/DrMole/Editor/ToolboxIconAssetBuilder.cs`;
+runtime: `Assets/DrMole/Presentation/ToolboxIconAssets.cs`, `Toolkit.cs`. The separate Resources catalog requires no
+manual scene wiring. Nine models total 14,912 triangles (maximum 2,976 per icon), with 14 isolated materials.
+
+PASSED: final Blender topology/transform/palette audit and Unity units/axes/bounds/material/triangle checks; final
+focused PlayMode 9/9 (`artifacts/tests/toolbox-cartoon-icons-final.xml`), including all-tool action regressions,
+cosmetic-only prefab ownership, live grid bindings, tooltip timing/interruption, larger text and protected assets.
+Live renders reviewed at `artifacts/toolbox-cartoon-icons/index.html`; source render: `ArtSource/ToolboxIcons/contact-sheet.png`.
+All 250 protected file hashes and 36 new icon GUIDs were preserved. The 74 validated implementation/import inputs
+remained unchanged through the builds. PICO and Quest ARM64 development APKs passed at
+`artifacts/{pico,quest}/toolbox-cartoon-icons/dr-mole.apk` (99,628,049 / 97,147,176 bytes). Package IDs, ARM64-only native
+libraries, vendor isolation and restoration of all 29 build inputs passed. Existing licensing refresh diagnostics
+did not prevent successful builds. Exact commands, changed source groups and results:
+`artifacts/toolbox-cartoon-icons/verification.json`, `commands.json`, `build-validation.json` and `protected-final.json`.
+EditMode and the complete PlayMode suite were not rerun for this isolated icon slice; targeted art/UI checks passed.
+NOT_RUN: headset installation, stereo/readability, hand/controller reach, comfort and frame timing; `adb devices -l`
+returned no devices. No signed release or device acceptance is claimed.
+
+2026-11-10 | VR laboratory source assets v01 | SOURCE ART PREPARED; UNITY/DEVICE ACCEPTANCE NOT_RUN |
+The user approved all 62 pack-v01 images and authorized lightweight Meshy generation. All 32 Meshy jobs succeeded;
+30 Blender-authored modular/prop/backdrop components complete all 49 new source families. Original Meshy GLBs remain
+unchanged. Editable Blender sources, prepared GLBs, actual previews and explicit repair/reconstruction provenance
+are in `ArtSource/VRLaboratory/Production/v01/`; approval is in `Inputs/v01/APPROVAL.md`.
+PASSED: all 62 component and 49 weighted family triangle caps, decoded GLB coverage/hashes, one primitive/material
+per final model, visual inspection, apparatus fit checks and 5/5 audit-tool tests. Unique components total 28,926 triangles
+and 2,599,920 GLB bytes; maximum texture dimension 512 px. Planned repetition arithmetic totals 48,874 triangles against
+the unchanged 79,824 cap; it excludes future panes/details, existing gameplay geometry, lightmaps and effects.
+Evidence: `Production/v01/audits/delivery-verification.json`, per-component `processing/`, actual-render review PDF,
+`audits/apparatus-assembly.json` and `audits/fixture-cleanup.json`. This is source-file evidence, not runtime frame timing.
+NOT_RUN: Unity import/room assembly, final modular fitting/materials, character rigs/animation, project CLI builds/tests,
+PICO and Quest device acceptance. Runtime/configuration files and existing gameplay art were not changed by this slice.
+
+2026-11-11 | Fully VR chemistry room | UNITY ASSEMBLY, LIGHTING, PICO AND QUEST BUILDS PASSED |
+The approved pack is assembled in `Assets/DrMole/Art/VRLaboratory/Scenes/LaboratoryAuthoring.unity`.
+`LabMain` loads `Assets/DrMole/Resources/VRLaboratoryRoom.prefab` on first VR entry. The user's
+existing digital workbench follows the seated or standing setup and the MR bench preference is preserved.
+The room includes all 62 components across 49 families, 202 logical placements and 226 component placements.
+Three rigged researchers have phased 16 s working loops. Each has at least 5 mm measured paw/cuff
+clearance across 385 sampled poses. Reduced motion suspends their loops and the two window dust systems.
+
+PASSED in Unity 6000.3.25f1: all imports, UV2s on 59 static models, scene layout, Progressive CPU bake,
+14 static batch bindings and six sampled dynamic-object probe bindings. The room has 48,884 triangles,
+25 renderers/material slots, two 512² non-directional lightmaps and 52 baked probes. The conservative
+texture/lightmap estimate is 10,152,104 bytes. Dust is capped at 24 particles. A distance tint in the
+room shader provides haze. The game retains its shared URP configuration. Measured reports and ten
+mono runtime views, including a confirmed bench at both eye heights, are under `artifacts/vr-laboratory/`.
+PASSED: 371/371 EditMode and 154/154 PlayMode tests, including all eight room tests. On the first
+PlayMode run an existing electron animation check failed. It passed independently and in the final
+suite. Ten final Editor captures show the working bench 0.50 m ahead at both the standing and seated
+heights. White enamel highlights were checked after the final shader adjustment.
+
+Both ARM64 development builds passed. PICO (`com.drmoleslab.pico`) is 104,407,279 bytes, and Quest
+(`com.drmoleslab.quest`) is 101,927,995 bytes. APK inspection verified the target-specific native
+libraries and permissions, boot scene order, packaged room resource and both lightmap assets.
+The APKs, logs and CLI provenance are in `artifacts/{pico,quest}/vr-laboratory/`. See
+`artifacts/vr-laboratory/target-build-validation.json` for package checks and
+`artifacts/vr-laboratory/delivery-validation.json` for measured geometry, lighting and tests.
+NOT_RUN on both devices: installation, stereo visuals, physical reach/comfort and sustained frame
+timing. No headset was connected. Reproduction and source paths are in `ArtSource/VRLaboratory/ASSEMBLY.md`.
+
 Test evidence belongs under target-separated `artifacts/` paths in BUILD_AND_TEST.
+
+2026-11-11 | F09/F13 | Dr. Mole chin/neck rig repair | EDITOR, PICO AND QUEST BUILDS PASSED |
+Body and forelimb weights on the underside of the muzzle left the jaw behind during tracked and authored head turns.
+Reweighted the shared `Mole_Skin` in `ArtSource/DrMoleCharacter/DrMoleCharacter.blend` and re-exported the game FBX.
+The muzzle follows Head/Nose with a gradual transition into the throat. Nose weights, forepaw anchors, rest geometry,
+UVs, materials, skeleton and animation curves are unchanged. No runtime gaze or animation code changed.
+The original production prefab failed the new chin deformation check in both tracked directions and at both strong
+`Idle_LookAround` poses. At the guide's in-game scale, the largest measured slip dropped from 47.40 mm to below
+0.001 mm. PASSED: Blender source and FBX preservation checks; 19/19 character and speech PlayMode tests; repeated
+chin check on the exact published FBX. Matched renders and measurements: `artifacts/chin-repair/`.
+The project CLI built the PICO and Quest development APKs from a private copy of the working project with the delivered FBX.
+Both packages passed ARM64, application ID and target-specific native library checks. APKs and build logs are in
+`artifacts/pico/chin-repair/` and `artifacts/quest/chin-repair/`. PICO/Quest hardware checks were not run because
+`adb devices -l` showed no connected headset. Source and reproduction details are in `ArtSource/DrMoleCharacter/README.md`.
+2026-11-11 | Floating VR player workbench | UNITY, PICO AND QUEST BUILDS PASSED |
+The immersive lab uses a legless chalk-enamel worktop with the powder-blue F07 edge and the matching
+rear ledge and side pods. One additional instance of the approved 68-triangle F07 mesh forms the
+0.90 × 0.50 m center at the gameplay resting plane. The room now contains 203 logical placements,
+227 component placements, 48,952 triangles and 26 renderers. It uses the existing material, two 512²
+atlases, and seven sampled probe bindings. The MR digital fallback retains its dedicated art and legs.
+A placed physical table hides the digital surface. Runtime geometry checks cover bench movement,
+restore, stow and both seated/standing poses. The eight room tests passed. The first full run passed
+152/154. The electron animation and timed sandbox hint tests each passed their isolated rerun.
+A separate final run passed all eight room tests and captured ten unobstructed workbench/room views
+with the XR camera’s clipping and culling settings. PICO (104,411,783 bytes) and Quest
+(101,932,479 bytes) ARM64 development APKs passed package, baked-light and serialized worktop checks.
+Current outputs: `artifacts/{pico,quest}/floating-workbench/dr-mole.apk`. Source paths, measurements
+and CLI operations: `artifacts/floating-workbench/workbench-validation.json` and
+`artifacts/floating-workbench/target-build-validation.json`. Hardware validation NOT_RUN for both
+targets. No headset was connected.
+The earlier APKs and captures in `artifacts/{pico,quest}/vr-laboratory/` and
+`artifacts/vr-laboratory/review/` represent the previous bench appearance.
+
+2026-11-11 | Background researcher animation |
+The measurement raccoon, sample-preparation rabbit and filtration hedgehog each have two chemistry
+actions and two character-specific idle gestures. The raccoon can also hop to catch a levitating
+flask, and the hedgehog can react to foam spilling into its sample dish. The 14 actions use
+individual Blender-authored skeletal clips. Hand sockets drive the station tools in Unity.
+Each character shuffles its regular routines and blends between them over 0.4 seconds. A shared
+timer spaces the rare events and waits for a visible station to finish its current routine.
+Reduced motion, focus loss and pause park the tools and clear the foam.
+
+The three FBXs contain 17 clips including their working rests. The final Blender skin sweeps
+measure minimum paw/cuff clearance above the counters of 7.2 mm, 6.3 mm and 3.2 mm respectively.
+The raccoon's catch has a 4.6 cm vertical hop and returns to its perch. The final hedgehog sweep
+clears the flask across all six clips. Per-clip reports and editable rigs are under
+`ArtSource/VRLaboratory/UnityExport/Critters/`. The assembled room has 50,112 triangles,
+33 renderers and 14 static batches. See `ArtSource/VRLaboratory/ASSEMBLY.md` for the clip list,
+import, bake and playback review commands.
+
+PASSED in Unity 6000.3.25f1. The final import checked 2,163 posed frames in rotated active
+prefabs. All evaluated vertices fit the runtime culling bounds. The room uses two 512² lightmaps
+and 14 probe bindings. The 24 fps review reel covers all 14 actions with both rare events in
+full. Each action has a measured visible change between its start and midpoint. The test
+suite passed 371/371 EditMode and 157/157 PlayMode checks. A subsequent run of the expanded
+room fixture passed 12/12, including independent verification of live rendered skin motion
+and Reduced Motion in the running lab. Evidence is in `artifacts/researcher-animations/`.
+
+PASSED for the signed ARM64 development builds. PICO is 104,482,557 bytes and Quest is
+102,003,237 bytes. Package inspection found all 17 animation clips, the station props,
+both lightmaps and the floating worktop in each build. The shared room assets match across
+targets, and each APK contains its intended vendor loader. The repository build commands,
+artifact hashes and checks are in `artifacts/researcher-animations/target-build-validation.json`.
+Device validation was NOT_RUN for both targets because no headset was connected.
 </updates>

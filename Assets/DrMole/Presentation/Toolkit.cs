@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace DrMole.Presentation
 {
@@ -17,8 +18,14 @@ namespace DrMole.Presentation
         const float SettleSpeed = 1.2f;
 
         Toolkit _kit;
+        LabContext _ctx;
         XRGrabInteractable _grab;
         bool _releasePending;
+        bool _releaseCanceled;
+        IXRSelectInteractor _releaseOwner;
+        double _selectTime;
+        int _selectSpaceRevision;
+        float _baseLocalY;
         Vector3? _settleTarget;
         readonly List<GameObject> _companions = new List<GameObject>();
 
@@ -32,6 +39,9 @@ namespace DrMole.Presentation
         public float Radius { get; private set; }
         public bool IsOut => gameObject.activeSelf;
         public bool IsHeld => _grab != null && _grab.isSelected;
+        public XRGrabInteractable Grab => _grab;
+        public Transform GripPoint { get; private set; }
+        internal bool ReleasePending => _releasePending;
 
         // Called before the tool is put away (e.g. the Why Lens returns to its dock).
         public event Action Stowing;
@@ -47,15 +57,20 @@ namespace DrMole.Presentation
             root.SetActive(false);
             var tool = root.AddComponent<ToolBody>();
             tool._kit = kit;
+            tool._ctx = ctx;
             tool.Id = id;
             tool.Title = title;
             tool.Blurb = blurb;
             tool.DefaultSlot = defaultSlot;
             tool.Snaps = snaps;
             tool.Radius = Mathf.Max(bounds.extents.x, bounds.extents.z, 0.05f);
+            tool._baseLocalY = SupportHeight(root.transform, id);
 
             var grip = Shapes.Primitive(PrimitiveType.Cube, "Grip", root.transform, gripLocal,
                 new Vector3(gripWidth, 0.012f, 0.014f), ctx.Theme.trim, keepCollider: true);
+            grip.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create(id == ToolId.Guide ? "Grip" : "VillageGrip", grip.transform);
+            tool.GripPoint = grip.transform;
             var body = root.AddComponent<Rigidbody>();
             body.isKinematic = true;
             body.useGravity = false;
@@ -65,15 +80,57 @@ namespace DrMole.Presentation
             tool._grab.trackRotation = false;
             tool._grab.useDynamicAttach = true;
             tool._grab.colliders.Add(grip.GetComponent<Collider>());
-            tool._grab.selectEntered.AddListener(_ => tool.OnGrabbed());
-            tool._grab.selectExited.AddListener(_ => tool._releasePending = true);
+            tool._grab.selectEntered.AddListener(args => tool.OnGrabbed(args.interactorObject));
+            tool._grab.selectExited.AddListener(args =>
+            {
+                tool._releaseCanceled = args.isCanceled;
+                tool._releaseOwner = args.interactorObject;
+                tool._releasePending = true;
+            });
             root.SetActive(true);
             kit.Register(tool);
             return tool;
         }
 
+        // The authored housing owns the contact height. Ignore text, molecule fields, controls,
+        // and other descendants whose bounds must never change where the whole tool rests.
+        static float SupportHeight(Transform root, ToolId id)
+        {
+            string key = id == ToolId.WhyLens ? "LensDock" : id.ToString();
+            var art = root.Find("Chemistry Art - " + key);
+            if (art == null) return 0f;
+            float lowest = 0f;
+            foreach (var filter in art.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.sharedMesh == null) continue;
+                var bounds = filter.sharedMesh.bounds;
+                var toRoot = root.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    var sign = new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1);
+                    var point = toRoot.MultiplyPoint3x4(bounds.center + Vector3.Scale(bounds.extents, sign));
+                    lowest = Mathf.Min(lowest, point.y);
+                }
+            }
+            return lowest;
+        }
+
         // Objects that live outside the tool's hierarchy but appear and disappear with it.
         public void AddCompanion(GameObject companion) => _companions.Add(companion);
+
+        internal bool OwnsGrab(XRGrabInteractable grab) => grab != null
+            && (grab == _grab || _companions.Contains(grab.gameObject));
+
+        internal bool HasOtherSelection(XRGrabInteractable grab)
+        {
+            if (_grab != grab && _grab.isSelected) return true;
+            foreach (var companion in _companions)
+            {
+                var other = companion != null ? companion.GetComponent<XRGrabInteractable>() : null;
+                if (other != null && other != grab && other.isSelected) return true;
+            }
+            return false;
+        }
 
         public void Show(Vector3 position, Quaternion rotation)
         {
@@ -86,6 +143,7 @@ namespace DrMole.Presentation
         public void Stow()
         {
             if (!IsOut) return;
+            _ctx.Trash?.Cancel(this);
             Stowing?.Invoke();
             _settleTarget = null;
             transform.SetParent(_kit.FloatParent, true);
@@ -98,10 +156,15 @@ namespace DrMole.Presentation
             foreach (var c in _companions) c.SetActive(visible);
         }
 
-        void OnGrabbed()
+        void OnGrabbed(IXRSelectInteractor owner)
         {
             _settleTarget = null;
             _releasePending = false;
+            _releaseCanceled = false;
+            _releaseOwner = null;
+            _selectTime = _ctx.Tracking.Now;
+            _selectSpaceRevision = _ctx.Gate.SpaceRevision;
+            _ctx.Trash?.BeginTool(this, owner);
         }
 
         void Update()
@@ -110,6 +173,11 @@ namespace DrMole.Presentation
             if (_releasePending && !_grab.isSelected)
             {
                 _releasePending = false;
+                bool canceled = _releaseCanceled || _ctx.Tracking.LostSince(_selectTime)
+                    || _selectSpaceRevision != _ctx.Gate.SpaceRevision;
+                if (_ctx.Trash?.ReleaseTool(this, _releaseOwner, canceled) == true) return;
+                _releaseOwner = null;
+                if (canceled) { Float(); return; }
                 transform.rotation = _kit.FacingUser(transform.position);
                 _kit.Rest(this);
             }
@@ -118,8 +186,8 @@ namespace DrMole.Presentation
             if ((transform.position - _settleTarget.Value).sqrMagnitude < 1e-8f) _settleTarget = null;
         }
 
-        // World position of the bottom of the tool (root origin sits on the tool's base).
-        public Vector3 BasePoint => transform.position;
+        // World contact point, including housings whose authored bottom sits below the root origin.
+        public Vector3 BasePoint => transform.TransformPoint(Vector3.up * _baseLocalY);
 
         public void SettleTo(Vector3 worldPosition, Transform surface)
         {
@@ -128,6 +196,20 @@ namespace DrMole.Presentation
         }
 
         public void Float() => transform.SetParent(_kit.FloatParent, true);
+
+        void OnEnable()
+        {
+            _releasePending = false;
+            _releaseOwner = null;
+        }
+
+        void OnDisable()
+        {
+            _ctx?.Trash?.Cancel(this);
+            _releasePending = false;
+            _releaseOwner = null;
+            _settleTarget = null;
+        }
     }
 
     // Owns one tool per ToolId and decides where tools appear and whether they rest on the workbench.
@@ -217,6 +299,21 @@ namespace DrMole.Presentation
             Changed?.Invoke();
         }
 
+        // F17 Toolkit "Tidy up": every tool that is out goes back to its default slot around the workspace.
+        public void ResetLayout()
+        {
+            if (_paused) return;
+            foreach (var tool in _order)
+            {
+                if (!tool.IsOut) continue;
+                var slot = tool.DefaultSlot;
+                if (Mirrored) slot.x = -slot.x;
+                tool.Show(Frame.TransformPoint(slot), Frame.rotation);
+                Rest(tool);
+            }
+            Changed?.Invoke();
+        }
+
         // Start screen: every tool goes back in the toolkit.
         public void StowAll()
         {
@@ -258,8 +355,8 @@ namespace DrMole.Presentation
         {
             if (tool.Snaps && Bench != null && Bench.TryRest(tool.BasePoint, out var y))
             {
-                var p = tool.BasePoint;
-                tool.SettleTo(new Vector3(p.x, y, p.z), Bench.transform);
+                var p = tool.transform.position + Vector3.up * (y - tool.BasePoint.y);
+                tool.SettleTo(p, Bench.transform);
                 return;
             }
             tool.Float();
@@ -279,6 +376,17 @@ namespace DrMole.Presentation
             Frame.position += delta;
             foreach (var tool in _order)
                 if (tool.transform.parent == FloatParent) tool.transform.position += delta;
+        }
+
+        // F17 room anchor: the frame and every floating tool move rigidly to a new frame pose (models ride on the frame).
+        public void Move(Vector3 position, Quaternion rotation)
+        {
+            var from = Frame;
+            var delta = rotation * Quaternion.Inverse(from.rotation);
+            foreach (var tool in _order)
+                if (tool.transform.parent == FloatParent)
+                    tool.transform.SetPositionAndRotation(position + delta * (tool.transform.position - from.position), delta * tool.transform.rotation);
+            from.SetPositionAndRotation(position, rotation);
         }
 
         public Quaternion FacingUser(Vector3 position)
@@ -329,22 +437,30 @@ namespace DrMole.Presentation
     // menu in front of the user; carry it by its title bar.
     public sealed class ToolkitPanel : MonoBehaviour
     {
-        const int Columns = 3;
-        static readonly Vector2 CardSize = new Vector2(0.17f, 0.105f);
-        static readonly Vector2 ButtonSize = new Vector2(0.075f, 0.026f);
-        const float Gap = 0.008f;
+        const int Columns = 5;
+        const float ColumnStep = .102f;
+        const float RowStep = .102f;
+        const float Width = .61f;
+        static readonly Vector2 SlotSize = new Vector2(.082f, .078f);
 
         Toolkit _kit;
         float _height;
         readonly List<Card> _cards = new List<Card>();
+        Card _selected;
+        PokeButton _take, _away;
+        TextMeshPro _selectedLabel;
         XRGrabInteractable _grab;
+        Mesh _boardMesh;
         bool _releasePending;
+        bool _focused = true;
+        bool _paused;
+        bool CanInteract => isActiveAndEnabled && _focused && !_paused;
 
         sealed class Card
         {
             public ToolBody Tool;
-            public PokeButton Take;
-            public PokeButton Away;
+            public XRSimpleInteractable Target;
+            public GameObject Highlight, SelectedMark, OutMark;
         }
 
         public static ToolkitPanel Create(LabContext ctx, Toolkit kit)
@@ -355,28 +471,46 @@ namespace DrMole.Presentation
             panel._kit = kit;
 
             int rows = Mathf.CeilToInt(kit.All.Count / (float)Columns);
-            float width = Columns * CardSize.x + (Columns + 1) * Gap;
-            float height = rows * CardSize.y + (rows + 1) * Gap;
+            float height = rows * RowStep + .066f;
             panel._height = height;
-            Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, -height / 2f, 0.008f),
-                new Vector3(width, height, 0.008f), ctx.Theme.trim);
+            var board = Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, -height / 2f + .015f, .008f),
+                new Vector3(Width, height, .01f), VillageUI.Paper(ctx.Theme));
+            panel._boardMesh = InventorySurface();
+            board.GetComponent<MeshFilter>().sharedMesh = panel._boardMesh;
+            NoShadows(board);
 
-            var bar = Shapes.Primitive(PrimitiveType.Cube, "Title Bar", go.transform, new Vector3(0, 0.02f, 0.006f),
-                new Vector3(width, 0.04f, 0.012f), ctx.Theme.enamel, keepCollider: true);
-            var title = Shapes.Label("Title", go.transform, new Vector3(-0.04f, 0.02f, -0.001f),
-                "<b>Toolkit</b>  <size=70%>grab this bar to move</size>", 0.1f, width - 0.1f, TextAlignmentOptions.MidlineLeft);
-            title.rectTransform.sizeDelta = new Vector2(width - 0.1f, 0.04f);
-            var close = PokeButton.Create("Toolkit Close", go.transform, new Vector3(width / 2f - 0.04f, 0.02f, -0.006f),
-                new Vector2(0.06f, 0.028f), "Close", ctx.Theme);
+            // Only the header is grabbable: the paper and miniature meshes never intercept a poke.
+            var bar = VillageUI.Primitive(PrimitiveType.Cube, "Title Bar", go.transform, new Vector3(-.098f, .048f, .006f),
+                new Vector3(.35f, .038f, .012f), VillageUI.Paper(ctx.Theme), keepCollider: true);
+            var title = VillageUI.Label("Title", go.transform, new Vector3(-.098f, .048f, -.001f),
+                "<b>Toolbox</b>  <size=70%>grab to move</size>", .1f, .32f);
+            title.rectTransform.sizeDelta = new Vector2(.32f, .035f);
+            var close = VillageUI.Button("Toolkit Close", go.transform, new Vector3(.239f, .048f, -.006f),
+                new Vector2(.07f, .034f), "Close", ctx.Theme);
             close.Pressed += panel.Close;
+            var tidy = VillageUI.Button("Toolkit Tidy", go.transform, new Vector3(.145f, .048f, -.006f),
+                new Vector2(.09f, .034f), "Tidy up", ctx.Theme);
+            tidy.Pressed += () => { if (panel.CanInteract) kit.ResetLayout(); };
 
             for (int i = 0; i < kit.All.Count; i++)
             {
                 int col = i % Columns, row = i / Columns;
-                var center = new Vector3(-width / 2f + Gap + CardSize.x / 2f + col * (CardSize.x + Gap),
-                    -Gap - CardSize.y / 2f - row * (CardSize.y + Gap), 0);
+                var center = new Vector3((col - (Columns - 1) * .5f) * ColumnStep, -.066f - row * RowStep, 0);
                 panel._cards.Add(panel.BuildCard(ctx, go.transform, center, kit.All[i]));
             }
+
+            float trayY = -height - .032f;
+            VillageUI.Primitive(PrimitiveType.Cube, "Action Tray", go.transform, new Vector3(0, trayY, .005f),
+                new Vector3(.43f, .089f, .01f), VillageUI.Paper(ctx.Theme));
+            panel._selectedLabel = VillageUI.Label("Selected Tool", go.transform, new Vector3(0, trayY + .022f, -.002f), "", .10f, .39f);
+            panel._selectedLabel.rectTransform.sizeDelta = new Vector2(.39f, .031f);
+            panel._take = VillageUI.Button("Toolkit Take", go.transform, new Vector3(-.066f, trayY - .017f, -.006f),
+                new Vector2(.118f, .034f), "Take out", ctx.Theme);
+            panel._take.Pressed += () => { if (panel.CanInteract && panel._selected != null) kit.TakeOut(panel._selected.Tool.Id); };
+            panel._away = VillageUI.Button("Toolkit Away", go.transform, new Vector3(.066f, trayY - .017f, -.006f),
+                new Vector2(.118f, .034f), "Put away", ctx.Theme);
+            panel._away.Pressed += () => { if (panel.CanInteract && panel._selected != null) kit.PutAway(panel._selected.Tool.Id); };
+            if (panel._cards.Count > 0) panel._selected = panel._cards[0];
 
             var body = go.AddComponent<Rigidbody>();
             body.isKinematic = true;
@@ -395,67 +529,130 @@ namespace DrMole.Presentation
         Card BuildCard(LabContext ctx, Transform parent, Vector3 center, ToolBody tool)
         {
             var root = Shapes.Empty("Card " + tool.Id, parent, center).transform;
-            Shapes.Primitive(PrimitiveType.Cube, "Back", root, new Vector3(0, 0, 0.002f), new Vector3(CardSize.x, CardSize.y, 0.004f), ctx.Theme.enamel);
-            var name = Shapes.Label("Name", root, new Vector3(-0.012f, 0.036f, -0.001f), "<b>" + tool.Title + "</b>", 0.09f,
-                CardSize.x - 0.04f, TextAlignmentOptions.MidlineLeft);
-            name.rectTransform.sizeDelta = new Vector2(CardSize.x - 0.04f, 0.02f);
-            var blurb = Shapes.Label("Blurb", root, new Vector3(0, 0.006f, -0.001f), tool.Blurb, 0.07f,
-                CardSize.x - 0.012f, TextAlignmentOptions.TopLeft);
-            blurb.rectTransform.sizeDelta = new Vector2(CardSize.x - 0.012f, 0.035f);
-            BuildIcon(ctx, root, new Vector3(CardSize.x / 2f - 0.016f, 0.034f, -0.008f), tool.Id);
-
-            var card = new Card { Tool = tool };
-            card.Take = PokeButton.Create("Take " + tool.Id, root, new Vector3(-0.042f, -0.033f, -0.008f), ButtonSize, "Take out", ctx.Theme);
-            card.Take.Pressed += () => _kit.TakeOut(tool.Id);
-            card.Away = PokeButton.Create("Away " + tool.Id, root, new Vector3(0.042f, -0.033f, -0.008f), ButtonSize, "Put away", ctx.Theme);
-            card.Away.Pressed += () => _kit.PutAway(tool.Id);
+            var teal = ctx.Theme.Tint(ctx.Theme.enamel, "Toolbox teal", new Color(.035f, .59f, .52f));
+            var highlight = Disc("Highlight", root, new Vector3(0, 0, -.007f), .080f, teal);
+            var marker = Disc("Out Mark", root, new Vector3(.034f, -.033f, -.012f), .009f, VillageUI.Leaf(ctx.Theme));
+            var selected = VillageUI.Primitive(PrimitiveType.Cube, "Selected Mark", root, new Vector3(0, -.040f, -.013f),
+                new Vector3(.008f, .008f, .002f), VillageUI.Paper(ctx.Theme));
+            selected.transform.localRotation = Quaternion.Euler(0, 0, 45);
+            float iconDepth = BuildIcon(root, new Vector3(0, 0, -.012f), tool);
+            // The poke attach plane touches the front of each miniature, including shallow tools.
+            var select = PokeButton.CreateIcon("Select " + tool.Id, root, new Vector3(0, 0, -.012f - iconDepth), SlotSize, ctx.Theme);
+            var card = new Card { Tool = tool, Target = select.GetComponent<XRSimpleInteractable>(),
+                Highlight = highlight, SelectedMark = selected, OutMark = marker };
+            select.Pressed += () => { if (CanInteract) { _selected = card; Refresh(); } };
+            Tooltip.Add(select.gameObject, () => "<b>" + tool.Title + "</b>\n" + tool.Blurb +
+                (_kit.IsOut(tool.Id) ? "\n<size=85%>In your lab · select to bring here or put away</size>"
+                    : "\n<size=85%>In toolbox · select to take out</size>"))
+                .HoverOnly().Dwell(2f);
+            highlight.SetActive(false);
+            selected.SetActive(false);
             return card;
         }
 
-        // Small primitive sketch of each tool so cards read at a glance (shape, not color alone).
-        static void BuildIcon(LabContext ctx, Transform card, Vector3 at, ToolId id)
+        static GameObject Disc(string name, Transform parent, Vector3 position, float diameter, Material material)
+        {
+            var disc = Shapes.Primitive(PrimitiveType.Cylinder, name, parent, position,
+                new Vector3(diameter, .001f, diameter), material);
+            disc.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            NoShadows(disc);
+            return disc;
+        }
+
+        static void NoShadows(GameObject go)
+        {
+            var renderer = go.GetComponent<Renderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        // A softly asymmetric paper silhouette with an inset lower edge. Authored in unit
+        // coordinates; a planar face prevents distracting radial lighting wedges behind icons.
+        static Mesh InventorySurface()
+        {
+            const int count = 80;
+            var vertices = new Vector3[count * 4 + 2];
+            var triangles = new List<int>(count * 24);
+            for (int ring = 0; ring < 4; ring++)
+            for (int i = 0; i < count; i++)
+            {
+                float angle = i * Mathf.PI * 2f / count;
+                float c = Mathf.Cos(angle), s = Mathf.Sin(angle);
+                float x = Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), .78f) * .5f;
+                float y = Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), .82f) * .5f;
+                y += s < 0 ? .115f * Mathf.Exp(-x * x / .032f) * Mathf.Pow(-s, 3) : 0;
+                y += .012f * Mathf.Sin(angle * 3);
+                float inset = ring == 0 || ring == 3 ? .985f : 1f;
+                float z = ring == 0 ? -.5f : ring == 1 ? -.22f : ring == 2 ? .22f : .5f;
+                vertices[ring * count + i] = new Vector3(x * inset, y * inset, z);
+            }
+            int front = count * 4, back = front + 1;
+            vertices[front] = new Vector3(0, 0, -.5f);
+            vertices[back] = new Vector3(0, 0, .5f);
+            for (int i = 0; i < count; i++)
+            {
+                int next = (i + 1) % count;
+                triangles.Add(front); triangles.Add(next); triangles.Add(i);
+                triangles.Add(back); triangles.Add(count * 3 + i); triangles.Add(count * 3 + next);
+                for (int ring = 0; ring < 3; ring++)
+                {
+                    int a = ring * count + i, b = ring * count + next, c = (ring + 1) * count + i, d = (ring + 1) * count + next;
+                    triangles.Add(a); triangles.Add(b); triangles.Add(c);
+                    triangles.Add(b); triangles.Add(d); triangles.Add(c);
+                }
+            }
+            var mesh = new Mesh { name = "Toolbox organic paper" };
+            mesh.vertices = vertices;
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            var normals = mesh.normals;
+            for (int i = 0; i < count; i++) { normals[i] = Vector3.back; normals[count * 3 + i] = Vector3.forward; }
+            normals[front] = Vector3.back; normals[back] = Vector3.forward;
+            mesh.normals = normals;
+            mesh.RecalculateBounds();
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
+
+        // Dedicated cartoon inventory symbols stay readable at hand-menu scale. They are
+        // cosmetic assets, never another station, sample or scientific simulation. The
+        // guide retains his original authored miniature.
+        static float BuildIcon(Transform card, Vector3 at, ToolBody tool)
         {
             var icon = Shapes.Empty("Icon", card, at).transform;
-            var t = ctx.Theme;
-            switch (id)
+            var model = Shapes.Empty("Model", icon).transform;
+            if (tool.Id == ToolId.Guide)
             {
-                case ToolId.Guide:
-                    Shapes.Primitive(PrimitiveType.Cube, "Board", icon, Vector3.zero, new Vector3(0.022f, 0.014f, 0.002f), t.trim);
-                    break;
-                case ToolId.PeriodicTable:
-                    for (int i = 0; i < 3; i++)
-                        Shapes.Primitive(PrimitiveType.Cube, "Tile", icon, new Vector3((i - 1) * 0.008f, 0, 0), Vector3.one * 0.007f, i == 1 ? t.button : t.trim);
-                    break;
-                case ToolId.Cradle:
-                    Shapes.Primitive(PrimitiveType.Cylinder, "Base", icon, new Vector3(0, -0.008f, 0), new Vector3(0.02f, 0.001f, 0.02f), t.trim);
-                    Shapes.Primitive(PrimitiveType.Cylinder, "Post", icon, Vector3.zero, new Vector3(0.003f, 0.008f, 0.003f), t.trim);
-                    break;
-                case ToolId.MatterMaker:
-                    Shapes.Primitive(PrimitiveType.Cylinder, "Pad", icon, Vector3.zero, new Vector3(0.022f, 0.002f, 0.022f), t.button)
-                        .transform.localRotation = Quaternion.Euler(-70f, 0, 0);
-                    break;
-                case ToolId.ThermalChamber:
-                    Shapes.Primitive(PrimitiveType.Cylinder, "Glass", icon, Vector3.zero, new Vector3(0.012f, 0.011f, 0.012f), t.trim);
-                    break;
-                case ToolId.WhyLens:
-                    Shapes.Primitive(PrimitiveType.Cylinder, "Rim", icon, new Vector3(0, 0.003f, 0), new Vector3(0.016f, 0.001f, 0.016f), t.trim)
-                        .transform.localRotation = Quaternion.Euler(-90f, 0, 0);
-                    Shapes.Primitive(PrimitiveType.Capsule, "Handle", icon, new Vector3(0, -0.01f, 0), new Vector3(0.003f, 0.005f, 0.003f), t.trim);
-                    break;
-                case ToolId.ComparisonStand:
-                    Shapes.Primitive(PrimitiveType.Cylinder, "Vial A", icon, new Vector3(-0.005f, 0, 0), new Vector3(0.006f, 0.009f, 0.006f), t.trim);
-                    Shapes.Primitive(PrimitiveType.Cylinder, "Vial B", icon, new Vector3(0.005f, 0, 0), new Vector3(0.006f, 0.009f, 0.006f), t.button);
-                    break;
-                case ToolId.DiscoveryCabinet:
-                    for (int i = 0; i < 4; i++)
-                        Shapes.Primitive(PrimitiveType.Cube, "Card", icon, new Vector3(i % 2 == 0 ? -0.005f : 0.005f, i < 2 ? 0.004f : -0.004f, 0),
-                            new Vector3(0.008f, 0.006f, 0.002f), t.trim);
-                    break;
-                case ToolId.RecoveryTray:
-                    Shapes.Primitive(PrimitiveType.Cube, "Tray", icon, Vector3.zero, new Vector3(0.022f, 0.003f, 0.014f), t.trim)
-                        .transform.localRotation = Quaternion.Euler(-60f, 0, 0);
-                    break;
+                model.localRotation = Quaternion.Euler(-20f, -25f, 0);
+                var character = DrMoleCharacterAssets.Load().CreateIcon(model);
+                character.transform.localRotation = Quaternion.Euler(0, 180f, 0);
             }
+            else ToolboxIconAssets.Create(tool.Id, model);
+
+            // Fit in icon-local space, including the guide's preserved rotation. Mesh
+            // bounds remain valid before the panel's first active rendering frame.
+            var bounds = new Bounds();
+            bool hasBounds = false;
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.sharedMesh == null) continue;
+                var meshBounds = filter.sharedMesh.bounds;
+                var toIcon = icon.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    var sign = new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1);
+                    var point = toIcon.MultiplyPoint3x4(meshBounds.center + Vector3.Scale(meshBounds.extents, sign));
+                    if (!hasBounds) { bounds = new Bounds(point, Vector3.zero); hasBounds = true; }
+                    else bounds.Encapsulate(point);
+                }
+            }
+            if (!hasBounds) return 0f;
+            float scale = Mathf.Min(.073f / Mathf.Max(bounds.size.x, .001f),
+                .066f / Mathf.Max(bounds.size.y, .001f), .075f / Mathf.Max(bounds.size.z, .001f));
+            model.localScale = Vector3.one * scale;
+            // Keep even the back of the miniature in front of the card, rather than half buried in it.
+            model.localPosition = new Vector3(-bounds.center.x, -bounds.center.y, -bounds.max.z) * scale;
+            return bounds.size.z * scale;
         }
 
         public bool IsOpen => gameObject.activeSelf;
@@ -469,7 +666,7 @@ namespace DrMole.Presentation
                 var forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
                 if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;
                 forward.Normalize();
-                var position = cam.transform.position + forward * 0.42f + Vector3.up * (_height / 2f - 0.1f);
+                var position = cam.transform.position + forward * (.42f * (_kit.ShortReach ? Toolkit.ShortReachScale : 1f)) + Vector3.up * (_height / 2f - .1f);
                 transform.SetPositionAndRotation(position, Quaternion.LookRotation(forward, Vector3.up));
             }
             gameObject.SetActive(true);
@@ -481,19 +678,42 @@ namespace DrMole.Presentation
         void Refresh()
         {
             if (!IsOpen) return;
+            foreach (var card in _cards) card.OutMark.SetActive(_kit.IsOut(card.Tool.Id));
+            if (_selected == null) return;
+            bool isOut = _kit.IsOut(_selected.Tool.Id);
+            _selectedLabel.text = "<b>" + _selected.Tool.Title + "</b>  <size=80%>" + (isOut ? "In your lab" : "In toolbox") + "</size>";
+            _take.Text = isOut ? "Bring here" : "Take out";
+            _take.transform.localPosition = new Vector3(isOut ? -.066f : 0, _take.transform.localPosition.y, _take.transform.localPosition.z);
+            _away.gameObject.SetActive(isOut);
+            RefreshHighlights();
+        }
+
+        void RefreshHighlights()
+        {
             foreach (var card in _cards)
             {
-                bool isOut = _kit.IsOut(card.Tool.Id);
-                card.Take.Text = isOut ? "Bring here" : "Take out";
-                if (card.Away.gameObject.activeSelf != isOut) card.Away.gameObject.SetActive(isOut);
+                bool selected = card == _selected;
+                card.Highlight.SetActive(selected || (_focused && !_paused && card.Target.isHovered));
+                card.SelectedMark.SetActive(selected);
             }
         }
 
         void Update()
         {
+            RefreshHighlights();
             if (!_releasePending || _grab.isSelected) return;
             _releasePending = false;
             transform.rotation = _kit.FacingUser(transform.position);
+        }
+
+        void OnApplicationFocus(bool focused) { _focused = focused; RefreshHighlights(); }
+        void OnApplicationPause(bool paused) { _paused = paused; RefreshHighlights(); }
+        void OnDisable() { _releasePending = false; }
+
+        void OnDestroy()
+        {
+            if (_kit != null) _kit.Changed -= Refresh;
+            if (_boardMesh != null) Destroy(_boardMesh);
         }
     }
 }

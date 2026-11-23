@@ -1,0 +1,38 @@
+{
+  "image_id": "P05",
+  "source_id": "P05",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 88,
+  "component_cap": 260,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.28,
+    "depth_y": 0.19,
+    "height_z": 0.025
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P05.blend",
+  "glb": "models/blender/P05.glb",
+  "preview": "previews/P05.png",
+  "glb_sha256": "4e03bf587dbff910a6572e2cda415fcebfc8cd80d62185000ec030955cdca3c9",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "blend_scene": "scenes/blender/P05.blend",
+  "vr_model": "models/blender/P05.glb",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+  "independent_glb_audit": {
+    "triangles": 88,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.2800000011920929,
+      0.025000000558793548,
+      0.1899999976158142
+    ],
+    "status": "PASS"
+  }
+}

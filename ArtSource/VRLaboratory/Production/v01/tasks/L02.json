@@ -1,0 +1,26 @@
+{
+  "image_id": "L02",
+  "source_id": "L02",
+  "title": "Adjustable laboratory task lamp",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/L02-task-lamp.png",
+  "request_id": "a0ebefa6-f0c1-4365-a5f3-b1e599c3aee1",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 460,
+  "status": "SUCCEEDED",
+  "triangle_cap": 640,
+  "task_id": "01a1c668-ce12-74fc-88be-504076866e26",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/L02.glb"
+}

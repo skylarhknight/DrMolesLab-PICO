@@ -1,0 +1,100 @@
+{
+  "id": "A08",
+  "sourceId": "A08",
+  "title": "Distant window view insert",
+  "modelPath": "Models/A08.fbx",
+  "sourcePath": "ArtSource/VRLaboratory/Production/v01/models/blender/A08.glb",
+  "sourceSha256": "810951bcd1e78abab1c5e7c6788e17cf6649833d2204995abc79c77e50ef1a58",
+  "exportSha256": "33a5d657c360ee07267c94d8e28470ea7b427235c845225df739db716681e3b2",
+  "units": "meters",
+  "triangles": 2,
+  "boundsMin": [
+    -1.0499999523162842,
+    0.0,
+    0.0
+  ],
+  "boundsMax": [
+    1.0499999523162842,
+    0.550000011920929,
+    0.0
+  ],
+  "materialClass": "window",
+  "materialName": "VRLab_WindowBackdrop",
+  "texturePath": "Textures/A08_WindowBackdrop.png",
+  "axisProbes": [
+    {
+      "name": "Origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisRight",
+      "position": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisUp",
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "AxisForward",
+      "position": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    }
+  ],
+  "unityWrapperEuler": [
+    0,
+    180,
+    0
+  ],
+  "expectedDistinctLinearColors": [
+    [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  ],
+  "distinctColorCount": 1,
+  "colorConversion": {
+    "mode": "original_srgb_backdrop_plus_white_COLOR_0",
+    "source_srgb_decode_count": 0
+  },
+  "roundtripValidation": {
+    "status": "PASS",
+    "triangles": 2,
+    "bounds_tolerance_m": 1e-05,
+    "linear_color_max_error": 0.0,
+    "distinct_linear_colors": 1,
+    "axis_probes": "PASS",
+    "note": "Blender FBX roundtrip. Actual Unity import and wrapper are validated by the Editor builder."
+  },
+  "sourcePreservation": "PASS",
+  "character": false,
+  "vertexColorType": "LINEAR FLOAT_COLOR",
+  "lightmapUV": "GenerateSecondaryUV in Unity; UV0 preserved, no source UV2 claim.",
+  "expectedColorSamples": [
+    {
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "textureSha256": "ac9e2a8a4106a1d979bf5a799f4f2786ebafeb172d596af4a17d72faf0dbfb11"
+}

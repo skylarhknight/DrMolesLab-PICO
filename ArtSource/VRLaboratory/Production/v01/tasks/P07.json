@@ -1,0 +1,18 @@
+{
+  "image_id": "P07",
+  "source_id": "P07",
+  "title": "Safety goggles",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/P07-safety-goggles.png",
+  "request_id": "5c3126bf-a45c-4c02-bcfd-fe5ab588f7df",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 220,
+  "status": "SUCCEEDED",
+  "triangle_cap": 320,
+  "task_id": "01a1c66b-5141-738d-915e-884e09e54ec1",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/P07.glb"
+}

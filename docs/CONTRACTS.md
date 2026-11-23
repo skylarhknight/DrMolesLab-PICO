@@ -113,7 +113,7 @@ contracts; current operations below are not an exhaustive ceiling on supported f
 
 | Operation | Result and behavior |
 | --- | --- |
-| GraphEditor.Apply(command, expectedRevision) | EditResult: new workspace or typed failure. Commands: AddAtom, RemoveAtom, AddBond, RemoveBond, AddModel, Restore, Undo, Reset. Restore replaces the whole workspace with a validated saved graph in one revision (fresh IDs, undoable). |
+| GraphEditor.Apply(command, expectedRevision) | EditResult: new workspace or typed failure. Commands include AddAtom, RemoveAtom, RemoveModel, AddBond, RemoveBond, AddModel, Restore, Undo, Redo, Reset. Restore replaces the whole workspace with a validated saved graph in one revision (fresh IDs, undoable). RemoveModel(atomId) removes the entire connected component containing that atom in one undoable revision. |
 | CompoundCatalog.Recognize(model) | Recognition plus mapping from runtime atom IDs to catalog atom IDs. Graph-isomorphic copies match regardless of order or pose. |
 | SampleService.Create(model, presetId) | New independent SampleSnapshot only for a recognized model and a compatible profile allowed by the build mode (Verified in release). |
 | SampleService.SetTemperature(sampleId, temperatureK) | Updated conditions/behavior, or UnsupportedOperation/OutOfRange. Does not edit model topology. |
@@ -129,6 +129,11 @@ model's verified rule set. CHEM11 moves validation to shared local-state analysi
 rules retain their meaning through versioned migration. Preview uses this same analysis,
 including bond-order/charge restrictions, and commits revalidate the expected revision.
 RemoveAtom also removes incident bonds in the same transaction.
+RemoveModel resolves component membership from the graph only after checking the expected
+revision captured by the disposal interaction. Missing anchors and stale revisions change
+nothing; unrelated components retain their identities. Undo restores the removed atoms,
+charges, bonds and stereo exactly. A trash effect runs only after this command succeeds.
+Tools use Toolkit.PutAway instead of graph deletion and remain available to take out again.
 Incomplete models are allowed; structural validity is separate from catalog recognition.
 Joining preserves existing IDs. Cutting splits connectivity without destroying atoms.
 AddModel loads an in-app preset, validates its graph, and remaps IDs to avoid collisions;
@@ -228,8 +233,31 @@ ionic `order` 0) and file `ruleVersion` (`LocalStates.RuleVersion`). Older files
 once on read (ids/poses kept; legacy partial assemblies keep their old charge, e.g. Mg+ with one Cl-, and
 analysis reports them Unsupported until the user edits them); a newer schema or rule version is NewerVersion.
 Bundled content schema 2 stores the same explicit fields; schema 1 content migrates on load.
+Rule version 2 (2026-11-04): bond `kind` may also be `Coordinate` (order 1, `a` the donor, `b` the Lewis acid);
+local states may have several rows per element and charge (expanded octets gated by partner element), and d-block
+ions coordinate instead of forming ionic links. Rule-version-1 files read unchanged (they hold none of these); a
+rule-version-2 file is NewerVersion to a rule-version-1 build.
 Discovery schema v5 / lab session v4 (G3, 2026-10-31): each model may carry `stereo[{kind, atoms[4], sign}]`;
 older files read as unspecified. A malformed entry marks the file corrupt; one that no longer fits its graph is dropped.
+Discovery schema v6 (F12, 2026-11-07): `foundCompounds[]`, catalog compound IDs the user has built (join, ring
+closure, bond order or stereo edit) or made by a reaction at least once, in order; prepared models never count.
+Schema 1-5 files read as none found and are written forward as v6 on the next save. A newer or read-only file is
+never overwritten; the compound still counts for the session.
+Lab session v5 (F17, 2026-11-07): `bench{on, digital, x, y, z, yaw}` relative to the workspace frame. Load Lab restores
+a digital bench at that pose (confirmed) before the tools; a bench that was on a detected table searches again.
+Schema 1-4 sessions have no bench and follow the Workbench setting.
+Lab session v6 (F17, 2026-11-07): `roomAnchor`, the headset's id for a spatial anchor at the lab's spot (frame pose
+without the work-height offset); empty when none. New Lab anchors the lab where it opens; Load Lab opens in front of the
+user, then moves the frame, floating tools and a digital bench rigidly to the anchor when the headset finds it; when it
+does not (another room, a reset map, an erased anchor) the lab stays in front, says so, anchors the new spot and erases
+the stale anchor. A late result never moves a different lab. Settings > Room and view > Forget spot erases the anchor and
+clears the id from the saved lab. Schema 1-5 sessions have none.
+Behavior profiles (F05, 2026-11-07) may carry `pressure{minPa, maxPa, sourceRef, antoine[{minK, maxK, a, b, c}]}`
+(liquid-vapor only; log10(P/bar) = A - B/(T/K + C)). The boiling point at pressure P is the profile's measured
+transition at its reference pressure plus fit(P) - fit(reference); each fit is used at most 0.5 K beyond its stated
+range and the load fails when no fit covers the range ends or the reference pressure. Water: 25-101.325 kPa (S14).
+Credits (`credits.json`, schema 1, F18): generated by `tools/credits/generate_credits.py` from SOURCES.xml; every
+source cited by shipped content must appear (CreditsTests).
 
 Geometry parameters (`geometry-parameters.json`, geometry schema 1, G2 2026-10-30): `parameterVersion`,
 `radiusUnit` (`pm` only), `radiusSourceRef`, `radii[{symbol, singleBond, doubleBond, tripleBond}]` (0 = not
@@ -247,7 +275,10 @@ Lab session (`lab-session.json`, `LabSessionRecord` schema v2, same bond `order`
 restores it) and `tools[{tool (ToolId name), x, y, z, yaw}]` relative to the workspace frame. One slot,
 auto-saved every 10 s while a lab runs, on pause/focus loss/quit and on Main menu; a write whose content
 (ignoring `savedUtc`) matches the last one is skipped. Same atomic replace and `.bak` as discoveries.
-Settings live in PlayerPrefs (`drmole.workbench`, `drmole.lefthanded`, `drmole.intro`, `drmole.namelabels`, `drmole.volume`).
+Settings live in PlayerPrefs (`drmole.workbench`, `drmole.lefthanded`, `drmole.intro`, `drmole.namelabels`, `drmole.volume`;
+2026-11-07 adds `drmole.effectsvolume`, `drmole.ambiencevolume`, `drmole.muted`, `drmole.haptics`, `drmole.celebrations`,
+`drmole.virtuallab`, `drmole.workheight`; F15/F17 add `drmole.captionsize` (0-2: 1x, 1.25x, 1.5x guide captions),
+`drmole.occlusion` (default on) and `drmole.rememberspot` (default on)).
 Store versioned JSON in app-private persistent storage via the storage adapter
 [A01](SOURCES.xml). Use serializable data records compatible with the actual runtime;
 do not serialize engine objects or assume framework-specific dictionary/polymorphism support.

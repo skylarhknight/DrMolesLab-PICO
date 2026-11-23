@@ -20,7 +20,9 @@ namespace DrMole.Presentation
         const float FactsFont = 0.07f;
         const float Depth = 0.004f;
         const float StateButtonHeight = 0.022f;
-        const int MaxStates = 4;
+        // Whole-table metals can have up to six states (Hs: neutral and five cations); two rows of four.
+        const int MaxStates = 8;
+        const int StatesPerRow = 4;
 
         LabContext _ctx;
         PeriodicTable _table;
@@ -57,45 +59,45 @@ namespace DrMole.Presentation
         {
             var theme = _ctx.Theme;
             float left = -Width / 2f + Margin;
-            _back = Shapes.Primitive(PrimitiveType.Cube, "Back", transform, Vector3.zero, Vector3.one, theme.enamel).transform;
+            _back = VillageUI.Primitive(PrimitiveType.Cube, "Back", transform, Vector3.zero, Vector3.one, VillageUI.Paper(theme)).transform;
 
             var tileCenter = new Vector3(left + TileSize / 2f, -Margin - TileSize / 2f, -Depth);
-            Shapes.Primitive(PrimitiveType.Cube, "Symbol Tile", transform, tileCenter, new Vector3(TileSize, TileSize, 0.003f), theme.button);
+            VillageUI.Primitive(PrimitiveType.Cube, "Symbol Tile", transform, tileCenter, new Vector3(TileSize, TileSize, 0.003f), VillageUI.Mint(theme));
             float textZ = tileCenter.z - 0.002f;
-            _number = Shapes.Label("Number", transform, new Vector3(tileCenter.x, tileCenter.y + 0.015f, textZ), "", 0.045f,
+            _number = VillageUI.Label("Number", transform, new Vector3(tileCenter.x, tileCenter.y + 0.015f, textZ), "", 0.045f,
                 TileSize - 0.004f, TextAlignmentOptions.TopLeft);
-            _mass = Shapes.Label("Mass", transform, new Vector3(tileCenter.x, tileCenter.y + 0.015f, textZ), "", 0.04f,
+            _mass = VillageUI.Label("Mass", transform, new Vector3(tileCenter.x, tileCenter.y + 0.015f, textZ), "", 0.04f,
                 TileSize - 0.004f, TextAlignmentOptions.TopRight);
-            _symbol = Shapes.Label("Symbol", transform, new Vector3(tileCenter.x, tileCenter.y + 0.001f, textZ), "", 0.16f, TileSize);
-            _tileName = Shapes.Label("Tile Name", transform, new Vector3(tileCenter.x, tileCenter.y - 0.015f, textZ), "", 0.035f, TileSize);
+            _symbol = VillageUI.Label("Symbol", transform, new Vector3(tileCenter.x, tileCenter.y + 0.001f, textZ), "", 0.16f, TileSize);
+            _tileName = VillageUI.Label("Tile Name", transform, new Vector3(tileCenter.x, tileCenter.y - 0.015f, textZ), "", 0.035f, TileSize);
             foreach (var label in new[] { _number, _mass, _symbol, _tileName })
                 label.rectTransform.sizeDelta = new Vector2(label.rectTransform.sizeDelta.x, 0.012f);
             _symbol.rectTransform.sizeDelta = new Vector2(TileSize, 0.025f);
 
             float textLeft = left + TileSize + 0.01f;
             float textWidth = Width / 2f - Margin - 0.03f - textLeft;
-            _name = Shapes.Label("Name", transform, new Vector3(textLeft + textWidth / 2f, tileCenter.y + 0.007f, -Depth), "", 0.13f,
+            _name = VillageUI.Label("Name", transform, new Vector3(textLeft + textWidth / 2f, tileCenter.y + 0.007f, -Depth), "", 0.13f,
                 textWidth, TextAlignmentOptions.Left);
-            _category = Shapes.Label("Category", transform, new Vector3(textLeft + textWidth / 2f, tileCenter.y - 0.01f, -Depth), "",
+            _category = VillageUI.Label("Category", transform, new Vector3(textLeft + textWidth / 2f, tileCenter.y - 0.01f, -Depth), "",
                 0.07f, textWidth, TextAlignmentOptions.Left);
-            _category.color = new Color(0.78f, 0.82f, 0.88f);
+            _category.color = VillageUI.MutedInk;
 
-            _close = PokeButton.Create("Close Element Panel", transform,
+            _close = VillageUI.Button("Close Element Panel", transform,
                 new Vector3(Width / 2f - Margin - 0.011f, -Margin - 0.011f, -0.01f), new Vector2(0.022f, 0.022f), "X", theme);
             _close.Pressed += Close;
 
             _model = BohrModel.Create(theme, transform, new Vector3(0, -HeaderHeight - Margin - ModelHeight / 2f, -0.07f));
-            _caption = Shapes.Label("Caption", transform, new Vector3(0, -HeaderHeight - Margin - ModelHeight, -Depth), "", 0.055f,
+            _caption = VillageUI.Label("Caption", transform, new Vector3(0, -HeaderHeight - Margin - ModelHeight, -Depth), "", 0.055f,
                 Width - 2 * Margin, TextAlignmentOptions.Left);
-            _caption.color = new Color(0.78f, 0.82f, 0.88f);
-            _facts = Shapes.Label("Facts", transform, Vector3.zero, "", FactsFont, Width - 2 * Margin, TextAlignmentOptions.TopLeft);
+            _caption.color = VillageUI.MutedInk;
+            _facts = VillageUI.Label("Facts", transform, Vector3.zero, "", FactsFont, Width - 2 * Margin, TextAlignmentOptions.TopLeft);
 
-            _statesTitle = Shapes.Label("Take As", transform, Vector3.zero, "Take as:", FactsFont, 0.04f, TextAlignmentOptions.Left);
-            float buttonWidth = (Width - 2 * Margin - 0.04f) / MaxStates - 0.004f;
+            _statesTitle = VillageUI.Label("Take As", transform, Vector3.zero, "Take as:", FactsFont, 0.04f, TextAlignmentOptions.Left);
+            float buttonWidth = (Width - 2 * Margin - 0.04f) / StatesPerRow - 0.004f;
             for (int i = 0; i < MaxStates; i++)
             {
                 int index = i;
-                var button = PokeButton.Create("Element State " + i, transform, Vector3.zero,
+                var button = VillageUI.Button("Element State " + i, transform, Vector3.zero,
                     new Vector2(buttonWidth, StateButtonHeight), "", theme);
                 button.Pressed += () => ChooseState(index);
                 _states.Add(button);
@@ -166,17 +168,21 @@ namespace DrMole.Presentation
             float height = -factsTop + size.y + Margin;
             if (_stateCharges.Count > 0)
             {
-                // One row of state buttons under the facts.
+                // Rows of state buttons under the facts.
                 float rowY = -height - StateButtonHeight / 2f;
                 float left = -Width / 2f + Margin;
                 _statesTitle.transform.localPosition = new Vector3(left + 0.02f, rowY, -Depth);
-                float pitch = (Width - 2 * Margin - 0.04f) / MaxStates;
+                float pitch = (Width - 2 * Margin - 0.04f) / StatesPerRow;
+                const float rowPitch = StateButtonHeight + 0.004f;
                 for (int i = 0; i < _stateCharges.Count; i++)
-                    _states[i].transform.localPosition = new Vector3(left + 0.04f + pitch * (i + 0.5f), rowY, -0.01f);
-                height += StateButtonHeight + Margin;
+                    _states[i].transform.localPosition = new Vector3(left + 0.04f + pitch * (i % StatesPerRow + 0.5f),
+                        rowY - rowPitch * (i / StatesPerRow), -0.01f);
+                int rows = (_stateCharges.Count + StatesPerRow - 1) / StatesPerRow;
+                height += StateButtonHeight + rowPitch * (rows - 1) + Margin;
             }
             _back.localPosition = new Vector3(0, -height / 2f, 0);
             _back.localScale = new Vector3(Width, height, Depth);
+            VillageUI.Round(_back.gameObject, _back.localScale);
         }
 
         public static string Facts(ReferenceElement e, int charge)

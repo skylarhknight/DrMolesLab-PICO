@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DrMole.Application;
 using DrMole.Domain;
 using DrMole.Interaction;
 using UnityEngine;
@@ -52,6 +53,17 @@ namespace DrMole.Presentation
         }
 
         public bool StereoMarked => _stereoMark != null && _stereoMark.activeSelf;
+
+        // F19 electron view: the sphere shrinks toward a nucleus so electron clouds show; the grab collider keeps
+        // its full world size.
+        public float NucleusScale { get; private set; } = 1f;
+
+        public void SetNucleusScale(float scale)
+        {
+            NucleusScale = scale;
+            transform.localScale = Vector3.one * LabMetrics.AtomRadius(Element) * 2f * scale;
+            Collider.radius = 0.5f / scale;
+        }
 
         // CHEM11: an atom shows its explicit charge (Na+, Mg2+, Cl-, O2-, N+), linked or not.
         public void SetCharge(int charge)
@@ -115,6 +127,78 @@ namespace DrMole.Presentation
         }
     }
 
+    // F15 one-handed rotation with a controller: while one controller holds a model, its thumbstick turns the model
+    // about the grab point (left/right around the vertical, up/down around the view's horizontal). Hands have no
+    // thumbstick and keep turning the model with the wrist; the stick input is read from the interactor's
+    // controller only (a HapticImpulsePlayer marks the starter rig's controllers).
+    public sealed class ControllerTwistTransformer : XRBaseGrabTransformer
+    {
+        public const float DegreesPerSecond = 120f;
+        const float DeadZone = 0.2f;
+        // Test hook: stick input per interactor instead of the XR device.
+        public static System.Func<IXRSelectInteractor, Vector2> StickOverride;
+
+        protected override RegistrationMode registrationMode => RegistrationMode.None;
+        Quaternion _twist = Quaternion.identity;
+        IXRSelectInteractor _holder;
+
+        public override void OnGrab(XRGrabInteractable grab)
+        {
+            base.OnGrab(grab);
+            _twist = Quaternion.identity;
+            _holder = null;
+        }
+
+        public override void Process(XRGrabInteractable grab, XRInteractionUpdateOrder.UpdatePhase phase,
+            ref Pose pose, ref Vector3 scale)
+        {
+            if (grab.interactorsSelecting.Count != 1) return;
+            var holder = grab.interactorsSelecting[0];
+            if (holder != _holder) { _holder = holder; _twist = Quaternion.identity; }
+            if (phase == XRInteractionUpdateOrder.UpdatePhase.Dynamic)
+            {
+                var stick = Stick(holder);
+                var cam = Camera.main;
+                var right = cam != null ? cam.transform.right : Vector3.right;
+                _twist = Step(_twist, stick, Vector3.up, right, Time.deltaTime);
+            }
+            var pivot = holder.GetAttachTransform(grab).position;
+            pose = Apply(pose, pivot, _twist);
+        }
+
+        // Accumulates stick input (dead zone applied) into a world-space rotation.
+        public static Quaternion Step(Quaternion twist, Vector2 stick, Vector3 up, Vector3 right, float dt)
+        {
+            float x = Mathf.Abs(stick.x) > DeadZone ? stick.x : 0f;
+            float y = Mathf.Abs(stick.y) > DeadZone ? stick.y : 0f;
+            if (x == 0f && y == 0f) return twist;
+            var delta = Quaternion.AngleAxis(-x * DegreesPerSecond * dt, up) * Quaternion.AngleAxis(y * DegreesPerSecond * dt, right);
+            return delta * twist;
+        }
+
+        public static Pose Apply(Pose pose, Vector3 pivot, Quaternion twist) =>
+            new Pose(pivot + twist * (pose.position - pivot), twist * pose.rotation);
+
+        static Vector2 Stick(IXRSelectInteractor holder)
+        {
+            if (StickOverride != null) return StickOverride(holder);
+            var component = holder as Component;
+            if (component == null || component.GetComponentInParent<UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics.HapticImpulsePlayer>() == null)
+                return Vector2.zero;
+            var side = holder.handedness == InteractorHandedness.Left ? UnityEngine.XR.InputDeviceCharacteristics.Left
+                : holder.handedness == InteractorHandedness.Right ? UnityEngine.XR.InputDeviceCharacteristics.Right
+                : UnityEngine.XR.InputDeviceCharacteristics.None;
+            if (side == UnityEngine.XR.InputDeviceCharacteristics.None) return Vector2.zero;
+            Devices.Clear();
+            UnityEngine.XR.InputDevices.GetDevicesWithCharacteristics(UnityEngine.XR.InputDeviceCharacteristics.Controller | side, Devices);
+            foreach (var device in Devices)
+                if (device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis, out var axis)) return axis;
+            return Vector2.zero;
+        }
+
+        static readonly List<UnityEngine.XR.InputDevice> Devices = new List<UnityEngine.XR.InputDevice>();
+    }
+
     // One connected component; grabbed and moved as a unit. Movement never edits topology.
     public sealed class ModelView : MonoBehaviour
     {
@@ -126,6 +210,8 @@ namespace DrMole.Presentation
         public AtomView HeldAtom { get; set; }
         // Floating name above the model (Settings > Name labels); null when the model has no name yet.
         public TMPro.TextMeshPro NameTag { get; set; }
+        // F19 electron view; null while the view is off.
+        public ElectronOverlay Electrons { get; set; }
         public double SelectTime { get; set; }
         // Where a one-hand grab started, to tell a deliberate move from a pick-up and put-back (F09 Move hint).
         public Vector3 GrabStart { get; set; }
@@ -156,6 +242,9 @@ namespace DrMole.Presentation
             grab.useDynamicAttach = true;
             grab.selectMode = InteractableSelectMode.Multiple;
             grab.AddMultipleGrabTransformer(go.AddComponent<MoleculeAnchorTransformer>());
+            // Single grabs keep XRI's general follow, then the controller twist on top of it.
+            grab.AddSingleGrabTransformer(go.AddComponent<XRGeneralGrabTransformer>());
+            grab.AddSingleGrabTransformer(go.AddComponent<ControllerTwistTransformer>());
             foreach (var atom in atoms) grab.colliders.Add(atom.Collider);
             grab.enabled = !docked;
             view.Grab = grab;
@@ -247,6 +336,50 @@ namespace DrMole.Presentation
             }
         }
 
+        // F19 electron view. The ledger is rebuilt on every sync, on or off, so the next change can be diffed.
+        bool _showElectrons;
+        ElectronLedger _ledger;
+        string _electronJoinPair;
+        (string atomId, ElectronGroupKind kind) _electronJoinA, _electronJoinB;
+
+        // Settings > Electrons / palm menu: electron clouds and dots on every model.
+        public bool ShowElectrons
+        {
+            get => _showElectrons;
+            set
+            {
+                if (_showElectrons == value) return;
+                _showElectrons = value;
+                foreach (var atom in _atoms.Values) atom.SetNucleusScale(value ? ElectronOverlay.NucleusScale : 1f);
+                var ws = _ctx.Editor.Current;
+                if (_ledger == null) _ledger = BuildLedger(ws);
+                foreach (var model in _models)
+                {
+                    if (model.Electrons != null) Destroy(model.Electrons.gameObject);
+                    model.Electrons = null;
+                    if (value && model.Atoms.Count > 0)
+                        model.Electrons = ElectronOverlay.Create(model, ws.ComponentOf(model.Atoms[0].AtomId), _ledger, AtomViewOf,
+                            _ctx.Theme, null, null);
+                }
+                _electronJoinPair = null;
+            }
+        }
+
+        public IEnumerable<ElectronOverlay> ElectronOverlays
+        {
+            get
+            {
+                foreach (var m in _models) if (m.Electrons != null) yield return m.Electrons;
+            }
+        }
+
+        public ElectronLedger Electrons => _ledger;
+
+        ElectronLedger BuildLedger(MolecularGraph graph) =>
+            ElectronLedger.Build(graph, _ctx.Content.Electronegativity, _ctx.Content.Geometry.PolarBondDifference);
+
+        AtomView AtomViewOf(string id) => _atoms.TryGetValue(id, out var view) ? view : null;
+
         PullState _pull;
         RetainedGrip _retainedGrip;
 
@@ -323,8 +456,11 @@ namespace DrMole.Presentation
             _cradle = Shapes.Empty("Construction Cradle", root.transform, new Vector3(0, 0.1f, 0)).transform;
             var cradleBase = Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Base", _cradle, new Vector3(0, -0.095f, 0),
                 new Vector3(0.12f, 0.005f, 0.12f), _ctx.Theme.trim, keepCollider: true);
-            Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Post", _cradle, new Vector3(0, -0.05f, 0),
+            var post = Shapes.Primitive(PrimitiveType.Cylinder, "Cradle Post", _cradle, new Vector3(0, -0.05f, 0),
                 new Vector3(0.01f, 0.045f, 0.01f), _ctx.Theme.trim);
+            cradleBase.GetComponent<MeshRenderer>().enabled = false;
+            post.GetComponent<MeshRenderer>().enabled = false;
+            ChemistryToolAssets.Create("Cradle", root.transform);
             Tooltip.Add(cradleBase, () => HasDocked
                 ? "<b>Construction cradle</b>\nPull an atom away to detach it. Pinch a bond to make it double or triple; hold the pinch to remove it. " +
                   "Tap two atoms with free sites to close a ring. Tap a stereocenter to fix its shape, again to mirror it, again to release it. Palm menu: Undock."
@@ -333,6 +469,10 @@ namespace DrMole.Presentation
         }
 
         bool CradleOut => _cradle != null && _cradle.gameObject.activeInHierarchy;
+
+        // F12 compound log: a user construction edit (join, ring closure, bond order, stereo) committed on this atom's
+        // model. Prepared models (comparison, reactants, restores) never raise it.
+        public event System.Action<string> Built;
 
         public void SetPose(string atomId, Vector3 worldPos) => _pending[atomId] = transform.parent.InverseTransformPoint(worldPos);
 
@@ -355,6 +495,8 @@ namespace DrMole.Presentation
             if (_atoms.TryGetValue(atomId, out var view) && view != null) return transform.parent.InverseTransformPoint(view.transform.position);
             return _poses.TryGetValue(atomId, out var pose) ? pose : Vector3.zero;
         }
+
+        public Vector3 AtomPosition(string atomId) => transform.parent.TransformPoint(FramePose(atomId));
 
         public ModelView ModelNear(Vector3 worldPos, float radius)
         {
@@ -476,8 +618,45 @@ namespace DrMole.Presentation
             if (_showNames && viewer != null)
                 foreach (var model in _models) PlaceNameTag(model, viewer.transform);
             // Update after XRI and geometry settling so previews follow the final displayed poses.
-            if (preview?.Kind == PreviewKind.Join && _joinModel != null && _joinHeldAtom != null && _joinOtherAtom != null)
-                ShowJoin();
+            bool joining = preview?.Kind == PreviewKind.Join && _joinModel != null && _joinHeldAtom != null && _joinOtherAtom != null;
+            if (joining) ShowJoin();
+            if (_showElectrons)
+            {
+                UpdateElectronJoin(joining);
+                foreach (var model in _models) if (model.Electrons != null) model.Electrons.Place();
+            }
+        }
+
+        // F19: during a join preview, light the electrons the bond would use, by the same rule the editor validates.
+        void UpdateElectronJoin(bool joining)
+        {
+            string pair = joining ? _joinHeldAtom.AtomId + "|" + _joinOtherAtom.AtomId : null;
+            if (pair == _electronJoinPair) return;
+            _electronJoinPair = pair;
+            _electronJoinA = _electronJoinB = (null, ElectronGroupKind.Available);
+            if (joining)
+            {
+                var ws = _ctx.Editor.Current;
+                string a = _joinHeldAtom.AtomId, b = _joinOtherAtom.AtomId;
+                if (ChemistryRules.JoinKind(ws, a, b, out var kind, out _) == ErrorCode.None)
+                {
+                    if (kind == BondKind.Covalent)
+                    {
+                        _electronJoinA = (a, ElectronGroupKind.Available);
+                        _electronJoinB = (b, ElectronGroupKind.Available);
+                    }
+                    else if (kind == BondKind.Coordinate)
+                        _electronJoinA = (ChemistryRules.Donor(ws, a, b), ElectronGroupKind.LonePair);
+                }
+            }
+            foreach (var model in _models)
+            {
+                if (model.Electrons == null) continue;
+                var target = _electronJoinA.atomId != null && model.Contains(_electronJoinA.atomId) ? _electronJoinA
+                    : _electronJoinB.atomId != null && model.Contains(_electronJoinB.atomId) ? _electronJoinB
+                    : (null, ElectronGroupKind.Available);
+                model.Electrons.Highlight(target.atomId, target.kind);
+            }
         }
 
         // ---------- Synchronization ----------
@@ -494,6 +673,9 @@ namespace DrMole.Presentation
             foreach (var pair in _atoms) _poses[pair.Key] = frame.InverseTransformPoint(pair.Value.transform.position);
             foreach (var pair in _pending) _poses[pair.Key] = pair.Value;
             _pending.Clear();
+            var electronCenters = new Dictionary<string, Vector3>();
+            foreach (var m in _models)
+                if (m.Electrons != null) m.Electrons.CollectCenters(electronCenters);
             foreach (var m in _models)
             {
                 foreach (var a in m.Atoms)
@@ -532,6 +714,7 @@ namespace DrMole.Presentation
                     continue;
                 }
                 var view = AtomView.Create(atom.Id, atom.Element, transform, _ctx.Theme);
+                if (_showElectrons) view.SetNucleusScale(ElectronOverlay.NucleusScale);
                 view.transform.position = _poses.TryGetValue(atom.Id, out var local)
                     ? frame.TransformPoint(local)
                     : frame.TransformPoint(DefaultSlot());
@@ -539,6 +722,14 @@ namespace DrMole.Presentation
             }
 
             if (_dockAnchor != null && ws.FindAtom(_dockAnchor) == null) _dockAnchor = null;
+
+            // F19: what each electron did since the last sync (bond formed, broken, charge changed, undo).
+            var ledger = BuildLedger(ws);
+            if (!ledger.Conserved)
+                Debug.LogWarning($"[DrMole] Electron bookkeeping: {ledger.Total} placed, {ledger.Expected} expected.");
+            var electronMoves = ElectronLedger.Diff(_ledger, ledger);
+            _ledger = ledger;
+            _electronJoinPair = null;
 
             var settled = new HashSet<string>();
             foreach (var component in ws.Components())
@@ -575,6 +766,8 @@ namespace DrMole.Presentation
                 // Recognition only names the model; geometry comes from the chemistry rules alone.
                 var recognition = component.Atoms.Count > 1 ? _ctx.Content.Catalog.Recognize(component) : null;
                 AddNameTag(model, component, recognition);
+                if (_showElectrons)
+                    model.Electrons = ElectronOverlay.Create(model, component, ledger, AtomViewOf, _ctx.Theme, electronMoves, electronCenters);
                 if (component.Atoms.Count > 1)
                 {
                     var key = GeometryKey(component);
@@ -612,10 +805,14 @@ namespace DrMole.Presentation
                 Root = Shapes.Empty("Bond " + bond.Id, parent),
             };
             int parts = ionic ? IonicDots : bond.Order;
+            // A coordinate bond (shared lone pair) is one stick in a paler blue; its tooltip names the donor.
+            var material = bond.Kind == BondKind.Coordinate
+                ? _ctx.Theme.Tint(_ctx.Theme.Connection, "Coordinate connector", new Color(0.62f, 0.84f, 0.96f))
+                : _ctx.Theme.Connection;
             for (int i = 0; i < parts; i++)
             {
                 var part = Shapes.Primitive(ionic ? PrimitiveType.Sphere : PrimitiveType.Cylinder, "Part " + i,
-                    visual.Root.transform, Vector3.zero, Vector3.one, _ctx.Theme.Connection).transform;
+                    visual.Root.transform, Vector3.zero, Vector3.one, material).transform;
                 visual.Parts.Add(part);
                 visual.Renderers.Add(part.GetComponent<Renderer>());
             }
@@ -644,6 +841,8 @@ namespace DrMole.Presentation
             var ws = _ctx.Editor.Current;
             var bond = ws.FindBond(bondId);
             if (bond == null) return null;
+            if (bond.Kind == BondKind.Coordinate)
+                return $"<b>Coordinate bond</b>\n{ws.FindAtom(bond.AtomA).Element} shares a lone pair with {ws.FindAtom(bond.AtomB).Element}.";
             int next = GraphEditor.NextBondOrder(ws, bondId);
             return next == 0
                 ? $"<b>{OrderNames[bond.Order]} bond</b>\nBoth atoms are full; free a connection to change it."
@@ -743,7 +942,15 @@ namespace DrMole.Presentation
             }
             // Only stereoisomer entries fit: name nothing until the stereocentre is set.
             else if (recognition.Status == RecognitionStatus.StereoUnspecified) name = component.Formula() + " · which isomer?";
-            else name = component.Formula();
+            else
+            {
+                // Not in the catalog: a name from the naming rules when one applies (no sourced facts with it).
+                var systematic = Nomenclature.Name(component, ElementName);
+                name = systematic?.Name != null ? Capitalized(systematic.Name) + " · " + component.Formula() : component.Formula();
+            }
+            // F07: the CIP descriptor of each specified stereo unit, e.g. "(R)" or "(Z)".
+            var stereo = StereoDescriptors(component);
+            if (stereo != null) name += " · " + stereo;
             // Author TMP at normal point sizes then scale into meters; sub-point fonts lose SDF detail.
             var tag = Shapes.Label("Name Tag", model.transform, Vector3.zero, name, 16f, 32f);
             tag.rectTransform.sizeDelta = new Vector2(32f, 5f);
@@ -752,6 +959,20 @@ namespace DrMole.Presentation
             tag.gameObject.SetActive(_showNames);
             model.NameTag = tag;
         }
+
+        string ElementName(Element element) => _ctx.Content.Card(element)?.Name ?? element.ToString();
+
+        // "(R)", "(S)", "(E)", "(Z)" or several, e.g. "(R,S)"; null without specified stereo. A unit CIP cannot rank
+        // shows "?" instead of a guessed descriptor.
+        public static string StereoDescriptors(MolecularGraph component)
+        {
+            if (component.Stereo.Count == 0) return null;
+            var parts = new List<string>();
+            foreach (var spec in component.Stereo) parts.Add(Cip.Descriptor(component, spec) ?? "?");
+            return "(" + string.Join(",", parts) + ")";
+        }
+
+        static string Capitalized(string text) => string.IsNullOrEmpty(text) ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
 
         // Just above the model's highest atom, turned to the viewer.
         static void PlaceNameTag(ModelView model, Transform viewer)
@@ -861,7 +1082,7 @@ namespace DrMole.Presentation
                 if (m.IsHeld && m.Grab.interactorsSelecting.Count == 1 && m.SelectSpaceRevision == _ctx.Gate.SpaceRevision
                     && !_ctx.Tracking.LostSince(m.SelectTime)) { held = m; break; }
 
-            if (held == null)
+            if (held == null || _ctx.Trash?.IsReadyFor(held) == true)
             {
                 if (_joinModel != null && _ctx.Gate.Active?.Kind == PreviewKind.Join) _ctx.Gate.Cancel();
                 _joinModel = null;
@@ -874,13 +1095,13 @@ namespace DrMole.Presentation
             float best = LabMetrics.JoinRadius;
             foreach (var a in held.Atoms)
             {
-                if (!ws.HasOpenSite(a.AtomId)) continue;
+                if (!ws.CanJoinMore(a.AtomId)) continue;
                 foreach (var other in _models)
                 {
                     if (other == held) continue;
                     foreach (var b in other.Atoms)
                     {
-                        if (!ws.HasOpenSite(b.AtomId)) continue;
+                        if (!ws.CanJoinMore(b.AtomId)) continue;
                         float d = Vector3.Distance(a.transform.position, b.transform.position);
                         // Same rule the editor validates with, so an incompatible nearer atom cannot hide a valid join.
                         if (d < best && ChemistryRules.JoinKind(ws, a.AtomId, b.AtomId, out _, out _) == ErrorCode.None)
@@ -935,6 +1156,9 @@ namespace DrMole.Presentation
             var tip = held.GetComponent<Tooltip>();
             if (tip == null) tip = Tooltip.Add(held.gameObject, () => null);
             tip.Flash("<b>Can't join here</b>\n" + detail);
+            // F14: the tooltip carries the reason; the sound and pulse only draw attention to it.
+            LabAudio.Play(SoundCue.Reject, nearB.transform.position);
+            foreach (var holder in held.Grab.interactorsSelecting) LabHaptics.Pulse(holder as Object, LabHaptics.Light, 0.04f);
         }
 
         // Join assistance (CHEMISTRY G2): the incoming atom lands on a free local site of its partner at the parameter
@@ -958,10 +1182,10 @@ namespace DrMole.Presentation
             {
                 var neighbors = new List<Vec3>();
                 foreach (var bond in ws.Bonds)
-                    if (bond.Kind == BondKind.Covalent && bond.Touches(partner.AtomId))
+                    if (bond.Kind != BondKind.Ionic && bond.Touches(partner.AtomId))
                         neighbors.Add(ToVec(frame.InverseTransformPoint(_atoms[bond.Other(partner.AtomId)].transform.position) - center));
                 var info = ChemistryAnalysis.Analyze(ws).Atom(partner.AtomId);
-                int domains = GeometryParameters.Domains(info.State, neighbors.Count, info.OpenUnits);
+                int domains = GeometryParameters.Domains(info.State, neighbors.Count, info.OpenUnits, ws.Donated(partner.AtomId));
                 direction = GeometryParameters.FreeSite(neighbors, domains, hint);
                 length = geometry.BondLength(incoming.Element, partner.Element, 1);
             }
@@ -990,6 +1214,7 @@ namespace DrMole.Presentation
         {
             if (model.Grab.interactorsSelecting.Count > 1)
             {
+                _ctx.Trash?.Cancel(model);
                 BeginTwoHandPull(model, hand);
                 return;
             }
@@ -997,12 +1222,14 @@ namespace DrMole.Presentation
             model.SelectSpaceRevision = _ctx.Gate.SpaceRevision;
             model.GrabStart = model.transform.position;
             model.HeldAtom = NearestAtom(model, hand.GetAttachTransform(model.Grab).position);
+            _ctx.Trash?.BeginModel(model, hand);
         }
 
         void OnSelectionEnded(ModelView model, SelectExitEventArgs args)
         {
             if (_pull != null && _pull.TwoHanded && _pull.Model == model)
             {
+                _ctx.Trash?.Cancel(model);
                 // Releasing the anchoring hand cancels. Only the pulling hand can confirm the cut.
                 EndPull(!args.isCanceled && args.interactorObject == _pull.Interactor);
                 if (model.Grab.interactorsSelecting.Count > 0)
@@ -1011,11 +1238,12 @@ namespace DrMole.Presentation
             }
             if (model.Grab.interactorsSelecting.Count > 0) return;
             if (args.isCanceled) CancelModelGesture(model);
-            else OnModelReleased(model);
+            else OnModelReleased(model, args.interactorObject);
         }
 
         void CancelModelGesture(ModelView model)
         {
+            _ctx.Trash?.Cancel(model);
             if (_joinModel != model) return;
             _ctx.Gate.Cancel();
             _joinModel = null;
@@ -1023,13 +1251,25 @@ namespace DrMole.Presentation
 
         const float MoveHintDistance = 0.05f;
 
-        void OnModelReleased(ModelView model)
+        void OnModelReleased(ModelView model, IXRSelectInteractor owner)
         {
-            if (_syncing || _dirty || !isActiveAndEnabled) return;
+            if (_syncing || _dirty || !isActiveAndEnabled)
+            {
+                _ctx.Trash?.Cancel(model);
+                return;
+            }
             var preview = _ctx.Gate.Active;
             if (_ctx.Tracking.LostSince(model.SelectTime) || model.SelectSpaceRevision != _ctx.Gate.SpaceRevision)
             {
                 // Release caused by tracking loss: never commit, never throw.
+                _ctx.Trash?.Cancel(model);
+                _ctx.Gate.Cancel();
+                _joinModel = null;
+                return;
+            }
+
+            if (_ctx.Trash?.ReleaseModel(model, owner, false) == true)
+            {
                 _ctx.Gate.Cancel();
                 _joinModel = null;
                 return;
@@ -1056,6 +1296,8 @@ namespace DrMole.Presentation
                     _formingBondId = result.Workspace.FindBondBetween(a.AtomId, b.AtomId).Id;
                     _formationElapsed = 0;
                     _feedback.PlayJoin(a.transform.position, b.transform.position);
+                    LabHaptics.Pulse(owner as Object, LabHaptics.Medium, 0.06f);
+                    Built?.Invoke(a.AtomId);
                 }
                 else model.transform.position = previousPosition;
                 _joinModel = null;
@@ -1103,6 +1345,7 @@ namespace DrMole.Presentation
             _formingBondId = result.Workspace.FindBondBetween(start, atomId).Id;
             _formationElapsed = 0;
             _feedback.PlayJoin(_atoms[start].transform.position, _atoms[atomId].transform.position);
+            Built?.Invoke(atomId);
         }
 
         void TapStereo(ModelView model, string atomId)
@@ -1138,7 +1381,7 @@ namespace DrMole.Presentation
                 _mirrored.Remove(unit.Key);
             }
             _ctx.Gate.Cancel();
-            _ctx.Editor.Apply(command, ws.Revision);
+            if (_ctx.Editor.Apply(command, ws.Revision).Ok) Built?.Invoke(atomId);
         }
 
         // Pinch on a docked bond (also used by tests). Release within TapSeconds changes the order; holding for
@@ -1207,6 +1450,7 @@ namespace DrMole.Presentation
             _formingBondId = bondId;
             _formationElapsed = 0;
             _feedback.PlayJoin(_atoms[bond.AtomA].transform.position, _atoms[bond.AtomB].transform.position);
+            Built?.Invoke(bond.AtomA);
         }
 
         void Dock(ModelView model)
@@ -1415,6 +1659,7 @@ namespace DrMole.Presentation
             foreach (var visual in _bonds)
                 if (visual.BondId == bond.Id) visual.Root.SetActive(false);
             _feedback.PlayBreak(stretchedPosition, otherPosition);
+            LabHaptics.Pulse(pull.Interactor as Object, LabHaptics.Strong, 0.08f);
         }
 
         static HashSet<string> FragmentAfterCut(MolecularGraph graph, Bond cut, string start)

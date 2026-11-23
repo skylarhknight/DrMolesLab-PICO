@@ -1,0 +1,26 @@
+{
+  "image_id": "F10-a",
+  "source_id": "F10",
+  "title": "Wash station cabinet and basin",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/F10-a-sink-cabinet.png",
+  "request_id": "7bb7e848-f47a-4f2e-b496-8ec176c381cf",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 400,
+  "status": "SUCCEEDED",
+  "triangle_cap": 550,
+  "task_id": "01a1c667-44fa-74d3-a4a1-15e6ab0f3c46",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/F10-a.glb"
+}

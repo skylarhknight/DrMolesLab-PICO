@@ -8,6 +8,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/LabMain.unity
     guid: 910f73561bdc54e73a5f8ff0d64fa9ca
+  - enabled: 1
+    path: Assets/DrMole/Art/VRLaboratory/Scenes/LaboratoryAuthoring.unity
+    guid: da6f935b528d74aba8de9181643c7074
   m_configObjects:
     ByteDance.PICO.XR.Settings: {fileID: 11400000, guid: d85bc91f5cc54a748bac4a7a1bc46e66, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

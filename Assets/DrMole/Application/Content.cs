@@ -22,7 +22,7 @@ namespace DrMole.Application
         }
     }
 
-    // Periodic table entry. Only symbols in Element are buildable (CHEM01/CHEM06); the rest are reference-only.
+    // Periodic table entry. Symbols in Element are buildable (now every element); anything else would be reference-only.
     public sealed class ReferenceElement
     {
         public int AtomicNumber { get; }
@@ -215,12 +215,16 @@ namespace DrMole.Application
         public IReadOnlyList<Reaction> Reactions { get; }
         // Geometry environment parameters (CHEM11 G2); null only for content parsed without a parameter file.
         public GeometryParameters Geometry { get; }
+        // Review state of each whole-file data source (periodic table, geometry parameters) parsed with the content.
+        public IReadOnlyList<(string file, ReviewState state)> DataFiles { get; }
 
         public LabContent(IReadOnlyList<ElementCard> elements, CompoundCatalog catalog,
             IReadOnlyList<BehaviorProfile> profiles, CaptionSet captions,
             IReadOnlyList<ReferenceElement> periodicTable = null, IReadOnlyList<Experiment> experiments = null,
-            IReadOnlyList<Reaction> reactions = null, GeometryParameters geometry = null)
+            IReadOnlyList<Reaction> reactions = null, GeometryParameters geometry = null,
+            IReadOnlyList<(string file, ReviewState state)> dataFiles = null)
         {
+            DataFiles = dataFiles ?? new (string, ReviewState)[0];
             Geometry = geometry;
             PeriodicTable = periodicTable ?? new ReferenceElement[0];
             Experiments = experiments ?? new Experiment[0];
@@ -280,6 +284,8 @@ namespace DrMole.Application
                 if (e.ReviewState == ReviewState.Draft) drafts.Add("experiment:" + e.Id);
             foreach (var r in Reactions)
                 if (r.ReviewState == ReviewState.Draft) drafts.Add("reaction:" + r.Id);
+            foreach (var f in DataFiles)
+                if (f.state == ReviewState.Draft) drafts.Add("file:" + f.file);
             return drafts;
         }
     }

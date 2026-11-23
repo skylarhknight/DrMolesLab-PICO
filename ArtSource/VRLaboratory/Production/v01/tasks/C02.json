@@ -1,0 +1,18 @@
+{
+  "image_id": "C02",
+  "source_id": "C02",
+  "title": "Rabbit researcher",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/C02-rabbit-researcher.png",
+  "request_id": "7c05061f-9ebb-4951-8eab-84a2197bba5b",
+  "ai_model": "meshy-t2.5",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 4500,
+  "status": "SUCCEEDED",
+  "task_id": "01a1c662-a9e1-7605-b73f-48490889bad2",
+  "task_type": "image-to-3d",
+  "triangle_cap": 6000,
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/C02.glb"
+}

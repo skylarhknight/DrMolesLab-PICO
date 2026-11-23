@@ -65,6 +65,12 @@ namespace DrMole.Platform.Common
             var experiment = FileDiscoveryStore.FromDto(dto.experiment, dto.schemaVersion < LabSessionRecord.FirstChargeSchema);
             if (experiment == null) return StoreStatus.Corrupt;
             session = new LabSessionRecord { SavedUtc = dto.savedUtc, Experiment = experiment };
+            if (dto.schemaVersion >= 5 && dto.bench != null)
+            {
+                if (!Finite(dto.bench.x) || !Finite(dto.bench.y) || !Finite(dto.bench.z) || !Finite(dto.bench.yaw)) return StoreStatus.Corrupt;
+                session.Bench = new BenchRecord { On = dto.bench.on, Digital = dto.bench.digital, X = dto.bench.x, Y = dto.bench.y, Z = dto.bench.z, Yaw = dto.bench.yaw };
+            }
+            if (dto.schemaVersion >= 6 && !string.IsNullOrEmpty(dto.roomAnchor)) session.RoomAnchor = dto.roomAnchor;
             foreach (var t in dto.tools ?? new ToolDto[0])
             {
                 if (t == null || string.IsNullOrEmpty(t.tool)) return StoreStatus.Corrupt;
@@ -83,6 +89,11 @@ namespace DrMole.Platform.Common
                 savedUtc = session.SavedUtc,
                 experiment = FileDiscoveryStore.ToDto(session.Experiment),
                 tools = new ToolDto[session.Tools.Count],
+                bench = session.Bench == null ? new BenchDto() : new BenchDto
+                {
+                    on = session.Bench.On, digital = session.Bench.Digital, x = session.Bench.X, y = session.Bench.Y, z = session.Bench.Z, yaw = session.Bench.Yaw,
+                },
+                roomAnchor = session.RoomAnchor ?? "",
             };
             for (int i = 0; i < dto.tools.Length; i++)
             {
@@ -113,9 +124,16 @@ namespace DrMole.Platform.Common
             public string savedUtc;
             public FileDiscoveryStore.EntryDto experiment;
             public ToolDto[] tools;
+            // Schema 5 (F17).
+            public BenchDto bench;
+            // Schema 6 (F17): the headset's id for the lab's spot in the room; empty when none.
+            public string roomAnchor;
         }
 
         [Serializable] class ToolDto { public string tool; public double x, y, z, yaw; }
+        [Serializable] class BenchDto { public bool on, digital; public double x, y, z, yaw; }
+
+        static bool Finite(double v) => !double.IsNaN(v) && !double.IsInfinity(v);
 #pragma warning restore 0649
     }
 }

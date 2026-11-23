@@ -1,0 +1,230 @@
+[
+  {
+    "image_id": "A01",
+    "source_id": "A01",
+    "title": "Wall panel",
+    "file": "images/A01-wall-panel.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single tall flat rectangular full-height laboratory wall-panel slab, chalk-white face with a very slightly cool-gray narrow edge. Height is about 2.34 times width, only 6 cm thick. One uninterrupted plain front plane, very restrained perimeter edge bevel, square cut ends for modular assembly. No panel grid, inset rectangle, frame, baseboard, crown, sockets or fittings.\nAuthoring proportions: W1.28 H3.00 D0.06 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-d58d36ae-d875-4323-8018-c5ebdc33c39d.png",
+    "review_notes": "Passed visual inspection: single complete tall plain wall slab, white face and subtle thickness, no labels or extra objects. Exact metric dimensions remain Blender authoring constraints.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "A02",
+    "source_id": "A02",
+    "title": "Corner and pilaster trim",
+    "file": "images/A02-corner-pilaster-trim.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single extremely slender full-height vertical laboratory corner/pilaster trim strip, 3 meters tall with a 12 cm by 12 cm square-section envelope. Chalk-white matte enamel; one small clipped longitudinal corner gives a broad flat diagonal face and two side faces. Straight constant cross-section, square cut ends, no base plinth, cap, bands, fluting or ornamental molding. Show its complete tall narrow silhouette.\nAuthoring proportions: W0.12 H3.00 D0.12 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-b9d5aef3-2f16-4378-b20c-b5e3f390c9b3.png",
+    "review_notes": "Passed visual inspection: one complete tall slender constant-profile white trim, clean square ends, no ornament or extra components. Exact profile and dimensions remain Blender constraints.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "A03",
+    "source_id": "A03",
+    "title": "Enamel lower wall panel",
+    "file": "images/A03-enamel-lower-wall-panel.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single thin almost-square enamel lower wall panel, 80 cm wide by 90 cm tall, only 2.5 cm deep. Muted very pale ice-blue front with a simple flat broad plane and barely beveled perimeter; only a restrained narrow powder-blue-gray edge reveals thickness. No raised border, knobs, furniture, hardware or sculpted pattern.\nAuthoring proportions: W0.80 H0.90 D0.025 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-40f600f3-4864-4719-88d9-f78fb9993981.png",
+    "review_notes": "Passed visual inspection: one nearly square pale ice-blue thin plain panel, clean broad face, restrained edge, no hardware or text.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "A04",
+    "source_id": "A04",
+    "title": "Skirting and crown trim length",
+    "file": "images/A04-skirting-crown-trim.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single long horizontal straight architectural trim strip for the laboratory, 1 meter long, 8 cm tall and 3.5 cm deep. Matte powder blue-gray enamel, clean broad flat front with one narrow angled upper edge and square cut ends. Very simple constant cross-section suitable for repeating along skirting or crown. No decorative stepped molding, end caps, supports or other pieces.\nAuthoring proportions: W1.00 H0.08 D0.035 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-365608df-8df5-457f-9569-70f618d2c365.png",
+    "review_notes": "Passed visual inspection: one complete long horizontal powder-blue-gray strip, single angled upper edge, no ornamental details or duplicate parts.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "A05",
+    "source_id": "A05",
+    "title": "Low-contrast floor tile module",
+    "file": "images/A05-floor-tile-module.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single square extremely thin laboratory floor tile module, 1.6 meters square and 2 cm thick. Flat matte light cool-gray surface with a sparse low-contrast 2-by-2 pattern of four equal square tile areas created ONLY by thin painted grout seams, not sculpted relief or separate loose pieces. One joined slab. Near-identical gray tile colors, no checkerboard contrast, wood grain, chips or texture noise. Show the top and thin edge in a low three-quarter view.\nAuthoring proportions: W1.60 H0.02 D1.60 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-4caaf186-61d8-465f-9e82-168eaacac459.png",
+    "review_notes": "Passed visual inspection: one thin square floor module with four restrained tile fields, low-contrast seams and no separate loose tiles. Grout should remain painted in final modeling.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "A06",
+    "source_id": "A06",
+    "title": "Ceiling panel",
+    "file": "images/A06-ceiling-panel.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single plain square laboratory ceiling-panel slab, 3.2 meters square but only 3 cm thick. Clean chalk-white planar visible face and a barely visible cool-gray thin edge. Continuous face, tiny edge bevel, no lights, vents, frames, grid, perforations, trim or furniture. Show complete flat square in a three-quarter product view with thickness intentionally very slim.\nAuthoring proportions: W3.20 H0.03 D3.20 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-0294ff4e-27c8-4168-af47-18f50715792c.png",
+    "review_notes": "Passed visual inspection: single clean white square ceiling slab with thin edge, no fittings or grid. Blender authors inward normals.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "A07",
+    "source_id": "A07",
+    "title": "Narrow laboratory window frame",
+    "file": "images/A07-laboratory-window-frame.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single wide narrow horizontal laboratory window frame, 2.20 meters wide by 0.65 meters tall with 0.14-meter overall depth; about 3.4 to 1 aspect ratio. Chalk-white outer casing, powder-blue-gray shallow inner sash rails and two simple vertical mullions making three adjacent rectangular apertures. Slim purposeful profiles, selective small bevels, straight modular construction, no ornate molding, no scenery. All three openings are empty clear apertures showing the neutral backdrop; no glass panes, landscape insert, handles or wall.\nAuthoring proportions: W2.20 H0.65 D0.14 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-1d36dec6-a7ca-467b-88f0-c69b74d9634a.png",
+    "review_notes": "Passed visual inspection: one complete wide horizontal casing and sash frame, three clear empty apertures, no panes or outdoor scenery. Pane geometry remains separate.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "A08",
+    "source_id": "A08",
+    "title": "Distant window view insert",
+    "file": "images/A08-distant-window-view.png",
+    "route": "BACKDROP_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: Create ONE flat front-facing wide panoramic backdrop artwork only, approximately 3.8 to 1 aspect ratio, fully visible with plain neutral-gray margins. Subdued pale blue sky above a few overlapping distant desaturated sage-green foliage/tree-canopy silhouettes, broad softly faceted color blocks, no near objects. Low contrast, quiet illustration matching the trees outside the laboratory windows in reference image 1. This is a flat rectangular landscape picture intended to sit behind a narrow window; no window frame, border, mullions, glass, room, tabletop, 3D slab, horizon buildings, animals, sun disc or lettering. No three-quarter perspective for this backdrop; straight-on only.\nAuthoring proportions: W2.10 H0.55 D0.10 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-7bb90a88-7131-44d3-a6c0-a36153491fdb.png",
+    "review_notes": "Passed visual inspection: single flat straight-on panorama of subdued distant foliage and sky, no window frame, border or 3D slab. Wider artwork is a design reference; final insert framing must follow the 2.10 m by 0.55 m authoring bounds.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "A09",
+    "source_id": "A09",
+    "title": "Entrance door and casing",
+    "file": "images/A09-entrance-door-casing.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single complete closed laboratory entrance door WITH its slim rectangular casing, overall 1.10 meters wide, 2.25 meters tall and 0.16 meters deep. Chalk-white casing, powder blue-gray door leaf with a single broad flat upper area and one very shallow lower panel inset, one slim petrol/navy straight lever handle on the right. Plain institutional laboratory construction softened by small purposeful bevels. No window, words, signs, keypads, ornament, steps, walls, glowing outline or open gap. Door is fully closed and isolated.\nAuthoring proportions: W1.10 H2.25 D0.16 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-942665b6-ac29-4ccf-98b9-0f392e11fbc6.png",
+    "review_notes": "Passed visual inspection: single complete closed door/casing, restrained lower inset and simple lever, no signage, wall, window or glow.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "A10",
+    "source_id": "A10",
+    "title": "Tiled laboratory splashback",
+    "file": "images/A10-tiled-laboratory-splashback.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single rectangular thin laboratory splashback panel, 80 cm wide by 55 cm tall, only 2.5 cm deep. Chalk-white/cool-gray matte ceramic look, sparse broad square tile divisions made by faint painted grout: three broad columns and two rows, flattened into one continuous slab with no separate tile relief. Tiny clean perimeter bevel, no frame, taps, pipes, dishes, bottles or counter. Neutral-low-contrast appearance.\nAuthoring proportions: W0.80 H0.55 D0.025 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-10ea57a7-b2b9-4ac1-92b6-587d11f14e0c.png",
+    "review_notes": "Passed visual inspection: single splashback slab with broad three-by-two tile divisions, no fixtures or props. Final grout remains painted, not image-implied geometric grooves.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "E01",
+    "source_id": "E01",
+    "title": "Wall ventilation grille",
+    "file": "images/E01-wall-ventilation-grille.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single compact horizontal laboratory wall ventilation grille, 42 cm wide, 20 cm tall and 4 cm deep. Powder blue-gray shallow rectangular rim with restrained clipped corners, six broad parallel horizontal cool-gray louvers over a dark petrol recessed opening. Simple clean modeled blades, no fan rotor, screw microdetail, wall, duct, grille mesh or animated air effects.\nAuthoring proportions: W0.42 H0.20 D0.04 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-429d9b66-e80f-45be-9fd0-a3d1aaa9fc62.png",
+    "review_notes": "Passed visual inspection: one complete shallow louver grille, simple broad blades and frame, no wall or unrelated components. Blade count is illustrative; final low-poly topology follows budget.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  },
+  {
+    "image_id": "E02",
+    "source_id": "E02",
+    "title": "Player station floor mat",
+    "file": "images/E02-player-station-floor-mat.png",
+    "route": "BLENDER_REFERENCE",
+    "prompt": "Use case: stylized-concept.\nAsset type: Blender-first modular laboratory reconstruction reference, one isolated component only.\nReference roles: image 1 is the approved room palette and laboratory design. Image 2 supplies ONLY the deliberate hand-modeled geometry/detail language; do not reproduce its scenery or apparatus.\nStyle: moderately detailed stylized hand-modeled game geometry, broad clean planes, small deliberate edge bevels, shallow purposeful insets, selective faceting only where natural. Chalk white enamel, powder blue-gray #9DAFBC, desaturated laboratory blue #66899F, petrol/navy #344D5A, cool gray metal #A9B6C2; matte surfaces. Simple modular architecture must remain especially clean and undecorated.\nComposition: a single complete object centered, full silhouette uncropped with generous margins, one three-quarter view on a plain light neutral-gray background, minimal soft contact shadow, soft neutral form lighting. Any dimensions below define proportions only; never show text or dimensions.\nAvoid: labels, letters, symbols, text, dimensions, watermark, multiple views, comparison panels, duplicates, room, extra props, support pedestal, giant chamfers, random triangle patches, glossy toy shading, photoreal grain, grunge.\nSubject: A single complete very thin rectangular laboratory standing floor mat, 1.70 by 1.20 meters, only 6 mm thick. Muted slate blue-gray matte rubber, near-flat solid face, slightly clipped or gently rounded corners, narrow low-contrast inset perimeter line and shallow beveled edge. Plain restrained surface, no ribbing, footprints, symbols, text, logos or safety markings. Show top and extremely thin edge from a low three-quarter angle, isolated with no furniture.\nAuthoring proportions: W1.70 H0.006 D1.20 m. These dimensions must not appear in the image.",
+    "references": [
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/room-concept-v10.png",
+      "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/concepts/geometry-study-v09.png"
+    ],
+    "generated_source_path": "/Users/skylar/.codex/generated_images/01a1b83b-7d3b-7a23-891c-01135c4875f7/exec-65970f32-f067-4cf9-834c-3e2c100399b0.png",
+    "review_notes": "Passed visual inspection: one complete near-flat blue-gray mat, quiet broad face and narrow perimeter seam, no symbols, furniture or boundary-safety markings.",
+    "approval_status": "APPROVED_FOR_3D",
+    "generation_tool": "builtin_image_gen",
+    "generation_status": "GENERATED_AND_VISUALLY_REVIEWED",
+    "attempt_count": 1,
+    "failures": []
+  }
+]

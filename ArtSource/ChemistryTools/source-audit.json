@@ -1,0 +1,351 @@
+{
+  "status": "passed",
+  "models": 16,
+  "triangles": 9172,
+  "maximumTriangles": 1116,
+  "protectedFilesChecked": [
+    "ArtSource/ChemistryTools/Grip.blend",
+    "ArtSource/ChemistryTools/Workbench.blend",
+    "Assets/DrMole/Art/ChemistryTools/Models/Grip.fbx",
+    "Assets/DrMole/Art/ChemistryTools/Models/Grip.fbx.meta",
+    "Assets/DrMole/Art/ChemistryTools/Models/Workbench.fbx",
+    "Assets/DrMole/Art/ChemistryTools/Models/Workbench.fbx.meta"
+  ],
+  "checks": [
+    "closed manifold components",
+    "nonzero face area",
+    "positive signed volume",
+    "identity mesh transforms",
+    "exact metric bounds",
+    "axis probes",
+    "material IDs",
+    "sRGB manifest to linear Blender color conversion",
+    "normalized VillageGrip bounds",
+    "protected source/export/meta hashes"
+  ],
+  "results": [
+    {
+      "name": "Guide",
+      "triangles": 124,
+      "materials": [
+        "Tool_Teal",
+        "Tool_Ink",
+        "Tool_Cream",
+        "Tool_Mustard",
+        "Tool_Coral"
+      ],
+      "boundsMin": [
+        -0.2525,
+        -0.0976025,
+        -0.028493
+      ],
+      "boundsMax": [
+        0.245,
+        0.0993888,
+        0.0463558
+      ]
+    },
+    {
+      "name": "PeriodicTable",
+      "triangles": 816,
+      "materials": [
+        "VillageTool_Wood",
+        "VillageTool_Paper",
+        "VillageTool_WoodLight",
+        "VillageTool_Berry"
+      ],
+      "boundsMin": [
+        -0.252,
+        -0.0632498,
+        -0.0601244
+      ],
+      "boundsMax": [
+        0.252,
+        0.1411015,
+        0.2279749
+      ]
+    },
+    {
+      "name": "Cradle",
+      "triangles": 312,
+      "materials": [
+        "VillageTool_Mint",
+        "VillageTool_Wood",
+        "VillageTool_Butter",
+        "VillageTool_Cream"
+      ],
+      "boundsMin": [
+        -0.0579555,
+        0.0,
+        -0.0531259
+      ],
+      "boundsMax": [
+        0.0579555,
+        0.0903148,
+        0.0531259
+      ]
+    },
+    {
+      "name": "MatterMaker",
+      "triangles": 660,
+      "materials": [
+        "VillageTool_WoodLight",
+        "VillageTool_Peach",
+        "VillageTool_Cream",
+        "VillageTool_Mint",
+        "VillageTool_Paper"
+      ],
+      "boundsMin": [
+        -0.0763081,
+        0.0,
+        -0.0755
+      ],
+      "boundsMax": [
+        0.0763081,
+        0.012,
+        0.0725781
+      ]
+    },
+    {
+      "name": "ThermalChamber",
+      "triangles": 1000,
+      "materials": [
+        "VillageTool_Cream",
+        "VillageTool_Mint",
+        "VillageTool_Wood",
+        "VillageTool_Peach",
+        "VillageTool_WoodLight"
+      ],
+      "boundsMin": [
+        -0.074,
+        0.0,
+        -0.116
+      ],
+      "boundsMax": [
+        0.074,
+        0.224,
+        0.071
+      ]
+    },
+    {
+      "name": "LensDock",
+      "triangles": 584,
+      "materials": [
+        "VillageTool_WoodLight",
+        "VillageTool_Mint",
+        "VillageTool_Wood",
+        "VillageTool_Paper"
+      ],
+      "boundsMin": [
+        -0.051,
+        0.0,
+        -0.0335
+      ],
+      "boundsMax": [
+        0.051,
+        0.041,
+        0.033
+      ]
+    },
+    {
+      "name": "WhyLens",
+      "triangles": 804,
+      "materials": [
+        "VillageTool_Mint",
+        "VillageTool_Cream",
+        "VillageTool_WoodLight",
+        "VillageTool_Wood",
+        "VillageTool_Berry"
+      ],
+      "boundsMin": [
+        -0.0696358,
+        -0.1395,
+        -0.015
+      ],
+      "boundsMax": [
+        0.0696358,
+        0.0696358,
+        0.0125
+      ]
+    },
+    {
+      "name": "ComparisonStand",
+      "triangles": 736,
+      "materials": [
+        "VillageTool_WoodLight",
+        "VillageTool_Mint",
+        "VillageTool_Cream",
+        "VillageTool_Paper"
+      ],
+      "boundsMin": [
+        -0.154,
+        0.0,
+        -0.0515
+      ],
+      "boundsMax": [
+        0.154,
+        0.015,
+        0.0517052
+      ]
+    },
+    {
+      "name": "ReferenceVial",
+      "triangles": 256,
+      "materials": [
+        "VillageTool_Cream",
+        "VillageTool_WoodLight"
+      ],
+      "boundsMin": [
+        -0.0318756,
+        0.0,
+        -0.0318756
+      ],
+      "boundsMax": [
+        0.0318756,
+        0.0855,
+        0.0318756
+      ]
+    },
+    {
+      "name": "ReactionStation",
+      "triangles": 904,
+      "materials": [
+        "VillageTool_Peach",
+        "VillageTool_Cream",
+        "VillageTool_WoodLight",
+        "VillageTool_Paper",
+        "VillageTool_Wood",
+        "VillageTool_Berry"
+      ],
+      "boundsMin": [
+        -0.239,
+        0.0,
+        -0.1495
+      ],
+      "boundsMax": [
+        0.239,
+        0.381,
+        0.1201646
+      ]
+    },
+    {
+      "name": "DiscoveryCabinet",
+      "triangles": 1116,
+      "materials": [
+        "VillageTool_Wood",
+        "VillageTool_Paper",
+        "VillageTool_Mint",
+        "VillageTool_Cream",
+        "VillageTool_WoodLight"
+      ],
+      "boundsMin": [
+        -0.104,
+        0.0,
+        -0.017
+      ],
+      "boundsMax": [
+        0.104,
+        0.256,
+        0.034
+      ]
+    },
+    {
+      "name": "RecoveryTray",
+      "triangles": 868,
+      "materials": [
+        "VillageTool_WoodLight",
+        "VillageTool_Cream",
+        "VillageTool_Peach",
+        "VillageTool_Paper"
+      ],
+      "boundsMin": [
+        -0.095,
+        0.0,
+        -0.0675
+      ],
+      "boundsMax": [
+        0.095,
+        0.025,
+        0.0655
+      ]
+    },
+    {
+      "name": "TemperatureDial",
+      "triangles": 292,
+      "materials": [
+        "VillageTool_Cream",
+        "VillageTool_Leaf",
+        "VillageTool_Butter"
+      ],
+      "boundsMin": [
+        -0.0441353,
+        -0.0441353,
+        -0.0215
+      ],
+      "boundsMax": [
+        0.0441353,
+        0.0441353,
+        0.015
+      ]
+    },
+    {
+      "name": "Grip",
+      "triangles": 116,
+      "materials": [
+        "Tool_Teal",
+        "Tool_Cream",
+        "Tool_Mustard"
+      ],
+      "boundsMin": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "boundsMax": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "Workbench",
+      "triangles": 160,
+      "materials": [
+        "Tool_Teal",
+        "Tool_Cream",
+        "Tool_Paper",
+        "Tool_Coral",
+        "Tool_Mustard"
+      ],
+      "boundsMin": [
+        -0.454,
+        -0.032,
+        -0.259
+      ],
+      "boundsMax": [
+        0.454,
+        0.0,
+        0.254
+      ]
+    },
+    {
+      "name": "VillageGrip",
+      "triangles": 424,
+      "materials": [
+        "VillageTool_Leaf",
+        "VillageTool_WoodLight",
+        "VillageTool_Wood"
+      ],
+      "boundsMin": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "boundsMax": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

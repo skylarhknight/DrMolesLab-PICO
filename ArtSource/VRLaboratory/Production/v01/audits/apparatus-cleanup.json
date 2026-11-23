@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "components": 12,
+  "distinct_component_triangles": 4468,
+  "provenance": "12 Blender reconstructions after Meshy initial generation; raw models unchanged.",
+  "all_component_caps": "PASS",
+  "all_meter_bounds": "PASS",
+  "all_actual_previews": "INSPECTED",
+  "materials_per_component": 1,
+  "texture_images_per_component": 0,
+  "source_family_checks": {
+    "M01": {
+      "actual_assembled_triangles": 656,
+      "source_cap": 1250,
+      "status": "PASS",
+      "reused_components_counted": "all split components"
+    },
+    "M02": {
+      "actual_assembled_triangles": 744,
+      "source_cap": 1250,
+      "status": "PASS",
+      "reused_components_counted": "all split components"
+    },
+    "M03": {
+      "actual_assembled_triangles": 932,
+      "source_cap": 1400,
+      "status": "PASS",
+      "reused_components_counted": "P02 receiver at0.8 scale"
+    },
+    "M04": {
+      "actual_assembled_triangles": 1300,
+      "source_cap": 2000,
+      "status": "PASS",
+      "reused_components_counted": "P14 beaker"
+    },
+    "P13": {
+      "actual_assembled_triangles": 932,
+      "source_cap": 1200,
+      "status": "PASS",
+      "reused_components_counted": "three P13-pipette instances"
+    }
+  },
+  "per_component": {
+    "M01-base": {
+      "triangles": 512,
+      "cap": 850,
+      "dimensions_m": {
+        "width_x": 0.32,
+        "depth_y": 0.22,
+        "height_z": 0.075
+      },
+      "report": "processing/M01-base.json"
+    },
+    "M01-shield": {
+      "triangles": 144,
+      "cap": 340,
+      "dimensions_m": {
+        "width_x": 0.25,
+        "depth_y": 0.18,
+        "height_z": 0.25
+      },
+      "report": "processing/M01-shield.json"
+    },
+    "M02-crystal": {
+      "triangles": 220,
+      "cap": 500,
+      "dimensions_m": {
+        "width_x": 0.1,
+        "depth_y": 0.08,
+        "height_z": 0.12
+      },
+      "report": "processing/M02-crystal.json"
+    },
+    "M02-jar": {
+      "triangles": 524,
+      "cap": 700,
+      "dimensions_m": {
+        "width_x": 0.22,
+        "depth_y": 0.22,
+        "height_z": 0.3
+      },
+      "report": "processing/M02-jar.json"
+    },
+    "M03-funnel": {
+      "triangles": 320,
+      "cap": 400,
+      "dimensions_m": {
+        "width_x": 0.14,
+        "depth_y": 0.14,
+        "height_z": 0.18
+      },
+      "report": "processing/M03-funnel.json"
+    },
+    "M03-stand": {
+      "triangles": 392,
+      "cap": 700,
+      "dimensions_m": {
+        "width_x": 0.22,
+        "depth_y": 0.18,
+        "height_z": 0.45
+      },
+      "report": "processing/M03-stand.json"
+    },
+    "M04-hotplate": {
+      "triangles": 684,
+      "cap": 1000,
+      "dimensions_m": {
+        "width_x": 0.23,
+        "depth_y": 0.21,
+        "height_z": 0.1
+      },
+      "report": "processing/M04-hotplate.json"
+    },
+    "M04-probe": {
+      "triangles": 364,
+      "cap": 600,
+      "dimensions_m": {
+        "width_x": 0.36,
+        "depth_y": 0.18,
+        "height_z": 0.45
+      },
+      "report": "processing/M04-probe.json"
+    },
+    "M05": {
+      "triangles": 644,
+      "cap": 1400,
+      "dimensions_m": {
+        "width_x": 0.4,
+        "depth_y": 0.32,
+        "height_z": 0.27
+      },
+      "report": "processing/M05.json"
+    },
+    "P02": {
+      "triangles": 220,
+      "cap": 232,
+      "dimensions_m": {
+        "width_x": 0.13,
+        "depth_y": 0.13,
+        "height_z": 0.24
+      },
+      "report": "processing/P02.json"
+    },
+    "P13-holder": {
+      "triangles": 200,
+      "cap": 340,
+      "dimensions_m": {
+        "width_x": 0.24,
+        "depth_y": 0.16,
+        "height_z": 0.25
+      },
+      "report": "processing/P13-holder.json"
+    },
+    "P13-pipette": {
+      "triangles": 244,
+      "cap": 260,
+      "dimensions_m": {
+        "width_x": 0.04,
+        "depth_y": 0.025,
+        "height_z": 0.22
+      },
+      "report": "processing/P13-pipette.json"
+    }
+  },
+  "assembly_guidance": "audits/apparatus-assembly.json",
+  "fit_previews": "audits/assembly_previews/",
+  "source_scripts": [
+    "cleanup_apparatus.py",
+    "verify_apparatus_assemblies.py",
+    "build_blender_props.py"
+  ],
+  "not_evaluated": [
+    "Unity import",
+    "PICO/Quest device performance",
+    "complete transparent-glass material behavior"
+  ]
+}

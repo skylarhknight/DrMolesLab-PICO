@@ -1,0 +1,266 @@
+{
+  "schema_version": 2,
+  "image_id": "F10-b",
+  "source_id": "F10",
+  "status": "CLEAN_RECONSTRUCTION_VISUALLY_REVIEWED",
+  "route": "MESHY_INPUT_THEN_BLENDER_RECONSTRUCTION",
+  "blender_version": "5.2.3 LTS",
+  "paths": {
+    "model": "models/vr/F10-b.glb",
+    "blend": "scenes/blender/F10-b.blend",
+    "preview": "previews/F10-b.png",
+    "report": "processing/F10-b.json"
+  },
+  "raw_model": "models/raw/F10-b.glb",
+  "raw_sha256": "b4f3117cbfb360a8ef81d41c34f074e069263865cc0f40056a53d94f3f746f2e",
+  "raw_preserved": true,
+  "vr_model": "models/vr/F10-b.glb",
+  "blend_scene": "scenes/blender/F10-b.blend",
+  "preview": "previews/F10-b.png",
+  "model_sha256": "1638d453ddf0b1a5647b21b32144263126cc97913328b67b2a8c1de1c40d7c8d",
+  "approved_reference": "../../Inputs/v01/images/F10-b-gooseneck-faucet.png",
+  "provenance": {
+    "initial_generation": "Meshy image-to-3D; immutable raw retained.",
+    "final_geometry": "Reconstructed in Blender from approved reference after normal-repair probe still showed overlapping/baked triangular creases. Raw mesh is not used verbatim.",
+    "normal_probe_operations": [
+      {
+        "object": "geometry_0",
+        "custom_normals_cleared": true,
+        "vertices_before": 369,
+        "vertices_after": 85,
+        "weld_distance": 1e-06,
+        "winding_recalculated": true,
+        "sharp_angle_degrees": 35
+      }
+    ],
+    "normal_probe_preview": "previews/fixture-normal-probes/F10-b.png",
+    "prior_processing_report": "processing/fixture_cleanup_history/F10-b.json",
+    "clean_material": "One shared-style vertex-color material, zero image textures; no baked crease shading."
+  },
+  "component_budget": {
+    "source_id": "F10",
+    "target_polycount": 150,
+    "cap": 200,
+    "instances_per_source": 1,
+    "allocation_notes": "One gooseneck faucet with compact valve fittings; keep curved silhouette and omit fine threads."
+  },
+  "triangle_cap": 200,
+  "actual_triangles": 188,
+  "geometry_processing": {
+    "before": 152,
+    "after": 188,
+    "cap": 200,
+    "status": "RECONSTRUCTED_FROM_APPROVED_REFERENCE"
+  },
+  "authored_dimensions_before_scale_xyz_m": [
+    0.14800000190734863,
+    0.18876537680625916,
+    0.38052627444267273
+  ],
+  "authoring_axis_scale": [
+    0.9986169934272766,
+    0.9986169934272766,
+    0.9986169934272766
+  ],
+  "actual_dimensions_xyz_m": [
+    0.14779531955718994,
+    0.3799999952316284,
+    0.18850431591272354
+  ],
+  "actual_bounds_xyz_m": {
+    "min": [
+      -0.07389765977859497,
+      0.0,
+      -0.034593112766742706
+    ],
+    "max": [
+      0.07389765977859497,
+      0.3799999952316284,
+      0.15391120314598083
+    ],
+    "dimensions": [
+      0.14779531955718994,
+      0.3799999952316284,
+      0.18850431591272354
+    ]
+  },
+  "component_fit_notes": "H0.38 m above deck; origin at mounting-collar center. Suggested sink placement x0,y+0.235,z0.90 in Blender axes; spout reaches forward over basin.",
+  "mesh_count": 1,
+  "material_count": 1,
+  "texture_count": 0,
+  "image_encoded_bytes": 0,
+  "texture_rgba8_base_bytes_estimate": 0,
+  "texture_rgba8_full_mip_bytes_estimate": 0,
+  "vertex_color": "COLOR_0",
+  "preview_settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 32,
+    "resolution": [
+      768,
+      1024
+    ],
+    "background": "World only; no preview floor or hidden mesh",
+    "cameras_lights_exported": false
+  },
+  "glb_audit": {
+    "file": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Production/v01/models/vr/F10-b.glb",
+    "file_bytes": 15420,
+    "sha256": "1638d453ddf0b1a5647b21b32144263126cc97913328b67b2a8c1de1c40d7c8d",
+    "audit_status": "MEASURED",
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "extensions_used": [
+      "KHR_materials_specular"
+    ],
+    "extensions_required": [],
+    "mesh_count": 1,
+    "node_count": 1,
+    "primitive_count": 1,
+    "unique_mesh_triangles": 188,
+    "mesh_triangle_counts": [
+      188
+    ],
+    "scene": {
+      "index": 0,
+      "visited_nodes": 1,
+      "mesh_instances": 1,
+      "triangles_submitted": 188,
+      "primitive_material_slots": 1
+    },
+    "base_geometry_scene_bounds_m": {
+      "min": [
+        -0.07389765977859497,
+        0.0,
+        -0.034593112766742706
+      ],
+      "max": [
+        0.07389765977859497,
+        0.3799999952316284,
+        0.15391120314598083
+      ],
+      "dimensions": [
+        0.14779531955718994,
+        0.3799999952316284,
+        0.18850431591272354
+      ]
+    },
+    "bounds_note": "glTF meter units; generated authoring scale is not validated. Base POSITION data transformed by scene nodes, not animated/skinned/morphed bounds.",
+    "materials_defined": 1,
+    "used_material_ids": [
+      0
+    ],
+    "used_material_count": 1,
+    "uses_default_material": false,
+    "primitive_material_slots": 1,
+    "texture_count": 0,
+    "image_count": 0,
+    "image_encoded_bytes": 0,
+    "all_images_rgba8_base_bytes_estimate": 0,
+    "all_images_rgba8_full_mip_bytes_estimate": 0,
+    "image_memory_estimate_complete": true,
+    "image_memory_note": "Estimates assume decoded RGBA8, count all defined images, and exclude unknown image dimensions. Actual Unity GPU format, compression, mip residency and runtime memory have not been measured.",
+    "images": [],
+    "skin_count": 0,
+    "skin_joint_counts": [],
+    "unique_joint_node_count": 0,
+    "skinned_node_count": 0,
+    "animation_count": 0,
+    "rig_note": "Skin/joint metadata is presence evidence only; rig usability is not evaluated.",
+    "primitives": [
+      {
+        "mesh": 0,
+        "primitive": 0,
+        "mode": "TRIANGLES",
+        "position_accessor": 0,
+        "positions": 360,
+        "index_count": 564,
+        "triangles_submitted": 188,
+        "repeated_index_degenerate_triangles": 0,
+        "material": 0,
+        "position_bounds": {
+          "min": [
+            -0.07389765977859497,
+            0.0,
+            -0.034593112766742706
+          ],
+          "max": [
+            0.07389765977859497,
+            0.3799999952316284,
+            0.15391120314598083
+          ],
+          "dimensions": [
+            0.14779531955718994,
+            0.3799999952316284,
+            0.18850431591272354
+          ]
+        },
+        "referenced_position_bounds": {
+          "min": [
+            -0.07389765977859497,
+            0.0,
+            -0.034593112766742706
+          ],
+          "max": [
+            0.07389765977859497,
+            0.3799999952316284,
+            0.15391120314598083
+          ],
+          "dimensions": [
+            0.14779531955718994,
+            0.3799999952316284,
+            0.18850431591272354
+          ]
+        },
+        "declared_position_bounds": {
+          "min": [
+            -0.07389765977859497,
+            0,
+            -0.034593112766742706
+          ],
+          "max": [
+            0.07389765977859497,
+            0.3799999952316284,
+            0.15391120314598083
+          ]
+        },
+        "morph_target_count": 0,
+        "has_joint_weights": false
+      }
+    ],
+    "warnings": [],
+    "not_evaluated": [
+      "watertightness",
+      "manifoldness",
+      "geometric zero-area triangles",
+      "UV quality",
+      "rig usability",
+      "visual quality",
+      "headset performance"
+    ]
+  },
+  "checks": {
+    "triangle_cap_passed": true,
+    "raw_hash_unchanged": true,
+    "one_material": true,
+    "zero_image_textures": true,
+    "vertex_colors_exported": true,
+    "finite_positive_bounds": true,
+    "approved_dimensions_passed": true,
+    "model_hash_verified": true,
+    "preview_png_dimensions_passed": true
+  },
+  "not_run": [
+    "Unity import",
+    "PICO device test",
+    "Quest device test",
+    "Functional assembly/rig/physics"
+  ],
+  "budget_source": "budgets.json",
+  "visual_review": {
+    "status": "PASSED",
+    "method": "Actual final Blender render opened with view_image; one view per asset.",
+    "notes": "Clean segmented gooseneck arch, two levers and centered deck mounting collar.",
+    "preview_sha256": "416b22d68f0b806e6d5a827c818033f3741fbb0c7298f1355c22f2f81d3bba5f",
+    "limits": "Not a Unity scene, rig, interaction or headset validation."
+  }
+}

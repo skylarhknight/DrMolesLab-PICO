@@ -1,0 +1,26 @@
+{
+  "image_id": "M02-jar",
+  "source_id": "M02",
+  "title": "Lidded specimen jar shell",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/M02-jar-lidded-shell.png",
+  "request_id": "f9b70678-539c-4431-878f-11060bd2f077",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 500,
+  "status": "SUCCEEDED",
+  "triangle_cap": 700,
+  "task_id": "01a1c669-1c3f-733b-b2f8-d0658464d5a6",
+  "task_type": "image-to-3d",
+  "progress": 100,
+  "formats": [
+    "glb",
+    "fbx",
+    "obj",
+    "usdz",
+    "stl"
+  ],
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/M02-jar.glb"
+}

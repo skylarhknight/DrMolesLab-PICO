@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "models": [
+    {
+      "name": "PeriodicTable",
+      "triangles": 2976,
+      "status": "passed"
+    },
+    {
+      "name": "Cradle",
+      "triangles": 1520,
+      "status": "passed"
+    },
+    {
+      "name": "MatterMaker",
+      "triangles": 1108,
+      "status": "passed"
+    },
+    {
+      "name": "ThermalChamber",
+      "triangles": 1580,
+      "status": "passed"
+    },
+    {
+      "name": "WhyLens",
+      "triangles": 776,
+      "status": "passed"
+    },
+    {
+      "name": "ComparisonStand",
+      "triangles": 1860,
+      "status": "passed"
+    },
+    {
+      "name": "DiscoveryCabinet",
+      "triangles": 2136,
+      "status": "passed"
+    },
+    {
+      "name": "RecoveryTray",
+      "triangles": 740,
+      "status": "passed"
+    },
+    {
+      "name": "ReactionStation",
+      "triangles": 2216,
+      "status": "passed"
+    }
+  ],
+  "totalTriangles": 14912,
+  "checks": [
+    "one mesh",
+    "triangle budget",
+    "identity transforms",
+    "manifest bounds",
+    "axis probes",
+    "closed manifold components",
+    "nonzero faces",
+    "positive signed volume",
+    "isolated material IDs",
+    "sRGB/linear conversion",
+    "no modifiers or animation"
+  ]
+}

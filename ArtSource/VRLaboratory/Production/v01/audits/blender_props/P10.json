@@ -1,0 +1,38 @@
+{
+  "image_id": "P10",
+  "source_id": "P10",
+  "route": "BLENDER_REFERENCE",
+  "triangles": 96,
+  "component_cap": 180,
+  "cap_status": "PASS",
+  "dimensions_m": {
+    "width_x": 0.42,
+    "depth_y": 0.035,
+    "height_z": 0.55
+  },
+  "origin": "horizontal center, base at z=0; Blender Z-up, GLB Y-up",
+  "mesh_objects": 1,
+  "materials": 1,
+  "textures": 0,
+  "vertex_color": "COLOR_0",
+  "source": "scenes/blender/P10.blend",
+  "glb": "models/blender/P10.glb",
+  "preview": "previews/P10.png",
+  "glb_sha256": "b5b7eb0694b95ec8355a73b1b4c092df0ae16653ca1498bed3b7d8d1a362dae1",
+  "preview_status": "RENDERED_AND_VISUALLY_INSPECTED",
+  "blend_scene": "scenes/blender/P10.blend",
+  "vr_model": "models/blender/P10.glb",
+  "status": "AUTHORED_EXPORTED_VISUALLY_INSPECTED",
+  "visual_review": "Inspected actual Blender render against approved input: coherent silhouette, required components, clean planar color and readable fitted detail.",
+  "independent_glb_audit": {
+    "triangles": 96,
+    "materials": 1,
+    "images": 0,
+    "dimensions_gltf_xyz_m": [
+      0.41999998688697815,
+      0.5500000178813935,
+      0.03500000014901161
+    ],
+    "status": "PASS"
+  }
+}

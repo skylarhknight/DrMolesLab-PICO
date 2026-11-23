@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "units": "meters",
+  "coordinates": "Blender X-width,Y-depth,Z-up. glTF positions also supplied as X,Y-up,Z=-BlenderY. No rotations required.",
+  "assemblies": {
+    "M01": {
+      "parts": [
+        {
+          "image_id": "M01-base",
+          "position_blender_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "position_gltf_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/M01-base.glb"
+        },
+        {
+          "image_id": "M01-shield",
+          "position_blender_xyz_m": [
+            0.0,
+            0.01200000006502325,
+            0.0599999976158143
+          ],
+          "position_gltf_xyz_m": [
+            0.0,
+            0.0599999976158143,
+            -0.01200000006502325
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/M01-shield.glb"
+        }
+      ],
+      "note": "Open frame proxy only. Panes and transparency remain assembly work within original reserve.",
+      "measured_bounds_blender_m": {
+        "min": [
+          -0.1599999964237213,
+          -0.10999999940395355,
+          -1.4901161415892261e-09
+        ],
+        "max": [
+          0.1599999964237213,
+          0.10999999940395355,
+          0.3100000023841858
+        ],
+        "dimensions": [
+          0.3199999928474426,
+          0.2199999988079071,
+          0.3100000023841858
+        ]
+      },
+      "triangles": 656,
+      "fit_preview": "audits/assembly_previews/M01.png"
+    },
+    "M02": {
+      "parts": [
+        {
+          "image_id": "M02-jar",
+          "position_blender_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "position_gltf_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/M02-jar.glb"
+        },
+        {
+          "image_id": "M02-crystal",
+          "position_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.02772277199364649
+          ],
+          "position_gltf_xyz_m": [
+            0.0,
+            0.02772277199364649,
+            -0.0
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/M02-crystal.glb"
+        }
+      ],
+      "note": "Opaque sealed shell proxy hides crystal. Inner wall/transparency decision deferred; do not claim complete glass behavior.",
+      "measured_bounds_blender_m": {
+        "min": [
+          -0.10999999940395355,
+          -0.10999999940395355,
+          -5.9604645663569045e-09
+        ],
+        "max": [
+          0.10999999940395355,
+          0.10999999940395355,
+          0.30000001192092896
+        ],
+        "dimensions": [
+          0.2199999988079071,
+          0.2199999988079071,
+          0.30000001192092896
+        ]
+      },
+      "triangles": 744
+    },
+    "M03": {
+      "parts": [
+        {
+          "image_id": "M03-stand",
+          "position_blender_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "position_gltf_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/M03-stand.glb"
+        },
+        {
+          "image_id": "M03-funnel",
+          "position_blender_xyz_m": [
+            0.058000000314279036,
+            0.024999999006589294,
+            0.18471429326420755
+          ],
+          "position_gltf_xyz_m": [
+            0.058000000314279036,
+            0.18471429326420755,
+            -0.024999999006589294
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/M03-funnel.glb"
+        },
+        {
+          "image_id": "P02",
+          "position_blender_xyz_m": [
+            0.058000000314279036,
+            0.024999999006589294,
+            0.032
+          ],
+          "position_gltf_xyz_m": [
+            0.058000000314279036,
+            0.032,
+            -0.024999999006589294
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 0.8,
+          "model": "models/vr/P02.glb"
+        }
+      ],
+      "note": "Receiver uniformly scaled0.8 and seated on base. Hollow funnel stem enters receiver neck; clamp arm ends at outer ring, clearing aperture.",
+      "measured_bounds_blender_m": {
+        "min": [
+          -0.10999999940395355,
+          -0.09000000357627869,
+          5.9604645663569045e-09
+        ],
+        "max": [
+          0.12800000607967377,
+          0.0949999988079071,
+          0.44999998807907104
+        ],
+        "dimensions": [
+          0.23800000548362732,
+          0.1850000023841858,
+          0.44999998807907104
+        ]
+      },
+      "triangles": 932,
+      "fit_preview": "audits/assembly_previews/M03.png"
+    },
+    "M04": {
+      "parts": [
+        {
+          "image_id": "M04-hotplate",
+          "position_blender_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "position_gltf_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/M04-hotplate.glb"
+        },
+        {
+          "image_id": "P14",
+          "position_blender_xyz_m": [
+            0.0,
+            0.013559106819774085,
+            0.09999999850988392
+          ],
+          "position_gltf_xyz_m": [
+            0.0,
+            0.09999999850988392,
+            -0.013559106819774085
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/blender/P14.glb"
+        },
+        {
+          "image_id": "M04-probe",
+          "position_blender_xyz_m": [
+            -0.16903047636659332,
+            -0.008044663576634477,
+            0
+          ],
+          "position_gltf_xyz_m": [
+            -0.16903047636659332,
+            0,
+            0.008044663576634477
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/M04-probe.glb"
+        }
+      ],
+      "note": "Probe arm extended to0.36m component envelope so foot remains beside hotplate. Beaker flat base sits on plate; probe tip enters cavity. No process simulation.",
+      "measured_bounds_blender_m": {
+        "min": [
+          -0.349030464887619,
+          -0.10500000417232513,
+          -7.450580707946131e-10
+        ],
+        "max": [
+          0.11500000208616257,
+          0.10500000417232513,
+          0.44999998807907104
+        ],
+        "dimensions": [
+          0.4640304744243622,
+          0.21000000834465027,
+          0.44999998807907104
+        ]
+      },
+      "triangles": 1300,
+      "fit_preview": "audits/assembly_previews/M04.png"
+    },
+    "P13": {
+      "parts": [
+        {
+          "image_id": "P13-holder",
+          "position_blender_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "position_gltf_xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/P13-holder.glb"
+        },
+        {
+          "image_id": "P13-pipette",
+          "position_blender_xyz_m": [
+            -0.07611111312911467,
+            0.01937128785924155,
+            0.05990278611504207
+          ],
+          "position_gltf_xyz_m": [
+            -0.07611111312911467,
+            0.05990278611504207,
+            -0.01937128785924155
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/P13-pipette.glb"
+        },
+        {
+          "image_id": "P13-pipette",
+          "position_blender_xyz_m": [
+            -0.003111111497437497,
+            0.01937128785924155,
+            0.05990278611504207
+          ],
+          "position_gltf_xyz_m": [
+            -0.003111111497437497,
+            0.05990278611504207,
+            -0.01937128785924155
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/P13-pipette.glb"
+        },
+        {
+          "image_id": "P13-pipette",
+          "position_blender_xyz_m": [
+            0.06988889013423968,
+            0.01937128785924155,
+            0.05990278611504207
+          ],
+          "position_gltf_xyz_m": [
+            0.06988889013423968,
+            0.05990278611504207,
+            -0.01937128785924155
+          ],
+          "rotation_degrees_xyz": [
+            0,
+            0,
+            0
+          ],
+          "uniform_scale": 1,
+          "model": "models/vr/P13-pipette.glb"
+        }
+      ],
+      "note": "Three pipettes suspend by finger-rest from three open U slots. Tips remain above base; total height approximately0.28m.",
+      "measured_bounds_blender_m": {
+        "min": [
+          -0.11999999731779099,
+          -0.07999999821186066,
+          0.0
+        ],
+        "max": [
+          0.11999999731779099,
+          0.07999999821186066,
+          0.27990278601646423
+        ],
+        "dimensions": [
+          0.23999999463558197,
+          0.1599999964237213,
+          0.27990278601646423
+        ]
+      },
+      "triangles": 932,
+      "fit_preview": "audits/assembly_previews/P13.png"
+    }
+  },
+  "scope": "Fit guidance for approved static dressing; not Unity prefabs, chemistry simulation or complete transparent-glass implementation.",
+  "fit_review": "M01, M03, M04 and P13 diagnostic renders visually inspected. M02 opaque shell intentionally hides contained specimen; transparency deferred."
+}

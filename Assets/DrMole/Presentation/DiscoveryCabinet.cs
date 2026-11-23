@@ -53,17 +53,21 @@ namespace DrMole.Presentation
             cabinet._maker = maker;
             cabinet._stand = stand;
 
-            var back = Shapes.Primitive(PrimitiveType.Cube, "Back", go.transform, new Vector3(0, 0.12f, 0.012f), new Vector3(0.18f, 0.24f, 0.01f), ctx.Theme.enamel, keepCollider: true);
+            var back = VillageUI.Primitive(PrimitiveType.Cube, "Back", go.transform, new Vector3(0, 0.12f, 0.012f), new Vector3(0.18f, 0.24f, 0.01f), VillageUI.Paper(ctx.Theme), keepCollider: true);
+            back.GetComponent<MeshRenderer>().enabled = false;
             cabinet._tip = Tooltip.Add(back, () => "<b>Discovery Cabinet</b>\n" + cabinet._status);
-            Shapes.Primitive(PrimitiveType.Cube, "Top Trim", go.transform, new Vector3(0, 0.243f, 0), new Vector3(0.19f, 0.008f, 0.03f), ctx.Theme.trim);
+            var trim = VillageUI.Primitive(PrimitiveType.Cube, "Top Trim", go.transform, new Vector3(0, 0.243f, 0), new Vector3(0.19f, 0.008f, 0.03f), VillageUI.Wood(ctx.Theme));
+            trim.GetComponent<MeshRenderer>().enabled = false;
             cabinet._slots = new Transform[ShelfSize];
             for (int i = 0; i < cabinet._slots.Length; i++)
             {
                 var p = new Vector3(i % 2 == 0 ? -0.042f : 0.042f, 0.18f - (i / 2) * 0.055f, 0);
                 cabinet._slots[i] = Shapes.Empty("Slot " + (i + 1), go.transform, p).transform;
-                Shapes.Primitive(PrimitiveType.Cube, "Rail", cabinet._slots[i], new Vector3(0, -CardSize.y / 2f - 0.003f, 0.004f),
-                    new Vector3(CardSize.x + 0.006f, 0.003f, 0.012f), ctx.Theme.trim);
+                var rail = VillageUI.Primitive(PrimitiveType.Cube, "Rail", cabinet._slots[i], new Vector3(0, -CardSize.y / 2f - 0.003f, 0.004f),
+                    new Vector3(CardSize.x + 0.006f, 0.003f, 0.012f), VillageUI.Wood(ctx.Theme));
+                rail.GetComponent<MeshRenderer>().enabled = false;
             }
+            ChemistryToolAssets.Create("DiscoveryCabinet", go.transform);
             cabinet.BuildPrompt();
             cabinet.BuildControls();
             cabinet._keyboard = PokeKeyboard.Create(ctx, go.transform, new Vector3(0, 0.2f, -0.08f));
@@ -142,6 +146,7 @@ namespace DrMole.Presentation
             MarkClean();
             RebuildCards();
             Say("Saved. Pull a card out of the cabinet to reopen it.");
+            LabAudio.Play(SoundCue.Save, transform.position);
             then?.Invoke();
             return true;
         }
@@ -275,6 +280,10 @@ namespace DrMole.Presentation
                     if (created.Ok && _ctx.Samples.ProfileFor(created.Sample)?.Adjustable == true
                         && Math.Abs(created.Sample.Conditions.TemperatureK - record.TemperatureK) > 1e-6)
                         created = _ctx.Samples.SetTemperature(created.Sample.Id, record.TemperatureK);
+                    // F05: a saved reduced-pressure sample comes back at its pressure.
+                    if (created.Ok && _ctx.Samples.ProfileFor(created.Sample)?.PressureAdjustable == true
+                        && Math.Abs(created.Sample.Conditions.PressurePa - record.PressurePa) > 0.5)
+                        created = _ctx.Samples.SetPressure(created.Sample.Id, record.PressurePa);
                     if (!created.Ok)
                     {
                         Abort(made);
@@ -377,14 +386,14 @@ namespace DrMole.Presentation
         void BuildControls()
         {
             const float y = 0.018f;
-            _previous = PokeButton.Create("Cabinet Previous", transform, new Vector3(-0.072f, y, -0.01f), ControlSize, "<", _ctx.Theme);
+            _previous = VillageUI.Button("Cabinet Previous", transform, new Vector3(-0.072f, y, -0.01f), ControlSize, "<", _ctx.Theme);
             _previous.Pressed += PreviousPage;
-            _pageLabel = Shapes.Label("Page", transform, new Vector3(-0.042f, y, -0.002f), "", 0.06f, 0.03f);
-            _next = PokeButton.Create("Cabinet Next", transform, new Vector3(-0.012f, y, -0.01f), ControlSize, ">", _ctx.Theme);
+            _pageLabel = VillageUI.Label("Page", transform, new Vector3(-0.042f, y, -0.002f), "", 0.06f, 0.03f);
+            _next = VillageUI.Button("Cabinet Next", transform, new Vector3(-0.012f, y, -0.01f), ControlSize, ">", _ctx.Theme);
             _next.Pressed += NextPage;
-            _find = PokeButton.Create("Cabinet Find", transform, new Vector3(0.026f, y, -0.01f), new Vector2(0.034f, 0.022f), "Find", _ctx.Theme);
+            _find = VillageUI.Button("Cabinet Find", transform, new Vector3(0.026f, y, -0.01f), new Vector2(0.034f, 0.022f), "Find", _ctx.Theme);
             _find.Pressed += OnFind;
-            _edit = PokeButton.Create("Cabinet Edit", transform, new Vector3(0.068f, y, -0.01f), new Vector2(0.034f, 0.022f), "Edit", _ctx.Theme);
+            _edit = VillageUI.Button("Cabinet Edit", transform, new Vector3(0.068f, y, -0.01f), new Vector2(0.034f, 0.022f), "Edit", _ctx.Theme);
             _edit.Pressed += ToggleEdit;
         }
 
@@ -472,14 +481,14 @@ namespace DrMole.Presentation
         void BuildPrompt()
         {
             _prompt = Shapes.Empty("Prompt", transform, new Vector3(0.2f, 0.12f, -0.03f));
-            Shapes.Primitive(PrimitiveType.Cube, "Board", _prompt.transform, new Vector3(0, 0, 0.006f), new Vector3(0.2f, 0.13f, 0.01f), _ctx.Theme.enamel);
-            _promptText = Shapes.Label("Text", _prompt.transform, new Vector3(0, 0.035f, 0), "", 0.07f, 0.18f);
+            VillageUI.Primitive(PrimitiveType.Cube, "Board", _prompt.transform, new Vector3(0, 0, 0.006f), new Vector3(0.2f, 0.13f, 0.01f), VillageUI.Paper(_ctx.Theme));
+            _promptText = VillageUI.Label("Text", _prompt.transform, new Vector3(0, 0.035f, 0), "", 0.07f, 0.18f);
             _promptButtons = new PokeButton[3];
             _promptActions = new Action[3];
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
-                _promptButtons[i] = PokeButton.Create("Choice " + (i + 1), _prompt.transform, new Vector3(0, -0.012f - i * 0.038f, -0.01f),
+                _promptButtons[i] = VillageUI.Button("Choice " + (i + 1), _prompt.transform, new Vector3(0, -0.012f - i * 0.038f, -0.01f),
                     new Vector2(0.15f, 0.032f), "", _ctx.Theme);
                 _promptButtons[i].Pressed += () => Choose(index);
             }
@@ -524,10 +533,10 @@ namespace DrMole.Presentation
             var card = go.AddComponent<SpecimenCard>();
             card._slot = slot;
             card.EntryId = entry.Id;
-            var face = Shapes.Primitive(PrimitiveType.Cube, "Face", go.transform, Vector3.zero, new Vector3(size.x, size.y, 0.004f), ctx.Theme.button, keepCollider: true);
+            var face = VillageUI.Primitive(PrimitiveType.Cube, "Face", go.transform, Vector3.zero, new Vector3(size.x, size.y, 0.004f), VillageUI.Mint(ctx.Theme), keepCollider: true);
             DateTime.TryParse(entry.CreatedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var created);
             string date = created == default ? "" : created.ToLocalTime().ToString("MMM d, HH:mm", CultureInfo.InvariantCulture);
-            Shapes.Label("Text", go.transform, new Vector3(0, 0, -0.003f), $"<b>{entry.Title}</b>\n<size=75%>{date}</size>", 0.055f, size.x * 0.92f);
+            VillageUI.Label("Text", go.transform, new Vector3(0, 0, -0.003f), $"<b>{entry.Title}</b>\n<size=75%>{date}</size>", 0.055f, size.x * 0.92f);
 
             var body = go.AddComponent<Rigidbody>();
             body.isKinematic = true;

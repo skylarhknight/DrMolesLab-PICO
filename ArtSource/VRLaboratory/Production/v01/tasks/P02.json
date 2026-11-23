@@ -1,0 +1,18 @@
+{
+  "image_id": "P02",
+  "source_id": "P02",
+  "title": "Open conical flask",
+  "input_image": "/Users/skylar/Documents/GitHub/DrMolesLab-PICO/ArtSource/VRLaboratory/Inputs/v01/images/P02-conical-flask.png",
+  "request_id": "58004d2b-64c2-4324-8b61-dd00911e2556",
+  "ai_model": "meshy-t2",
+  "texture_model": "meshy-n1",
+  "should_texture": true,
+  "topology": "triangle",
+  "target_polycount": 160,
+  "status": "SUCCEEDED",
+  "triangle_cap": 232,
+  "task_id": "01a1c66b-3e3a-7022-8fe5-468985c609be",
+  "task_type": "image-to-3d",
+  "download_status": "DOWNLOADED",
+  "raw_model": "models/raw/P02.glb"
+}

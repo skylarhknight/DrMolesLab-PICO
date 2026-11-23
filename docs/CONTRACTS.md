@@ -31,8 +31,9 @@ DiscoveryEntry    { schemaVersion, entryId, createdUtc, catalogVersion, modelSna
                     workspace frame, which is placed with the old bench pose formula)
 ```
 
-Current implementation: `element` has 21 values (CHEM01/06/07/08), appended to the enum so saved
-numbers keep their meaning. Since G1 (2026-10-30): `Atom.Charge` is explicit; `Bond.Kind` is
+Current implementation has 118 `element` values. The original 21 values (CHEM01/06/07/08)
+retain their enum positions, and the remaining elements are appended so saved numbers keep their
+meaning. Since G1 (2026-10-30): `Atom.Charge` is explicit; `Bond.Kind` is
 Covalent (`order` 1–3) or Ionic (association, `order` 0, opposite explicit charges). Validation,
 join previews and `GraphCommand.SetCharge` use `Domain/Chemistry.cs` (`LocalStates` rule version 1,
 `ChemistryRules`, `ChemistryAnalysis`); joins never change charge. `LegacyIonic.Migrate` derives
@@ -122,6 +123,37 @@ contracts; current operations below are not an exhaustive ceiling on supported f
 | PlacementAdapter.ResolveSurface(cancel) | Asynchronous SurfaceResult with pose/bounds/status; unsupported or denied resolves to manual placement. Implemented (F01, 2026-10-21) as polled `ISurfaceSource` (`Assets/DrMole/Application/Placement.cs`): `Start`/`Stop` replace `cancel`, `State` + `Planes` replace SurfaceResult, and `SurfacePicker.TryPick` chooses the reachable table. |
 
 </operations>
+
+<toolkit_presentation>
+The presentation layer exposes six inventory cards through `Toolkit.InstrumentIds`. Their stable
+`ToolId` values are PeriodicTable, Cradle, WhyLens, ThermalChamber, ComparisonStand and ReactionStation.
+ThermalChamber is presented as Sample chamber and owns the MatterMaker pad through `Toolkit.Combine`.
+The shared owner handles taking out, positioning, putting away and pausing the complete instrument.
+Guide, DiscoveryCabinet and RecoveryTray retain their runtime identities. Hand-menu actions expose
+Ask Dr. Mole, Save discovery, Browse discoveries and Bring back models.
+
+Every card has a persistent label. The selected card also supplies its description and current
+ownership status. Help topics remain explicit actions. These presentation choices preserve the
+F04/F05 sample services, F08 collection services and F10's existing lesson contracts.
+
+`WorkspacePresenter.ModelReleased` reports a deliberate final-hand release after tracking and
+disposal validation. Stations can use it to recognize placement intent. A canceled release or a
+presenter rebuild supplies no placement intent. Cradle docking activates the current bonds' input
+targets immediately. Undocking, cradle movement and tracking loss cancel unfinished bond gestures.
+A docked model follows the cradle pose without changing graph identity.
+
+`WorkspacePresenter.BringBackModels()` returns the count of successfully recovered unheld,
+undocked models. `RecoveryProblem` explains a placement failure. Recovery allocates clear reachable
+positions, preserves complete connected components and retries a crowded automatic return at a
+bounded interval. A return location near the user stays valid independently of the original
+workspace frame and the legacy tray's visibility.
+
+Element-panel state selection uses the explicit local-state charge. Its displayed selected
+electron count is atomic number minus charge. The Bohr model and sourced element properties remain
+labeled neutral references from S18. Sample conditions and numerical lens facts continue to require
+the catalog/profile source and operating envelope. Estimated geometry and illustrative molecular
+motion retain their existing labels.
+</toolkit_presentation>
 
 <mutation_rules>
 GraphEditor rejects self-bonds, duplicate bonds, missing endpoints, and edits beyond the
@@ -289,6 +321,19 @@ user, then moves the frame, floating tools and a digital bench rigidly to the an
 does not (another room, a reset map, an erased anchor) the lab stays in front, says so, anchors the new spot and erases
 the stale anchor. A late result never moves a different lab. Settings > Room and view > Forget spot erases the anchor and
 clears the id from the saved lab. Schema 1-5 sessions have none.
+Lab session schema 7 adds `labName` (up to 24 typed characters) and `guideCheckpoint` (a tutorial step name).
+Load Lab restores a tutorial checkpoint after restoring the workspace and tools. Sessions from schema 1–6 and
+unrecognized checkpoints open in Sandbox. The new-lab name and mode choice only replace the saved slot after
+the player starts the lab and it saves.
+
+The six-instrument Toolkit keeps lab-session schema 7 and all existing `ToolId` enum values and
+serialized names. On load, legacy MatterMaker and ThermalChamber placements resolve to the combined
+Sample chamber. If both are saved, the ThermalChamber placement takes precedence. With only a
+MatterMaker placement, the owner pose is offset by the pad's local position so the pad returns to
+its former saved position and yaw. New saves write the visible owner once. Guide, DiscoveryCabinet
+and RecoveryTray placements remain readable. Molecule identity, sample ownership and the chemistry
+save schemas retain their existing migration rules.
+
 Behavior profiles (F05, 2026-11-07) may carry `pressure{minPa, maxPa, sourceRef, antoine[{minK, maxK, a, b, c}]}`
 (liquid-vapor only; log10(P/bar) = A - B/(T/K + C)). The boiling point at pressure P is the profile's measured
 transition at its reference pressure plus fit(P) - fit(reference); each fit is used at most 0.5 K beyond its stated
@@ -315,7 +360,8 @@ auto-saved every 10 s while a lab runs, on pause/focus loss/quit and on Main men
 Settings live in PlayerPrefs (`drmole.workbench`, `drmole.lefthanded`, `drmole.intro`, `drmole.namelabels`, `drmole.volume`;
 2026-11-07 adds `drmole.effectsvolume`, `drmole.ambiencevolume`, `drmole.muted`, `drmole.haptics`, `drmole.celebrations`,
 `drmole.virtuallab`, `drmole.workheight`; F15/F17 add `drmole.captionsize` (0-2: 1x, 1.25x, 1.5x guide captions),
-`drmole.occlusion` (default on) and `drmole.rememberspot` (default on)).
+`drmole.occlusion` (default on) and `drmole.rememberspot` (default on); 2026-11-22 adds `drmole.musicvolume`
+(0-1 in 10% steps, default 0.8)).
 Store versioned JSON in app-private persistent storage via the storage adapter
 [A01](SOURCES.xml). Use serializable data records compatible with the actual runtime;
 do not serialize engine objects or assume framework-specific dictionary/polymorphism support.

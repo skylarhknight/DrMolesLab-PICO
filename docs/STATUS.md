@@ -1031,4 +1031,154 @@ English); a translator fix stops a pattern spanning " · " ("Challenge · Sugges
 After: 0 findings. At Normal only width-bound labels shrink (element charge buttons 0.70-0.96, "Rutherfordium"
 0.72, the stand's "Isomers"/"异构体" 0.70/0.83 on a narrow button). Unity 6000.3.25f1 in the open Editor:
 401/401 EditMode and 166/166 PlayMode. Headset legibility at each size: NOT_RUN, no APK built.
+
+2026-11-12 | F02 | Upright open periodic table and family filters |
+The 118 dispensing tiles are 29.5 mm square on a 34 mm pitch. The table stands 3 degrees
+from vertical on two small feet, with no backing. In the open space above the transition
+metals, the Metals and Nonmetals headers and ten family keys highlight the matching tiles;
+pressing the active key restores all colors. English keys read along the tall swatches;
+Simplified Chinese characters read upright from top to bottom. Search sits beside the
+detached rows. The saved tool can still be moved, mirrored, stowed and restored.
+Unity 6000.3.25f1: 402/402 EditMode and 167/167 PlayMode passed. After the typography
+adjustments, 5/5 table and label-fit tests passed, followed by 4/4 table tests on the
+final contrast adjustment. Checks cover the live legend, all 118 tile labels at Normal
+and Largest in both languages, ray targets, search, inspection, bench clearance and grab
+priority. PICO and Quest ARM64 development APKs passed package ID, signature and vendor library
+checks. PICO was rebuilt from clean Gradle output: 106,308,061 bytes. Quest is 103,830,725 bytes.
+APKs and inspection records: `artifacts/{pico,quest}/periodic-table/`.
+Editor renders and reports: `artifacts/periodic-table/`. See the current layout
+in `docs/EXPERIENCE.md`. Headset readability, reach and comfort: NOT_RUN on both platforms;
+no headset was connected.
+2026-11-12 | F09 / F12 named labs and Dr. Mole tutorial | IMPLEMENTED |
+New Lab offers Tutorial and Sandbox after the name keyboard. Tutorial uses thirteen captioned
+beats covering the hand menu and Toolkit, periodic table dispensing and inspection, forming and
+breaking bonds, building recognized water, trash, Why Lens, Matter Maker and thermal chamber.
+Players can skip, replay or resume a checkpoint. Sandbox keeps Dr. Mole quiet.
+Session schema 7 preserves the lab name and checkpoint. Older sessions load into Sandbox.
+The guide uses original synthesized vowel sounds, progressive localized captions and world-space
+gesture cues. Reduced motion shows the complete line and steady cues. See the interaction
+sequence in `docs/EXPERIENCE.md` and the save contract in `docs/CONTRACTS.md`.
+
+Unity 6000.3.25f1, isolated copies of the working project, team CLI: 404/404 EditMode and
+179/179 PlayMode passed. The focused scene checks exercised the menu, table, committed trash,
+held lens, water sampling, deliberate dial turn and Finish. Reports are
+`artifacts/tests/lab-tutorial-{edit,play,interactions}.xml`. Reviewed Editor captures are in
+`artifacts/tutorial/` alongside a dry preview of the welcome voice.
+PICO and Quest ARM64 development builds PASSED using `ProjectBuilder.BuildPico` and
+`ProjectBuilder.BuildQuest`. Both APKs passed signature, application ID and vendor-library
+checks. Build provenance, APKs and checks are in `artifacts/{pico,quest}/lab-tutorial/`.
+Unity logged license-refresh diagnostics during both successful builds. Device checks are
+NOT_RUN on PICO and Quest. ADB listed no connected devices.
+
+2026-11-12 | F02 | Named element tiles and separate family legend |
+Every tile now prints the full localized element name beneath its symbol. Long names fit
+individually. The filter cluster has nearly square corners and about 11.5 mm of clearance
+from adjacent elements. The live table has no feet. It rests at grid level and can be lifted
+by the clear upper edge. The H pointer still guides pickup, with the cyan disk beneath
+the table removed. Layout details are in `docs/EXPERIENCE.md`.
+PASSED in Unity 6000.3.25f1: all 11 table and chemistry tool PlayMode checks, including
+bench placement, pickup, family filtering and all 118 rendered names in English and Chinese
+at Normal and Largest. The final bilingual preview check also passed. Reports and images
+are under `artifacts/periodic-table-labels/`. PICO and Quest ARM64 development builds passed,
+including package ID, signature and loader checks. The APKs are 106,378,099 and 103,898,895
+bytes respectively. Build and inspection records are under `artifacts/{pico,quest}/periodic-table-labels/`.
+Device legibility and reach remain untested on both headsets because ADB reported no devices.
+2026-11-12 | F09 | Dr. Mole talking animation | EDITOR, PICO AND QUEST BUILDS PASSED |
+The editable `11 • Talk` scene and the Unity `Talk` clip contain a four-second, 24 fps
+performance. A hinged lower lip opens onto a recessed mouth. Three phrases include a
+paw gesture, blink and pauses. The spoken caption reveal drives the loop in game.
+Read all, closing the bubble and finishing the line return the guide to idle.
+Silent notices and reduced motion keep his mouth at rest.
+Unity 6000.3.25f1 passed all 29 focused PlayMode tests, including two real tutorial
+lines, interruption handling, the repaired chin, and inspection of all 96 Talk frames.
+All 90 original transforms matched on every frame of the ten earlier clips (1,342 frames).
+PICO and Quest development APKs from the animation test snapshot both passed checks for
+their package ID, ARM64 libraries, signature, and embedded Talk clip and catalog entry.
+Headset testing was not run because ADB reported no devices. Matched source and Unity
+checks, the animated preview, and CLI commands are in `artifacts/dr-mole-talk/`. APKs
+are in `artifacts/pico/dr-mole-talk/` and `artifacts/quest/dr-mole-talk/`.
+2026-11-17 | F02–F09 / F15 / F20 | Six-instrument toolkit and audit repairs | IMPLEMENTED; SHARED TESTS AND BOTH DEVELOPMENT BUILDS PASSED |
+User authorized the recommendations in `docs/TOOLKIT_EVALUATION.md`. The Toolkit now presents
+Periodic table, Construction cradle, Why Lens, Sample chamber, Comparison stand and Reaction station
+as six persistently labeled cards. The Sample chamber carries the Maker pad and conditions controls
+as one movable/stowable instrument. Ask Dr. Mole, Save discovery, Browse discoveries and Bring back
+models are direct hand-menu actions. Save/Browse brings the collection within reach. Sandbox help
+has four explicit demonstration topics. Existing tool IDs and session schema 7 are preserved;
+old separate Maker/chamber placements resolve to one owner without discarding saved chemistry.
+See `docs/EXPERIENCE.md`, `docs/FEATURES.md` and `docs/CONTRACTS.md` for the current contracts.
+
+Trust/science repairs: ion cards show the selected species' electron count and explicitly label
+neutral reference facts/Bohr shells. Ionic samples use charged ions, dotted associations and
+illustrative-layout language rather than molecules or measured geometry. The lens selects and
+highlights the nearest eligible target; hydrogen-bond hints follow either model's live pose.
+Its summary and paginated Details preserve readable text, with matching pages on inspection copies.
+Comparison preserves originals and edited models, loads atomically with one Undo, compares two
+player models, distinguishes pending choices and refreshes the live relationship after edits/Undo.
+Reaction inputs must be intentionally placed, released and on the physical pad; exact participants
+are highlighted and the product ledger remains visible. Display equations use conventional formulas.
+Discovery previews show models, observations, conditions and bundled source references before Open;
+pose-only changes participate in unsaved-work protection.
+
+Interaction repairs: cradle bond targets work immediately, retire on undock and follow a moved cradle
+with the docked model. Unrelated graph edits preserve samples and their conditions. Readiness and
+supported/fixed conditions remain visible; New sample permits deliberate replacement. Dial turns
+remain continuous across the angle seam and reverse at the limits. Solid samples remain visibly
+filled above the dial, with their appearance labeled illustrative. Recovery finds separate reachable
+positions and stays stable, preserving models and explaining when space is full. Table dispensing
+cancels safely and explains the second grab. Search accepts localized names through its search service;
+the current keyboard remains Latin, and its prompt explicitly offers English names, symbols and numbers.
+Native Chinese text entry remains open. English/Chinese labels and populated panels were checked at
+Normal and Largest text sizes. Reduced motion is respected by the neutral Bohr reference.
+
+Unity 6000.3.25f1 with installed team CLI 1.0.0-beta.13, using isolated APFS project copies:
+EditMode PASSED 404/404; full PlayMode PASSED 200/200 (21 added regression checks); closing PlayMode
+PASSED 8/8 after the final collection/solid/layout refinements. A final date-translation conflict was
+removed and all 404 EditMode checks passed again; both APKs were regenerated after that translation-only
+correction. Earlier failing reports are retained in `first-pass/`, separately from final reports.
+The closing checks include actual rendered solid-window visibility and English/Chinese panel bounds;
+captures were visually inspected. A read-only review found no material unresolved regression in the
+changed paths. `git diff --check -- Assets/DrMole docs` PASSED. Existing unrelated working-tree changes
+were preserved; the task delta is recorded against a pre-implementation baseline, not Git HEAD.
+
+PICO ARM64 development build and package checks PASSED: 106,441,559 bytes, package
+`com.drmoleslab.pico`, PXR_Loader/PxrPlatform startup, expected PICO libraries and Android Debug signature.
+Quest ARM64 development build and package checks PASSED: 103,962,355 bytes, package
+`com.drmoleslab.quest`, OpenXRLoader/UnityOpenXR startup, expected Meta libraries and Android Debug signature.
+Both used the existing `ProjectBuilder.BuildPico` / `ProjectBuilder.BuildQuest` CLI entry points.
+No dependencies or build-pipeline source changed. Successful builds still logged license-refresh
+diagnostics. APKs/provenance/checks: `artifacts/{pico,quest}/toolkit-2026-11-17/`.
+Evidence root: `artifacts/toolkit-implementation-2026-11-17/`; exact CLI commands in `commands.txt`,
+test/device results in `verification.json`, per-target hashes/manifests/signatures in `pico/` and `quest/`,
+visuals in `captures/` and `language-fit/`, task file list/patch in `changed-files.json` and
+`implementation-changes.patch`. `source-snapshots.json` confirms matching code/content, package locks,
+builder and Editor version across the working tree and both verification copies.
+
+PICO device, Quest device and novice playtests: NOT_RUN; `adb devices -l` found no headsets.
+Remaining manual gates are real hand/controller interaction, MR/VR and seated/one-hand reach,
+both-eye text legibility, comfort and the existing first-player join/engagement/return-visit gates
+in `docs/BUILD_AND_TEST.md`. These development builds are not release-signing or device evidence.
+
+2026-11-22 | F14 | Village soundscape: music, re-voiced effects, babble voice | UNITY TESTS PASSED, DEVICE NOT_RUN |
+Music: four AI-generated instrumental loops (ElevenLabs Music v2.5 via Higgsfield; Title, LabMR, LabVR,
+Experiment) made seamless by `tools/art/music_loop.py` and played by `LabMusic` (2 s equal-power crossfades;
+start screen, lab per surroundings, running experiment). Music ducks to 55% under Dr. Mole's voice and under the
+celebration chime; new Music level on Settings > Sound (`drmole.musicvolume`, default 80%); Vibration moved to
+Access so Sound keeps seven rows. Effects: 17 original cues and two room tones from `tools/art/lab_sfx.py`
+(wooden/plucked kit), served by `LabAudioAssets` (built by `DrMole > Audio > Build lab audio catalog`) with
+procedural fallbacks; new cues for tool pick-up/put-down, hand menu open/close/page, hover, completed guide
+steps (`GuideFlow.StepCompleted`), undo/redo and VR critter chirps; VR room tone adds birdsong. Dr. Mole speaks in
+an original per-letter formant babble with word pitch drift and rising questions. EditMode 404/404, PlayMode
+200/200, Credits 3/3. Music license UNVERIFIED for store release (see `ArtSource/Audio/README.md`). NOT_RUN:
+headset levels against passthrough, loop seams by ear, frame time.
+
+2026-11-22 | F15 | Controller gap pass: controllers as alternate input | UNITY TESTS PASSED, DEVICE NOT_RUN |
+Hands stay primary; controllers now complete the instructed path. `LabInput` reads XRI's input modality
+(`MotionController`), and hints (SandboxHelp levels 1-3), guide lines, tile cards, element panel, bond and
+cradle tooltips, and the Why Lens target label name grip/trigger/menu button while controllers are in use.
+The tutorial's menu cue points at the menu-hand controller ("Menu button: menu") instead of a missing palm.
+`HandTrackingMonitor` counts a tracked controller that stops tracking as a loss, so a grip released after it
+cancels instead of committing. With hand tracking unavailable, the guide panel explains the controller path
+when a controller is tracked, or asks the user to pick one up, instead of saying the lab is built only for hands.
+Start screen help lists the menu button and thumbstick twist. 19 new zh-Hans entries. EditMode 406/406,
+PlayMode 201/201. NOT_RUN: PICO/Quest controller pass on device (every sandbox action by controller only).
 </updates>

@@ -11,9 +11,12 @@ vendor-specific gesture. Preserve the same interaction vocabulary on PICO and Qu
 
 <layout>
 The workspace is free-floating by default: a workspace frame in front of the user at working
-height, Dr. Mole with a world-space speech bubble, and only the tools in use. Tools (periodic table, construction cradle,
-Matter Maker, thermal chamber, Why Lens, comparison stand, Discovery Cabinet, recovery tray, guide)
-come from the Toolkit on the hand menu, one of each; during the introduction each step's tool
+height, Dr. Mole with a world-space speech bubble, and only the tools in use. The Toolkit contains
+six instruments, one of each, with persistent names. Its two rows of three contain the Periodic table,
+Construction cradle, Why Lens, Sample chamber, Comparison stand and Reaction station.
+The Sample chamber carries its Matter Maker pad and conditions controls together.
+Ask Dr. Mole, Save discovery, Browse discoveries and Bring back models are direct hand-menu actions.
+During the introduction each step's tool
 appears at its default slot (foreground: periodic table and cradle; center: workspace; side:
 chamber and lens; back: discovery shelf). Every tool is picked up by its body: pinch or grab anywhere on
 the tool from close by (no grip bar). The tool's own controls (tiles, buttons, dials, atoms and molecules)
@@ -54,25 +57,28 @@ props to their stations and clears dust. Distance haze is confined to the enviro
 
 | Intent | Action and commitment | Feedback/recovery |
 | --- | --- | --- |
-| Take atom | Pinch (or grab) a buildable periodic-table tile and pull, up close or along the hand ray; the atom appears in the hand only while pulled; dispense once per completed take. The element panel's "Take as" buttons choose the supported state (Cl or Cl-, O, O- or O2-); metals start as their cation. Ionic links join only atoms taken as opposite ions. | Socket replenishes; cancel returns the preview without duplicating atoms. |
-| Inspect element | Point a ray at any periodic-table tile or bring a fingertip near it. | Tooltip card after 3 s on the same tile; hides shortly after the hand leaves. Every element can be taken; the card states its rule in this lab (noble gases form no bonds; metals join as cations). |
-| Element panel | Tap any tile with a fingertip, trigger-point it with a ray, or pinch a bright tile and release without pulling. | Panel beside the table: animated simplified Bohr model (shells from the sourced configuration, nucleus capped at 60 spheres) and S18 facts; tapping another tile switches it; X closes; stows with the table. |
+| Take atom | Pinch or grab a buildable periodic-table tile, pull clear and release. Grab the released atom to move or join it. The element panel's "Take as" buttons choose the supported state (Cl or Cl-, O, O- or O2-). A take keeps the state chosen when the grip began. Metals start as their cation. Ionic links join only atoms taken as opposite ions. | The socket replenishes after each completed take. A short cue explains the next grab. Cancellation, tracking loss and a changed workspace frame discard the uncommitted take. |
+| Inspect element | Point a ray at any periodic-table tile or bring a fingertip near it. | A tooltip card appears after 0.5 s on the same tile and hides shortly after the hand leaves. Every element can be taken. The card states its supported local states and connection rules. |
+| Element panel | Tap any tile with a fingertip, trigger-point it with a ray, or pinch a bright tile and release without pulling. | The panel shows the selected atom or ion's charge and electron count above explicitly labeled neutral-element reference facts. The simplified Bohr model retains the sourced neutral shells and a nucleus capped at 60 spheres. Its caption identifies the neutral reference. Reduced motion stops the rotation. Tapping another tile switches it, X closes it, and it stows with the table. |
 | Explain object | Ray hover or fingertip within ~6 cm of a station (ray only on work surfaces: cradle, Matter Maker pad). | Tooltip with name, how to use it, and live status; results flash briefly. Keep persistent text for essential conditions, safety/recovery and accessibility when needed; avoid visual clutter. |
-| Lab actions | Raise the menu hand (left by default, right when sides are swapped) and turn its back toward the face, like checking a watch, while looking at it. The palm-toward-face pose stays reserved for the headset's system menu. The gesture is ignored while that hand holds a tool, atom or molecule and for 0.6 s after it lets go; a held object closes an open hand menu. Popping a bubble keeps the menu open, except actions that move attention elsewhere (Toolkit, Experiments, Load comparison, Save discovery, Confirm/Move bench, Swap hands, Main menu). Controllers press the menu button or turn the controller palm side up; the bench-corner Menu button opens it with any input (runtimes without hand joints, e.g. PICO Emulator). | Prioritize Toolkit, Undo/Redo, recovery, Save, settings and help. Preserve Workbench on/off, Reset, Undock, comparison, Water tour / Skip tour, Hide/Show hints, Move bench, Swap hands and Main menu in legible groups. F10 library visibility is D08; do not add it as a required release flow. |
-| Toolbox inventory | Poke or ray-select a tool miniature, then use the shared Take out / Bring here / Put away controls. Selecting alone never spawns or stows a tool. Grab the header to move the panel; Tidy up keeps its existing lab-layout action. | Five columns of icons on one organic cream panel, teal hover/selection disc and a separate selected marker. Selected name, ownership status and actions stay visible. Name, description and status tooltip appears after 0.5 seconds of continuous hover; leaving, switching targets, closing, focus loss or pause restarts the dwell. Short reach brings the panel closer. |
-| Make sample | Rest a model on the Matter Maker pad for 0.75 s. | Made once per edit; incomplete models only update the tooltip; other failures flash. |
+| Lab actions | Raise the menu hand (left by default, right when sides are swapped) and turn its back toward the face, like checking a watch, while looking at it. The palm-toward-face pose stays reserved for the headset's system menu. The gesture is ignored while that hand holds a tool, atom or molecule and for 0.6 s after it lets go; a held object closes an open hand menu. Popping a bubble keeps the menu open, except actions that move attention elsewhere (Toolkit, Experiments, Ask Dr. Mole, Save discovery, Browse discoveries, Confirm/Move bench, Swap hands, Main menu). Controllers press the menu button or turn the controller palm side up; the bench-corner Menu button opens it with any input (runtimes without hand joints, e.g. PICO Emulator). | Prioritize Toolkit, Undo/Redo, recovery, Save, settings and help. Preserve Workbench on/off, Reset, Undock, Water tour / Skip tour, Hide/Show hints, Move bench, Swap hands and Main menu in legible groups. Comparison loading is on the Comparison stand. F10 library visibility is D08; do not add it as a required release flow. |
+| Toolbox inventory | Poke or ray-select an instrument miniature, then use the shared Take out / Bring here / Put away controls. Grab the header to move the panel. Tidy up returns visible instruments to their default slots. | Six named cards occupy three columns on one organic cream panel, with teal hover/selection discs and separate selection markers. Each card's name stays visible. The selected name, description, ownership status and actions also stay visible. Tooltips add detail after 0.5 seconds of continuous hover. Short reach brings the panel closer. |
+| Make sample | Rest a model on the integrated Sample chamber pad for 0.75 s. Lift and replace the model, edit that component, or use the explicit new-sample action to repeat. | Persistent readiness states explain placement, incomplete models, catalog coverage and supported conditions. An unrelated workspace edit preserves the current sample. The pad and chamber move and stow together. |
+| Ask for help | Choose Ask Dr. Mole from the hand menu. | Dr. Mole opens the current guidance or a contextual explanation in Sandbox. Visible topic buttons offer taking atoms, taking models apart, inspecting and making a sample. |
+| Save or browse | Choose Save discovery or Browse discoveries from the hand menu. | The Discovery Cabinet comes within reach for the requested action, even if previously placed elsewhere. It preserves save, search and paging, and opens a preview before an explicit restore. |
+| Recover models | Choose Bring back models, or let automatic recovery return a model that leaves the workspace. | Unheld, undocked models receive separate reachable positions and a return cue. Recovery preserves each complete component. If the nearby space is full, committed objects remain intact and a message requests more room. |
 | Join | Bring compatible connection sites together; release to commit the preview. | Model-derived open-site cues and dashed cyan connector while a valid join is in range; release grows the connector with a soft tone and relaxes supported geometry, even without a name. Preview and commit share chemistry validation. Explain rejection or unavailable geometry without claiming chemical impossibility. No bonding from incidental contact. |
 | Move | One-hand grab moves the connected model as a unit. | A cyan outline identifies the entire held component without replacing element colors. Topology never changes from movement alone. |
 | Explore shape (planned) | Explicitly select conformation/inspection manipulation; use atom handles or a docked bond-rotation control, distinct from detach and inspection scaling. | Selected anchors follow the input; the rest relaxes with supported angle/torsion/stereo constraints. A whole-model grab remains rigid. Unsupported geometry stays usable and explains its limits on inspection; no solver-driven reactions. |
 | Edit stereo | Dock the model and tap (pinch and release without pulling) a stereocenter or an end of a stereo C=C: first tap fixes the configuration the settled model shows, the next mirrors it, the next makes it unspecified again. Atoms that are not stereo units ignore the tap. | A thin band marks each specified center/C=C end; a mirrored center inverts smoothly. Undo restores the previous configuration. Nothing is assigned while the model is still settling. |
 | Edit charge (planned) | Use the docked inspector's explicit supported-state controls, with preview and Undo. | Show net charge; never silently assign it to permit a join. Charge editing is a construction action, not simulated electron transfer. Constraint/coverage failures leave identity unchanged. |
-| Change bond | Dock a model on the cradle and pinch a bond: single → double → triple → single, skipping orders either atom has no room for (CHEM07). Ionic links (cation to anion, CHEM08/CHEM11) have no bond order and do not change; separating them keeps each ion's charge. | Double and triple bonds draw as two or three parallel sticks; ionic links as a dotted line, and connected ionic units use one whole-structure label, with charge retained in the model data. The same forming beat as a join plays. Undo restores the previous order. |
+| Change bond | Dock a model on the cradle and pinch a bond to cycle single → double → triple → single, skipping orders either atom has no room for (CHEM07). Ionic links (cation to anion, CHEM08/CHEM11) have no bond order and do not change. Separating them keeps each ion's charge. | Bond targets become usable immediately on docking and deactivate on undocking. Moving or turning the cradle carries its docked model and cancels an unfinished bond gesture. Double and triple bonds draw as two or three parallel sticks. Ionic links draw as dotted lines. Undo restores the previous order. |
 | Detach | Hold one atom, pinch a different atom with the other hand and pull; a unique bridge between the grasped atoms identifies the cut. Cradle dock-and-pull remains available. | The exact connector turns red and gently pulses beyond the pull threshold (6 cm); retreat cancels. Release the pulling hand to confirm. Pulled past 12 cm, the bond breaks at once while still held, and each hand keeps its piece. Releasing the anchor hand cancels. Cyclic/ambiguous cuts do not arm. Successful release splits/recoils the connector with a short pop. No force or bond-energy measurement claim. |
 | Edit ring | Close: dock the model, tap one atom with a free site (it keeps a ring marker), then tap another free-site atom of the same model; tapping the first again deselects. Remove: pinch and hold a docked bond about 0.6 s, then release. A quick pinch still changes the order; releasing between the two does nothing. | Closing uses the join validator and plays the forming beat; the model then relaxes as one ring. Holding turns exactly that bond red and pulsing before release removes it, keeping every atom; Undo restores it. One-hand and two-hand pulls never cut a ring bond. |
 | Control conditions | Grab/turn large constrained temperature/pressure controls where the profile supports them. | Visible units, setting, affected sample, supported range and apparatus assumptions; reset to reference conditions. |
-| Inspect sample | Move or dock lens; pinch highlighted representative molecule. | Enlarged copy stays tethered and read-only; return removes the copy. |
+| Inspect sample | Move or dock lens; pinch the highlighted representative molecule or ionic assembly. | Enlarged copy stays tethered and read-only; return removes the copy. |
 | Inspect model | Hold the lens near any workspace or cradle model, named or not. | Through the lens only: lone-pair lobes, polar-bond bars with a bead at the more electronegative end, dotted hydrogen-bond hints to a separate model only where the shown geometry qualifies (H...N/O/F below the van der Waals sum, donor-H...acceptor at least 110°; the card gives the estimated distance and angle). Card: shape per center, est. angles (and ref. angles when recognized), qualitative polarity, attraction types; unknowns say why. Nothing joins, moves or takes a collider. |
-| Save/open | Hand menu Save discovery puts a specimen card in the cabinet; take a saved card to restore. | Clear save confirmation; restoring offers to preserve unsaved work. |
+| Save/open | Hand menu Save discovery puts a specimen card in the cabinet; select a saved card to preview its models, observation, conditions and sources, then choose Open to restore. | Clear save confirmation; restoring offers to preserve unsaved work, including pose-only changes. |
 
 </interaction_contract>
 
@@ -88,19 +94,22 @@ one-handed dock workflow for construction, lens inspection, and controls.
 </state_rules>
 
 <first_five_minutes>
-Target free-play onboarding, not a mandatory station tour or measured result:
+After naming a new lab, choose Tutorial or Sandbox. Sandbox opens for free play with Dr. Mole quiet.
+Tutorial takes place in the player's editable workspace and progresses at the player's pace.
 
-| Window | Event |
+| Beat | Player action |
 | --- | --- |
-| 0:00-0:30 | Establish comfortable workspace/reach; take an atom. Free play is already available. |
-| 0:30-1:15 | Connect atoms, see the ghost/formation feedback and emerging shape; water is an optional example. |
-| 1:15-2:15 | Move/rotate the structure, separate it deliberately, then Undo and reconnect. |
-| 2:15-3:15 | Choose another element or structure; inspect shape, name if known, and model limitations on demand. |
-| 3:15-5:00 | Continue building freely; offer save/compare and contextual tools when relevant. |
+| Meet Dr. Mole | Open the hand menu, select Toolkit, choose the periodic table and take it out. |
+| Meet the elements | Pull an atom clear of a buildable tile and release. Tap a tile to read its reference card. |
+| Make and break a bond | Bring compatible atoms together and release at the connector. Pull a bonded pair apart with two hands or use the cradle with one hand. |
+| Build water | Bond two H atoms to one O. Recognition checks the connected model changed by that bond. |
+| Tidy the bench | Pull out a spare atom, grab it, drag it into the contextual trash and release. Undo can recover a discarded model. |
+| Try the instruments | Hold the Why Lens over a model, place water on the Sample chamber's pad and turn its temperature dial. Dr. Mole invites an experiment and Finish returns to free play. |
 
-Skip/replay is always available. The implemented water → sample → conditions → lens → comparison
-tour is retained as optional help until revised; it must not remain the required first-launch
-route. Sampling, reactions and collection completion never unlock sandbox functionality.
+A moving marker follows each illustrated gesture. Reduced motion keeps the directional path still and shows
+the full caption immediately. Read all reveals a line on demand. Original synthesized voice syllables follow
+the caption reveal and have a separate level in Sound. Skip tutorial and Replay tutorial use the hand menu.
+Load Lab restores a named tutorial's current step. The older Water tour remains available as optional help.
 
 </first_five_minutes>
 
@@ -110,8 +119,11 @@ uncommitted edits; do not interpret loss as release or impart throw velocity. Lo
 return the object to its cradle, retaining committed data. Tune timing through D04.
 Tracking restoration cannot commit an old preview. Suspend input on focus loss.
 
-Provide reachable undo, reset, recovery tray, and lens dock. Lost objects return to the
-tray, never require reaching under furniture. Scene denial/no surface offers manual
+Provide reachable undo, reset, Bring back models, and the lens dock. Automatic recovery works with
+the legacy recovery tray stowed. An accessible tray can supply a return location, while an
+out-of-reach tray falls back to reachable space near the user. Recovery checks available clearance
+and stays stable after a return, including after the user walks away from the original workspace.
+Held and docked models stay with their current interaction. Scene denial/no surface offers manual
 placement without repeated permission prompts. A degraded passthrough state must not
 encourage contact with unseen real furniture.
 
@@ -137,6 +149,8 @@ illustrative display/gesture proportions, never chemical measurements or atomic 
 Distinguish element symbols, editable models, real-material representations, and lens views.
 Dr. Mole points and demonstrates instead of lecturing. Short settling sounds and local
 animation mark successful actions; effects never obscure a target or imply hand haptics.
+Audio matches the Village Lab: warm wooden/plucked cues, gentle acoustic music loops that duck
+under Dr. Mole's babble voice, and room tone (birdsong in the virtual lab). Music carries no information.
 </visual_direction>
 
 <dr_mole_character>
@@ -148,6 +162,11 @@ bubble instead of reducing the requested type size. Close disperses the bubble i
 short-lived faceted cream, mint and lilac smoke puffs; Dr. Mole remains in the scene, with
 a Talk control to reopen it. New objectives, requested experiment hints and new recovery
 notices reopen the bubble; routine caption polling respects dismissal.
+
+During spoken dialogue, Dr. Mole looks toward the player and loops an authored four-second
+phrase with jaw movement, short pauses and a paw gesture. He settles when the line finishes,
+the player chooses Read all, or the bubble closes. Silent lab notices and experiment text
+leave his mouth at rest. Reduced motion keeps the neutral pose throughout dialogue.
 
 Breathing is interleaved with paw drumming, looking around and an occasional complete
 two-flask experiment (pour, small reaction, soot, shake, return to rest). The performance
@@ -164,7 +183,7 @@ has a static miniature in the Toolkit. Editable source and export provenance liv
 2026-11-08 user direction: the chemistry toolkit uses Village Lab pottery and wood forms,
 chunky beveled edges, broad low-poly planes, cream, leaf green, mint, peach and butter accents.
 The authored Dr. Mole guide and digital workbench are excluded from this replacement.
-The complete set includes the preserved guide and restyled periodic-table frames,
+The complete set includes the preserved guide,
 construction cradle, Matter Maker, thermal chamber and dial, Why Lens and dock, comparison
 stand and reference vials, reaction station, discovery cabinet, recovery tray and
 digital workbench. Tools no longer carry grip bars (2026-11-11). Decorative geometry must leave working areas and reading surfaces clear.
@@ -175,16 +194,23 @@ thermal vessel, lens stencil and vial contents stay live; element category color
 geometry, chemical labels and measurements are not replaced by decorative representations.
 The MR digital fallback uses its original surface and legs. The physical-table mode hides both.
 The lens's docked pose clears its support surface and is the center of its redock radius.
-Bench placement accounts for the authored housing's lowest point so the periodic table's
-tilted lower key remains above the work surface. The periodic table board stands 20 degrees from vertical (2026-11-11, was 55), with its lectern art regenerated to match. The toolbox
-inventory uses nine dedicated cartoony 3D tool symbols plus the preserved Dr. Mole miniature
-in a five-by-two icon grid, without individual text cards. The inventory symbols have
+The periodic table leans back 3 degrees from vertical and faces the user from its default
+slot beside the cradle. Each tile is 29.5 mm square, with 4.5 mm of open space to the next tile.
+Each tile shows its atomic number, symbol and full localized name. A pinch at the clear upper
+edge lifts the freestanding grid. The family legend sits above the transition metals. Its sharper
+corners and 11.5 mm clearance from adjacent elements distinguish the controls. Press a family,
+Metals or Nonmetals to keep matching tiles in color. Press it again to restore all families.
+Metalloids have their own key.
+Search sits to the left of the two detached rows and matches the displayed language's element names,
+English names, symbols and atomic numbers. The toolbox inventory uses six dedicated cartoony
+3D instrument symbols in a three-by-two grid with persistent names. The inventory symbols have
 chunky proportions, dark-brown silhouette edges, broad colored faces and small cream
 highlights so they remain recognizable at menu scale. They illustrate each tool's purpose;
 they do not display live samples or chemical evidence. Dedicated invisible poke/ray targets provide
 selection; cosmetic meshes never duplicate tool logic. A shared action tray below the
-cream panel operates on the selected existing tool. The original static Dr. Mole miniature
-is preserved, along with the guide and workbench assets and controls.
+cream panel shows the selected instrument's description and operates on that instrument.
+The existing icon catalog and the guide and workbench assets remain the source assets for
+their respective presentation.
 
 Inventory icon sources and exports are separate from the functional tool art:
 `ArtSource/ToolboxIcons/`, `tools/art/toolbox_icons.py`, and
@@ -247,27 +273,25 @@ require device testing; Editor evidence is not headset verification.
 </bubble_menu_art>
 
 <complete_journey>
-Implemented start screen (2026-10-25): "Dr. Mole's Lab" with New Lab (intro per Settings; asks before
-replacing a saved lab), Load Lab (shown only when an auto-saved lab exists, with its time) and Settings
-(workbench, menu hand, guided intro, name labels, sound volume). Name labels default on for new preferences, retain saved choices, and float name/formula above recognized models or symbol/name above a lone atom. Recognized structures show their compound name (water uses “Dihydrogen Oxide · H2O”). Unrecognized structures show only their formula; no “Building” placeholder or guessed compound name. Turning name labels off hides structure labels; only standalone atoms fall back to a symbol. Palm menu Main menu saves the lab and returns here.
+The start screen offers New Lab, Load Lab and Settings. New Lab confirms replacement when a saved lab
+exists, opens the name keyboard and offers Tutorial and Sandbox. Load Lab shows the saved name and time.
+Name labels default on for new preferences, retain saved choices, and float name/formula above recognized models or symbol/name above a lone atom. Recognized structures show their compound name (water uses “Dihydrogen Oxide · H2O”). Unrecognized structures show only their formula; no “Building” placeholder or guessed compound name. Turning name labels off hides structure labels; only standalone atoms fall back to a symbol. Palm menu Main menu saves the lab and returns here.
 
 First launch: introduce Dr. Mole, establish readable text/captions and comfortable reach,
 choose MR or VR, explain only the permissions needed for that mode, then enter the replayable
 interaction onboarding inside the sandbox, with Skip immediately available. Do not front-load
 a wall of settings or permission prompts.
 
-From entry onward: the user is in the open sandbox. Tools, explanations and Dr. Mole's hints
-come to the user in context of what
-they are building. Contextual hints become more detailed when requested. Guided lessons are
-a later version (FEATURES F10).
+Both choices give access to the tools from entry onward. Tooltips, lab status and explicitly requested
+experiment objectives are available in Sandbox. The guided lesson library is a later version (FEATURES F10).
 
 Implemented experiment library (F10 first slice, 2026-10-27; retained, no further work, not release scope): hand menu Experiments opens a movable
 panel with one card per experiment, ten as of F11 (title, question, Start/Replay, and a status line: Done with a round marker, In progress,
 Challenge, or "Suggested after" a prerequisite). Every card starts; nothing is locked. Starting from the
 introduction skips the rest of it and keeps the lab as it is. The guide panel shows the title, step count and
 current objective; hand menu Hint reveals three levels of help one at a time, reset for each objective. The
-Here marker and the Toolkit follow the objective (Build: periodic table and cradle; Sample: Matter Maker,
-plus the chamber when heating; Compare: comparison stand; Lens: chamber and lens; Save: cabinet, pointing at
+Here marker and the Toolkit follow the objective (Build: periodic table and cradle; Sample: the combined
+Sample chamber; Compare: comparison stand; Lens: chamber and lens; Save: cabinet, pointing at
 the menu hand for a few seconds, never while it holds something). Completion shows the sourced explanation and saves progress, or says it could not. Hand menu
 End experiment returns to free play without touching models or samples. Lessons: double and triple bonds
 (O2, N2), carbon's multiple bonds (ethene, acetylene), same atoms/different structure (ethanol and dimethyl
@@ -320,7 +344,7 @@ Glass, transparency, particles, lens layers, text and hand overlap must work in 
 against bright/dark passthrough and the VR environment. Assess at headset resolution and reach.
 
 Settings include handedness, seated/standing reach and height, text size (Normal/Large/Largest)
-and caption size, reduced motion, hint level, separate voice/effects/ambience volumes and the
+and caption size, reduced motion, hint level, separate voice/effects/ambience/music volumes and the
 interface language (English or Simplified Chinese, F20). Language and text size lead the main
 Settings page; the language is also a start-screen button named in both languages so either
 reader finds it.

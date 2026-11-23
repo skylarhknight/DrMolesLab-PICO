@@ -15,6 +15,15 @@ namespace DrMole.Presentation
         LabContext _ctx;
         Transform _viewer, _face, _shell, _tail, _smoke;
         TextMeshPro _title, _badge;
+        AudioSource _voice;
+        PokeButton _readAll;
+        string _glyphs, _spokenLanguage;
+        int _shown;
+        float _glyphDelay, _syllableDelay;
+        // Babble intonation: a gentle per-word pitch walk (deterministic per line).
+        float _wordPitch = 1f;
+        System.Random _intonation;
+        bool _quiet, _suspended;
         readonly Transform[] _puffs = new Transform[PuffCount];
         readonly Vector3[] _origins = new Vector3[PuffCount];
         readonly Vector3[] _drift = new Vector3[PuffCount];
@@ -33,8 +42,11 @@ namespace DrMole.Presentation
         public Transform Face => _face;
         public bool IsOpen { get; private set; } = true;
         public bool IsDispersing => _puffTime < PuffSeconds;
+        public bool IsSpeaking { get; private set; }
         public Vector2 Size => _size;
         public event Action<bool> VisibilityChanged;
+        // Localized, visible speech on start; null on completion or interruption.
+        public event Action<string> SpeechChanged;
 
         public static DrMoleSpeechBubble Create(LabContext ctx, Transform parent, string badge)
         {
@@ -64,6 +76,9 @@ namespace DrMole.Presentation
             bubble.Caption.alignment = bubble.Status.alignment = TextAlignmentOptions.TopLeft;
             bubble.CloseButton = PokeButton.Create("Speech Close", bubble._face, Vector3.zero, new Vector2(.065f, .034f), "Close", ctx.Theme);
             bubble.CloseButton.Pressed += bubble.Close;
+            bubble._readAll = PokeButton.Create("Read whole caption", bubble._face, Vector3.zero, new Vector2(.085f, .034f), "Read all", ctx.Theme);
+            bubble._readAll.Pressed += bubble.FinishSpeech;
+            bubble._readAll.gameObject.SetActive(false);
             bubble.TalkButton = PokeButton.Create("Talk to Dr. Mole", parent, new Vector3(0, -.22f, -.19f), new Vector2(.12f, .04f), "Talk", ctx.Theme);
             bubble.TalkButton.Pressed += bubble.Open;
             bubble.TalkButton.gameObject.SetActive(false);
@@ -78,7 +93,14 @@ namespace DrMole.Presentation
                 puff.gameObject.SetActive(false);
                 bubble._puffs[i] = puff;
             }
-            ctx.Tracking.TrackingLost += bubble.CancelSmoke;
+            bubble._voice = parent.gameObject.AddComponent<AudioSource>();
+            bubble._voice.playOnAwake = false;
+            bubble._voice.spatialBlend = 1f;
+            bubble._voice.dopplerLevel = 0f;
+            bubble._voice.rolloffMode = AudioRolloffMode.Linear;
+            bubble._voice.minDistance = .45f;
+            bubble._voice.maxDistance = 4f;
+            ctx.Tracking.TrackingLost += bubble.Interrupt;
             bubble.RefreshLayout();
             return bubble;
         }
@@ -96,8 +118,77 @@ namespace DrMole.Presentation
         public void SetCaption(string text, bool reopen = false)
         {
             text ??= "";
-            if (Caption.text != text) { Caption.text = text; _layoutDirty = true; }
+            if (Caption.text != text)
+            {
+                FinishSpeech();
+                Caption.text = text;
+                _layoutDirty = true;
+                if (_quiet) UpdateQuietBubble();
+            }
             if (reopen) Open();
+        }
+
+        // Put the full English source into TMP once. Translation, rich text and wrapping
+        // still see an entire sentence while maxVisibleCharacters exposes its rendered glyphs.
+        public void Speak(string text)
+        {
+            SetQuiet(false);
+            SetCaption(text, reopen: true);
+            FinishSpeech();
+            if (string.IsNullOrEmpty(text) || LabMotion.Reduced || !_focused || _paused || _suspended) return;
+            _glyphs = null;
+            _shown = 0;
+            _glyphDelay = _syllableDelay = 0f;
+            _wordPitch = 1f;
+            _intonation = new System.Random(text.GetHashCode());
+            _spokenLanguage = LabText.Current;
+            IsSpeaking = true;
+            LabAudio.Speaking = true;
+            Caption.maxVisibleCharacters = 0;
+            _readAll.gameObject.SetActive(true);
+        }
+
+        public void FinishSpeech()
+        {
+            bool wasSpeaking = IsSpeaking;
+            IsSpeaking = false;
+            LabAudio.Speaking = false;
+            if (_voice != null) _voice.Stop();
+            if (Caption != null) Caption.maxVisibleCharacters = int.MaxValue;
+            if (_readAll != null) _readAll.gameObject.SetActive(false);
+            if (wasSpeaking) SpeechChanged?.Invoke(null);
+        }
+
+        // Quiet labs still surface recovery notices and explicitly requested experiments.
+        public void SetQuiet(bool quiet)
+        {
+            if (_quiet == quiet) return;
+            _quiet = quiet;
+            FinishSpeech();
+            if (quiet)
+            {
+                Caption.text = "";
+                _layoutDirty = true;
+                UpdateQuietBubble();
+                if (Status.text.Length != 0) Open();
+            }
+            else
+            {
+                _title.text = "<b>Dr. Mole</b>";
+                TalkButton.Text = "Talk";
+            }
+        }
+
+        void UpdateQuietBubble()
+        {
+            string label = Caption.text.Length != 0 ? "Experiment" : "Lab status";
+            _title.text = "<b>" + label + "</b>";
+            TalkButton.Text = label;
+            if (Caption.text.Length != 0 || Status.text.Length != 0) return;
+            CancelSmoke();
+            IsOpen = false;
+            _face.gameObject.SetActive(false);
+            TalkButton.gameObject.SetActive(false);
         }
 
         public void SetStatus(string text)
@@ -108,10 +199,12 @@ namespace DrMole.Presentation
             _layoutDirty = true;
             // A new recovery/error notice must not disappear behind a previously dismissed tip.
             if (!string.IsNullOrEmpty(text)) Open();
+            else if (_quiet) UpdateQuietBubble();
         }
 
         public void Open()
         {
+            if (_quiet && Caption.text.Length == 0 && Status.text.Length == 0) return;
             CancelSmoke();
             IsOpen = true;
             _face.gameObject.SetActive(true);
@@ -123,6 +216,7 @@ namespace DrMole.Presentation
         public void Close()
         {
             if (!IsOpen) return;
+            FinishSpeech();
             IsOpen = false;
             _face.gameObject.SetActive(false);
             TalkButton.gameObject.SetActive(true);
@@ -146,6 +240,7 @@ namespace DrMole.Presentation
         // Fixed-size reused puff set; callers/tests may advance the cosmetic clock explicitly.
         public void Advance(float seconds)
         {
+            if (IsSpeaking) AdvanceSpeech(Mathf.Max(0f, seconds));
             if (!IsDispersing) return;
             if (LabMotion.Reduced || !_focused || _paused) { CancelSmoke(); return; }
             _puffTime += Mathf.Max(0, seconds);
@@ -160,10 +255,63 @@ namespace DrMole.Presentation
             if (t >= 1) CancelSmoke();
         }
 
+        void AdvanceSpeech(float seconds)
+        {
+            if (LabMotion.Reduced || !_focused || _paused || _spokenLanguage != LabText.Current)
+            {
+                FinishSpeech();
+                return;
+            }
+            if (_glyphs == null)
+            {
+                Caption.ForceMeshUpdate();
+                _glyphs = Caption.GetParsedText();
+                SpeechChanged?.Invoke(_glyphs);
+            }
+            _glyphDelay -= seconds;
+            _syllableDelay -= seconds;
+            while (_shown < _glyphs.Length && _glyphDelay <= 0f)
+            {
+                char glyph = _glyphs[_shown++];
+                Caption.maxVisibleCharacters = _shown;
+                if (char.IsWhiteSpace(glyph) && _intonation != null)
+                    _wordPitch = Mathf.Clamp(_wordPitch + ((float)_intonation.NextDouble() - .5f) * .1f, .92f, 1.1f);
+                if (char.IsLetterOrDigit(glyph) && _syllableDelay <= 0f)
+                {
+                    if (LabAudio.Voice > 0f && AudioListener.volume > 0f)
+                    {
+                        // Original babble: one short blip per letter, its vowel color taken from the letter.
+                        _voice.clip = LabAudio.MoleBlip(LabAudio.BabbleVowel(glyph), glyph + _shown);
+                        _voice.pitch = _wordPitch * Intonation(_shown - 1);
+                        _voice.volume = .25f * LabAudio.Voice;
+                        _voice.Play();
+                    }
+                    // CJK characters are each a syllable; Latin letters blip about every other letter.
+                    _syllableDelay = glyph >= 0x2E80 ? 0f : .05f; // CJK radicals and beyond
+                }
+                bool punctuation = char.IsPunctuation(glyph) && glyph != '\'' && glyph != '’' && glyph != '-';
+                _glyphDelay += punctuation || glyph == '\n' ? .14f : char.IsWhiteSpace(glyph) ? .018f : .027f;
+            }
+            if (_shown >= _glyphs.Length) FinishSpeech();
+        }
+
+        // Questions rise over their last few letters; exclamations sit a little higher.
+        float Intonation(int index)
+        {
+            for (int i = index; i < _glyphs.Length; i++)
+            {
+                char c = _glyphs[i];
+                if (c == '?' || c == '？') return 1f + .2f * Mathf.Clamp01(1f - (i - index) / 10f);
+                if (c == '!' || c == '！') return 1.06f;
+                if (c == '.' || c == '。' || c == '\n') return 1f;
+            }
+            return 1f;
+        }
+
         void Update()
         {
             if (_ctx == null) return;
-            if (_spaceRevision != _ctx.Gate.SpaceRevision) { _spaceRevision = _ctx.Gate.SpaceRevision; CancelSmoke(); }
+            if (_spaceRevision != _ctx.Gate.SpaceRevision) { _spaceRevision = _ctx.Gate.SpaceRevision; Interrupt(); }
             Advance(Time.unscaledDeltaTime);
             if (_layoutDirty || _textScale != Shapes.TextScale || _captionScale != Shapes.CaptionScale
                 || _lastCaption != Caption.text || _lastStatus != Status.text || _lastLanguage != LabText.Current) RefreshLayout();
@@ -201,11 +349,12 @@ namespace DrMole.Presentation
             // Anchor the lower edge above Dr Mole rather than letting long captions cover his face.
             _face.localPosition = new Vector3(0, .035f + height / 2f, -.025f);
             float top = height / 2f;
-            SetTextRect(_title, new Vector3(-width / 2f + .025f, top - .016f, -.019f), contentWidth - .075f, .03f);
+            SetTextRect(_title, new Vector3(-width / 2f + .025f, top - .016f, -.019f), contentWidth - .17f, .03f);
             SetTextRect(Caption, new Vector3(-width / 2f + .025f, top - .054f, -.019f), contentWidth, captionHeight + .004f);
             SetTextRect(Status, new Vector3(-width / 2f + .025f, top - .062f - captionHeight, -.019f), contentWidth, Mathf.Max(.01f, statusHeight));
             SetTextRect(_badge, new Vector3(-width / 2f + .025f, -height / 2f + .040f, -.019f), contentWidth, .017f);
             CloseButton.transform.localPosition = new Vector3(width / 2f - .049f, top - .029f, -.022f);
+            _readAll.transform.localPosition = new Vector3(width / 2f - .136f, top - .029f, -.022f);
             _layoutDirty = false;
         }
 
@@ -221,12 +370,22 @@ namespace DrMole.Presentation
             _puffTime = PuffSeconds;
             foreach (var puff in _puffs) if (puff != null) puff.gameObject.SetActive(false);
         }
-        void OnDisable() => CancelSmoke();
-        void OnApplicationFocus(bool focus) { _focused = focus; if (!focus) CancelSmoke(); }
-        void OnApplicationPause(bool pause) { _paused = pause; if (pause) CancelSmoke(); }
+        void Interrupt()
+        {
+            CancelSmoke();
+            FinishSpeech();
+        }
+        public void SetSuspended(bool suspended)
+        {
+            _suspended = suspended;
+            if (suspended) Interrupt();
+        }
+        void OnDisable() => Interrupt();
+        void OnApplicationFocus(bool focus) { _focused = focus; if (!focus) Interrupt(); }
+        void OnApplicationPause(bool pause) { _paused = pause; if (pause) Interrupt(); }
         void OnDestroy()
         {
-            if (_ctx != null) _ctx.Tracking.TrackingLost -= CancelSmoke;
+            if (_ctx != null) _ctx.Tracking.TrackingLost -= Interrupt;
             foreach (var asset in new UnityEngine.Object[] { _paper, _puffMaterial, _shellMesh, _tailMesh, _puffMesh })
                 if (asset != null) Destroy(asset);
         }

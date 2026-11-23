@@ -1,4 +1,4 @@
-"""Export the authored mole, all ten clips, and its complete chemistry vignette.
+"""Export the authored mole, its animation clips, and its chemistry vignette.
 
 Run from the repository root:
 /Applications/Blender.app/Contents/MacOS/Blender --background --python tools/art/dr_mole_character.py
@@ -38,11 +38,13 @@ def export():
 
     objects = [o for o in scene.objects
                if (o.type == "ARMATURE" or o.name.startswith("CHEM_")
-                   or o.name in ("Mole_Skin", "Goggles", "Goggles_Lens",
+                   or o.name in ("Mole_Skin", "Mouth_Interior", "Goggles", "Goggles_Lens",
                                  "Goggles_Buckle.L", "Goggles_Buckle.R", "Eye.L", "Eye.R",
                                  "Earth_Rim", "Burrow • dark interior"))]
     assert len([o for o in objects if o.type == "ARMATURE"]) == 1
     assert any(o.name == "Goggles_Lens" for o in objects)
+    assert any(o.name == "Mouth_Interior" for o in objects)
+    assert bpy.data.objects["Mole_Rig"].data.bones["Jaw"].parent.name == "Head"
     assert len([o for o in objects if o.name.startswith("CHEM_Explosion_Puff")]) == 8
     assert len([o for o in objects if o.name.startswith("CHEM_Soot_Blotch")]) == 3
 

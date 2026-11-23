@@ -70,6 +70,27 @@ namespace DrMole.Presentation
             return button;
         }
 
+        // A thin reading surface with the same poke collider and controller behavior as a standard button.
+        // Rotate only the lettering on tall family keys, keeping the poke direction along local +Z.
+        public static PokeButton CreatePlate(string name, Transform parent, Vector3 localPos, Vector2 size, string text,
+            LabTheme theme, Material face, Material hover, Color ink, bool verticalLabel = false, float cornerFraction = VillageUI.DefaultCornerFraction)
+        {
+            var button = Create(name, parent, localPos, size, text, theme);
+            var cap = button._renderer.gameObject;
+            cap.transform.localScale = new Vector3(size.x, size.y, .005f);
+            VillageUI.Round(cap, cap.transform.localScale, cornerFraction);
+            button._renderer.sharedMaterial = button._normal = face;
+            button._hover = hover;
+
+            var label = button._label;
+            label.transform.localPosition = new Vector3(0f, 0f, -.0032f);
+            label.color = ink;
+            label.transform.localRotation = Quaternion.Euler(0f, 0f, verticalLabel ? -90f : 0f);
+            var box = verticalLabel ? new Vector2(size.y, size.x) : size;
+            Shapes.Fit(label, new Vector2(box.x * .93f, box.y * .94f));
+            return button;
+        }
+
         void OnEnable()
         {
             if (_interactable == null) _interactable = GetComponent<XRSimpleInteractable>();
@@ -96,6 +117,7 @@ namespace DrMole.Presentation
         {
             if (_renderer != null && _hover != null) _renderer.sharedMaterial = _hover;
             if (_villageStyle) _label.color = VillageUI.Ink;
+            LabAudio.Play(SoundCue.Hover, transform.position);
         }
         void OnHoverExit(HoverExitEventArgs _)
         {

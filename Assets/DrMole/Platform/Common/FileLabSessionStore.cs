@@ -65,6 +65,11 @@ namespace DrMole.Platform.Common
             var experiment = FileDiscoveryStore.FromDto(dto.experiment, dto.schemaVersion < LabSessionRecord.FirstChargeSchema);
             if (experiment == null) return StoreStatus.Corrupt;
             session = new LabSessionRecord { SavedUtc = dto.savedUtc, Experiment = experiment };
+            if (dto.schemaVersion >= 7)
+            {
+                session.Name = dto.labName;
+                session.GuideCheckpoint = dto.guideCheckpoint;
+            }
             if (dto.schemaVersion >= 5 && dto.bench != null)
             {
                 if (!Finite(dto.bench.x) || !Finite(dto.bench.y) || !Finite(dto.bench.z) || !Finite(dto.bench.yaw)) return StoreStatus.Corrupt;
@@ -87,6 +92,8 @@ namespace DrMole.Platform.Common
                 schemaVersion = LabSessionRecord.CurrentSchemaVersion,
                 ruleVersion = LocalStates.RuleVersion,
                 savedUtc = session.SavedUtc,
+                labName = session.Name,
+                guideCheckpoint = session.GuideCheckpoint,
                 experiment = FileDiscoveryStore.ToDto(session.Experiment),
                 tools = new ToolDto[session.Tools.Count],
                 bench = session.Bench == null ? new BenchDto() : new BenchDto
@@ -122,6 +129,8 @@ namespace DrMole.Platform.Common
             // Schema 3: LocalStates.RuleVersion (CHEM11).
             public int ruleVersion;
             public string savedUtc;
+            public string labName;
+            public string guideCheckpoint;
             public FileDiscoveryStore.EntryDto experiment;
             public ToolDto[] tools;
             // Schema 5 (F17).

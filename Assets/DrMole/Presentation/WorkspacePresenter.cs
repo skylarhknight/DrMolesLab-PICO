@@ -303,6 +303,9 @@ namespace DrMole.Presentation
         // Deferred: a pinch on a bond rebuilds the views, unsafe inside the interactable's own select callback.
         string _bondOrderRequest;
         string _dockAnchor;
+        Vector3 _cradleFramePosition;
+        Quaternion _cradleFrameRotation;
+        float _retryRecoveryAt;
         // Cradle taps (CHEMISTRY "Application"): the first atom of a ring closure, and stereo units whose last tap
         // mirrored them (the next tap clears). Taps are pinches released without pulling.
         string _ringStart;
@@ -461,10 +464,12 @@ namespace DrMole.Presentation
             cradleBase.GetComponent<MeshRenderer>().enabled = false;
             post.GetComponent<MeshRenderer>().enabled = false;
             ChemistryToolAssets.Create("Cradle", root.transform);
-            Tooltip.Add(cradleBase, () => HasDocked
-                ? "<b>Construction cradle</b>\nPull an atom away to detach it. Pinch a bond to make it double or triple; hold the pinch to remove it. " +
-                  "Tap two atoms with free sites to close a ring. Tap a stereocenter to fix its shape, again to mirror it, again to release it. Hand menu: Undock."
-                : "<b>Construction cradle</b>\nLet go of a model here to dock it.").HoverOnly();
+            Tooltip.Add(cradleBase, () => !HasDocked ? "<b>Construction cradle</b>\nLet go of a model here to dock it."
+                : LabInput.Pick(
+                    "<b>Construction cradle</b>\nPull an atom away to detach it. Pinch a bond to make it double or triple; hold the pinch to remove it. " +
+                    "Tap two atoms with free sites to close a ring. Tap a stereocenter to fix its shape, again to mirror it, again to release it. Hand menu: Undock.",
+                    "<b>Construction cradle</b>\nGrip an atom and pull it away to detach it. Click grip on a bond to make it double or triple; hold grip to remove it. " +
+                    "Click grip on two atoms with free sites to close a ring. Click grip on a stereocenter to fix its shape, again to mirror it, again to release it. Hand menu: Undock.")).HoverOnly();
             return root;
         }
 
@@ -473,6 +478,9 @@ namespace DrMole.Presentation
         // F12 compound log: a user construction edit (join, ring closure, bond order, stereo) committed on this atom's
         // model. Prepared models (comparison, reactants, restores) never raise it.
         public event System.Action<string> Built;
+        // A deliberate final-hand release. Stations may use it to arm placement without treating
+        // a held model, a graph rebuild, or tracking cancellation as a newly placed object.
+        public event System.Action<ModelView> ModelReleased;
 
         public void SetPose(string atomId, Vector3 worldPos) => _pending[atomId] = transform.parent.InverseTransformPoint(worldPos);
 
@@ -528,6 +536,8 @@ namespace DrMole.Presentation
             if (_pull != null) EndPull(commit: false);
             _joinModel = null;
             _formingBondId = null;
+            _bondPress = null;
+            _bondOrderRequest = null;
             _retainedGrips.Clear();
             _feedback.Clear();
         }
@@ -550,6 +560,7 @@ namespace DrMole.Presentation
 
         void Update()
         {
+            FollowCradle();
             if (_dockRequest != null)
             {
                 var request = _dockRequest;
@@ -572,6 +583,7 @@ namespace DrMole.Presentation
 
         void LateUpdate()
         {
+            FollowCradle();
             if (_dirty)
             {
                 _dirty = false;
@@ -816,22 +828,31 @@ namespace DrMole.Presentation
                 visual.Parts.Add(part);
                 visual.Renderers.Add(part.GetComponent<Renderer>());
             }
-            if (docked && !ionic)
+            SetBondTarget(visual, docked);
+            return visual;
+        }
+
+        void SetBondTarget(BondVisual visual, bool enabled)
+        {
+            if (visual.Ionic) return;
+            if (enabled && visual.Hit == null)
             {
                 // Pinch target over the whole bond; only on the cradle, where atoms are not grabbed.
                 var hit = Shapes.Primitive(PrimitiveType.Cylinder, "Bond Target", visual.Root.transform, Vector3.zero,
                     Vector3.one, _ctx.Theme.Connection, keepCollider: true);
+                hit.SetActive(false);
                 hit.GetComponent<Renderer>().enabled = false;
                 var capsule = hit.GetComponent<Collider>();
                 var target = hit.AddComponent<XRSimpleInteractable>();
                 target.colliders.Add(capsule);
-                var bondId = bond.Id;
+                var bondId = visual.BondId;
                 target.selectEntered.AddListener(_ => BeginBondPress(bondId));
                 target.selectExited.AddListener(args => EndBondPress(bondId, args.isCanceled));
                 Tooltip.Add(hit, () => BondTip(bondId));
                 visual.Hit = hit.transform;
+                PlaceBond(visual, visual.A.transform.position, visual.B.transform.position, BondRadius);
             }
-            return visual;
+            if (visual.Hit != null) visual.Hit.gameObject.SetActive(enabled);
         }
 
         static readonly string[] OrderNames = { "", "Single", "Double", "Triple" };
@@ -846,7 +867,7 @@ namespace DrMole.Presentation
             int next = GraphEditor.NextBondOrder(ws, bondId);
             return next == 0
                 ? $"<b>{OrderNames[bond.Order]} bond</b>\nBoth atoms are full; free a connection to change it."
-                : $"<b>{OrderNames[bond.Order]} bond</b>\nPinch to make it {OrderNames[next].ToLowerInvariant()}.";
+                : $"<b>{OrderNames[bond.Order]} bond</b>\n{LabInput.Pick("Pinch", "Click grip")} to make it {OrderNames[next].ToLowerInvariant()}.";
         }
 
         // Parallel sticks for double/triple bonds lie in the plane of a neighbor (or face the viewer).
@@ -1275,6 +1296,7 @@ namespace DrMole.Presentation
                 return;
             }
 
+            ModelReleased?.Invoke(model);
             if (Vector3.Distance(model.transform.position, model.GrabStart) > MoveHintDistance) _ctx.Hints?.NotifyMoved();
 
             if (preview != null && preview.Kind == PreviewKind.Join && _joinModel == model)
@@ -1389,7 +1411,7 @@ namespace DrMole.Presentation
         // restores it; atoms are kept). Releasing in between, or a cancelled select, changes nothing.
         public void BeginBondPress(string bondId)
         {
-            if (_pull != null || _dirty || _syncing) return;
+            if (_pull != null || _dirty || _syncing || !IsDockedBond(bondId)) return;
             _bondPress = new BondPress { BondId = bondId, Start = Time.realtimeSinceStartupAsDouble };
         }
 
@@ -1400,7 +1422,7 @@ namespace DrMole.Presentation
             _bondPress = null;
             var preview = _ctx.Gate.Active;
             bool removing = press.Armed && preview != null && preview.Kind == PreviewKind.Detach && preview.BondId == bondId;
-            if (canceled || (!press.Armed && Time.realtimeSinceStartupAsDouble - press.Start >= TapSeconds) || (press.Armed && !removing))
+            if (canceled || !IsDockedBond(bondId) || (!press.Armed && Time.realtimeSinceStartupAsDouble - press.Start >= TapSeconds) || (press.Armed && !removing))
             {
                 if (removing) _ctx.Gate.Cancel();
                 return;
@@ -1439,7 +1461,7 @@ namespace DrMole.Presentation
 
         void ChangeBondOrder(string bondId)
         {
-            if (_pull != null || _dirty || _syncing) return;
+            if (_pull != null || _dirty || _syncing || !IsDockedBond(bondId)) return;
             var ws = _ctx.Editor.Current;
             int next = GraphEditor.NextBondOrder(ws, bondId);
             var bond = ws.FindBond(bondId);
@@ -1460,6 +1482,39 @@ namespace DrMole.Presentation
             model.Docked = true;
             model.Grab.enabled = false;
             AddPullHandles(model);
+            foreach (var bond in _bonds)
+                if (model.Contains(bond.A.AtomId)) SetBondTarget(bond, true);
+            _cradleFramePosition = transform.InverseTransformPoint(_cradle.position);
+            _cradleFrameRotation = Quaternion.Inverse(transform.rotation) * _cradle.rotation;
+        }
+
+        bool IsDockedBond(string bondId)
+        {
+            var bond = _ctx.Editor.Current.FindBond(bondId);
+            return bond != null && _models.Exists(m => m.Docked && m.Contains(bond.AtomA));
+        }
+
+        void FollowCradle()
+        {
+            if (_dockAnchor == null || _cradle == null) return;
+            var position = transform.InverseTransformPoint(_cradle.position);
+            var rotation = Quaternion.Inverse(transform.rotation) * _cradle.rotation;
+            if ((position - _cradleFramePosition).sqrMagnitude < 1e-10f
+                && Quaternion.Angle(rotation, _cradleFrameRotation) < .001f) return;
+            if (_pull != null) EndPull(commit: false);
+            _bondPress = null;
+            _bondOrderRequest = null;
+            _ctx.Gate.Cancel();
+            var model = _models.Find(m => m.Docked);
+            if (model != null)
+            {
+                var delta = rotation * Quaternion.Inverse(_cradleFrameRotation);
+                var offset = transform.InverseTransformPoint(model.transform.position) - _cradleFramePosition;
+                model.transform.position = transform.TransformPoint(position + delta * offset);
+                model.transform.rotation = transform.rotation * delta * Quaternion.Inverse(transform.rotation) * model.transform.rotation;
+            }
+            _cradleFramePosition = position;
+            _cradleFrameRotation = rotation;
         }
 
         public bool HasDocked => _models.Exists(m => m.Docked);
@@ -1467,12 +1522,19 @@ namespace DrMole.Presentation
         // Hand menu: Undock.
         public void Undock()
         {
+            FollowCradle();
             var model = _models.Find(m => m.Docked);
             _dockAnchor = null;
+            _ringStart = null;
+            _bondPress = null;
+            _bondOrderRequest = null;
+            _ctx.Gate.Cancel();
             if (model == null) return;
             if (_pull != null) EndPull(commit: false);
             foreach (var a in model.Atoms) RemovePullHandle(a);
             model.Docked = false;
+            foreach (var bond in _bonds)
+                if (model.Contains(bond.A.AtomId)) SetBondTarget(bond, false);
             model.transform.position += transform.parent.up * 0.1f + transform.parent.forward * -0.05f;
             model.Grab.enabled = true;
         }
@@ -1687,13 +1749,43 @@ namespace DrMole.Presentation
 
         void ReturnLostModels()
         {
-            if (_ctx.Tray == null) return;
+            if (_ctx.Tray == null || Time.unscaledTime < _retryRecoveryAt) return;
             foreach (var m in _models)
             {
                 if (m.IsHeld || m.Docked) continue;
-                if (_ctx.Tray.IsLost(m.Centroid()))
-                    m.transform.position += _ctx.Tray.NextSlot() - m.Centroid();
+                if (_ctx.Tray.IsLost(m.Centroid()) && !ReturnModel(m))
+                    _retryRecoveryAt = Time.unscaledTime + .5f;
             }
+        }
+
+        public string RecoveryProblem { get; private set; }
+
+        // Explicit recovery also brings back models that are visible but awkward to reach.
+        public int BringBackModels()
+        {
+            if (_ctx.Tray == null || !isActiveAndEnabled || _dirty || _syncing) return 0;
+            RecoveryProblem = null;
+            int count = 0;
+            foreach (var model in _models)
+            {
+                if (model.IsHeld || model.Docked) continue;
+                if (ReturnModel(model)) count++;
+            }
+            return count;
+        }
+
+        bool ReturnModel(ModelView model)
+        {
+            if (!_ctx.Tray.TryNextSlot(model, out var position))
+            {
+                RecoveryProblem = "Make some room nearby, then use Bring back models again.";
+                return false;
+            }
+            model.transform.position += position - model.Centroid();
+            var tip = model.GetComponent<Tooltip>();
+            if (tip == null) tip = Tooltip.Add(model.gameObject, () => null);
+            tip.Flash("Brought back within reach.");
+            return true;
         }
     }
 }

@@ -135,6 +135,7 @@ namespace DrMole.Presentation
 
         void Update()
         {
+            if (LabMotion.Reduced) return;
             float dt = Time.deltaTime;
             _spin.Rotate(0, SpinDegreesPerSecond * dt, 0, Space.Self);
             // Outer shells circle more slowly, as in the planetary picture the model is drawn from.

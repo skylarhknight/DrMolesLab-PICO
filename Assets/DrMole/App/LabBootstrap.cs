@@ -52,6 +52,7 @@ namespace DrMole.App
         DiscoveryCabinet _cabinet;
         TitleScreen _title;
         LabAmbience _ambience;
+        LabMusic _music;
         LabEnvironment _environment;
         // F17 depth occlusion and room anchors (null without a headset runtime unless a test supplies them).
         IDepthOcclusion _depth;
@@ -75,6 +76,8 @@ namespace DrMole.App
         public LabEnvironment Environment => _environment;
         readonly LabSettings _settings = new LabSettings();
         ILabSessionStore _session;
+        string _labName;
+        string _savedName;
         string _savedLab;
         // F16: why the last autosave failed (low storage, unwritable folder), shown until a save succeeds.
         string _saveProblem;
@@ -109,6 +112,7 @@ namespace DrMole.App
         public ExperimentLibrary Library => _library;
         public LabSettings Settings => _settings;
         public LabAmbience Ambience => _ambience;
+        public LabMusic Music => _music;
         public bool InLab => _inLab;
 
         public static TargetRuntime DetectRuntime()
@@ -313,27 +317,28 @@ namespace DrMole.App
             bool drafts = content.DraftEntries().Count > 0;
             string badge = drafts ? "<color=#FFB000>DEV: unverified content</color>" : "Content: source-verified";
             _guide = GuidePanel.Create(_ctx, root, badge);
-            Tool(_guide.gameObject, ToolId.Guide, "Dr. Mole", "Talk to Dr. Mole for tips and lab status.",
+            Tool(_guide.gameObject, ToolId.Guide, "Dr. Mole", "Ask Dr. Mole for a short demonstration.",
                 new Vector3(0, 0.26f, 0.24f), snaps: false);
 
             var table = PeriodicTable.Create(_ctx, root);
             Tool(table.gameObject, ToolId.PeriodicTable, "Periodic table", "Pinch a bright tile and pull to take an atom.",
-                new Vector3(-0.25f, 0.005f, -0.2f));
+                new Vector3(-0.29f, 0f, -0.1f));
 
             var cradle = _ctx.Workspace.CreateCradle(root);
-            var cradleTool = Tool(cradle, ToolId.Cradle, "Construction cradle", "Dock a model to pull atoms off it.",
+            var cradleTool = Tool(cradle, ToolId.Cradle, "Construction cradle", "Dock a model to edit bonds, close rings or pull atoms apart.",
                 new Vector3(0, 0, -0.12f));
             cradleTool.Stowing += () => { if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock(); };
 
-            var maker = MatterMaker.Create(_ctx, root);
+            var chamber = ThermalChamber.Create(_ctx, root);
+            var maker = MatterMaker.Create(_ctx, chamber.transform);
+            maker.transform.localPosition = new Vector3(-0.16f, 0, -0.12f);
             Tool(maker.gameObject, ToolId.MatterMaker, "Matter Maker", "Rest a model on the pad to make a sample.",
                 new Vector3(0.12f, 0, 0.02f));
-
-            var chamber = ThermalChamber.Create(_ctx, root);
-            Tool(chamber.gameObject, ToolId.ThermalChamber, "Thermal chamber", "Heat or cool a sample with the dial.",
-                new Vector3(0.29f, 0, 0.15f));
+            Tool(chamber.gameObject, ToolId.ThermalChamber, "Sample chamber",
+                "Place a model on the pad, then explore the sample's supported conditions.",
+                new Vector3(0.24f, 0, 0.14f));
+            _kit.Combine(ToolId.MatterMaker, ToolId.ThermalChamber);
             maker.SampleMade += chamber.Show;
-            maker.AfterMakeHint = () => _kit.IsOut(ToolId.ThermalChamber) ? null : "Take out the thermal chamber from the Toolkit to heat it.";
 
             var lens = WhyLens.Create(_ctx, root, chamber);
             var lensTool = Tool(lens.Dock.gameObject, ToolId.WhyLens, "Why Lens", "Hold near a model or the chamber.",
@@ -368,6 +373,7 @@ namespace DrMole.App
             _menu.AddToggle(_guide.transform, new Vector3(0.19f, -0.255f, -.19f));
             _menu.gameObject.SetActive(false);
             _ambience = LabAmbience.Create(root);
+            _music = LabMusic.Create(root);
             var headCamera = Camera.main;
             var rig = headCamera != null ? headCamera.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>() : null;
             // In device-origin mode the camera's immediate parent includes eye height. The
@@ -382,12 +388,13 @@ namespace DrMole.App
             _pausable.Add(GuideCue.Create(_ctx, _menu).gameObject);
             _ctx.Guide.GuidanceStepChanged += TakeOutForStep;
             _ctx.Guide.GuidanceStepChanged += EndExperimentOutsideSandbox;
+            _ctx.Guide.StepCompleted += ChimeForStep;
             _ctx.Experiments.Changed += TakeOutForObjective;
 
             ApplySettings();
             _settings.Changed += ApplySettings;
             _savedLab = DescribeSavedLab();
-            _title = TitleScreen.Create(_ctx, _settings, () => _savedLab);
+            _title = TitleScreen.Create(_ctx, _settings, SavedLabel);
             _title.NewLabChosen += NewLab;
             _title.LoadLabChosen += () => LoadLab();
             _title.SpotStatus = () => _spotState;
@@ -445,6 +452,7 @@ namespace DrMole.App
             if (!first) CancelInteractions();
             if (vr) _environment.AlignToWorkspace(_frame);
             _environment.gameObject.SetActive(vr);
+            _ambience.SetVirtual(vr);
             _placement.SetVirtual(vr);
             if (_inLab && vr && !_bench.IsOn)
             {
@@ -477,6 +485,29 @@ namespace DrMole.App
         {
             switch (step)
             {
+                case GuideStep.WelcomeMenu:
+                    _kit.Ensure(ToolId.Guide);
+                    _toolkitPanel.Close();
+                    break;
+                case GuideStep.PullAtom:
+                case GuideStep.ReadElement:
+                case GuideStep.MakeBond:
+                case GuideStep.MakeWater:
+                case GuideStep.TrashAtom:
+                    _kit.Ensure(ToolId.PeriodicTable);
+                    break;
+                case GuideStep.BreakBond:
+                    _kit.Ensure(ToolId.Cradle);
+                    break;
+                case GuideStep.TryLens:
+                    _kit.Ensure(ToolId.WhyLens);
+                    break;
+                case GuideStep.TryMaker:
+                    _kit.Ensure(ToolId.MatterMaker);
+                    break;
+                case GuideStep.TryChamber:
+                    _kit.Ensure(ToolId.ThermalChamber);
+                    break;
                 case GuideStep.TakeAtom:
                     _kit.Ensure(ToolId.PeriodicTable);
                     _kit.Ensure(ToolId.Cradle);
@@ -501,6 +532,18 @@ namespace DrMole.App
             _guide.SetStatus("");
             if (!_ctx.Experiments.Start(id)) Notice("That experiment is not available.");
             Debug.Log($"[DrMole] Experiment {id}: objective {_ctx.Experiments.ObjectiveIndex} complete={_ctx.Experiments.IsComplete}");
+        }
+
+        // F14: undo and redo get a soft cue only when the model actually changed.
+        void EditWithCue(GraphCommand command)
+        {
+            if (_guide.Edit(command)) LabAudio.Play(SoundCue.Undo, _guide.transform.position);
+        }
+
+        // F14: a small chime when a guided step is completed (the next step's caption appears with it).
+        void ChimeForStep(GuideStep completed)
+        {
+            if (_inLab) LabAudio.Play(SoundCue.Step, _guide.transform.position);
         }
 
         // Replaying the intro or returning to the start screen ends a running experiment.
@@ -545,7 +588,30 @@ namespace DrMole.App
             var menu = HandMenu.Create(_ctx);
             bool Ready() => guide.Step != GuideStep.PlaceBench;
             menu.Add("Confirm bench", _bench.ConfirmPlacement, () => _bench.IsOn && _bench.CanConfirm, closesMenu: true);
-            menu.Add("Toolkit", _toolkitPanel.Open, () => Ready() && !_paused && !_toolkitPanel.IsOpen, closesMenu: true);
+            menu.Add("Toolkit", () =>
+            {
+                _toolkitPanel.Open();
+                guide.NotifyToolkitOpened();
+            }, () => Ready() && !_paused && !_toolkitPanel.IsOpen, closesMenu: true);
+            menu.Add("Ask Dr. Mole", () =>
+            {
+                _kit.TakeOut(ToolId.Guide);
+                _guide.Ask();
+            }, () => Ready() && !_paused, closesMenu: true);
+            menu.Add("Save discovery", () =>
+            {
+                _kit.TakeOut(ToolId.DiscoveryCabinet);
+                discoveries.RequestSave();
+            }, Ready, closesMenu: true);
+            menu.Add("Browse discoveries", discoveries.Browse, Ready, closesMenu: true);
+            menu.Add("Bring back models", () =>
+            {
+                int count = _ctx.Workspace.BringBackModels();
+                Notice(_ctx.Workspace.RecoveryProblem ?? (count > 0 ? "Your models are back within reach." : "Release a model to bring it back."));
+            }, () => Ready() && !_paused);
+            menu.Add("Undo", () => EditWithCue(new GraphCommand.Undo()), Ready);
+            menu.Add("Redo", () => EditWithCue(new GraphCommand.Redo()), () => Ready() && _ctx.Editor.CanRedo);
+            menu.Add("Skip tutorial", guide.Skip, () => guide.IsTutorial, closesMenu: true);
             var experiments = _ctx.Experiments;
             menu.Add("Experiments", _library.Open, () => Ready() && !_library.IsOpen, closesMenu: true);
             menu.Add("Hint", experiments.RequestHint,
@@ -559,21 +625,10 @@ namespace DrMole.App
             menu.Add("Workbench off", () => SetWorkbench(false), () => _bench.IsOn);
             menu.Add("Electrons on", () => _settings.ElectronView = true, () => Ready() && !_settings.ElectronView);
             menu.Add("Electrons off", () => _settings.ElectronView = false, () => _settings.ElectronView);
-            menu.Add("Undo", () => _guide.Edit(new GraphCommand.Undo()), Ready);
-            menu.Add("Redo", () => _guide.Edit(new GraphCommand.Redo()), () => Ready() && _ctx.Editor.CanRedo);
             menu.Add("Reset", () => _guide.Edit(new GraphCommand.Reset()), Ready);
             menu.Add("Undock", _ctx.Workspace.Undock, () => _ctx.Workspace.HasDocked);
-            menu.Add("Load comparison", () =>
-            {
-                _kit.Ensure(ToolId.ComparisonStand);
-                stand.Load();
-            }, Ready, closesMenu: true);
-            menu.Add("Save discovery", () =>
-            {
-                _kit.Ensure(ToolId.DiscoveryCabinet);
-                discoveries.RequestSave();
-            }, Ready, closesMenu: true);
-            menu.Add("Skip tour", guide.Skip, () => Ready() && guide.Step != GuideStep.Sandbox);
+            menu.Add("Replay tutorial", guide.BeginTutorial, () => guide.Step == GuideStep.Sandbox, closesMenu: true);
+            menu.Add("Skip tour", guide.Skip, () => Ready() && !guide.IsTutorial && guide.Step != GuideStep.Sandbox);
             menu.Add("Water tour", guide.Replay, () => guide.Step == GuideStep.Sandbox);
             menu.Add("Hide hints", () => _settings.Hints = false, () => Ready() && _hints.Enabled && _hints.Next != null);
             menu.Add("Show hints", () =>
@@ -661,22 +716,28 @@ namespace DrMole.App
                       $"head={head} savedLab={_savedLab != null} hands={_tracking.Hands.Availability}");
         }
 
-        // Start screen New Lab: an empty lab in front of the user, with the intro when Settings say so.
-        public void NewLab()
+        // Existing programmatic callers can still start the optional water tour through their intro preference.
+        public void NewLab() => StartNewLab(null, false, _settings.Intro(_ctx.Discoveries.IntroCompleted));
+
+        public void NewLab(string name, bool tutorial) => StartNewLab(name, tutorial, false);
+
+        void StartNewLab(string name, bool tutorial, bool waterTour)
         {
             string previousSpot = SavedSpot();
             ClearLab();
+            _labName = name;
             BeginLab();
             _spotId = null;
-            KeepSpot(previousSpot);
             _kit.Ensure(ToolId.Guide);
-            _ctx.Guide.Begin(_settings.Intro(_ctx.Discoveries.IntroCompleted));
+            if (tutorial) _ctx.Guide.BeginTutorial();
+            else _ctx.Guide.Begin(waterTour);
             // F09: the sandbox opens directly; with the first hint pending, the periodic table is ready to take from.
             if (_ctx.Guide.Step == GuideStep.Sandbox && _hints.Next == HintSkill.Take) _kit.Ensure(ToolId.PeriodicTable);
+            KeepSpot(previousSpot);
             Debug.Log($"[DrMole] New lab. step={_ctx.Guide.Step} workbench={_bench.IsOn}");
         }
 
-        // Start screen Load Lab: the auto-saved session (experiment and tool layout) in free play. A session
+        // Start screen Load Lab: the auto-saved session and its tutorial checkpoint. A session
         // that cannot be read or no longer matches the content leaves the start screen up with the reason.
         public bool LoadLab()
         {
@@ -701,17 +762,26 @@ namespace DrMole.App
             }
 
             ClearLab();
+            _labName = session.Name;
             BeginLab();
             RestoreBench(session.Bench);
             _spotId = session.RoomAnchor;
+            // Old labs may store the pad and chamber separately. Prefer the chamber's saved pose.
+            bool hasChamber = session.Tools.Exists(t => t.Tool == ToolId.ThermalChamber.ToString());
             foreach (var placed in session.Tools)
-                if (System.Enum.TryParse(placed.Tool, out ToolId id))
-                    _kit.Place(id, new Vector3((float)placed.X, (float)placed.Y, (float)placed.Z), (float)placed.Yaw);
+            {
+                if (!System.Enum.TryParse(placed.Tool, out ToolId id)) continue;
+                if (id == ToolId.MatterMaker && hasChamber) continue;
+                var position = new Vector3((float)placed.X, (float)placed.Y, (float)placed.Z);
+                if (id == ToolId.MatterMaker)
+                    position -= Quaternion.Euler(0, (float)placed.Yaw, 0) * _kit.Get(id).transform.localPosition;
+                _kit.Place(id, position, (float)placed.Yaw);
+            }
             _kit.Ensure(ToolId.Guide);
-            _ctx.Guide.Begin(intro: false);
             if (hasExperiment && !_cabinet.TryRestore(session.Experiment, out detail))
                 Notice("Some of your saved lab could not be restored: " + detail);
             _ctx.Editor.ForgetHistory();
+            _ctx.Guide.ResumeTutorial(session.GuideCheckpoint);
             if (_spotId != null) FindSpot(_spotId);
             else KeepSpot(null);
             Debug.Log($"[DrMole] Loaded lab saved {session.SavedUtc}: {session.Tools.Count} tools, " +
@@ -855,7 +925,6 @@ namespace DrMole.App
             SaveSession();
             ClearLab();
             _inLab = false;
-            _ctx.Guide.Suspend();
             _menu.Close();
             _menu.gameObject.SetActive(false);
             _ctx.Trash.gameObject.SetActive(false);
@@ -883,6 +952,7 @@ namespace DrMole.App
         // Empty workspace, no samples, every tool stored and the workbench off (its setting is kept).
         void ClearLab()
         {
+            _ctx.Guide.Suspend();
             _ctx.Trash.Cancel();
             _toolkitPanel.Close();
             if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock();
@@ -900,7 +970,12 @@ namespace DrMole.App
         public void SaveSession()
         {
             if (!_inLab || _session == null) return;
-            var session = new LabSessionRecord { SavedUtc = System.DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) };
+            var session = new LabSessionRecord
+            {
+                SavedUtc = System.DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture),
+                Name = _labName,
+                GuideCheckpoint = _ctx.Guide.Step.ToString(),
+            };
             session.Experiment = _cabinet.Capture();
             session.Experiment.Id = LabSessionRecord.ExperimentId;
             session.Experiment.CreatedUtc = null;
@@ -924,6 +999,7 @@ namespace DrMole.App
             }
             if (_session.Write(session, out var detail))
             {
+                _savedName = session.Name;
                 _savedLab = Describe(session.SavedUtc);
                 if (_saveProblem != null) Debug.Log("[DrMole] Autosave works again.");
                 _saveProblem = null;
@@ -949,7 +1025,16 @@ namespace DrMole.App
         string DescribeSavedLab()
         {
             if (!_session.Exists) return null;
-            return _session.Read(out var session, out _) == StoreStatus.Ok ? Describe(session.SavedUtc) : "Saved lab";
+            if (_session.Read(out var session, out _) != StoreStatus.Ok) return "Saved lab";
+            _savedName = session.Name;
+            return Describe(session.SavedUtc);
+        }
+
+        string SavedLabel()
+        {
+            if (_savedLab == null) return null;
+            var saved = LabText.T(_savedLab);
+            return string.IsNullOrEmpty(_savedName) ? saved : _savedName + " · " + saved;
         }
 
         static string Describe(string savedUtc)
@@ -989,7 +1074,19 @@ namespace DrMole.App
         float _worstFrame;
 
         // Frame timing for device checks (logcat "[DrMole] Frames:"), e.g. with the 118-tile periodic table out.
-        void Update() => _worstFrame = Mathf.Max(_worstFrame, Time.unscaledDeltaTime);
+        void Update()
+        {
+            _worstFrame = Mathf.Max(_worstFrame, Time.unscaledDeltaTime);
+            _music?.SetTrack(CurrentMusic());
+        }
+
+        // F14: the start screen, a running experiment, or the lab for the current surroundings.
+        MusicTrack CurrentMusic()
+        {
+            if (!_inLab) return MusicTrack.Title;
+            if (_ctx.Experiments != null && _ctx.Experiments.IsRunning) return MusicTrack.Experiment;
+            return _virtual == true ? MusicTrack.LabVR : MusicTrack.LabMR;
+        }
 
         IEnumerator MonitorCapabilities()
         {
@@ -1020,8 +1117,11 @@ namespace DrMole.App
                 if (Runtime != TargetRuntime.None)
                 {
                     var hands = _tracking.Hands;
+                    // F15: controllers are a complete alternate path; say so instead of only asking for hands.
                     if (hands.Availability == Availability.Unavailable)
-                        messages.Add("Hand tracking is off or unsupported. Turn it on in system settings; this lab is built for hands.");
+                        messages.Add(_tracking.AnyControllerTracked
+                            ? "Hand tracking is off, so you are using controllers: point and pull the trigger to press, hold grip to grab, and press the menu button for the lab menu."
+                            : "Hand tracking is off or unsupported. Pick up a controller to continue, or turn hand tracking on in system settings.");
 
                     if (!VirtualLab)
                     {
@@ -1046,6 +1146,7 @@ namespace DrMole.App
             _placement.SetPaused(paused);
             _kit.SetPaused(paused);
             _guide.Character.SetSuspended(paused);
+            _guide.Speech.SetSuspended(paused);
             _environment.SetAmbientPaused(paused);
             if (paused) _toolkitPanel.Close();
             foreach (var go in _pausable) go.SetActive(!paused);

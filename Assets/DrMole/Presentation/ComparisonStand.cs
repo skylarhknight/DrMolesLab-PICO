@@ -21,10 +21,16 @@ namespace DrMole.Presentation
 
         LabContext _ctx;
         Tooltip _tip;
-        string _status = "Choose two compounds and press Load, or open the hand menu (back of your hand toward you) and choose Load comparison.";
+        string _status = "Choose two compounds and press Load, or place two models near the stand and choose Use my models.";
         readonly ReferenceVial[] _vials = new ReferenceVial[2];
         // A workspace atom from each loaded model; its component is the model that slot samples.
-        readonly string[] _anchors = new string[2];
+        sealed class ModelBinding
+        {
+            public string Anchor;
+            public ModelSnapshot Original;
+            public HashSet<string> OwnedAtoms;
+        }
+        readonly List<ModelBinding>[] _bindings = { new List<ModelBinding>(), new List<ModelBinding>() };
         readonly string[] _sampleIds = new string[2];
         // The catalog compound chosen for each slot (takes effect on Load).
         readonly string[] _chosen = (string[])DefaultIds.Clone();
@@ -33,6 +39,7 @@ namespace DrMole.Presentation
         List<CompoundDefinition> _choices;
         List<(string a, string b)> _isomerPairs;
         int _pair;
+        bool _refreshPending;
 
         public IReadOnlyList<string> SampleIds => _sampleIds;
         public IReadOnlyList<string> Chosen => _chosen;
@@ -63,6 +70,7 @@ namespace DrMole.Presentation
             stand._isomerPairs = IsomerPairsOf(stand._choices);
             stand.BuildControls(go.transform);
             ctx.Samples.SampleChanged += stand.OnSampleChanged;
+            ctx.Editor.WorkspaceChanged += stand.OnWorkspaceChanged;
             stand.RefreshChoices();
             return stand;
         }
@@ -82,9 +90,15 @@ namespace DrMole.Presentation
             return pairs;
         }
 
-        // A strip of small poke buttons along the stand's front edge (hands poke, controller rays press with trigger).
+        // Two raised rows stay distinct from a seated frontal view, with all poke faces above the workbench.
         void BuildControls(Transform parent)
         {
+            var rail = VillageUI.Primitive(PrimitiveType.Cube, "Comparison control rail", parent,
+                new Vector3(0, 0.0514f, -0.0457f), new Vector3(0.322f, 0.034f, 0.012f), VillageUI.Wood(_ctx.Theme));
+            rail.transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
+            foreach (float x in new[] { -0.146f, 0.146f })
+                VillageUI.Primitive(PrimitiveType.Cube, "Control rail support", parent,
+                    new Vector3(x, 0.025f, -0.041f), new Vector3(0.01f, 0.05f, 0.014f), VillageUI.Wood(_ctx.Theme));
             string[] labels = { "< A", "A >", "Isomers", "Load", "Mirror", "< B", "B >" };
             string[] names = { "Stand A Previous", "Stand A Next", "Stand Isomers", "Stand Load", "Stand Mirror", "Stand B Previous", "Stand B Next" };
             System.Action[] actions =
@@ -93,21 +107,37 @@ namespace DrMole.Presentation
             };
             for (int i = 0; i < labels.Length; i++)
             {
-                var button = VillageUI.Button(names[i], parent, new Vector3(-0.129f + i * 0.043f, 0.022f, -0.058f), ControlSize, labels[i], _ctx.Theme);
+                var button = VillageUI.Button(names[i], parent, new Vector3(-0.129f + i * 0.043f, 0.06f, -0.058f), ControlSize, labels[i], _ctx.Theme);
                 var action = actions[i];
                 button.Pressed += () => action();
                 button.transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
             }
+            var use = VillageUI.Button("Stand Use Models", parent, new Vector3(0, 0.022f, -0.097f),
+                new Vector2(0.14f, 0.026f), "Use my models", _ctx.Theme);
+            use.Pressed += UseNearbyModels;
+            use.transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
         }
 
         void OnDestroy()
         {
-            if (_ctx != null) _ctx.Samples.SampleChanged -= OnSampleChanged;
+            if (_ctx == null) return;
+            _ctx.Samples.SampleChanged -= OnSampleChanged;
+            _ctx.Editor.WorkspaceChanged -= OnWorkspaceChanged;
+        }
+
+        void OnWorkspaceChanged(int revision) => _refreshPending = true;
+
+        void LateUpdate()
+        {
+            if (!_refreshPending) return;
+            _refreshPending = false;
+            Explain(null, flash: false);
         }
 
         // Arrows: the next or previous catalog compound for one slot (takes effect on Load).
         public void Step(int slot, int direction)
         {
+            if (_choices.Count == 0) return;
             int index = _choices.FindIndex(c => c.Id == _chosen[slot]);
             index = ((index < 0 ? 0 : index + direction) % _choices.Count + _choices.Count) % _choices.Count;
             _chosen[slot] = _choices[index].Id;
@@ -135,12 +165,12 @@ namespace DrMole.Presentation
             for (int i = 0; i < 2; i++)
             {
                 var compound = _ctx.Content.Catalog.Find(_chosen[i]);
-                _choiceLabels[i].text = $"<size=75%>{SlotNames[i]}:</size> {compound?.DisplayName ?? _chosen[i]}";
+                _choiceLabels[i].text = $"<size=75%>Load {SlotNames[i]}</size> {compound?.DisplayName ?? _chosen[i]}";
             }
         }
 
         // Places both chosen models (replacing this stand's earlier ones, undoably) and makes a reference sample from
-        // each (stand Load, Isomers, and the hand menu's Load comparison).
+        // each (stand Load and Isomers).
         public void Load()
         {
             var compounds = new CompoundDefinition[2];
@@ -153,14 +183,36 @@ namespace DrMole.Presentation
                     return;
                 }
             }
-            ClearSlots();
+            var samples = new List<string>();
             for (int i = 0; i < 2; i++)
             {
-                if (!Place(compounds[i].Graph, i, LayOut(compounds[i], ModelSpots[i]), compounds[i].Graph.Atoms[0].Id)) return;
+                var graph = compounds[i].Graph;
+                var sample = _ctx.Samples.Create(new ModelSnapshot(graph.Atoms, graph.Bonds, graph.Stereo), Preset);
+                if (!sample.Ok)
+                {
+                    foreach (var id in samples) _ctx.Samples.Remove(id);
+                    Say(sample.Detail);
+                    return;
+                }
+                samples.Add(sample.Sample.Id);
+            }
+            var remove = new HashSet<string>();
+            AddOwnedAtoms(0, remove);
+            AddOwnedAtoms(1, remove);
+            var result = _ctx.Editor.Apply(new GraphCommand.Replace(new List<string>(remove),
+                new MolecularGraph[] { compounds[0].Graph, compounds[1].Graph }), _ctx.Editor.Current.Revision);
+            if (!result.Ok)
+            {
+                foreach (var id in samples) _ctx.Samples.Remove(id);
+                Say(result.Detail);
+                return;
             }
             for (int i = 0; i < 2; i++)
-                if (!Make(i)) return;
-            Explain($"A: {compounds[0].DisplayName}. B: {compounds[1].DisplayName}.");
+            {
+                SetGeneratedModel(i, compounds[i].Graph, result.IdMaps[i], LayOut(compounds[i], ModelSpots[i]));
+                SetSample(i, samples[i]);
+            }
+            Explain(null);
         }
 
         // Mirror: a workspace model with a fixed stereocenter (the one in slot A if it has one) beside its mirror image.
@@ -188,25 +240,29 @@ namespace DrMole.Presentation
                 var offset = pair.Value - center;
                 positions[pair.Key] = ModelSpots[1] + new Vector3(-offset.x, offset.y, offset.z);
             }
-            ClearSlot(1);
-            if (_anchors[0] == null || source.FindAtom(_anchors[0]) == null)
+            var remove = new HashSet<string>();
+            AddOwnedAtoms(1, remove);
+            // A player-built source can also be the current B model. It always survives Mirror.
+            foreach (var atom in source.Atoms) remove.Remove(atom.Id);
+            var result = _ctx.Editor.Apply(new GraphCommand.Replace(new List<string>(remove), new[] { mirror }),
+                _ctx.Editor.Current.Revision);
+            if (!result.Ok)
             {
-                _anchors[0] = source.Atoms[0].Id;
-                Adopt(0, null);
+                Say(result.Detail);
+                return;
             }
-            if (!Place(mirror, 1, positions, source.Atoms[0].Id)) return;
-            Explain("A: your model. B: its mirror image.");
+            BindUserModel(0, source);
+            SetGeneratedModel(1, mirror, result.IdMaps[0], positions);
+            SetSample(0, null);
+            SetSample(1, null);
+            Explain(null);
         }
 
         ModelSnapshot MirrorSource()
         {
-            var ws = _ctx.Editor.Current;
-            if (_anchors[0] != null && ws.FindAtom(_anchors[0]) != null)
-            {
-                var a = ws.ComponentOf(_anchors[0]);
-                if (HasCenter(a)) return a;
-            }
-            foreach (var model in ws.Components())
+            var a = FindModel(0);
+            if (a != null && HasCenter(a)) return a;
+            foreach (var model in _ctx.Editor.Current.Components())
                 if (HasCenter(model)) return model;
             return null;
         }
@@ -217,46 +273,53 @@ namespace DrMole.Presentation
             return false;
         }
 
-        bool Place(MolecularGraph graph, int slot, Dictionary<string, Vector3> localPoses, string anchor)
+        void SetGeneratedModel(int slot, MolecularGraph graph, IReadOnlyDictionary<string, string> map,
+            Dictionary<string, Vector3> localPoses)
         {
-            var result = _ctx.Editor.Apply(new GraphCommand.AddModel(graph), _ctx.Editor.Current.Revision);
-            if (!result.Ok)
-            {
-                Say(result.Detail);
-                return false;
-            }
             foreach (var pair in localPoses)
-                _ctx.Workspace.SetPose(result.IdMap[pair.Key], transform.TransformPoint(pair.Value));
-            _anchors[slot] = result.IdMap[anchor];
-            return true;
+                _ctx.Workspace.SetPose(map[pair.Key], transform.TransformPoint(pair.Value));
+            _bindings[slot].Add(new ModelBinding
+            {
+                Anchor = map[graph.Atoms[0].Id],
+                Original = new ModelSnapshot(graph.Atoms, graph.Bonds, graph.Stereo),
+                OwnedAtoms = new HashSet<string>(map.Values),
+            });
         }
 
-        void ClearSlots()
+        ModelBinding Binding(int slot)
         {
-            ClearSlot(0);
-            ClearSlot(1);
+            for (int i = _bindings[slot].Count - 1; i >= 0; i--)
+                if (_ctx.Editor.Current.FindAtom(_bindings[slot][i].Anchor) != null) return _bindings[slot][i];
+            return null;
         }
 
-        // Removes this slot's earlier model (one undoable edit) and its sample.
-        void ClearSlot(int slot)
+        // Only unchanged generated models belong to the stand. Preserve user models and edited copies.
+        void AddOwnedAtoms(int slot, HashSet<string> remove)
         {
-            var ws = _ctx.Editor.Current;
-            if (_anchors[slot] != null && ws.FindAtom(_anchors[slot]) != null)
-                _ctx.Editor.Apply(new GraphCommand.RemoveModel(_anchors[slot]), ws.Revision);
-            _anchors[slot] = null;
-            Adopt(slot, null);
+            var binding = Binding(slot);
+            var model = FindModel(slot);
+            if (binding?.OwnedAtoms == null || model == null || model.Atoms.Count != binding.OwnedAtoms.Count
+                || StructureComparison.Relate(model, binding.Original) != StructureRelation.Identical) return;
+            foreach (var atom in model.Atoms) if (!binding.OwnedAtoms.Contains(atom.Id)) return;
+            remove.UnionWith(binding.OwnedAtoms);
         }
 
         // States the relation from the two slots' current models, plus each sample's phase.
-        void Explain(string intro)
+        void Explain(string intro, bool flash = true)
         {
             var a = FindModel(0);
             var b = FindModel(1);
-            Relation = a != null && b != null ? StructureComparison.Relate(a, b) : (StructureRelation?)null;
+            bool separate = a != null && b != null && a.FindAtom(b.Atoms[0].Id) == null;
+            Relation = separate ? StructureComparison.Relate(a, b) : (StructureRelation?)null;
             var text = new System.Text.StringBuilder(intro);
             for (int i = 0; i < 2; i++)
             {
                 var model = i == 0 ? a : b;
+                if (model != null)
+                {
+                    var name = _ctx.Content.Catalog.Recognize(model).Compound?.DisplayName ?? model.Formula();
+                    text.Append($"{SlotNames[i]}: {name}. ");
+                }
                 var stereo = model != null ? WorkspacePresenter.StereoDescriptors(model) : null;
                 if (stereo != null) text.Append($" {SlotNames[i]} is {stereo}.");
             }
@@ -265,12 +328,12 @@ namespace DrMole.Presentation
             for (int i = 0; i < 2; i++)
             {
                 var sample = _ctx.Samples.Find(_sampleIds[i]);
-                if (sample != null) phases.Add($"{SlotNames[i]} is a {MatterMaker.PhaseName(sample.BehaviorState.Phase)}");
+                if (sample != null) phases.Add($"{SlotNames[i]} is a {MatterMaker.PhaseName(sample.BehaviorState.Phase)} at {sample.Conditions.TemperatureC:0.#} °C");
             }
-            if (phases.Count > 0) text.Append(" At 25 °C ").Append(string.Join(", ", phases)).Append('.');
-            if (Relation == StructureRelation.MirrorImages) text.Append(" Not in the catalog: no sample is made.");
-            _relation.text = Relation != null ? "<b>" + RelationTitle(Relation.Value) + "</b>" : "";
-            Say(text.ToString());
+            if (phases.Count > 0) text.Append(" Samples: ").Append(string.Join(", ", phases)).Append(". Samples keep their original models.");
+            _relation.text = Relation != null ? "<b>" + RelationTitle(Relation.Value) + "</b>" : "Place two models, then Use my models";
+            _status = text.Length > 0 ? text.ToString() : "Place two models in front of A and B, then press Use my models.";
+            if (flash) _tip.Flash(_status);
         }
 
         static string RelationTitle(StructureRelation relation)
@@ -291,57 +354,74 @@ namespace DrMole.Presentation
             _tip.Flash(text);
         }
 
-        bool Make(int slot)
+        public void UseNearbyModels()
         {
-            var model = FindModel(slot);
-            if (model == null)
+            var selected = new ModelView[2];
+            for (int slot = 0; slot < 2; slot++)
             {
-                Say("Choose two compounds and press Load first.");
-                return false;
+                float closest = 0.18f;
+                var spot = transform.TransformPoint(ModelSpots[slot]);
+                foreach (var view in _ctx.Workspace.Models)
+                {
+                    if (view.IsHeld || view == selected[0]) continue;
+                    float distance = Vector3.Distance(view.Centroid(), spot);
+                    if (distance >= closest) continue;
+                    selected[slot] = view;
+                    closest = distance;
+                }
+                if (selected[slot] == null)
+                {
+                    Say("Place two models in front of A and B, release them, then press Use my models.");
+                    return;
+                }
             }
-            var result = _ctx.Samples.Create(model, Preset);
-            if (!result.Ok)
+            for (int slot = 0; slot < 2; slot++)
             {
-                Say($"{SlotNames[slot]}: {result.Detail}");
-                return false;
+                var model = _ctx.Editor.Current.ComponentOf(selected[slot].Atoms[0].AtomId);
+                BindUserModel(slot, model);
+                var result = _ctx.Samples.Create(model, Preset);
+                SetSample(slot, result.Ok ? result.Sample.Id : null);
             }
-            // Each slot holds its own sample; a new one replaces only that slot's previous sample.
-            var previous = _sampleIds[slot];
-            _sampleIds[slot] = result.Sample.Id;
-            if (previous != null) _ctx.Samples.Remove(previous);
-            // SampleChanged fired inside Create, before this slot knew its id.
-            Refresh();
-            return true;
+            Explain(null);
         }
 
-        // The loaded model for a slot (even if edited since); otherwise any model recognized as the slot's chosen
-        // compound, e.g. one built by hand or restored from a discovery.
+        void BindUserModel(int slot, ModelSnapshot model) =>
+            _bindings[slot].Add(new ModelBinding { Anchor = model.Atoms[0].Id });
+
+        void SetSample(int slot, string id)
+        {
+            var previous = _sampleIds[slot];
+            _sampleIds[slot] = id;
+            if (previous != null && previous != id) _ctx.Samples.Remove(previous);
+            Refresh();
+        }
+
         ModelSnapshot FindModel(int slot)
         {
-            var ws = _ctx.Editor.Current;
-            if (_anchors[slot] != null && ws.FindAtom(_anchors[slot]) != null) return ws.ComponentOf(_anchors[slot]);
-            foreach (var model in ws.Components())
-            {
-                var recognition = _ctx.Content.Catalog.Recognize(model);
-                if (recognition.Status == RecognitionStatus.Recognized && recognition.Compound.Id == _chosen[slot])
-                    return model;
-            }
-            return null;
+            var binding = Binding(slot);
+            return binding != null ? _ctx.Editor.Current.ComponentOf(binding.Anchor) : null;
         }
 
         // Takes a restored sample (or null to empty the slot) after a discovery is reopened.
         public void Adopt(int slot, string sampleId)
         {
-            var previous = _sampleIds[slot];
-            _sampleIds[slot] = sampleId;
-            if (previous != null && previous != sampleId) _ctx.Samples.Remove(previous);
+            _bindings[slot].Clear();
+            SetSample(slot, sampleId);
             var sample = _ctx.Samples.Find(sampleId);
             if (sample != null)
             {
                 _chosen[slot] = sample.CompoundId;
                 RefreshChoices();
+                var other = FindModel(1 - slot);
+                foreach (var model in _ctx.Editor.Current.Components())
+                {
+                    if (other != null && other.FindAtom(model.Atoms[0].Id) != null) continue;
+                    if (StructureComparison.Relate(model, sample.Model) != StructureRelation.Identical) continue;
+                    BindUserModel(slot, model);
+                    break;
+                }
             }
-            Refresh();
+            _refreshPending = true;
         }
 
         void OnSampleChanged(string id)
@@ -349,6 +429,7 @@ namespace DrMole.Presentation
             for (int i = 0; i < 2; i++)
                 if (_sampleIds[i] != null && _ctx.Samples.Find(_sampleIds[i]) == null) _sampleIds[i] = null;
             Refresh();
+            _refreshPending = true;
         }
 
         void Refresh()
@@ -440,11 +521,22 @@ namespace DrMole.Presentation
                 _compoundId = null;
                 return;
             }
+            bool rearrange = _compoundId != compound.Id || _solid != (sample.BehaviorState.Phase == Phase.Solid)
+                || _liquid != (sample.BehaviorState.Phase == Phase.Liquid);
             if (_compoundId != compound.Id) Rebuild(compound);
             _solid = sample.BehaviorState.Phase == Phase.Solid;
             _liquid = sample.BehaviorState.Phase == Phase.Liquid;
             _fill.gameObject.SetActive(_liquid);
             _molecules.gameObject.SetActive(true);
+            if (rearrange)
+                for (int i = 0; i < _views.Count; i++)
+                {
+                    float angle = i * Mathf.PI * 2f / _views.Count;
+                    _views[i].localPosition = _solid || _liquid
+                        ? new Vector3((i % 3 - 1) * 0.009f, 0.008f + i / 3 * 0.008f, i / 3 * 0.005f)
+                        : new Vector3(Mathf.Cos(angle) * 0.017f, 0.018f + i % 2 * 0.042f, Mathf.Sin(angle) * 0.017f);
+                    _velocity[i] = Vector3.zero;
+                }
 
             var c = sample.Conditions;
             var boiling = profile?.FindFact("normal-boiling-point");
@@ -475,19 +567,24 @@ namespace DrMole.Presentation
         {
             var go = Shapes.Empty("Molecule", parent);
             const float scale = 0.004f; // meters per angstrom; representative, not to scale
+            var positions = new Dictionary<string, Vector3>();
             foreach (var atom in compound.Graph.Atoms)
             {
                 var p = compound.Conformer.Positions[atom.Id];
                 float r = atom.Element == Element.H ? 0.0018f : 0.0028f;
-                Shapes.Primitive(PrimitiveType.Sphere, atom.Element.ToString(), go.transform,
-                    new Vector3((float)p.X, (float)p.Y, (float)p.Z) * scale, Vector3.one * r * 2f, _ctx.Theme.Atom(atom.Element));
+                var position = new Vector3((float)p.X, (float)p.Y, (float)p.Z) * scale;
+                positions[atom.Id] = position;
+                Shapes.Primitive(PrimitiveType.Sphere, SampleStructure.AtomLabel(atom), go.transform,
+                    position, Vector3.one * r * 2f, _ctx.Theme.Atom(atom.Element));
             }
+            foreach (var bond in compound.Graph.Bonds)
+                SampleStructure.DrawBond(go.transform, bond, positions[bond.AtomA], positions[bond.AtomB], _ctx.Theme.Connection, 0.0006f);
             return go;
         }
 
         void Update()
         {
-            if (_compoundId == null || !_molecules.gameObject.activeSelf) return;
+            if (_compoundId == null || !_molecules.gameObject.activeSelf || LabMotion.Reduced) return;
             float dt = Time.deltaTime;
             if (_solid)
             {

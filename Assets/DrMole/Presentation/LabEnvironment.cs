@@ -209,6 +209,26 @@ namespace DrMole.Presentation
         {
             RefreshMotionState();
             TickResearchers(Mathf.Min(Time.unscaledDeltaTime, .1f), true);
+            TickChirps(Time.unscaledDeltaTime);
+        }
+
+        // F14: now and then one of the critters in view gives a small chirp from where it stands (ambience only;
+        // nothing depends on hearing it). Paused with the app and silent when no critter is visible.
+        float _chirpDelay = 12f;
+        void TickChirps(float deltaTime)
+        {
+            if (_applicationPaused || !_focused || researchers.Length == 0) return;
+            _chirpDelay -= deltaTime;
+            if (_chirpDelay > 0f) return;
+            _chirpDelay = 20f + UnityEngine.Random.value * 20f;
+            int first = UnityEngine.Random.Range(0, researchers.Length);
+            for (int n = 0; n < researchers.Length; n++)
+            {
+                var renderer = researchers[(first + n) % researchers.Length].renderer;
+                if (renderer == null || !renderer.isVisible) continue;
+                LabAudio.Play(SoundCue.Critter, renderer.bounds.center);
+                return;
+            }
         }
 
         void TickResearchers(float deltaTime, bool visibleOnly)

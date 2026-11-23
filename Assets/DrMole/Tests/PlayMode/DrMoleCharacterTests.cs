@@ -36,6 +36,7 @@ namespace DrMole.Tests
             _animation.playAutomatically = false;
             _animation.cullingType = AnimationCullingType.AlwaysAnimate;
             AddClip("Idle", 1f);
+            AddClip("Talk", 1f);
             AddClip("Idle_PawDrum", 1f);
             AddClip("Idle_LookAround", 1f);
             AddClip("Chemistry", 2f, props: true);
@@ -89,6 +90,65 @@ namespace DrMole.Tests
             Assert.AreEqual("Idle", _character.CurrentClip);
             Assert.IsFalse(_character.IsPerforming);
             Assert.Less(_props.localScale.sqrMagnitude, 1e-6f, "Returning to idle must reset prop visibility.");
+        }
+
+        [Test]
+        public void TalkLoopsWhileTheLineIsSpokenAndKeepsFacingTheViewer()
+        {
+            _character.SpeakLine("Look at this atom.");
+            _character.Advance(2.5f);
+            Assert.AreEqual("Talk", _character.CurrentClip);
+            Assert.AreEqual(.02f, _head.localPosition.x, 1e-4f, "Sample the middle of the third loop.");
+            Assert.Greater(Quaternion.Angle(Quaternion.identity, _head.rotation), 5f);
+            _character.SpeakLine("现在看看这个原子。");
+            Assert.AreEqual(2.5f, _character.ClipTime, 1e-4f, "A continuing line keeps the current pose.");
+            _character.Advance(30f);
+            Assert.AreEqual("Talk", _character.CurrentClip, "Only speech completion may end a long line.");
+            _character.StopTalking();
+            _character.Advance(.31f);
+            Assert.AreEqual("Idle", _character.CurrentClip);
+            Assert.AreEqual(0f, _head.localPosition.x, 1e-4f);
+        }
+
+        [Test]
+        public void ExplicitGesturesTakePriorityAndOnlyResumeLiveSpeech()
+        {
+            _character.SpeakLine("There goes the experiment!");
+            Assert.IsTrue(_character.PlayGesture("Chemistry"), "An action can start in the first speech frame.");
+            _character.Advance(1f);
+            _character.SpeakLine("Watch those flasks.");
+            Assert.AreEqual("Chemistry", _character.CurrentClip);
+            Assert.Greater(_props.localScale.x, .8f);
+            _character.StopTalking();
+            _character.Advance(1.1f);
+            Assert.AreEqual("Idle", _character.CurrentClip, "An already finished line must not start after the reaction.");
+            _character.Advance(.31f);
+            Assert.IsTrue(_character.PlayGesture("Wave"));
+            _character.SpeakLine("Hello!");
+            _character.Advance(1.1f);
+            Assert.AreEqual("Talk", _character.CurrentClip, "A still-speaking guide resumes after the gesture.");
+        }
+
+        [Test]
+        public void SpeechStopsOnReducedMotionOrStowAndFreshLinesCanUseAnOlderPrefab()
+        {
+            _character.SpeakLine("Look at this atom.");
+            LabMotion.Reduced = true;
+            _character.Advance(.01f);
+            _character.SpeakLine("Quiet lab.");
+            Assert.AreEqual("Idle", _character.CurrentClip);
+            LabMotion.Reduced = false;
+            _character.Advance(.01f);
+            _character.SpeakLine("Welcome back.");
+            Assert.AreEqual("Talk", _character.CurrentClip);
+            _root.SetActive(false);
+            _root.SetActive(true);
+            Assert.AreEqual("Idle", _character.CurrentClip);
+            _animation.RemoveClip("Talk");
+            _character.Configure(null, _animation, _head, _viewer);
+            _character.SpeakLine("An older rig can still display this line.");
+            Assert.AreEqual("Idle", _character.CurrentClip);
+            Assert.IsTrue(_character.PlayGesture("Wave"));
         }
 
         [Test]

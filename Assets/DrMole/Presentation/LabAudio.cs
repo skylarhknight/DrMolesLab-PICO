@@ -6,19 +6,37 @@ namespace DrMole.Presentation
 {
     // F14 action sounds. Every cue mirrors something already shown on screen (tooltip, readout, animation), so
     // muting loses no information (EXPERIENCE <chemistry_feedback>).
-    public enum SoundCue { Join, Break, Reject, Sample, React, Save, Press, Celebrate }
+    // Append new cues at the end: LabAudioAssets stores the authored clips in this order.
+    public enum SoundCue
+    {
+        Join, Break, Reject, Sample, React, Save, Press, Celebrate,
+        Pickup, PutDown, MenuOpen, MenuClose, PageTurn, Hover, Step, Undo, Critter,
+    }
 
-    // F14: shared lab sound. Short procedural cues (no imported assets or downloads) through a small pool of spatial
-    // sources, an effects level and an ambience level under the master volume (AudioListener). LabSettings sets the
-    // levels; everything that plays lab sound multiplies its own level by Effects or Ambience.
+    // F14: shared lab sound through a small pool of spatial sources, with effects, ambience, voice and music levels
+    // under the master volume (AudioListener). Cues use the original authored clips in LabAudioAssets
+    // (tools/art/lab_sfx.py) and fall back to the procedural versions below. LabSettings sets the levels; everything
+    // that plays lab sound multiplies its own level by Effects, Ambience, Voice or Music.
     public static class LabAudio
     {
-        const int PoolSize = 6;
+        const int PoolSize = 8;
         const int Rate = 24000;
 
-        // Effects and ambience levels (0..1), applied under the master volume.
+        // Effects, ambience, voice and music levels (0..1), applied under the master volume.
         public static float Effects = 1f;
         public static float Ambience = 1f;
+        public static float Voice = 1f;
+        public static float Music = 1f;
+
+        // True while Dr. Mole's caption is being revealed; LabMusic ducks under his voice.
+        public static bool Speaking;
+
+        // When the last celebration chime played (LabMusic dips under it).
+        public static float LastCelebrate { get; private set; } = -100f;
+
+        // Hover ticks are rate-limited so sweeping a ray across a panel does not chatter.
+        const float HoverInterval = 0.09f;
+        static float _lastHover = -1f;
 
         static readonly Dictionary<SoundCue, AudioClip> Clips = new Dictionary<SoundCue, AudioClip>();
         static readonly List<AudioSource> Pool = new List<AudioSource>();
@@ -33,23 +51,47 @@ namespace DrMole.Presentation
         {
             { SoundCue.Join, 0.16f }, { SoundCue.Break, 0.16f }, { SoundCue.Reject, 0.14f }, { SoundCue.Sample, 0.18f },
             { SoundCue.React, 0.2f }, { SoundCue.Save, 0.16f }, { SoundCue.Press, 0.08f }, { SoundCue.Celebrate, 0.18f },
+            { SoundCue.Pickup, 0.09f }, { SoundCue.PutDown, 0.09f }, { SoundCue.MenuOpen, 0.1f }, { SoundCue.MenuClose, 0.09f },
+            { SoundCue.PageTurn, 0.08f }, { SoundCue.Hover, 0.04f }, { SoundCue.Step, 0.14f }, { SoundCue.Undo, 0.1f },
+            { SoundCue.Critter, 0.12f },
         };
+
+        // Pitch spread per cue so repeats are not identical; melodic cues stay in tune.
+        static float PitchSpread(SoundCue cue) => cue switch
+        {
+            SoundCue.Celebrate or SoundCue.Save or SoundCue.Sample or SoundCue.Step or SoundCue.React => 0f,
+            SoundCue.Critter => 0.12f,
+            _ => 0.04f,
+        };
+
+        static readonly System.Random PitchRandom = new System.Random(5);
 
         public static void Play(SoundCue cue, Vector3 position)
         {
+            if (cue == SoundCue.Hover)
+            {
+                if (Time.unscaledTime - _lastHover < HoverInterval) return;
+                _lastHover = Time.unscaledTime;
+            }
             LastCue = cue;
             Played++;
+            if (cue == SoundCue.Celebrate) LastCelebrate = Time.unscaledTime;
             if (Effects <= 0f) return;
             var source = NextSource();
             source.transform.position = position;
             source.Stop();
             source.clip = Clip(cue);
             source.volume = Levels[cue] * Effects;
+            float spread = PitchSpread(cue);
+            source.pitch = 1f + spread * ((float)PitchRandom.NextDouble() * 2f - 1f);
             source.Play();
         }
 
+        // The authored clip when the catalog has one, otherwise a procedural stand-in.
         public static AudioClip Clip(SoundCue cue)
         {
+            var authored = LabAudioAssets.Loaded != null ? LabAudioAssets.Loaded.Cue(cue) : null;
+            if (authored != null) return authored;
             if (Clips.TryGetValue(cue, out var clip) && clip != null) return clip;
             clip = Make(cue);
             Clips[cue] = clip;
@@ -105,6 +147,15 @@ namespace DrMole.Presentation
                 case SoundCue.Press: return Synth("Press", 0.035f, (t, u) => Tone(t, 1400f) * (1f - u) * 0.3f);
                 case SoundCue.Celebrate: return Notes("Celebrate", new[] { 523f, 659f, 784f, 1047f }, 0.08f, 0.45f);
                 case SoundCue.Break: return Sweep("Break", 0.095f, 600f, 160f);
+                case SoundCue.Pickup: return Sweep("Pickup", 0.12f, 520f, 780f);
+                case SoundCue.PutDown: return Sweep("PutDown", 0.12f, 400f, 260f);
+                case SoundCue.MenuOpen: return Notes("MenuOpen", new[] { 880f, 1319f }, 0.06f, 0.25f);
+                case SoundCue.MenuClose: return Notes("MenuClose", new[] { 1319f, 880f }, 0.06f, 0.25f);
+                case SoundCue.PageTurn: return Synth("PageTurn", 0.1f, (t, u) => Noise() * Mathf.Sin(Mathf.PI * u) * 0.25f);
+                case SoundCue.Hover: return Synth("Hover", 0.03f, (t, u) => Tone(t, 2100f) * (1f - u) * 0.2f);
+                case SoundCue.Step: return Notes("Step", new[] { 1175f, 1760f }, 0.09f, 0.4f);
+                case SoundCue.Undo: return Sweep("Undo", 0.16f, 660f, 440f);
+                case SoundCue.Critter: return Sweep("Critter", 0.09f, 2600f, 3400f);
                 default: return Sweep("Join", 0.14f, 440f, 740f);
             }
         }
@@ -166,6 +217,55 @@ namespace DrMole.Presentation
         }
 
         static AudioClip _boil, _ambience;
+
+        // Dr. Mole's babble: one short, original voiced blip per letter. Five vowel colors (a, e, i, o, u) with
+        // their own pair of resonances, each in a few contour variants (flat, scoop up, droop). Formant synthesis
+        // only, no recorded speech. Clips are shared across lines and lab sessions.
+        public const int BabbleVowels = 5;
+        public const int BabbleVariants = 3;
+        const float BabblePitch = 262f;
+        static readonly AudioClip[] Blips = new AudioClip[BabbleVowels * BabbleVariants];
+        static readonly float[] FirstFormant = { 760f, 500f, 320f, 520f, 350f };
+        static readonly float[] SecondFormant = { 1300f, 1850f, 2300f, 920f, 800f };
+        static readonly string VowelNames = "aeiou";
+
+        // Vowel color for a caption glyph: vowels map to themselves, consonants to a stable neighbor,
+        // CJK and other scripts by code point.
+        public static int BabbleVowel(char glyph)
+        {
+            int vowel = VowelNames.IndexOf(char.ToLowerInvariant(glyph));
+            if (vowel >= 0) return vowel;
+            return (char.ToLowerInvariant(glyph) * 7) % BabbleVowels;
+        }
+
+        public static AudioClip MoleBlip(int vowel, int variant)
+        {
+            vowel = ((vowel % BabbleVowels) + BabbleVowels) % BabbleVowels;
+            variant = ((variant % BabbleVariants) + BabbleVariants) % BabbleVariants;
+            int index = vowel * BabbleVariants + variant;
+            if (Blips[index] != null) return Blips[index];
+            var harmonics = new float[14];
+            for (int h = 1; h < harmonics.Length; h++)
+            {
+                float hz = h * BabblePitch;
+                float f1 = (hz - FirstFormant[vowel]) / 190f;
+                float f2 = (hz - SecondFormant[vowel]) / 290f;
+                harmonics[h] = (Mathf.Exp(-f1 * f1) + .65f * Mathf.Exp(-f2 * f2) + .12f) / Mathf.Sqrt(h);
+            }
+            // Contours: flat, a little upward scoop, a little droop.
+            float from = variant == 1 ? .9f : variant == 2 ? 1.06f : 1f;
+            float to = variant == 1 ? 1.1f : variant == 2 ? .92f : 1.02f;
+            float phase = 0f;
+            return Blips[index] = Synth($"Dr. Mole vowel {VowelNames[vowel]} {variant + 1}", .05f, (t, u) =>
+            {
+                phase += 2f * Mathf.PI * BabblePitch * Mathf.Lerp(from, to, u) / Rate;
+                float sample = 0f;
+                for (int h = 1; h < harmonics.Length; h++)
+                    sample += harmonics[h] * Mathf.Sin(phase * h);
+                float envelope = Mathf.Min(1f, t / .004f) * Mathf.SmoothStep(0f, 1f, (1f - u) * 2.2f);
+                return sample * envelope * .3f;
+            });
+        }
         static readonly System.Random Random = new System.Random(3);
 
         static float Noise() => (float)Random.NextDouble() * 2f - 1f;
@@ -228,11 +328,13 @@ namespace DrMole.Presentation
         }
     }
 
-    // F14 room tone: a looping 2D ambience while a lab is open, at the Ambience level.
+    // F14 room tone: a looping 2D ambience while a lab is open, at the Ambience level. The virtual lab adds
+    // distant birdsong through its windows; the passthrough lab keeps a plain, warm room bed.
     public sealed class LabAmbience : MonoBehaviour
     {
         AudioSource _source;
         public bool Playing { get; private set; }
+        public bool Virtual { get; private set; }
 
         public static LabAmbience Create(Transform parent)
         {
@@ -242,8 +344,24 @@ namespace DrMole.Presentation
             ambience._source.playOnAwake = false;
             ambience._source.loop = true;
             ambience._source.spatialBlend = 0f;
-            ambience._source.clip = LabAudio.AmbienceLoop();
+            ambience._source.clip = RoomClip(false);
             return ambience;
+        }
+
+        static AudioClip RoomClip(bool virtualLab)
+        {
+            var authored = LabAudioAssets.Loaded != null ? LabAudioAssets.Loaded.RoomTone(virtualLab) : null;
+            return authored != null ? authored : LabAudio.AmbienceLoop();
+        }
+
+        public void SetVirtual(bool virtualLab)
+        {
+            Virtual = virtualLab;
+            var clip = RoomClip(virtualLab);
+            if (_source.clip == clip) return;
+            bool playing = _source.isPlaying;
+            _source.clip = clip;
+            if (playing) _source.Play();
         }
 
         public void SetPlaying(bool playing)

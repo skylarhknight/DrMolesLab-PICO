@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "service": "Higgsfield",
+    "model": "elevenlabs_music_v2_5",
+    "provider": "ElevenLabs Music v2.5",
+    "force_instrumental": true,
+    "generated": "2026-11-22"
+  },
+  "license": "UNVERIFIED: confirm the Higgsfield/ElevenLabs Music terms for the account's plan allow commercial use in a distributed app before release.",
+  "notes": "Prompts name no existing game, composer or artist. 'selected' picks the render tools/art/music_loop.py turns into Assets/DrMole/Art/Audio/Music/<name>.ogg.",
+  "tracks": [
+    {
+      "name": "Title",
+      "duration": 60,
+      "loudness": -20,
+      "prompt": "Title theme for a cozy village life-sim game: sunny morning, cheerful and welcoming. Gentle acoustic instrumental: kalimba melody, marimba, nylon-string guitar, soft upright bass, light brushed shaker, felt piano. 92 bpm, major key, playful bouncy rhythm, warm and wholesome, steady loopable groove with no big ending, no vocals.",
+      "selected": "title_a.mp3",
+      "renders": [
+        {
+          "file": "title_a.mp3",
+          "job_id": "e88ff526-6545-4590-b359-e059187c8348"
+        },
+        {
+          "file": "title_b.mp3",
+          "job_id": "4503a9ae-fd06-45fd-a2f1-84cb8cdc3191"
+        }
+      ],
+      "bpm": 92
+    },
+    {
+      "name": "LabMR",
+      "duration": 120,
+      "loudness": -22,
+      "prompt": "Calm background music for a cozy village life-sim, played quietly while tinkering at a workbench. Sparse, light and airy acoustic instrumental: plucked nylon guitar, soft kalimba, gentle marimba accents, warm upright bass, very light shaker. 84 bpm, relaxed major key, lots of space, no prominent lead melody so it sits under room sound, consistent loopable groove with no build or ending, no vocals.",
+      "selected": "labmr_a.mp3",
+      "renders": [
+        {
+          "file": "labmr_a.mp3",
+          "job_id": "0ae4199a-45f2-4107-93e6-6cdfdb129e8e"
+        },
+        {
+          "file": "labmr_b.mp3",
+          "job_id": "77e9bdfc-4a3b-42fb-bd85-b3265bc7d0d4"
+        }
+      ],
+      "bpm": 84
+    },
+    {
+      "name": "LabVR",
+      "duration": 120,
+      "loudness": -20,
+      "prompt": "Warm afternoon background music for a cozy village life-sim, set inside a friendly wooden laboratory. Fuller gentle acoustic instrumental: felt piano chords, marimba and vibraphone melody, nylon guitar, soft upright bass, brushed snare and shaker, a touch of melodica. 88 bpm, major key with jazzy sixth and ninth chords, carefree and curious, consistent loopable groove with no build or ending, no vocals.",
+      "selected": "labvr_a.mp3",
+      "renders": [
+        {
+          "file": "labvr_a.mp3",
+          "job_id": "89823871-27ee-4d88-9b66-2c4fd2f7b46f"
+        },
+        {
+          "file": "labvr_b.mp3",
+          "job_id": "bbd25e64-fc55-46d9-9d91-e605308771f8"
+        }
+      ],
+      "bpm": 88
+    },
+    {
+      "name": "Experiment",
+      "duration": 60,
+      "loudness": -20,
+      "prompt": "Playful experiment music for a cozy village life-sim: curious, bubbly, a little mischievous. Acoustic instrumental: pizzicato strings, marimba and xylophone runs, kalimba, bassoon or clarinet counter-melody, soft upright bass, wood blocks and shaker. 104 bpm, major key, light and bouncy, never tense, consistent loopable groove with no ending, no vocals.",
+      "selected": "experiment_a.mp3",
+      "renders": [
+        {
+          "file": "experiment_a.mp3",
+          "job_id": "be397571-c99b-4a04-bbdb-3ab31587d303"
+        },
+        {
+          "file": "experiment_b.mp3",
+          "job_id": "937a7faa-36d2-4528-9ac2-b7329e9ed723"
+        }
+      ],
+      "bpm": 104
+    }
+  ]
+}

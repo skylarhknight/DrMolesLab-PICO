@@ -16,6 +16,7 @@ namespace DrMole.Presentation
         const float Margin = 0.01f;
         const float HeaderHeight = 0.05f;
         const float ModelHeight = 0.13f;
+        const float CaptionHeight = 0.026f;
         const float TileSize = 0.042f;
         const float FactsFont = 0.07f;
         const float Depth = 0.004f;
@@ -89,10 +90,10 @@ namespace DrMole.Presentation
             _close.Pressed += Close;
 
             _model = BohrModel.Create(theme, transform, new Vector3(0, -HeaderHeight - Margin - ModelHeight / 2f, -0.07f));
-            _caption = VillageUI.Label("Caption", transform, new Vector3(0, -HeaderHeight - Margin - ModelHeight, -Depth), "", 0.055f,
+            _caption = VillageUI.Label("Caption", transform, new Vector3(0, -HeaderHeight - Margin - ModelHeight - .007f, -Depth), "", 0.055f,
                 Width - 2 * Margin, TextAlignmentOptions.Left);
             _caption.color = VillageUI.MutedInk;
-            Shapes.Fit(_caption, new Vector2(Width - 2 * Margin, 0.012f));
+            Shapes.Fit(_caption, new Vector2(Width - 2 * Margin, CaptionHeight));
             _facts = VillageUI.Label("Facts", transform, Vector3.zero, "", FactsFont, Width - 2 * Margin, TextAlignmentOptions.TopLeft);
 
             _statesTitle = VillageUI.Label("Take As", transform, Vector3.zero, "Take as:", FactsFont, 0.04f, TextAlignmentOptions.Left);
@@ -137,7 +138,7 @@ namespace DrMole.Presentation
             _tileName.text = element.Name;
             _name.text = element.Name;
             _category.text = element.Category;
-            _caption.text = "Bohr model (simplified). Shells " + string.Join(", ", element.Facts.Shells);
+            _caption.text = "Neutral atom (simplified Bohr model)\nShells " + string.Join(", ", element.Facts.Shells);
             _stateCharges.Clear();
             bool isBuildable = element.TryGetBuildable(out var buildable);
             if (isBuildable)
@@ -173,7 +174,7 @@ namespace DrMole.Presentation
         // The facts block sets the panel's height; the back grows to fit it.
         void Layout()
         {
-            float factsTop = -HeaderHeight - Margin - ModelHeight - 0.012f;
+            float factsTop = -HeaderHeight - Margin - ModelHeight - CaptionHeight;
             float width = Width - 2 * Margin;
             var size = LabText.PreferredSize(_facts, _facts.text, width, 0f);
             _facts.rectTransform.sizeDelta = new Vector2(width, size.y);
@@ -202,8 +203,14 @@ namespace DrMole.Presentation
         {
             var f = e.Facts;
             var sb = new StringBuilder();
+            if (e.TryGetBuildable(out var selectedElement))
+            {
+                sb.Append($"<b>Take as {LocalStates.Label(selectedElement, charge)}:</b> {e.AtomicNumber - charge} electrons");
+                sb.Append(charge == 0 ? " · neutral\n\n" : $" · charge {charge:+0;-0}\n\n");
+            }
             string group = e.Group > 0 ? $"group {e.Group}" : e.Category.ToLowerInvariant() + " series";
             sb.Append($"{e.Name} is {State(e.StandardState)} in period {e.Period}, {group}.\n\n");
+            sb.Append("<b>Neutral element reference</b>\n");
             sb.Append($"<b>Atomic mass:</b> {e.AtomicMass.ToString("0.###", CultureInfo.InvariantCulture)} u\n");
             sb.Append($"<b>Protons:</b> {e.AtomicNumber}   <b>Electrons:</b> {e.AtomicNumber}   <b>Neutrons:</b> ~{e.NeutronCount}\n");
             if (!string.IsNullOrEmpty(f.ElectronConfiguration))
@@ -217,7 +224,7 @@ namespace DrMole.Presentation
             string year = f.YearDiscovered > 0 ? f.YearDiscovered.ToString() : f.YearDiscovered == 0 ? "known since antiquity" : "unknown";
             sb.Append($"<b>Discovered:</b> {year}\n\n");
             sb.Append(e.TryGetBuildable(out var element)
-                ? AtomTile.RuleLine(element, charge) + ". Pinch a bright tile and pull to take one."
+                ? AtomTile.RuleLine(element, charge) + LabInput.Pick(". Pinch a bright tile and pull to take one.", ". Point at a bright tile, hold grip and pull to take one.")
                 : "Reference only: not buildable in this lab.");
             sb.Append($"\n<size=75%>Source {e.SourceRef} (PubChem). Neutrons estimated from the standard atomic mass.</size>");
             return sb.ToString();

@@ -18,10 +18,14 @@ namespace DrMole.Application
         // 4: specified stereo (same change as DiscoveryFile schema 5).
         // 5: the workbench (F17). Schema 1-4 sessions have none: the bench follows the Workbench setting.
         // 6: the room anchor (F17). Schema 1-5 sessions have none: the lab opens in front of the user.
-        public const int CurrentSchemaVersion = 6;
+        // 7: the lab's display name and optional tutorial checkpoint. Earlier labs resume in Sandbox.
+        public const int CurrentSchemaVersion = 7;
         public const int FirstChargeSchema = 3;
         public const string ExperimentId = "session";
+        public const int MaxNameLength = 24;
 
+        public string Name;
+        public string GuideCheckpoint;
         public string SavedUtc;
         public DiscoveryRecord Experiment = new DiscoveryRecord { Id = ExperimentId };
         public List<ToolPlacementRecord> Tools = new List<ToolPlacementRecord>();

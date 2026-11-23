@@ -1,7 +1,7 @@
 {
   "status": "passed",
   "models": 16,
-  "triangles": 9172,
+  "triangles": 8852,
   "maximumTriangles": 1116,
   "protectedFilesChecked": [
     "ArtSource/ChemistryTools/Grip.blend",
@@ -47,22 +47,20 @@
     },
     {
       "name": "PeriodicTable",
-      "triangles": 816,
+      "triangles": 496,
       "materials": [
-        "VillageTool_Wood",
-        "VillageTool_Paper",
         "VillageTool_WoodLight",
-        "VillageTool_Berry"
+        "VillageTool_Mint"
       ],
       "boundsMin": [
-        -0.252,
-        -0.0632498,
-        -0.0601244
+        -0.182,
+        -0.01,
+        -0.005
       ],
       "boundsMax": [
-        0.252,
-        0.1411015,
-        0.2279749
+        0.182,
+        0.0,
+        0.035
       ]
     },
     {

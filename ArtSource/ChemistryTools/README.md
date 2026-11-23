@@ -20,7 +20,7 @@ counts, palette colors and exact bounds. The generator is `tools/art/chemistry_t
 | Model | App use |
 | --- | --- |
 | Guide | Preserved legacy catalog key; current Dr. Mole character is unchanged |
-| PeriodicTable | Lectern/frame around the live element tiles and key |
+| PeriodicTable | Archived support mesh for the former table design |
 | Cradle | Construction dock beneath the editable molecule |
 | MatterMaker | Sculpted model-to-sample pad |
 | ThermalChamber | Housing around the live glass vessel and contents |
@@ -63,13 +63,10 @@ The Toolkit cards also show small static copies of these models, including the r
 station. They contain render data only, fit within 28 × 24 × 28 mm, and sit in front of
 their cards. Opening the Toolkit does not create extra grips, samples or simulations.
 
-Visual review caught two existing placement assumptions that the complete housings exposed:
-the lens handle dipped below the dock, and the periodic table's lower key sat below its
-root. The lens now rests with 1 cm of handle clearance and redocks within the same 12 cm
-radius centered on that visible resting pose. Tools rest using the authored housing's
-lowest point, moving the full assembly together. The periodic table's grip sits forward
-of the family key; its labels fit their buttons. Data and control coordinates within the
-table remain together when it is placed on a workbench.
+The lens rests with 1 cm of handle clearance and redocks within the same 12 cm radius
+centered on that visible resting pose. Tools rest using the authored housing's lowest
+point, moving the full assembly together. The periodic table uses the lower edge of its
+floating grid as the bench reference. Pinching the clear upper edge lifts the table.
 
 The asset prefabs contain meshes/materials only: no scripts, colliders, rigidbodies or
 chemistry state. The manifest now contains sixteen model keys. Unity import and target

@@ -19,12 +19,21 @@ namespace DrMole.Presentation
         LabContext _ctx;
         Transform _padTop;
         Tooltip _tip;
+        TextMeshPro _readiness;
+        PokeButton _resample;
+        ToolBody _tool;
+        bool _instrumentMoved;
+        bool _poseKnown;
+        Vector3 _previousPosition;
+        Quaternion _previousRotation;
         string _status = "Rest one connected model on the pad to make a sample.";
-        ModelView _resting;
+        ModelView _observedModel;
+        ModelSnapshot _restingComponent;
         float _restingSince;
-        // Last model and workspace revision tried, so a model resting on the pad is made once per edit.
-        ModelView _triedModel;
-        int _triedRevision = -1;
+        ModelSnapshot _triedComponent;
+        ModelSnapshot _adoptedModel;
+        int _observedRevision = -1;
+        int _spaceRevision;
 
         // The sample this station made; other stations' samples are never touched here.
         public string SampleId { get; private set; }
@@ -43,28 +52,128 @@ namespace DrMole.Presentation
             ring.GetComponent<MeshRenderer>().enabled = false;
             ChemistryToolAssets.Create("MatterMaker", go.transform);
             maker._padTop = Shapes.Empty("Pad Top", go.transform, new Vector3(0, 0.06f, 0)).transform;
-            maker._tip = Tooltip.Add(pad, () => "<b>Matter Maker</b>\n" + maker._status).HoverOnly();
+            maker._tip = Tooltip.Add(pad, () => "<b>Sample pad</b>\n" + maker._status).HoverOnly();
+            VillageUI.Primitive(PrimitiveType.Cube, "Sample Pad Status Plate", go.transform, new Vector3(0, .073f, -.100f),
+                new Vector3(.24f, .075f, .006f), VillageUI.Paper(ctx.Theme));
+            maker._readiness = VillageUI.Label("Sample Pad Status", go.transform, new Vector3(0, .073f, -.105f),
+                "Place a model here", .09f, .22f);
+            Shapes.Fit(maker._readiness, new Vector2(.22f, .065f));
+            maker._resample = VillageUI.Button("Make New Sample", go.transform, new Vector3(0, .012f, -.105f),
+                new Vector2(.11f, .028f), "New sample", ctx.Theme);
+            maker._resample.Pressed += maker.Resample;
+            maker._resample.gameObject.SetActive(false);
+            maker._spaceRevision = ctx.Gate.SpaceRevision;
             return maker;
         }
 
         void Update()
         {
+            bool spaceChanged = _spaceRevision != _ctx.Gate.SpaceRevision;
+            if (_poseKnown && !spaceChanged && ((transform.position - _previousPosition).sqrMagnitude > .000004f
+                || Quaternion.Angle(transform.rotation, _previousRotation) > .5f))
+            {
+                _instrumentMoved = true;
+                _restingSince = Time.unscaledTime;
+            }
+            _previousPosition = transform.position;
+            _previousRotation = transform.rotation;
+            _poseKnown = true;
+            if (spaceChanged) _restingSince = Time.unscaledTime;
+            _spaceRevision = _ctx.Gate.SpaceRevision;
+            if (_tool == null) _tool = GetComponent<ToolBody>();
+            if (_tool != null && _tool.IsHeld)
+            {
+                _restingSince = Time.unscaledTime;
+                _instrumentMoved = true;
+                _resample.gameObject.SetActive(false);
+                return;
+            }
             var model = _ctx.Workspace.ModelNear(_padTop.position, 0.1f);
             if (model == null || model.IsHeld)
             {
-                _resting = null;
+                _observedModel = null;
+                _restingComponent = null;
+                _triedComponent = null;
+                _resample.gameObject.SetActive(false);
+                _readiness.text = model != null ? "Release to make a sample" : "Place a model here";
+                _instrumentMoved = false;
                 return;
             }
-            if (model != _resting)
-            {
-                _resting = model;
-                _restingSince = Time.unscaledTime;
-            }
             int revision = _ctx.Editor.Current.Revision;
-            if (Time.unscaledTime - _restingSince < RestSeconds || (model == _triedModel && revision == _triedRevision)) return;
-            _triedModel = model;
-            _triedRevision = revision;
-            Make(model);
+            if (model != _observedModel || revision != _observedRevision)
+            {
+                _observedModel = model;
+                _observedRevision = revision;
+                var component = _ctx.Editor.Current.ComponentOf(model.Atoms[0].AtomId);
+                if (!SameComponent(component, _restingComponent))
+                {
+                    _restingComponent = component;
+                    _restingSince = Time.unscaledTime;
+                    _readiness.text = "Hold still to make a sample";
+                    _resample.gameObject.SetActive(false);
+                    if (SameComponent(component, _adoptedModel))
+                    {
+                        _triedComponent = component;
+                        ShowReady(_ctx.Samples.Find(SampleId));
+                        _adoptedModel = null;
+                    }
+                }
+            }
+            if (_instrumentMoved)
+            {
+                _instrumentMoved = false;
+                _triedComponent = _restingComponent;
+                var sample = _ctx.Samples.Find(SampleId);
+                if (sample != null && SameComponent(sample.Model, _restingComponent)) ShowReady(sample);
+                else _readiness.text = "Lift and replace model to sample";
+                _resample.gameObject.SetActive(true);
+            }
+            if (Time.unscaledTime - _restingSince < RestSeconds || SameComponent(_restingComponent, _triedComponent)) return;
+            _triedComponent = _restingComponent;
+            Make(_restingComponent);
+        }
+
+        // Presenter objects are rebuilt after every graph edit. Only chemistry in this component
+        // changes the sample request. Atom IDs distinguish independently built copies.
+        static bool SameComponent(ModelSnapshot a, ModelSnapshot b)
+        {
+            if (a == null || b == null || a.Atoms.Count != b.Atoms.Count || a.Bonds.Count != b.Bonds.Count || a.Stereo.Count != b.Stereo.Count) return false;
+            foreach (var atom in a.Atoms)
+            {
+                var other = b.FindAtom(atom.Id);
+                if (other == null || other.Element != atom.Element || other.Charge != atom.Charge) return false;
+            }
+            foreach (var bond in a.Bonds)
+            {
+                var other = b.FindBond(bond.Id);
+                if (other == null || other.AtomA != bond.AtomA || other.AtomB != bond.AtomB || other.Kind != bond.Kind || other.Order != bond.Order) return false;
+            }
+            for (int i = 0; i < a.Stereo.Count; i++)
+            {
+                var left = a.Stereo[i];
+                var right = b.Stereo[i];
+                if (left.Kind != right.Kind || left.Sign != right.Sign) return false;
+                for (int j = 0; j < left.Atoms.Count; j++) if (left.Atoms[j] != right.Atoms[j]) return false;
+            }
+            return true;
+        }
+
+        public string ReadinessText => _readiness.text;
+
+        public void Resample()
+        {
+            if (!isActiveAndEnabled || _restingComponent == null || _observedModel == null || _observedModel.IsHeld) return;
+            _triedComponent = null;
+            _adoptedModel = null;
+            _restingSince = Time.unscaledTime;
+            _readiness.text = "Hold still to make a sample";
+            _resample.gameObject.SetActive(false);
+        }
+
+        void OnDisable()
+        {
+            _restingSince = Time.unscaledTime;
+            _instrumentMoved = false;
         }
 
         void Say(string text)
@@ -73,14 +182,13 @@ namespace DrMole.Presentation
             _tip.Flash(text);
         }
 
-        void Make(ModelView model)
+        void Make(ModelSnapshot component)
         {
-            var component = _ctx.Editor.Current.ComponentOf(model.Atoms[0].AtomId);
-            // The chamber animates adjustable (liquid-vapor) samples; reference structures belong on the comparison stand.
             var recognition = _ctx.Content.Catalog.Recognize(component);
             var result = _ctx.Samples.Create(component, Preset);
             if (!result.Ok)
             {
+                _readiness.text = result.Detail;
                 // A model still being built only updates the hover text; finished-but-unsupported ones say so.
                 if (recognition.Status == RecognitionStatus.Incomplete) _status = result.Detail;
                 else if (recognition.Status == RecognitionStatus.Unsupported) Say(NotInCatalog(component));
@@ -88,22 +196,37 @@ namespace DrMole.Presentation
                 return;
             }
             var made = _ctx.Content.Profile(recognition.Compound.BehaviorProfileId);
+            _readiness.text = recognition.Compound.DisplayName + " sample ready\n" + ControlsSummary(made);
+            _resample.gameObject.SetActive(true);
             if (made != null && !made.Adjustable)
             {
                 // Every catalog compound makes a sample; reference-phase ones stay at their sourced condition.
                 Adopt(result.Sample.Id);
                 LabAudio.Play(SoundCue.Sample, transform.position);
-                Say(ReferenceSummary(recognition.Compound, made) + "\n<size=70%>A model-to-sample step, not real synthesis.</size>");
+                Say(ReferenceSummary(recognition.Compound, made) + "\n" + AfterMakeHint?.Invoke() +
+                    "\n<size=70%>A virtual sample generated from your model.</size>");
                 return;
             }
             // One chamber: the new sample replaces this station's older one. The model stays editable on the pad.
             Adopt(result.Sample.Id);
+            _ctx.Guide?.NotifySampleMade(result.Sample.Id);
             LabAudio.Play(SoundCue.Sample, transform.position);
             var compound = _ctx.Content.Catalog.Find(result.Sample.CompoundId);
             var hint = AfterMakeHint?.Invoke();
             Say($"Made a {compound.DisplayName.ToLowerInvariant()} sample from your model." +
                 (string.IsNullOrEmpty(hint) ? "" : " " + hint) +
-                "\n<size=70%>A model-to-sample step, not real synthesis.</size>");
+                "\n<size=70%>A virtual sample generated from your model.</size>");
+        }
+
+        static string ControlsSummary(BehaviorProfile profile) => profile.PressureAdjustable
+            ? "Turn temperature or pressure" : profile.Adjustable ? "Turn temperature" : "Fixed conditions · inspect with lens";
+
+        void ShowReady(SampleSnapshot sample)
+        {
+            if (sample == null) return;
+            var compound = _ctx.Content.Catalog.Find(sample.CompoundId);
+            _readiness.text = (compound?.DisplayName ?? sample.CompoundId) + " sample ready\n" + ControlsSummary(_ctx.Samples.ProfileFor(sample));
+            _resample.gameObject.SetActive(true);
         }
 
         // Reference-phase compounds are identified with their sourced phase at the reference condition.
@@ -164,6 +287,10 @@ namespace DrMole.Presentation
             SampleId = sampleId;
             if (previous != null && previous != sampleId) _ctx.Samples.Remove(previous);
             SampleMade?.Invoke(sampleId);
+            var sample = _ctx.Samples.Find(sampleId);
+            if (sample != null && SameComponent(sample.Model, _restingComponent)) _triedComponent = _restingComponent;
+            else _adoptedModel = sample?.Model;
+            ShowReady(sample);
         }
     }
 
@@ -176,6 +303,7 @@ namespace DrMole.Presentation
 
         LabContext _ctx;
         Transform _liquid;
+        GameObject _solidSample;
         TextMeshPro _readout;
         TemperatureDial _dial;
         TemperatureDial _pressureDial;
@@ -188,6 +316,7 @@ namespace DrMole.Presentation
         // F14: the bubbling loop plays while the sample boils (the readout also says so).
         public bool BoilSounding => _boil != null && _boil.isPlaying;
         public string ReadoutText => _readout.text;
+        public bool SolidSampleVisible => _solidSample != null && _solidSample.activeInHierarchy;
         public Vector3 Center => transform.position + transform.up * (Height / 2f);
         public SampleSnapshot Sample => _ctx.Samples.Find(_sampleId);
 
@@ -200,6 +329,22 @@ namespace DrMole.Presentation
             chamberBase.GetComponent<MeshRenderer>().enabled = false;
             chamber._liquid = Shapes.Primitive(PrimitiveType.Cylinder, "Liquid", go.transform, new Vector3(0, 0.012f, 0),
                 new Vector3(Radius * 1.9f, 0.001f, Radius * 1.9f), ctx.Theme.liquid).transform;
+            chamber._solidSample = Shapes.Empty("Solid Sample", go.transform);
+            // A generic visible amount of solid. Its neutral granules communicate phase only.
+            // The continuous fill is grounded at the vessel base and rises above the front dial housing.
+            Shapes.Primitive(PrimitiveType.Cylinder, "Illustrative Solid Fill", chamber._solidSample.transform,
+                new Vector3(0, .072f, 0), new Vector3(Radius * 1.75f, .06f, Radius * 1.75f), ctx.Theme.enamel);
+            for (int i = 0; i < 18; i++)
+            {
+                int layer = i / 6;
+                float angle = (i % 6 * 60f + layer * 23f) * Mathf.Deg2Rad;
+                float radius = .035f - layer * .009f;
+                var position = new Vector3(Mathf.Cos(angle) * radius, .137f + layer * .014f, Mathf.Sin(angle) * radius);
+                var granule = VillageUI.Primitive(PrimitiveType.Cube, "Illustrative Granule", chamber._solidSample.transform,
+                    position, new Vector3(.024f, .019f, .022f), ctx.Theme.enamel);
+                granule.transform.localRotation = Quaternion.Euler(i * 13f, i * 47f, i * 7f);
+            }
+            chamber._solidSample.SetActive(false);
             Shapes.Primitive(PrimitiveType.Cylinder, "Glass", go.transform, new Vector3(0, Height / 2f + 0.012f, 0),
                 new Vector3(Radius * 2f, Height / 2f, Radius * 2f), ctx.Theme.glass);
             var lid = Shapes.Primitive(PrimitiveType.Cylinder, "Lid", go.transform, new Vector3(0, Height + 0.014f, 0), new Vector3(Radius * 2.2f, 0.004f, Radius * 2.2f), ctx.Theme.trim);
@@ -249,6 +394,11 @@ namespace DrMole.Presentation
         // Shows the Matter Maker's sample; comparison samples live on the stand.
         public void Show(string sampleId)
         {
+            if (_sampleId != sampleId)
+            {
+                _dial.CancelTurn();
+                _pressureDial.CancelTurn();
+            }
             _sampleId = sampleId;
             Refresh();
         }
@@ -281,8 +431,11 @@ namespace DrMole.Presentation
         void OnDial(double kelvin)
         {
             if (_sampleId == null) return;
+            var before = Sample;
             var result = _ctx.Samples.SetTemperature(_sampleId, kelvin);
             if (!result.Ok) _readout.text = result.Detail;
+            else if (before != null && before.Conditions.TemperatureK != result.Sample.Conditions.TemperatureK)
+                _ctx.Guide?.NotifyTemperatureChanged(_sampleId);
         }
 
         void Refresh()
@@ -296,7 +449,7 @@ namespace DrMole.Presentation
             if (pressure) _pressureDial.Configure(profile.Pressure.MinPa, profile.Pressure.MaxPa, sample.Conditions.PressurePa);
             if (sample == null || profile == null)
             {
-                _readout.text = "Thermal chamber\n<size=80%>Empty: make a sample first.</size>";
+                _readout.text = "Sample chamber\n<size=80%>Empty: make a sample first.</size>";
                 return;
             }
             _dial.Configure(profile.MinTemperatureK, profile.MaxTemperatureK, sample.Conditions.TemperatureK);
@@ -304,10 +457,11 @@ namespace DrMole.Presentation
             Field.SetCompound(compound);
             var c = sample.Conditions;
             var name = compound?.DisplayName ?? sample.CompoundId;
+            bool ionic = compound?.Conformer.IsIllustration == true;
             string state;
             switch (sample.BehaviorState.Phase)
             {
-                case Phase.Solid: state = "Solid: molecules packed in place, only vibrating."; break;
+                case Phase.Solid: state = ionic ? "Solid · charged ions in a lattice" : "Solid: molecules packed in place, only vibrating."; break;
                 case Phase.Liquid: state = profile.Adjustable ? "Liquid. Some surface molecules escape: evaporation." : "Liquid: molecules close together, moving past each other."; break;
                 case Phase.Boiling: state = "Boiling: liquid and vapor together."; break;
                 default: state = $"{name} vapor (gas): molecules far apart."; break;
@@ -318,9 +472,11 @@ namespace DrMole.Presentation
                 : profile.Adjustable
                 ? $"{c.TemperatureC:0.0} °C ({c.TemperatureK:0.00} K)\nPressure fixed at {c.PressurePa / 1000.0:0.000} kPa"
                 : $"Reference sample: {c.TemperatureC:0} °C, {c.PressurePa / 1000.0:0.000} kPa\n<size=80%>The dial works only for liquid-vapor samples.</size>";
-            string note = profile.PressureAdjustable
+            string note = ionic ? "Formula-unit ratios shown. Ion arrangement is an illustration. Inspect the ions with the lens."
+                : profile.PressureAdjustable
                 ? "Sealed chamber with a pump; boiling point estimated from NIST vapor-pressure data. Molecules stay intact. Motion sped up, not to scale."
                 : "Molecules stay intact. Motion sped up, not to scale.";
+            if (sample.BehaviorState.Phase == Phase.Solid) note += " Solid appearance is illustrative.";
             _readout.text = $"<b>{name} sample</b>\n{conditions}\n{state}\n<size=65%>{note}</size>";
         }
 
@@ -330,6 +486,8 @@ namespace DrMole.Presentation
             float target = 0f;
             bool evaporating = false;
             bool solid = sample != null && sample.BehaviorState.Phase == Phase.Solid;
+            bool showSolid = solid && !Field.Revealing;
+            if (_solidSample.activeSelf != showSolid) _solidSample.SetActive(showSolid);
             if (sample != null)
             {
                 switch (sample.BehaviorState.Phase)
@@ -362,18 +520,25 @@ namespace DrMole.Presentation
         public event Action<double> ValueChanged;
 
         XRSimpleInteractable _interactable;
+        LabContext _ctx;
         Transform _knob;
         IXRSelectInteractor _interactor;
-        double _min = 283.15, _max = 383.15, _value = 298.15, _startValue;
-        float _startAngle;
+        double _min = 283.15, _max = 383.15, _value = 298.15, _unroundedValue, _roundOrigin;
+        float _previousAngle;
         double _lastSent;
+        double _selectTime;
+        int _selectSpaceRevision;
         // Value resolution: 0.5 K for temperature, 500 Pa for pressure.
         double _step = 0.5;
 
         public bool Interactable
         {
             get => _interactable.enabled;
-            set => _interactable.enabled = value;
+            set
+            {
+                if (!value) CancelTurn();
+                _interactable.enabled = value;
+            }
         }
 
         public static TemperatureDial Create(LabContext ctx, Transform parent) =>
@@ -386,6 +551,7 @@ namespace DrMole.Presentation
             var go = Shapes.Empty(name, parent, Vector3.zero);
             go.SetActive(false);
             var dial = go.AddComponent<TemperatureDial>();
+            dial._ctx = ctx;
             // Face the user: the knob's flat face points along local -Z.
             dial._knob = Shapes.Primitive(PrimitiveType.Cylinder, "Knob", go.transform, Vector3.zero,
                 new Vector3(0.09f, 0.015f, 0.09f), ctx.Theme.trim, keepCollider: true).transform;
@@ -406,7 +572,7 @@ namespace DrMole.Presentation
             dial._interactable = go.AddComponent<XRSimpleInteractable>();
             dial._interactable.colliders.Add(dial._knob.GetComponent<Collider>());
             dial._interactable.selectEntered.AddListener(dial.OnSelect);
-            dial._interactable.selectExited.AddListener(_ => dial._interactor = null);
+            dial._interactable.selectExited.AddListener(_ => dial.CancelTurn());
             go.SetActive(true);
             Tooltip.Add(go, () => dial._interactor != null ? null
                 : tooltip != null ? tooltip() : "<b>Temperature</b>\nGrab the knob and turn it.");
@@ -415,35 +581,56 @@ namespace DrMole.Presentation
 
         public void Configure(double min, double max, double value)
         {
+            if (_interactor != null && (min != _min || max != _max || Math.Abs(value - _lastSent) > 1e-6)) CancelTurn();
             _min = min;
             _max = max;
-            if (_interactor == null) _value = value;
+            if (_interactor == null) _unroundedValue = _value = value;
             ApplyVisual();
         }
 
         void OnSelect(SelectEnterEventArgs args)
         {
             _interactor = args.interactorObject;
-            _startAngle = HandAngle();
-            _startValue = _value;
+            _previousAngle = HandAngle();
+            _unroundedValue = _roundOrigin = _value;
+            _lastSent = _value;
+            _selectTime = _ctx.Tracking.Now;
+            _selectSpaceRevision = _ctx.Gate.SpaceRevision;
         }
+
+        // A canceled gesture requires a fresh grab. Tracking recovery cannot turn the dial.
+        public void CancelTurn() => _interactor = null;
+
+        void OnDisable() => CancelTurn();
+        void OnApplicationFocus(bool focused) { if (!focused) CancelTurn(); }
+        void OnApplicationPause(bool paused) { if (paused) CancelTurn(); }
 
         float HandAngle()
         {
             var attach = _interactor.GetAttachTransform(_interactable);
             var local = transform.InverseTransformPoint(attach.position);
+            if (local.x * local.x + local.y * local.y < .0001f) return _previousAngle;
             return Mathf.Atan2(local.y, local.x) * Mathf.Rad2Deg;
         }
 
         void Update()
         {
             if (_interactor == null) return;
+            if (_selectSpaceRevision != _ctx.Gate.SpaceRevision || _ctx.Tracking.LostSince(_selectTime))
+            {
+                CancelTurn();
+                return;
+            }
             // Clockwise as seen by the user raises temperature.
-            float delta = -Mathf.DeltaAngle(_startAngle, HandAngle());
-            _value = Math.Max(_min, Math.Min(_max, _startValue + delta / SweepDegrees * (_max - _min)));
-            _value = Math.Max(_min, Math.Min(_max, Math.Round(_value / _step) * _step));
+            float angle = HandAngle();
+            float delta = -Mathf.DeltaAngle(_previousAngle, angle);
+            _previousAngle = angle;
+            if (Mathf.Abs(delta) < .0001f) return;
+            _unroundedValue = Math.Max(_min, Math.Min(_max, _unroundedValue + delta / SweepDegrees * (_max - _min)));
+            _value = _unroundedValue == _min || _unroundedValue == _max ? _unroundedValue
+                : Math.Max(_min, Math.Min(_max, _roundOrigin + Math.Round((_unroundedValue - _roundOrigin) / _step) * _step));
             ApplyVisual();
-            if (Math.Abs(_value - _lastSent) >= _step)
+            if (Math.Abs(_value - _lastSent) > 1e-6)
             {
                 _lastSent = _value;
                 ValueChanged?.Invoke(_value);
@@ -494,6 +681,7 @@ namespace DrMole.Presentation
         // The compound currently drawn (water until a sample of another compound is shown).
         public string CompoundId => _compoundId;
         public XRSimpleInteractable RepresentativeHandle { get; private set; }
+        public bool Revealing { get; set; }
 
         public static MoleculeField Create(LabContext ctx, Transform parent, ThermalChamber chamber)
         {
@@ -565,17 +753,10 @@ namespace DrMole.Presentation
                     : atom.Element == Element.H ? ctx.Theme.revealH
                     : ctx.Theme.Reveal("atom " + atom.Element, LabTheme.AtomColor(atom.Element));
                 float r = (atom.Element == Element.H ? 0.0035f : 0.0055f) * size;
-                Shapes.Primitive(PrimitiveType.Sphere, atom.Element.ToString(), view, local, Vector3.one * r * 2f, mat);
+                Shapes.Primitive(PrimitiveType.Sphere, SampleStructure.AtomLabel(atom), view, local, Vector3.one * r * 2f, mat);
             }
             foreach (var bond in compound.Graph.Bonds)
-            {
-                var cyl = Shapes.Primitive(PrimitiveType.Cylinder, "Bond", view, Vector3.zero, Vector3.one, ctx.Theme.revealBond).transform;
-                var a = positions[bond.AtomA];
-                var b = positions[bond.AtomB];
-                cyl.localPosition = (a + b) / 2f;
-                cyl.localRotation = Quaternion.FromToRotation(Vector3.up, (b - a).normalized);
-                cyl.localScale = new Vector3(0.002f * size, (b - a).magnitude / 2f, 0.002f * size);
-            }
+                SampleStructure.DrawBond(view, bond, positions[bond.AtomA], positions[bond.AtomB], ctx.Theme.revealBond, .001f * size);
         }
 
         public void SetState(bool visible, float progress, bool evaporating, float liquidLevel, bool solid = false)
@@ -589,10 +770,11 @@ namespace DrMole.Presentation
 
         void Update()
         {
-            if (_shown != _visible)
+            bool show = _visible && Revealing;
+            if (_shown != show)
             {
-                _shown = _visible;
-                foreach (var m in _molecules) m.View.gameObject.SetActive(_visible);
+                _shown = show;
+                foreach (var m in _molecules) m.View.gameObject.SetActive(show);
             }
             if (!_visible) return;
 
@@ -609,6 +791,7 @@ namespace DrMole.Presentation
                     m.Position = home + RandomVector(jitter);
                     m.Velocity = Vector3.zero;
                     m.View.localPosition = m.Position;
+                    m.View.localRotation = Quaternion.identity;
                 }
                 return;
             }
@@ -674,5 +857,38 @@ namespace DrMole.Presentation
 
         Vector3 RandomVector(float magnitude) =>
             new Vector3((float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f) * 2f * magnitude;
+    }
+
+    // Shared sample rendering keeps bond order and ionic associations consistent in the
+    // chamber and its enlarged inspection copy. Coordinates are local to the supplied view.
+    public static class SampleStructure
+    {
+        public static string AtomLabel(Atom atom)
+        {
+            if (atom.Charge == 0) return atom.Element.ToString();
+            string magnitude = Math.Abs(atom.Charge) == 1 ? "" : Math.Abs(atom.Charge).ToString();
+            return atom.Element + "<sup>" + magnitude + (atom.Charge > 0 ? "+" : "-") + "</sup>";
+        }
+
+        public static void DrawBond(Transform parent, Bond bond, Vector3 from, Vector3 to, Material material, float width)
+        {
+            if (bond.Kind == BondKind.Ionic)
+            {
+                var association = Shapes.Empty("Ionic association", parent).transform;
+                for (int i = 1; i <= 5; i++)
+                    Shapes.Primitive(PrimitiveType.Sphere, "Association dot", association, Vector3.Lerp(from, to, i / 6f),
+                        Vector3.one * width * 1.4f, material);
+                return;
+            }
+            int order = Math.Max(1, bond.Order);
+            var side = Vector3.Cross(to - from, Vector3.forward).normalized;
+            if (side.sqrMagnitude < .001f) side = Vector3.Cross(to - from, Vector3.up).normalized;
+            for (int i = 0; i < order; i++)
+            {
+                var offset = side * ((i - (order - 1) * .5f) * width * 3f);
+                var line = Shapes.Primitive(PrimitiveType.Cylinder, "Bond", parent, Vector3.zero, Vector3.one, material).transform;
+                Shapes.Span(line, parent.TransformPoint(from + offset), parent.TransformPoint(to + offset), width);
+            }
+        }
     }
 }

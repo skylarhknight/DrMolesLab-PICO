@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DrMole.Presentation
@@ -12,6 +13,14 @@ namespace DrMole.Presentation
         [SerializeField] string[] _clipNames;
         [SerializeField] AnimationClip[] _clips;
         static DrMoleCharacterAssets _loaded;
+        static readonly HashSet<string> AuthoredClipNames = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Idle", "Idle_PawDrum", "Idle_LookAround", "Wave", "Approve", "Disapprove",
+            "DigDown", "PopUp", "Hide_Peek", "Chemistry", "Talk"
+        };
+
+        public static bool HasCompleteClipSet(string[] names) => names != null
+            && names.Length == AuthoredClipNames.Count && AuthoredClipNames.SetEquals(names);
 
         public GameObject Prefab => _prefab;
         public GameObject IconPrefab => _iconPrefab;
@@ -32,11 +41,11 @@ namespace DrMole.Presentation
         public void Configure(GameObject prefab, GameObject iconPrefab, string headPath, string[] names, AnimationClip[] clips)
         {
             if (prefab == null || iconPrefab == null || string.IsNullOrEmpty(headPath)
-                || names == null || clips == null || names.Length != 10 || clips.Length != names.Length)
-                throw new ArgumentException("The character requires its prefab, static icon, head path and all ten clips.");
+                || !HasCompleteClipSet(names) || clips == null || clips.Length != names.Length)
+                throw new ArgumentException("The character requires its prefab, static icon, head path and the complete authored clip set (including Talk).");
             for (int i = 0; i < clips.Length; i++)
-                if (clips[i] == null || !clips[i].legacy || Array.IndexOf(names, names[i]) != i)
-                    throw new ArgumentException("Missing, non-Legacy or duplicate character clip: " + names[i]);
+                if (clips[i] == null || !clips[i].legacy || clips[i].name != names[i])
+                    throw new ArgumentException("Missing, non-Legacy or incorrectly named character clip: " + names[i]);
             _prefab = prefab;
             _iconPrefab = iconPrefab;
             _headPath = headPath;

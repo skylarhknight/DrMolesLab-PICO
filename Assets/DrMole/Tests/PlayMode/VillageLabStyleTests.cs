@@ -192,6 +192,9 @@ namespace DrMole.Tests
             PaperLabel(title.Find("Settings/Heading").GetComponent<TextMeshPro>(), title.Find("Board").GetComponent<Renderer>());
             Press(Button(title, "Settings Back"));
             Press(Button(title, "Title New Lab"));
+            Press(Button(title, "Key x"));
+            Press(Button(title, "Key Done"));
+            Press(Button(title, "New Lab Sandbox"));
             yield return Frames(2);
             Assert.IsFalse(_lab.Title.IsOpen, "The rounded button still starts the real lab through XRI.");
 
@@ -205,18 +208,18 @@ namespace DrMole.Tests
             var away = Button(panel.transform, "Toolkit Away");
             AssertRoundedButton(take);
             selectedName.ForceMeshUpdate();
-            StringAssert.StartsWith(_kit.All[0].Title, selectedName.GetParsedText());
+            StringAssert.StartsWith(_kit.Get(Toolkit.InstrumentIds[0]).Title, selectedName.GetParsedText());
             var initialVisibility = _kit.All.Select(tool => tool.IsOut).ToArray();
-            var cards = _kit.All.Select(tool => panel.transform.Find("Card " + tool.Id)).ToArray();
-            Assert.AreEqual(10, cards.Length);
-            Assert.AreEqual(5, cards.Select(card => Mathf.RoundToInt(card.localPosition.x * 10000f)).Distinct().Count());
+            var cards = Toolkit.InstrumentIds.Select(id => panel.transform.Find("Card " + id)).ToArray();
+            Assert.AreEqual(6, cards.Length);
+            Assert.AreEqual(3, cards.Select(card => Mathf.RoundToInt(card.localPosition.x * 10000f)).Distinct().Count());
             Assert.AreEqual(2, cards.Select(card => Mathf.RoundToInt(card.localPosition.y * 10000f)).Distinct().Count());
-            foreach (var tool in _kit.All)
+            foreach (var tool in Toolkit.InstrumentIds.Select(_kit.Get))
             {
                 var card = panel.transform.Find("Card " + tool.Id);
                 Assert.IsNull(card.Find("Back"), "The inventory uses open icon slots, not individual cards.");
-                Assert.IsTrue(card.GetComponentsInChildren<TextMeshPro>().All(label => string.IsNullOrEmpty(label.text)),
-                    tool.Id + " should be identified on hover or in the shared action tray.");
+                Assert.IsTrue(card.GetComponentsInChildren<TextMeshPro>().Any(label => label.text == tool.Title),
+                    tool.Id + " needs a persistent name without waiting for hover.");
                 var select = Button(card, "Select " + tool.Id);
                 Assert.IsNotNull(select.GetComponent<Tooltip>(), tool.Id + " needs a hover explanation.");
                 Assert.AreEqual(1, card.GetComponentsInChildren<PokeButton>(true).Length);
@@ -325,9 +328,9 @@ namespace DrMole.Tests
             Assert.AreEqual(normalScale, panel.transform.lossyScale, "Short reach moves the toolbox closer without shrinking its targets.");
 
             var chamber = _kit.Get(ToolId.ThermalChamber);
-            _kit.PutAway(ToolId.MatterMaker);
+            _kit.PutAway(ToolId.ComparisonStand);
             Press(Button(panel.transform, "Select ThermalChamber"));
-            var selectOther = Button(panel.transform, "Select MatterMaker");
+            var selectOther = Button(panel.transform, "Select ComparisonStand");
             var take = Button(panel.transform, "Toolkit Take");
             var away = Button(panel.transform, "Toolkit Away");
             var tidy = Button(panel.transform, "Toolkit Tidy");
@@ -353,7 +356,7 @@ namespace DrMole.Tests
                 Attempt(take);
                 Assert.AreEqual(selection, label.text, interruption + " must not change the selected tool.");
                 Assert.IsFalse(chamber.IsOut, interruption + " must not spawn a tool.");
-                Assert.IsFalse(_kit.IsOut(ToolId.MatterMaker));
+                Assert.IsFalse(_kit.IsOut(ToolId.ComparisonStand));
 
                 // An external owner can change tool visibility while this panel cannot act.
                 _kit.TakeOut(ToolId.ThermalChamber);
@@ -410,13 +413,13 @@ namespace DrMole.Tests
         [UnityTest]
         public IEnumerator CharacterAndWorkbench_KeepOriginalArtMaterialsAndSpeechControls()
         {
-            _lab.NewLab();
+            _lab.NewLab("Speech controls", tutorial: true);
             yield return Frames(2);
             var guide = _kit.Get(ToolId.Guide).GetComponent<GuidePanel>();
             var catalog = DrMoleCharacterAssets.Load();
             SameAuthoredArt(guide.Character.transform, catalog.Prefab);
             var panel = _ctx.LabRoot.GetComponentsInChildren<ToolkitPanel>(true).Single();
-            SameAuthoredArt(panel.transform.Find("Card Guide/Icon/Model/Dr Mole Icon"), catalog.IconPrefab);
+            Assert.IsNull(panel.transform.Find("Card Guide"), "Help has a direct menu action.");
             var primitive = GameObject.CreatePrimitive(PrimitiveType.Cube);
             var cube = primitive.GetComponent<MeshFilter>().sharedMesh;
             Object.Destroy(primitive);

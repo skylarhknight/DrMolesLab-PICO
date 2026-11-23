@@ -1,12 +1,12 @@
 {
   "sourcePath": "ArtSource/DrMoleCharacter/DrMoleCharacter.blend",
-  "sourceSha256": "b09548e6f7b820436d52f5b7b215ffafbbb7622ff4493998bfab59839696f88f",
+  "sourceSha256": "8883fa07606c6f2eb1dc9245c3f95518f6c9b0697cfc651b8afc7d56ab796d29",
   "modelPath": "Assets/DrMole/Art/DrMoleCharacter/Models/DrMoleCharacter.fbx",
   "fps": 24,
   "firstFrame": 1,
-  "lastFrame": 1450,
-  "triangles": 14671,
-  "meshCount": 67,
+  "lastFrame": 1559,
+  "triangles": 15069,
+  "meshCount": 68,
   "heightMeters": 0.6307987235486507,
   "headBone": "Head",
   "materials": [
@@ -351,6 +351,42 @@
         0.0,
         0.0
       ]
+    },
+    {
+      "name": "Mouth_rose_inner_lip",
+      "originalName": "Mouth \u2022 rose inner lip",
+      "color": [
+        0.3199999928474426,
+        0.0949999988079071,
+        0.09200000017881393,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.19999998807907104,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Mouth_warm_inner_shadow",
+      "originalName": "Mouth \u2022 warm inner shadow",
+      "color": [
+        0.07900000363588333,
+        0.019999999552965164,
+        0.02199999988079071,
+        1.0
+      ],
+      "texturePath": "",
+      "smoothness": 0.19999998807907104,
+      "transparent": false,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
     }
   ],
   "clips": [
@@ -423,6 +459,13 @@
       "lastFrame": 1450,
       "loop": false,
       "duration": 16.0
+    },
+    {
+      "name": "Talk",
+      "firstFrame": 1463,
+      "lastFrame": 1559,
+      "loop": true,
+      "duration": 4.0
     }
   ],
   "chemistry": {

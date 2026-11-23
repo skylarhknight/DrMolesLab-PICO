@@ -215,6 +215,7 @@ namespace DrMole.Presentation
             var result = _ctx.Editor.Apply(new GraphCommand.RemoveModel(atomId), revision);
             if (!result.Ok) { Destroy(copy.gameObject); EndWithoutCommit(); return true; }
             StartEffect(copy);
+            _ctx.Guide?.NotifyModelTrashed();
             return true;
         }
 

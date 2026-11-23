@@ -10,7 +10,8 @@ namespace DrMole.Presentation
     {
         public static readonly Color Ink = new Color(65 / 255f, 79 / 255f, 56 / 255f);
         public static readonly Color MutedInk = new Color(.33f, .39f, .29f);
-        static readonly Dictionary<Vector3, Mesh> Plates = new Dictionary<Vector3, Mesh>();
+        internal const float DefaultCornerFraction = .22f;
+        static readonly Dictionary<(Vector3 size, float cornerFraction), Mesh> Plates = new();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetMeshes()
@@ -54,12 +55,13 @@ namespace DrMole.Presentation
 
         // Replace only the render mesh. The original box, local scale, poke plane and grab
         // collider stay exactly where the functional UI put them.
-        public static void Round(GameObject go, Vector3 size)
+        public static void Round(GameObject go, Vector3 size, float cornerFraction = DefaultCornerFraction)
         {
-            if (!Plates.TryGetValue(size, out var mesh) || mesh == null)
+            var key = (size, cornerFraction);
+            if (!Plates.TryGetValue(key, out var mesh) || mesh == null)
             {
-                mesh = Plate(size);
-                Plates[size] = mesh;
+                mesh = Plate(size, cornerFraction);
+                Plates[key] = mesh;
             }
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             // These are close-range reading surfaces. Low-angle world-light shadows from
@@ -69,11 +71,11 @@ namespace DrMole.Presentation
             renderer.receiveShadows = false;
         }
 
-        static Mesh Plate(Vector3 size)
+        internal static Mesh Plate(Vector3 size, float cornerFraction = DefaultCornerFraction, int cornerSteps = 5, bool keepReadable = false)
         {
-            const int steps = 5, count = 4 * steps;
+            int count = 4 * cornerSteps;
             float w = Mathf.Max(.001f, size.x), h = Mathf.Max(.001f, size.y);
-            float radius = Mathf.Min(w, h) * .22f;
+            float radius = Mathf.Min(w, h) * cornerFraction;
             var vertices = new Vector3[count * 4 + 2];
             var indices = new List<int>(count * 24);
             for (int ring = 0; ring < 4; ring++)
@@ -81,12 +83,12 @@ namespace DrMole.Presentation
                 float inset = ring == 0 || ring == 3 ? Mathf.Min(radius * .18f, .002f) : 0;
                 float z = ring == 0 ? -.5f : ring == 1 ? -.27f : ring == 2 ? .27f : .5f;
                 for (int corner = 0; corner < 4; corner++)
-                for (int step = 0; step < steps; step++)
+                for (int step = 0; step < cornerSteps; step++)
                 {
-                    float a = (corner * 90 + step * 90f / (steps - 1)) * Mathf.Deg2Rad;
+                    float a = (corner * 90 + step * 90f / (cornerSteps - 1)) * Mathf.Deg2Rad;
                     float cx = (corner == 0 || corner == 3 ? 1 : -1) * (w * .5f - radius);
                     float cy = (corner < 2 ? 1 : -1) * (h * .5f - radius);
-                    int v = ring * count + corner * steps + step;
+                    int v = ring * count + corner * cornerSteps + step;
                     vertices[v] = new Vector3((cx + Mathf.Cos(a) * (radius - inset)) / w,
                         (cy + Mathf.Sin(a) * (radius - inset)) / h, z);
                 }
@@ -122,7 +124,7 @@ namespace DrMole.Presentation
             normals[back] = Vector3.forward;
             mesh.normals = normals;
             mesh.RecalculateBounds();
-            mesh.UploadMeshData(true);
+            mesh.UploadMeshData(!keepReadable);
             return mesh;
         }
     }

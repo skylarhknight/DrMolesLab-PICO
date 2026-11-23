@@ -26,6 +26,8 @@ namespace DrMole.Presentation
         XRGrabInteractable _grab;
         InspectionCopy _copy;
         LineRenderer _tether;
+        LineRenderer _targetRing;
+        TextMeshPro _targetLabel;
         bool _redockPending;
         bool _releaseCanceled;
         IXRSelectInteractor _releaseOwner;
@@ -95,7 +97,15 @@ namespace DrMole.Presentation
             lens._tether.positionCount = 2;
             lens._tether.enabled = false;
 
-            lens._inspector = new LensInspector(ctx, go.transform, new Vector3(DiscDiameter / 2f + 0.115f, 0.02f, 0));
+            lens._inspector = new LensInspector(ctx, go.transform, new Vector3(DiscDiameter / 2f + .22f, .02f, 0));
+            lens._targetLabel = Shapes.Label("Inspection Target", go.transform, new Vector3(0, .105f, 0), "", .065f, .24f);
+            Shapes.Fit(lens._targetLabel, new Vector2(.24f, .055f));
+            lens._targetRing = Shapes.Empty("Inspection Target Ring", go.transform).AddComponent<LineRenderer>();
+            lens._targetRing.sharedMaterial = ctx.Theme.tether;
+            lens._targetRing.startWidth = lens._targetRing.endWidth = .0025f;
+            lens._targetRing.loop = true;
+            lens._targetRing.positionCount = 32;
+            lens._targetRing.enabled = false;
 
             go.SetActive(true);
             lens.Redock(force: true);
@@ -106,11 +116,10 @@ namespace DrMole.Presentation
 
         public Transform Dock => _dock;
         public LensInspector Inspector => _inspector;
+        public bool InspectingSample { get; private set; }
 
         // Putting the lens away: any inspection copy goes back and the lens returns to its dock.
         public void Stow() => Redock(force: true);
-
-        bool NearChamber => _chamber.isActiveAndEnabled && Vector3.Distance(_disc.position, _chamber.Center) < RevealRange;
 
         void Update()
         {
@@ -126,13 +135,17 @@ namespace DrMole.Presentation
             // A docked lens follows its dock when the dock is carried or rests on a moving bench.
             if (_docked && !_grab.isSelected) SnapToDock();
 
-            // The representative can only be plucked while the lens is revealing it.
+            // The nearer eligible subject owns inspection. The ring and label identify that choice.
+            var model = !_docked && _copy == null ? _ctx.Workspace?.ModelNear(_disc.position, InspectRange) : null;
+            float chamberDistance = Vector3.Distance(_disc.position, _chamber.Center);
+            InspectingSample = _copy == null && _chamber.isActiveAndEnabled && _chamber.Sample != null
+                && chamberDistance < RevealRange && (model == null || chamberDistance < Vector3.Distance(_disc.position, model.Centroid()));
             var handle = _chamber.Field.RepresentativeHandle;
-            if (handle != null) handle.enabled = _chamber.Sample != null && NearChamber && _copy == null;
-
-            // A lens in hand (not docked, not revealing the chamber) inspects the nearest workspace model.
-            bool inspecting = !_docked && _copy == null && !(_chamber.Sample != null && NearChamber) && _ctx.Workspace != null;
-            _inspector.Show(inspecting ? _ctx.Workspace.ModelNear(_disc.position, InspectRange) : null);
+            if (handle != null) handle.enabled = InspectingSample;
+            _chamber.Field.Revealing = InspectingSample;
+            _inspector.Show(InspectingSample ? null : model);
+            UpdateTargetMarker(model);
+            if (_grab.isSelected && _inspector.Target != null) _ctx.Guide?.NotifyModelInspected();
 
             if (_copy != null)
             {
@@ -144,6 +157,35 @@ namespace DrMole.Presentation
             else
             {
                 _tether.enabled = false;
+            }
+        }
+
+        void UpdateTargetMarker(ModelView model)
+        {
+            bool selected = InspectingSample || model != null;
+            _targetRing.enabled = selected;
+            _targetLabel.gameObject.SetActive(selected);
+            if (!selected) return;
+            Vector3 center;
+            float radius;
+            if (InspectingSample)
+            {
+                center = _chamber.Center;
+                radius = ThermalChamber.Radius + .015f;
+                var compound = _ctx.Content.Catalog.Find(_chamber.Sample.CompoundId);
+                _targetLabel.text = (compound?.DisplayName ?? _chamber.Sample.CompoundId) + " sample\n" + LabInput.Pick("Pinch the highlighted particle", "Grip the highlighted particle");
+            }
+            else
+            {
+                center = model.Centroid();
+                radius = .04f;
+                foreach (var atom in model.Atoms) radius = Mathf.Max(radius, Vector3.Distance(center, atom.transform.position) + .025f);
+                _targetLabel.text = "Inspecting model";
+            }
+            for (int i = 0; i < _targetRing.positionCount; i++)
+            {
+                float angle = i * Mathf.PI * 2f / _targetRing.positionCount;
+                _targetRing.SetPosition(i, center + (transform.right * Mathf.Cos(angle) + transform.up * Mathf.Sin(angle)) * radius);
             }
         }
 
@@ -163,7 +205,7 @@ namespace DrMole.Presentation
 
         void Pluck()
         {
-            if (_copy != null) return;
+            if (_copy != null || !InspectingSample) return;
             var compound = _ctx.Content.Catalog.Find(_chamber.Sample?.CompoundId ?? "");
             if (compound == null) return;
             var spawn = _disc.position + _disc.up * -0.05f + Vector3.up * 0.12f;
@@ -190,7 +232,16 @@ namespace DrMole.Presentation
             _ctx?.Trash?.Cancel(_grab);
             _redockPending = false;
             _releaseOwner = null;
+            _inspector?.Show(null);
+            if (_chamber != null)
+            {
+                _chamber.Field.Revealing = false;
+                _chamber.Field.RepresentativeHandle.enabled = false;
+            }
+            InspectingSample = false;
         }
+
+        void OnDestroy() => _inspector?.Dispose();
     }
 
     // Enlarged, read-only inspection copy. Not in the workspace: it can never change inventory.
@@ -225,15 +276,27 @@ namespace DrMole.Presentation
             {
                 float r = LabMetrics.AtomRadius(atom.Element) * 0.8f;
                 Shapes.Primitive(PrimitiveType.Sphere, atom.Element.ToString(), go.transform, Local(atom.Id), Vector3.one * r * 2f, ctx.Theme.Atom(atom.Element));
-                Shapes.Label("Label " + atom.Id, go.transform, Local(atom.Id) + new Vector3(0, 0, -0.03f), atom.Element.ToString(), 0.14f, 0.05f);
+                Shapes.Label("Label " + atom.Id, go.transform, Local(atom.Id) + new Vector3(0, 0, -0.03f), SampleStructure.AtomLabel(atom), 0.14f, 0.05f);
             }
             foreach (var bond in compound.Graph.Bonds)
-            {
-                var cyl = Shapes.Primitive(PrimitiveType.Cylinder, "Bond", go.transform, Vector3.zero, Vector3.one, ctx.Theme.Connection).transform;
-                Shapes.Span(cyl, go.transform.TransformPoint(Local(bond.AtomA)), go.transform.TransformPoint(Local(bond.AtomB)), 0.006f);
-            }
+                SampleStructure.DrawBond(go.transform, bond, Local(bond.AtomA), Local(bond.AtomB), ctx.Theme.Connection, .006f);
             var bubble = Shapes.Primitive(PrimitiveType.Sphere, "Bubble", go.transform, Vector3.zero, Vector3.one * 0.2f, ctx.Theme.glass, keepCollider: true);
-            Shapes.Label("Info", go.transform, new Vector3(0, -0.13f, 0), Describe(ctx, compound), 0.06f, 0.26f);
+            var inspection = ModelInspection.Inspect(compound.Graph, compound.Conformer.Positions, ctx.Content.Electronegativity, ctx.Content.Geometry, true);
+            string summary = InspectionCard.Summary(compound.DisplayName, compound.Graph, inspection);
+            string details = Describe(ctx, compound);
+            float modelBottom = -.1f;
+            foreach (var atom in compound.Graph.Atoms)
+                modelBottom = Mathf.Min(modelBottom, Local(atom.Id).y - LabMetrics.AtomRadius(atom.Element) * .8f);
+            var info = Shapes.Label("Info", go.transform, new Vector3(0, modelBottom - .12f, 0), summary, .085f, .28f);
+            var pages = InspectionPages.Attach(info, "Inspection Copy Details", ctx.Theme);
+            var detailsButton = pages.ToggleButton;
+            bool showingDetails = false;
+            detailsButton.Pressed += () =>
+            {
+                showingDetails = !showingDetails;
+                pages.SetContent(showingDetails ? details : summary, resetPage: true);
+                detailsButton.Text = showingDetails ? "Summary" : "Details";
+            };
 
             var body = go.AddComponent<Rigidbody>();
             body.isKinematic = true;
@@ -252,9 +315,11 @@ namespace DrMole.Presentation
             var conformer = compound.Conformer.Positions;
             var inspection = ModelInspection.Inspect(compound.Graph, conformer, ctx.Content.Electronegativity, ctx.Content.Geometry, true);
             var card = InspectionCard.Text(compound.DisplayName + " (read-only copy)", compound.Graph, inspection, null,
-                conformer, null, string.Join(", ", compound.SourceRefs), electrons:
+                compound.Conformer.IsIllustration ? null : conformer, null, string.Join(", ", compound.SourceRefs), electrons:
                 ElectronLedger.Build(compound.Graph, ctx.Content.Electronegativity, ctx.Content.Geometry.PolarBondDifference));
-            return card + "\n<size=70%>One representative molecule, enlarged. Bring back to the lens to return.</size>";
+            return card + (compound.Conformer.IsIllustration
+                ? "\n<size=70%>One formula unit, enlarged. Bring back to the lens to return.</size>"
+                : "\n<size=70%>One representative molecule, enlarged. Bring back to the lens to return.</size>");
         }
     }
 }

@@ -9,6 +9,7 @@ namespace DrMole.Presentation
     public sealed class DrMoleCharacter : MonoBehaviour
     {
         const string Idle = "Idle";
+        const string Talk = "Talk";
         const string Chemistry = "Chemistry";
         const float BlendSeconds = 0.3f;
         const float TrackingRecoverySeconds = 1.5f;
@@ -23,7 +24,7 @@ namespace DrMole.Presentation
         float _currentTime, _previousTime, _blendTime, _idleRemaining, _recoveryRemaining;
         float _lookYaw, _lookPitch, _cameraSearchRemaining;
         int _lastSmall = -1, _smallSinceExperiment, _spaceRevision;
-        bool _configured, _attention, _focused = true, _paused, _suspended, _reduced;
+        bool _configured, _attention, _speaking, _focused = true, _paused, _suspended, _reduced;
 
         public string CurrentClip => _current != null ? _current.name : "";
         public float ClipTime => _currentTime;
@@ -81,6 +82,24 @@ namespace DrMole.Presentation
         // is allowed to finish its pour, reaction, soot cleanup, and return to the resting pose.
         public void SetAttention(bool attentive) => _attention = attentive;
 
+        // The speech bubble owns the localized reveal and syllable clock. Its completion,
+        // Read all button, or interruption ends this loop while the caption stays readable.
+        public void SpeakLine(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) { StopTalking(); return; }
+            if (!_configured || !isActiveAndEnabled || !_focused || _paused || _suspended
+                || LabMotion.Reduced || _recoveryRemaining > 0f) return;
+            if (_animation[Talk] == null || _animation[Talk].length <= 0f) return;
+            _speaking = true;
+            if (CurrentClip == Idle || CurrentClip == SmallIdles[0] || CurrentClip == SmallIdles[1]) Begin(Talk);
+        }
+
+        public void StopTalking()
+        {
+            _speaking = false;
+            if (_configured && CurrentClip == Talk) ReturnToIdle();
+        }
+
         // The guide stays visible when the tabletop is suspended (for example, passthrough
         // unavailable). Keep the warning's companion calm until that application pause ends.
         // This is separate from OS pause/focus so resuming one cannot override the other.
@@ -94,7 +113,9 @@ namespace DrMole.Presentation
         public bool PlayGesture(string clipName)
         {
             if (!_configured || !isActiveAndEnabled || !_focused || _paused || _suspended || LabMotion.Reduced
-                || _recoveryRemaining > 0f || _blendTime < BlendSeconds) return false;
+                || _recoveryRemaining > 0f) return false;
+            // Explicit actions can take over even on the first frame of a spoken line.
+            if (_blendTime < BlendSeconds && CurrentClip != Talk && !(CurrentClip == Idle && _previous?.name == Talk)) return false;
             // These authored performances return to idle. DigDown/PopUp are paired asset clips,
             // not stand-alone guidance gestures: hiding the guide must not conceal its captions.
             if (clipName != "Wave" && clipName != "Approve" && clipName != "Disapprove"
@@ -189,11 +210,11 @@ namespace DrMole.Presentation
                     if (_idleRemaining <= 0f) BeginAmbient();
                 }
             }
-            else if (_currentTime >= _current.length)
+            else if (CurrentClip != Talk && _currentTime >= _current.length)
             {
                 _currentTime = _current.length;
-                Begin(Idle);
-                _idleRemaining = NextIdleSeconds();
+                if (_speaking) Begin(Talk);
+                else ReturnToIdle();
             }
 
             Sample();
@@ -217,8 +238,23 @@ namespace DrMole.Presentation
 
         float NextIdleSeconds() => 6f + (float)_random.NextDouble() * 4f;
 
+        void ReturnToIdle()
+        {
+            Begin(Idle);
+            _idleRemaining = NextIdleSeconds();
+        }
+
         void Begin(string name)
         {
+            // Closing a line while Idle -> Talk is fading should reverse the same two
+            // weights, not jump to a fully open jaw for the first frame of the fade out.
+            if (_previous != null && _previous.name == name)
+            {
+                (_current, _previous) = (_previous, _current);
+                (_currentTime, _previousTime) = (_previousTime, _currentTime);
+                _blendTime = BlendSeconds - Mathf.Clamp(_blendTime, 0f, BlendSeconds);
+                return;
+            }
             if (_previous != null) _previous.enabled = false;
             _previous = _current;
             _previousTime = _currentTime;
@@ -237,6 +273,7 @@ namespace DrMole.Presentation
             _current = _animation[Idle];
             _previous = null;
             _currentTime = _previousTime = 0f;
+            _speaking = false;
             _blendTime = BlendSeconds;
             _lookYaw = _lookPitch = 0f;
             _smallSinceExperiment = 0;
@@ -263,7 +300,7 @@ namespace DrMole.Presentation
             _animation.Sample();
         }
 
-        static float ClipSampleTime(AnimationState clip, float time) => clip.name == Idle
+        static float ClipSampleTime(AnimationState clip, float time) => clip.name == Idle || clip.name == Talk
             ? Mathf.Repeat(time, clip.length) : Mathf.Clamp(time, 0f, clip.length);
 
         void FollowViewer(float seconds)
@@ -279,7 +316,7 @@ namespace DrMole.Presentation
                 }
             }
             float yaw = 0f, pitch = 0f;
-            bool canLook = _recoveryRemaining <= 0f && (CurrentClip == Idle || CurrentClip == "Wave"
+            bool canLook = _recoveryRemaining <= 0f && (CurrentClip == Idle || CurrentClip == Talk || CurrentClip == "Wave"
                 || CurrentClip == "Approve" || CurrentClip == "Disapprove");
             if (canLook && _viewer != null)
             {

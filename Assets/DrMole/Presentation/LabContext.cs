@@ -41,14 +41,14 @@ namespace DrMole.Presentation
     }
 
     // Lost objects return here, or in front of the user while the tray is put away; never under
-    // furniture (EXPERIENCE <failure_and_comfort>). "Lost" is measured from the workspace frame.
+    // furniture (EXPERIENCE <failure_and_comfort>). The reachable area around the user also
+    // counts as safe, so walking away from the original workspace cannot create a return loop.
     public sealed class RecoveryTray : MonoBehaviour
     {
         const float MaxDistanceFromFrame = 1.5f;
         const float MaxDropBelowFrame = 0.5f;
 
         LabContext _ctx;
-        int _slot;
 
         public static RecoveryTray Create(LabContext ctx, Transform parent)
         {
@@ -64,16 +64,75 @@ namespace DrMole.Presentation
 
         public bool IsLost(Vector3 worldPos)
         {
+            if (IsReachable(worldPos)) return false;
             var local = _ctx.Toolkit.Frame.InverseTransformPoint(worldPos);
             return local.magnitude > MaxDistanceFromFrame || local.y < -MaxDropBelowFrame;
         }
 
-        public Vector3 NextSlot()
+        bool IsReachable(Vector3 worldPos, bool requireInFront = false)
         {
-            float x = ((_slot++ % 3) - 1) * 0.05f;
-            if (gameObject.activeInHierarchy) return transform.TransformPoint(new Vector3(x, 0.05f, 0));
-            var spawn = _ctx.Toolkit.SpawnPoint();
-            return spawn + Vector3.up * 0.1f + _ctx.Toolkit.FacingUser(spawn) * new Vector3(x, 0, 0);
+            var head = Camera.main;
+            if (head == null) return false;
+            var fromHead = worldPos - head.transform.position;
+            var forward = Vector3.ProjectOnPlane(head.transform.forward, Vector3.up).normalized;
+            if (forward.sqrMagnitude < .001f) forward = _ctx.Toolkit.Frame.forward;
+            float reach = _ctx.Toolkit.ShortReach ? .65f : .85f;
+            return fromHead.y >= -.65f && fromHead.y <= .05f
+                && Vector3.ProjectOnPlane(fromHead, Vector3.up).magnitude <= reach
+                && (!requireInFront || Vector3.Dot(fromHead, forward) >= .12f);
+        }
+
+        public bool TryNextSlot(ModelView returning, out Vector3 destination)
+        {
+            var center = _ctx.Toolkit.SpawnPoint() + Vector3.up * .1f;
+            var head = Camera.main;
+            if (head != null && !IsReachable(center, true))
+            {
+                var forward = Vector3.ProjectOnPlane(head.transform.forward, Vector3.up).normalized;
+                if (forward.sqrMagnitude < .001f) forward = _ctx.Toolkit.Frame.forward;
+                center = head.transform.position + forward * .4f + Vector3.down * .25f;
+            }
+            var trayCenter = transform.TransformPoint(new Vector3(0, .05f, 0));
+            if (gameObject.activeInHierarchy && IsReachable(trayCenter, true)) center = trayCenter;
+            var rotation = _ctx.Toolkit.FacingUser(center);
+            var radius = Radius(returning);
+            // Find a free place among the existing models instead of wrapping through three slots.
+            // Search near working height, including upper/lower rows for a busy workspace.
+            for (int row = 0; row < 3; row++)
+            for (int i = 0; i < 48; i++)
+            {
+                float angle = i * 2.39996323f;
+                float distance = .065f * Mathf.Sqrt(i);
+                float height = row == 0 ? 0 : row == 1 ? .14f : -.14f;
+                var offset = new Vector3(Mathf.Cos(angle) * distance, height, Mathf.Sin(angle) * distance);
+                var candidate = center + rotation * offset;
+                if (head != null && !IsReachable(candidate, true)) continue;
+                if (head == null && IsLost(candidate)) continue;
+                float clearance = float.PositiveInfinity;
+                if (_ctx.Workspace != null)
+                    foreach (var other in _ctx.Workspace.Models)
+                    {
+                        if (other == returning) continue;
+                        clearance = Mathf.Min(clearance, Vector3.Distance(candidate, other.Centroid()) - radius - Radius(other));
+                    }
+                if (clearance >= .025f)
+                {
+                    destination = candidate;
+                    return true;
+                }
+            }
+            destination = default;
+            return false;
+        }
+
+        static float Radius(ModelView model)
+        {
+            if (model == null) return .04f;
+            var center = model.Centroid();
+            float radius = .025f;
+            foreach (var atom in model.Atoms)
+                radius = Mathf.Max(radius, Vector3.Distance(center, atom.transform.position) + LabMetrics.AtomRadius(atom.Element));
+            return radius;
         }
     }
 }

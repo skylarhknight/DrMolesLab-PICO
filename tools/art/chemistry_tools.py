@@ -244,19 +244,11 @@ def guide():
 
 
 def periodic_table():
-    start = len(PARTS)
-    soft_panel("Rounded wood classroom board", (0,.095,.019), (.504,.326,.024), "VWood", .018,.002)
-    soft_panel("Cream paper tile backing", (0,.096,.0065), (.478,.309,.007), "VPaper", .011,.001)
-    soft_panel("Honey wood key ledge", (0,-.061,-.001), (.494,.009,.022), "VWoodLight", .004,.001)
-    soft_panel("Berry classroom bookmark", (.245,.222,.008), (.013,.045,.009), "VBerry", .005,.001)
-    # All 118 tiles, scientific family colors and type remain runtime data.
-    # Matches PeriodicTable.Tilt: the board leans back 20 degrees from vertical.
-    transform_parts(PARTS[start:], rotate=(20,0,0))
-    for x in (-.19,.19):
-        # The board's lower back edge (y=-.0745) seats into the shoes; struts prop its upper back.
-        soft_slab("Rounded wooden lectern shoe", (x,-.0745,.040), (.050,.011,.170), "VWoodLight", .011,.002)
-        timber("Carved lectern support", (x,-.064,.112),(x,.1453,.0975),.011,"VWood",10,.008)
-    return "Village Lab rounded wood classroom lectern with warm paper face, honey key ledge, berry bookmark and carved rear shoes. The board stands 20 degrees from vertical; all live element tiles/labels remain runtime-owned."
+    # Tuck the feet behind the tile plane so the front view is clear.
+    for x in (-.17,.17):
+        soft_slab("Honey wood sole", (x,-.009,.015), (.024,.002,.040), "VWoodLight", .005,.0006)
+        soft_slab("Mint ceramic foot", (x,-.004,.015), (.023,.008,.039), "VMint", .005,.0015)
+    return "Two 24 by 40 mm mint ceramic feet with thin honey wood soles. The 10 mm high supports sit below the floating periodic table and extend behind its tile plane."
 
 
 def cradle():

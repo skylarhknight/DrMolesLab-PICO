@@ -59,6 +59,9 @@ namespace DrMole.Tests
         [TestCase("Saved Nov 3, 14:22", "保存于 11月3日 14:22")]
         [TestCase("<b>Take an atom:</b> pinch a bright tile on the periodic table and pull. With a controller, point and hold grip.",
             "<b>拿取原子：</b>在元素周期表上捏住一个亮色方块并往外拉。使用手柄时，指向它并按住握持键。")]
+        [TestCase("<b>Take an atom.</b> Point at a bright tile on the periodic table, hold grip and pull it out.",
+            "<b>拿取原子。</b>用手柄指向元素周期表上的一个亮色方块，按住握持键并把它拉出来。")]
+        [TestCase("<b>Menu button: menu</b>", "<b>菜单键：菜单</b>")]
         [TestCase("Made a water sample from your model.", "已用你的模型制成水样品。")]
         [TestCase("Needs 1 more hydrogen, 1 more oxygen.", "还需要1 个氢气、1 个氧气。")]
         [TestCase("In this lab, Na<sup>+</sup>: ionic links to anions (up to 1)", "在这个实验室中，Na<sup>+</sup>：与阴离子形成离子连接（最多 1 个）")]

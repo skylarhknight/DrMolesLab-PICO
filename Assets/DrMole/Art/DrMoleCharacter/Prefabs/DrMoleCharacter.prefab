@@ -54,6 +54,7 @@ Animation:
   - {fileID: 7400000, guid: 9b17fa71f909c43a7870db9dfa479b3f, type: 2}
   - {fileID: 7400000, guid: 672342f8b9cce4a20938b0a7830bc74d, type: 2}
   - {fileID: 7400000, guid: e897622d47c3445a099f20309180ad1b, type: 2}
+  - {fileID: 7400000, guid: 6a163dfa325504222bdbe7cecf5cd7eb, type: 2}
   m_WrapMode: 0
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0
@@ -1091,6 +1092,14 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3612618397794574723, guid: 54198fbbdcd604746a9bc97dfc65682d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3612618397794574723, guid: 54198fbbdcd604746a9bc97dfc65682d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3910824703184825669, guid: 54198fbbdcd604746a9bc97dfc65682d, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -1122,6 +1131,18 @@ PrefabInstance:
     - target: {fileID: 4288700072797137391, guid: 54198fbbdcd604746a9bc97dfc65682d, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4293844112961288733, guid: 54198fbbdcd604746a9bc97dfc65682d, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4293844112961288733, guid: 54198fbbdcd604746a9bc97dfc65682d, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4293844112961288733, guid: 54198fbbdcd604746a9bc97dfc65682d, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4322555183798142358, guid: 54198fbbdcd604746a9bc97dfc65682d, type: 3}
       propertyPath: m_CastShadows

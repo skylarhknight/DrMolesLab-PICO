@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DrMole.Application;
 using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -31,6 +32,7 @@ namespace DrMole.Presentation
         Toolkit _kit;
         LabContext _ctx;
         XRGrabInteractable _grab;
+        ToolBody _owner;
         bool _releasePending;
         bool _releaseCanceled;
         IXRSelectInteractor _releaseOwner;
@@ -48,8 +50,9 @@ namespace DrMole.Presentation
         public bool Snaps { get; private set; }
         // Half the tool's horizontal footprint, for keeping spawned tools apart.
         public float Radius { get; private set; }
-        public bool IsOut => gameObject.activeSelf;
-        public bool IsHeld => _grab != null && _grab.isSelected;
+        public bool IsOut => _owner != null ? _owner.IsOut : gameObject.activeSelf;
+        public ToolBody Owner => _owner != null ? _owner : this;
+        public bool IsHeld => _owner != null ? _owner.IsHeld : _grab != null && _grab.isSelected;
         public XRGrabInteractable Grab => _grab;
         // Where the hand holds the tool: the pinch point of the current grab (the volume's top while idle).
         public Transform GripPoint { get; private set; }
@@ -234,6 +237,17 @@ namespace DrMole.Presentation
             return false;
         }
 
+        // A combined instrument keeps the original part identity for old saves and callers.
+        internal void JoinInstrument(ToolBody owner)
+        {
+            _owner = owner;
+            _grab.enabled = false;
+            GrabVolume.enabled = false;
+            _footprint.SetActive(false);
+            enabled = false;
+            gameObject.SetActive(true);
+        }
+
         public void Show(Vector3 position, Quaternion rotation)
         {
             _settleTarget = null;
@@ -270,6 +284,7 @@ namespace DrMole.Presentation
             _selectTime = _ctx.Tracking.Now;
             _selectSpaceRevision = _ctx.Gate.SpaceRevision;
             _ctx.Trash?.BeginTool(this, owner);
+            LabAudio.Play(SoundCue.Pickup, transform.position);
         }
 
         void Update()
@@ -285,6 +300,7 @@ namespace DrMole.Presentation
                 if (canceled) { Float(); return; }
                 transform.rotation = _kit.FacingUser(transform.position);
                 _kit.Rest(this);
+                LabAudio.Play(SoundCue.PutDown, transform.position);
             }
             if (_settleTarget == null || _grab.isSelected) return;
             transform.position = Vector3.MoveTowards(transform.position, _settleTarget.Value, SettleSpeed * Time.deltaTime);
@@ -340,6 +356,11 @@ namespace DrMole.Presentation
         public bool Seated { get; set; }
         public bool ShortReach { get; set; }
         public IReadOnlyList<ToolBody> All => _order;
+        public static readonly IReadOnlyList<ToolId> InstrumentIds = Array.AsReadOnly(new[]
+        {
+            ToolId.PeriodicTable, ToolId.Cradle, ToolId.WhyLens,
+            ToolId.ThermalChamber, ToolId.ComparisonStand, ToolId.ReactionStation,
+        });
 
         public event Action Changed;
 
@@ -357,11 +378,28 @@ namespace DrMole.Presentation
 
         public ToolBody Get(ToolId id) => _tools.TryGetValue(id, out var tool) ? tool : null;
 
-        public bool IsOut(ToolId id) => _paused ? _pausedOut.Contains(id) : Get(id)?.IsOut == true;
+        public void Combine(ToolId partId, ToolId ownerId)
+        {
+            var part = Get(partId);
+            part.JoinInstrument(Get(ownerId));
+            _order.Remove(part);
+        }
+
+        internal ToolId OwnerId(ToolId id) => Get(id)?.Owner.Id ?? id;
+
+        // The guide presents recovery notices even when the other tabletop tools are suspended.
+        bool Suspended(ToolId id) => _paused && id != ToolId.Guide;
+
+        public bool IsOut(ToolId id)
+        {
+            id = OwnerId(id);
+            return Suspended(id) ? _pausedOut.Contains(id) : Get(id)?.IsOut == true;
+        }
 
         // Toolkit "Take out" / "Bring here": in front of the user, clear of other tools.
         public void TakeOut(ToolId id)
         {
+            id = OwnerId(id);
             var tool = Get(id);
             if (tool == null || _paused) return;
             var position = SpawnPoint(tool);
@@ -373,27 +411,26 @@ namespace DrMole.Presentation
         // Guide and restores: shows a stored tool at its default slot; a tool already out stays where it is.
         public void Ensure(ToolId id)
         {
+            id = OwnerId(id);
             var tool = Get(id);
             if (tool == null || IsOut(id)) return;
-            if (_paused)
+            if (Suspended(id))
             {
                 _pausedOut.Add(id);
                 return;
             }
-            var slot = tool.DefaultSlot;
-            if (Mirrored) slot.x = -slot.x;
-            tool.Show(Frame.TransformPoint(slot), Frame.rotation);
-            Rest(tool);
+            ShowAtDefaultSlot(tool);
             Changed?.Invoke();
         }
 
         // Load Lab: shows a tool where it was saved, relative to the frame; it rests on the bench if over it.
         public void Place(ToolId id, Vector3 framePosition, float frameYaw)
         {
+            id = OwnerId(id);
             var tool = Get(id);
             if (tool == null) return;
             var rotation = Frame.rotation * Quaternion.Euler(0, frameYaw, 0);
-            if (_paused)
+            if (Suspended(id))
             {
                 _pausedOut.Add(id);
                 tool.transform.SetPositionAndRotation(Frame.TransformPoint(framePosition), rotation);
@@ -411,12 +448,20 @@ namespace DrMole.Presentation
             foreach (var tool in _order)
             {
                 if (!tool.IsOut) continue;
-                var slot = tool.DefaultSlot;
-                if (Mirrored) slot.x = -slot.x;
-                tool.Show(Frame.TransformPoint(slot), Frame.rotation);
-                Rest(tool);
+                ShowAtDefaultSlot(tool);
             }
             Changed?.Invoke();
+        }
+
+        void ShowAtDefaultSlot(ToolBody tool)
+        {
+            var slot = tool.DefaultSlot;
+            if (Mirrored) slot.x = -slot.x;
+            var position = Frame.TransformPoint(slot);
+            // Angle the wide table inward on either side of the cradle.
+            var rotation = tool.Id == ToolId.PeriodicTable ? FacingUser(position) : Frame.rotation;
+            tool.Show(position, rotation);
+            Rest(tool);
         }
 
         // Start screen: every tool goes back in the toolkit.
@@ -429,9 +474,10 @@ namespace DrMole.Presentation
 
         public void PutAway(ToolId id)
         {
+            id = OwnerId(id);
             var tool = Get(id);
             if (tool == null) return;
-            if (_paused) _pausedOut.Remove(id);
+            if (Suspended(id)) _pausedOut.Remove(id);
             else tool.Stow();
             Changed?.Invoke();
         }
@@ -542,9 +588,9 @@ namespace DrMole.Presentation
     // menu in front of the user; carry it by its title bar.
     public sealed class ToolkitPanel : MonoBehaviour
     {
-        const int Columns = 5;
-        const float ColumnStep = .102f;
-        const float RowStep = .102f;
+        const int Columns = 3;
+        const float ColumnStep = .18f;
+        const float RowStep = .14f;
         const float Width = .61f;
         static readonly Vector2 SlotSize = new Vector2(.082f, .078f);
 
@@ -553,7 +599,7 @@ namespace DrMole.Presentation
         readonly List<Card> _cards = new List<Card>();
         Card _selected;
         PokeButton _take, _away;
-        TextMeshPro _selectedLabel;
+        TextMeshPro _selectedLabel, _description;
         XRGrabInteractable _grab;
         Mesh _boardMesh;
         bool _releasePending;
@@ -575,7 +621,7 @@ namespace DrMole.Presentation
             var panel = go.AddComponent<ToolkitPanel>();
             panel._kit = kit;
 
-            int rows = Mathf.CeilToInt(kit.All.Count / (float)Columns);
+            int rows = Mathf.CeilToInt(Toolkit.InstrumentIds.Count / (float)Columns);
             float height = rows * RowStep + .066f;
             panel._height = height;
             var board = Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, -height / 2f + .015f, .008f),
@@ -597,22 +643,34 @@ namespace DrMole.Presentation
                 new Vector2(.09f, .034f), "Tidy up", ctx.Theme);
             tidy.Pressed += () => { if (panel.CanInteract) kit.ResetLayout(); };
 
-            for (int i = 0; i < kit.All.Count; i++)
+            for (int i = 0; i < Toolkit.InstrumentIds.Count; i++)
             {
                 int col = i % Columns, row = i / Columns;
                 var center = new Vector3((col - (Columns - 1) * .5f) * ColumnStep, -.066f - row * RowStep, 0);
-                panel._cards.Add(panel.BuildCard(ctx, go.transform, center, kit.All[i]));
+                panel._cards.Add(panel.BuildCard(ctx, go.transform, center, kit.Get(Toolkit.InstrumentIds[i])));
             }
 
             float trayY = -height - .032f;
             VillageUI.Primitive(PrimitiveType.Cube, "Action Tray", go.transform, new Vector3(0, trayY, .005f),
-                new Vector3(.43f, .089f, .01f), VillageUI.Paper(ctx.Theme));
-            panel._selectedLabel = VillageUI.Label("Selected Tool", go.transform, new Vector3(0, trayY + .022f, -.002f), "", .10f, .39f);
-            Shapes.Fit(panel._selectedLabel, new Vector2(.39f, .031f));
-            panel._take = VillageUI.Button("Toolkit Take", go.transform, new Vector3(-.066f, trayY - .017f, -.006f),
+                new Vector3(.53f, .14f, .01f), VillageUI.Paper(ctx.Theme));
+            panel._selectedLabel = VillageUI.Label("Selected Tool", go.transform, new Vector3(0, trayY + .046f, -.002f), "", .10f, .49f);
+            Shapes.Fit(panel._selectedLabel, new Vector2(.49f, .031f));
+            panel._description = VillageUI.Label("Selected Action", go.transform, new Vector3(0, trayY + .012f, -.002f), "", .09f, .49f);
+            Shapes.Fit(panel._description, new Vector2(.49f, .039f));
+            panel._take = VillageUI.Button("Toolkit Take", go.transform, new Vector3(-.066f, trayY - .043f, -.006f),
                 new Vector2(.118f, .034f), "Take out", ctx.Theme);
-            panel._take.Pressed += () => { if (panel.CanInteract && panel._selected != null) kit.TakeOut(panel._selected.Tool.Id); };
-            panel._away = VillageUI.Button("Toolkit Away", go.transform, new Vector3(.066f, trayY - .017f, -.006f),
+            panel._take.Pressed += () =>
+            {
+                if (!panel.CanInteract || panel._selected == null) return;
+                var id = panel._selected.Tool.Id;
+                kit.TakeOut(id);
+                if (id == ToolId.PeriodicTable && kit.IsOut(id) && ctx.Guide?.Step == GuideStep.OpenTable)
+                {
+                    panel.Close();
+                    ctx.Guide.NotifyTableTaken();
+                }
+            };
+            panel._away = VillageUI.Button("Toolkit Away", go.transform, new Vector3(.066f, trayY - .043f, -.006f),
                 new Vector2(.118f, .034f), "Put away", ctx.Theme);
             panel._away.Pressed += () => { if (panel.CanInteract && panel._selected != null) kit.PutAway(panel._selected.Tool.Id); };
             if (panel._cards.Count > 0) panel._selected = panel._cards[0];
@@ -640,6 +698,9 @@ namespace DrMole.Presentation
             var selected = VillageUI.Primitive(PrimitiveType.Cube, "Selected Mark", root, new Vector3(0, -.040f, -.013f),
                 new Vector3(.008f, .008f, .002f), VillageUI.Paper(ctx.Theme));
             selected.transform.localRotation = Quaternion.Euler(0, 0, 45);
+            var label = VillageUI.Label("Instrument Name", root, new Vector3(0, -.061f, -.015f),
+                tool.Title, .10f, .17f);
+            Shapes.Fit(label, new Vector2(.17f, .04f));
             float iconDepth = BuildIcon(root, new Vector3(0, 0, -.012f), tool);
             // The poke attach plane touches the front of each miniature, including shallow tools.
             var select = PokeButton.CreateIcon("Select " + tool.Id, root, new Vector3(0, 0, -.012f - iconDepth), SlotSize, ctx.Theme);
@@ -762,6 +823,17 @@ namespace DrMole.Presentation
 
         public bool IsOpen => gameObject.activeSelf;
 
+        // Follow the actual selection so the tutorial points at Take out only after the card is selected.
+        internal Transform ControlForTaking(ToolId id)
+        {
+            if (!IsOpen) return null;
+            id = _kit.OwnerId(id);
+            if (_selected?.Tool.Id == id) return _take.transform;
+            foreach (var card in _cards)
+                if (card.Tool.Id == id) return card.Target.transform;
+            return null;
+        }
+
         // Opens in front of the user, centered a little below eye level and above the working height.
         public void Open()
         {
@@ -787,6 +859,7 @@ namespace DrMole.Presentation
             if (_selected == null) return;
             bool isOut = _kit.IsOut(_selected.Tool.Id);
             _selectedLabel.text = "<b>" + _selected.Tool.Title + "</b>  <size=80%>" + (isOut ? "In your lab" : "In toolbox") + "</size>";
+            _description.text = _selected.Tool.Blurb;
             _take.Text = isOut ? "Bring here" : "Take out";
             _take.transform.localPosition = new Vector3(isOut ? -.066f : 0, _take.transform.localPosition.y, _take.transform.localPosition.z);
             _away.gameObject.SetActive(isOut);

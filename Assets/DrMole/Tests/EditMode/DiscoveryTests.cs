@@ -309,6 +309,26 @@ namespace DrMole.Tests
         }
 
         [Test]
+        public void LabNameAndTutorialCheckpoint_RoundTripAndDefaultForOlderLabs()
+        {
+            var store = new FileLabSessionStore(_dir);
+            var session = Fixture();
+            session.Name = "Bubble works";
+            session.GuideCheckpoint = "ReadElement";
+            Assert.IsTrue(store.Write(session, out var detail), detail);
+            Assert.AreEqual(StoreStatus.Ok, store.Read(out var named, out detail), detail);
+            Assert.AreEqual(session.Name, named.Name);
+            Assert.AreEqual(session.GuideCheckpoint, named.GuideCheckpoint);
+
+            var path = Path.Combine(_dir, "lab-session.json");
+            File.WriteAllText(path, File.ReadAllText(path).Replace("\"schemaVersion\": " + LabSessionRecord.CurrentSchemaVersion, "\"schemaVersion\": 6"));
+            Assert.AreEqual(StoreStatus.Ok, store.Read(out var legacy, out detail), detail);
+            Assert.IsNull(legacy.Name);
+            Assert.IsNull(legacy.GuideCheckpoint);
+            Assert.AreEqual(Element.N, legacy.Experiment.Workspace.Atoms[0].Element);
+        }
+
+        [Test]
         public void UnchangedLab_IsNotRewritten()
         {
             var store = new FileLabSessionStore(_dir);

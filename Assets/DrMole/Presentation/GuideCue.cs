@@ -11,13 +11,14 @@ namespace DrMole.Presentation
     // Steps done from the hand menu point briefly at the menu hand instead of a station: the reminder shows for a
     // few seconds when the step begins, never while that hand is busy, and ends once the menu opens. While an
     // F10 experiment runs, its current objective chooses the station instead of the intro step.
-    public sealed class GuideCue : MonoBehaviour
+    public sealed partial class GuideCue : MonoBehaviour
     {
         const float DemoSeconds = 2.4f;
         const float HandCueSeconds = 4f;
 
         LabContext _ctx;
         GuideStep _step;
+        bool _demonstrating;
         float _nextResolve;
         readonly Dictionary<GuideStep, string> _targets = new Dictionary<GuideStep, string>
         {
@@ -64,6 +65,7 @@ namespace DrMole.Presentation
             cue._label.alignment = TextAlignmentOptions.Center;
             cue._ghost = Shapes.Primitive(PrimitiveType.Sphere, "Ghost Atom", go.transform, Vector3.zero,
                 Vector3.one * LabMetrics.AtomRadius(DrMole.Domain.Element.H) * 2f, ctx.Theme.ghostBond).transform;
+            cue.BuildTutorialCues();
             ctx.Guide.GuidanceStepChanged += cue.Show;
             if (ctx.Experiments != null) ctx.Experiments.Changed += cue.OnExperimentChanged;
             if (ctx.Hints != null) ctx.Hints.Changed += cue.OnExperimentChanged;
@@ -79,9 +81,25 @@ namespace DrMole.Presentation
             if (_ctx.Hints != null) _ctx.Hints.Changed -= OnExperimentChanged;
         }
 
+        public void Demonstrate(GuideStep step)
+        {
+            _demonstrating = true;
+            _step = step;
+            _modelRefreshFrame = Time.frameCount + 1;
+            Resolve();
+        }
+
+        public void StopDemonstration()
+        {
+            _demonstrating = false;
+            Show(_ctx.Guide.Step);
+        }
+
         void Show(GuideStep step)
         {
+            _demonstrating = false;
             _step = step;
+            _modelRefreshFrame = Time.frameCount + 1;
             Resolve();
         }
 
@@ -101,6 +119,8 @@ namespace DrMole.Presentation
         // Tools come and go (toolkit, guide spawning), so targets are looked up again while missing.
         void Resolve()
         {
+            HideTutorialCues();
+            if (_demonstrating || _ctx.Guide.IsTutorial) return;
             var objective = Objective;
             _menuStep = objective != null
                 ? objective.Kind == ObjectiveKind.Compare || objective.Kind == ObjectiveKind.Save
@@ -117,7 +137,7 @@ namespace DrMole.Presentation
             if (_cabinet == null || !_cabinet.gameObject.activeInHierarchy) _cabinet = FindOut("Tile H");
             if (_cradle == null || !_cradle.gameObject.activeInHierarchy) _cradle = FindOut("Construction Cradle");
             bool on = _target != null;
-            _ring.gameObject.SetActive(on);
+            _ring.gameObject.SetActive(on && !DemoTakeAtom);
             _marker.gameObject.SetActive(on);
             _ghost.gameObject.SetActive(DemoTakeAtom && _cabinet != null && _cradle != null);
         }
@@ -128,8 +148,21 @@ namespace DrMole.Presentation
             return found != null && found.gameObject.activeInHierarchy ? found : null;
         }
 
+        static bool TryControllerCue(bool left, out Vector3 position)
+        {
+            position = default;
+            if (!HandPoses.TryGetController(left, out var pose)) return false;
+            position = pose.position;
+            return true;
+        }
+
         void LateUpdate()
         {
+            if (_demonstrating || _ctx.Guide.IsTutorial)
+            {
+                DrawTutorial();
+                return;
+            }
             bool missing = (_target == null && TargetName() != null) || (_target != null && !_target.gameObject.activeInHierarchy)
                            || (DemoTakeAtom && !_ghost.gameObject.activeSelf);
             if (missing && Time.unscaledTime >= _nextResolve)
@@ -141,9 +174,10 @@ namespace DrMole.Presentation
             var palm = Vector3.zero;
             bool menuHandLeft = !_menu.LeftHanded;
             if (_menu.IsOpen) _handCueUntil = -1f;
+            bool controller = LabInput.UsingControllers;
             bool atHand = _menuStep && Time.unscaledTime < _handCueUntil && !HandPoses.IsHolding(menuHandLeft)
-                          && HandPoses.TryGetPalm(menuHandLeft, out palm, out _);
-            _label.text = atHand ? "<b>Back of hand: menu</b>" : "<b>Here</b>";
+                          && (controller ? TryControllerCue(menuHandLeft, out palm) : HandPoses.TryGetPalm(menuHandLeft, out palm, out _));
+            _label.text = atHand ? (controller ? "<b>Menu button: menu</b>" : "<b>Back of hand: menu</b>") : "<b>Here</b>";
             if (atHand)
             {
                 _ring.gameObject.SetActive(false);
@@ -153,12 +187,17 @@ namespace DrMole.Presentation
             }
             else if (_target != null)
             {
-                _ring.gameObject.SetActive(true);
+                bool takingAtom = DemoTakeAtom;
+                _ring.gameObject.SetActive(!takingAtom);
                 _marker.gameObject.SetActive(true);
                 float pulse = 1f + 0.12f * LabMotion.Bob * Mathf.Sin(t * 4f);
                 _ring.SetPositionAndRotation(_target.position + Vector3.up * 0.003f, Quaternion.identity);
                 _ring.localScale = new Vector3(0.14f * pulse, 0.001f, 0.14f * pulse);
-                _marker.position = _target.position + Vector3.up * (0.17f + 0.01f * LabMotion.Bob * Mathf.Sin(t * 3f));
+                // Point to the H socket from outside the grid so the first-use hint leaves the legend and symbols clear.
+                var markerPosition = takingAtom && _cabinet != null
+                    ? _cabinet.position - _cabinet.right * .03f + Vector3.up * .055f
+                    : _target.position + Vector3.up * .17f;
+                _marker.position = markerPosition + Vector3.up * (.01f * LabMotion.Bob * Mathf.Sin(t * 3f));
                 Face(_marker);
             }
             else if (_marker.gameObject.activeSelf)
@@ -169,7 +208,7 @@ namespace DrMole.Presentation
             if (_ghost.gameObject.activeSelf)
             {
                 // Lift off the H tile, travel to the cradle, then restart; illustrative only.
-                float k = Mathf.Repeat(t, DemoSeconds) / DemoSeconds;
+                float k = LabMotion.Reduced ? .65f : Mathf.Repeat(t, DemoSeconds) / DemoSeconds;
                 var from = _cabinet.position + Vector3.up * 0.06f;
                 var to = _cradle.position;
                 _ghost.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, k)) + Vector3.up * (0.06f * Mathf.Sin(k * Mathf.PI));

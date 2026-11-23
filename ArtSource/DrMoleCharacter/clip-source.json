@@ -79,5 +79,14 @@
     "description": "Retrieve two flasks, pour, fizz, tiny explosion, stunned hold, shake away soot, put flasks away, return to idle.",
     "reel_start": 1066,
     "reel_end": 1450
+  },
+  {
+    "name": "Talk",
+    "start": 1,
+    "end": 97,
+    "loop": true,
+    "description": "Three short conversational phrases with articulated jaw, breath pauses, a listening blink, and one small paw gesture.",
+    "reel_start": 1463,
+    "reel_end": 1559
   }
 ]

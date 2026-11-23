@@ -172,7 +172,7 @@ namespace DrMole.Tests
             Release(Model(_a).Grab);
             Assert.That(_editor.Current.Bonds.Count, Is.EqualTo(1));
             Assert.IsFalse(Ghost.gameObject.activeSelf);
-            Assert.That(ActiveVoice.clip.name, Is.EqualTo("Bond forming"));
+            Assert.AreSame(_feedback.JoinSound, ActiveVoice.clip);
             yield return null;
             yield return null;
             var bond = _workspace.transform.Find("Model/Bond " + _editor.Current.Bonds[0].Id + "/Part 0");
@@ -286,7 +286,7 @@ namespace DrMole.Tests
             other.Target = null;
             _manager.SelectExit((IXRSelectInteractor)other, model.Grab);
             Assert.IsEmpty(_editor.Current.Bonds);
-            Assert.AreEqual("Bond pop", ActiveVoice.clip.name);
+            Assert.AreSame(_feedback.BreakSound, ActiveVoice.clip);
             yield return null;
             Assert.AreEqual(2, _workspace.Models.Count());
             Assert.IsTrue(Model(_a).IsHeld, "The anchoring hand keeps its fragment after the split.");
@@ -381,7 +381,7 @@ namespace DrMole.Tests
             yield return null;
             Release(atom.PullHandle);
             Assert.IsEmpty(_editor.Current.Bonds);
-            Assert.That(ActiveVoice.clip.name, Is.EqualTo("Bond pop"));
+            Assert.AreSame(_feedback.BreakSound, ActiveVoice.clip);
             var half = ActiveVoice.transform.Find("Connector left");
             float initialLength = half.localScale.y;
             yield return new WaitForSecondsRealtime(0.1f);
@@ -405,7 +405,7 @@ namespace DrMole.Tests
             _hand.transform.position += Vector3.right * (LabMetrics.DetachSnapDistance - 0.08f + 0.02f);
             yield return null;
             Assert.IsEmpty(_editor.Current.Bonds, "Past the red zone the bond breaks while the pinch is held.");
-            Assert.That(ActiveVoice.clip.name, Is.EqualTo("Bond pop"));
+            Assert.AreSame(_feedback.BreakSound, ActiveVoice.clip);
             yield return null;
             yield return null;
             Assert.AreEqual(2, _workspace.Models.Count());

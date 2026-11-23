@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using DrMole.Application;
 using DrMole.Domain;
@@ -176,6 +177,107 @@ namespace DrMole.Tests
             _speech.Close();
             _speech.SetStatus("");
             Assert.IsFalse(_speech.IsOpen, "Clearing a notice does not force the bubble open.");
+        }
+
+        [Test]
+        public void SpokenLineRevealsRenderedGlyphsAndReadAllEndsTheVoice()
+        {
+            const string line = "<b>Oh!</b> An oxygen atom.";
+            float savedVoice = LabAudio.Voice;
+            try
+            {
+                AudioListener.volume = LabAudio.Voice = 1f;
+                string spoken = null;
+                _speech.SpeechChanged += text => spoken = text;
+                _speech.Speak(line);
+                Assert.IsTrue(_speech.IsSpeaking);
+                Assert.AreEqual(0, _speech.Caption.maxVisibleCharacters);
+                _speech.Advance(.035f);
+                Assert.AreEqual("Oh! An oxygen atom.", spoken);
+                Assert.AreEqual(2, _speech.Caption.maxVisibleCharacters);
+                var voice = _guide.GetComponent<AudioSource>();
+                Assert.IsNotNull(voice.clip);
+                Assert.That(voice.clip.name, Does.StartWith("Dr. Mole vowel"));
+                Assert.AreEqual(1f, voice.spatialBlend);
+                Assert.AreEqual(line, _speech.Caption.text, "TMP lays out the complete line during reveal.");
+                _guide.transform.Find("Face/Read whole caption").GetComponent<PokeButton>().Press();
+                Assert.IsFalse(_speech.IsSpeaking);
+                Assert.IsNull(spoken);
+                Assert.IsFalse(voice.isPlaying);
+                Assert.GreaterOrEqual(_speech.Caption.maxVisibleCharacters, _speech.Caption.textInfo.characterCount);
+            }
+            finally { LabAudio.Voice = savedVoice; }
+        }
+
+        [Test]
+        public void QuietSandboxHidesEmptyTalkAndPreservesSilentNoticesAndObjectives()
+        {
+            _speech.Speak("Look, a little atom!");
+            _speech.Advance(.01f);
+            _speech.SetQuiet(true);
+            Assert.IsFalse(_speech.IsSpeaking);
+            Assert.IsEmpty(_speech.Caption.text);
+            Assert.IsFalse(_speech.IsOpen);
+            Assert.IsFalse(_speech.TalkButton.gameObject.activeSelf);
+            _speech.Open();
+            Assert.IsFalse(_speech.IsOpen);
+            _speech.SetStatus("Tracking paused");
+            Assert.IsTrue(_speech.IsOpen);
+            Assert.AreEqual("<b>Lab status</b>", _speech.Face.Find("Title").GetComponent<TextMeshPro>().text);
+            _speech.SetStatus("");
+            Assert.IsFalse(_speech.IsOpen);
+            _speech.SetCaption("Make a sample.", reopen: true);
+            Assert.IsTrue(_speech.IsOpen);
+            Assert.AreEqual("<b>Experiment</b>", _speech.Face.Find("Title").GetComponent<TextMeshPro>().text);
+            Assert.IsFalse(_speech.IsSpeaking);
+            _speech.SetCaption("");
+            Assert.IsFalse(_speech.IsOpen);
+        }
+
+        [Test]
+        public void MutedVoiceStillRevealsAndInterruptionsExposeTheEntireCaption()
+        {
+            _speech.Speak("This line stays visible, even if tracking is lost.");
+            _speech.Advance(.08f);
+            Assert.IsTrue(_speech.IsSpeaking);
+            Assert.IsNull(_guide.GetComponent<AudioSource>().clip, "Master mute suppresses the syllables.");
+            _tracking.Lose();
+            Assert.IsFalse(_speech.IsSpeaking);
+            Assert.GreaterOrEqual(_speech.Caption.maxVisibleCharacters, _speech.Caption.textInfo.characterCount);
+            _speech.Speak("Another little discovery!");
+            LabMotion.Reduced = true;
+            _speech.Advance(.01f);
+            Assert.IsFalse(_speech.IsSpeaking);
+            _speech.Speak("Still here.");
+            Assert.IsFalse(_speech.IsSpeaking);
+            Assert.IsTrue(_speech.IsOpen);
+        }
+
+        [Test]
+        public void FreshSpeechReplacesTheLineAndAnOpenCaptionStaysSilentAfterCompletion()
+        {
+            var changes = new List<string>();
+            _speech.SpeechChanged += changes.Add;
+            _speech.Speak("<b>First</b> line.");
+            _speech.Advance(.01f);
+            _speech.Speak("Second line.");
+            _speech.Advance(.01f);
+            _speech.Advance(5f);
+            CollectionAssert.AreEqual(new string[] { "First line.", null, "Second line.", null }, changes);
+            Assert.IsTrue(_speech.IsOpen);
+            Assert.AreEqual("Second line.", _speech.Caption.text);
+            _speech.Close();
+            _speech.Open();
+            _speech.SetStatus("Saved.");
+            _speech.Advance(10f);
+            Assert.AreEqual(4, changes.Count, "Reading a caption or a lab notice must not restart its performance.");
+
+            _speech.Speak("One more spoken line.");
+            _speech.Advance(.01f);
+            _speech.Close();
+            Assert.IsFalse(_speech.IsSpeaking);
+            Assert.AreEqual(6, changes.Count);
+            Assert.IsNull(changes[5]);
         }
 
         [Test]

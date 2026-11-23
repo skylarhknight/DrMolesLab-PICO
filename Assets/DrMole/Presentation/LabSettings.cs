@@ -4,9 +4,9 @@ using UnityEngine;
 namespace DrMole.Presentation
 {
     // Start screen Settings, remembered between launches (PlayerPrefs). Unreadable or unwritable prefs fall
-    // back to the defaults: workbench off, right-handed (menu on the left hand), New Lab opens the sandbox
-    // (the water tour is optional), hints on, name labels on, electron view off, full volume, normal text, full motion, standing,
-    // normal reach, effects and ambience at full level, sound not muted, controller haptics on, and the headset's
+    // back to the defaults: workbench off, right-handed (menu on the left hand), hints on,
+    // name labels on, electron view off, full volume, normal text, full motion, standing,
+    // normal reach, effects and ambience at full level, music at 80%, sound not muted, controller haptics on, and the headset's
     // language when it is Simplified Chinese (otherwise English).
     public sealed class LabSettings
     {
@@ -25,7 +25,10 @@ namespace DrMole.Presentation
         public const string SeatedKey = "drmole.seated";
         public const string ShortReachKey = "drmole.shortreach";
         public const string EffectsVolumeKey = "drmole.effectsvolume";
+        public const string VoiceVolumeKey = "drmole.voicevolume";
         public const string AmbienceVolumeKey = "drmole.ambiencevolume";
+        public const string MusicVolumeKey = "drmole.musicvolume";
+        public const float DefaultMusicVolume = 0.8f;
         public const string MutedKey = "drmole.muted";
         public const string HapticsKey = "drmole.haptics";
         public const string CelebrationsKey = "drmole.celebrations";
@@ -76,8 +79,7 @@ namespace DrMole.Presentation
             set => SetInt(ElectronViewKey, value ? 1 : 0);
         }
 
-        // F09: New Lab plays the water tour only when chosen; otherwise it opens the sandbox with hints.
-        // introCompleted is kept for callers that record the tour; it no longer turns the tour on.
+        // Legacy preference for programmatic callers of NewLab(). The title screen asks for a mode per new lab.
         public bool Intro(bool introCompleted) => GetInt(IntroKey, 0) == 1;
 
         // F09 in-sandbox hints for take, join, move, detach and undo.
@@ -148,11 +150,24 @@ namespace DrMole.Presentation
             set => SetLevel(EffectsVolumeKey, value);
         }
 
+        public float VoiceVolume
+        {
+            get => Mathf.Clamp01(GetFloat(VoiceVolumeKey, 1f));
+            set => SetLevel(VoiceVolumeKey, value);
+        }
+
         // The lab's quiet room tone.
         public float AmbienceVolume
         {
             get => Mathf.Clamp01(GetFloat(AmbienceVolumeKey, 1f));
             set => SetLevel(AmbienceVolumeKey, value);
+        }
+
+        // F14 background music level (starts a little below full so it sits under the lab's sounds).
+        public float MusicVolume
+        {
+            get => Mathf.Clamp01(GetFloat(MusicVolumeKey, DefaultMusicVolume));
+            set => SetLevel(MusicVolumeKey, value);
         }
 
         // Silences everything without losing the levels.
@@ -272,7 +287,9 @@ namespace DrMole.Presentation
         {
             AudioListener.volume = Muted ? 0f : Volume;
             LabAudio.Effects = EffectsVolume;
+            LabAudio.Voice = VoiceVolume;
             LabAudio.Ambience = AmbienceVolume;
+            LabAudio.Music = MusicVolume;
             LabHaptics.Enabled = Haptics;
             Shapes.TextScale = TextScale;
             Shapes.CaptionScale = CaptionScales[CaptionSize];

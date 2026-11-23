@@ -123,18 +123,18 @@ namespace DrMole.Presentation
             "Toolkit" => "Toolkit",
             "Confirm bench" => "ConfirmBench",
             "Experiments" => "Experiments",
-            "Hint" => "Hint",
+            "Hint" or "Ask Dr. Mole" => "Hint",
             "End experiment" => "EndExperiment",
             "Workbench on" or "Workbench off" => "Workbench",
             "Electrons on" or "Electrons off" => "Electrons",
-            "Undo" => "Undo",
+            "Undo" or "Bring back models" => "Undo",
             "Redo" => "Redo",
             "Reset" => "Reset",
             "Undock" => "Undock",
             "Load comparison" => "Compare",
-            "Save discovery" => "SaveDiscovery",
-            "Skip tour" => "SkipTour",
-            "Water tour" => "WaterTour",
+            "Save discovery" or "Browse discoveries" => "SaveDiscovery",
+            "Skip tour" or "Skip tutorial" => "SkipTour",
+            "Water tour" or "Replay tutorial" => "WaterTour",
             "Hide hints" or "Show hints" => "Hints",
             "Move bench" => "MoveBench",
             "Swap hands" => "SwapHands",
@@ -202,6 +202,7 @@ namespace DrMole.Presentation
         {
             LayoutPage();
             _pageIndex = (_pageIndex + direction + _pageCount) % _pageCount;
+            LabAudio.Play(SoundCue.PageTurn, _panel.position);
             foreach (var entry in _entries) entry.Button.ResetForReuse();
             _previous.ResetForReuse();
             _next.ResetForReuse();
@@ -232,7 +233,7 @@ namespace DrMole.Presentation
             _palmUpSince = -1f;
             _palmDownSince = -1f;
             _pageIndex = 0;
-            if (_panel != null) _panel.gameObject.SetActive(false);
+            Hide();
         }
 
         void LateUpdate()
@@ -359,7 +360,9 @@ namespace DrMole.Presentation
 
         void Hide()
         {
-            if (_panel.gameObject.activeSelf) _panel.gameObject.SetActive(false);
+            if (_panel == null || !_panel.gameObject.activeSelf) return;
+            _panel.gameObject.SetActive(false);
+            LabAudio.Play(SoundCue.MenuClose, _panel.position);
         }
 
         void Place(Vector3 bottom)
@@ -373,7 +376,12 @@ namespace DrMole.Presentation
                 toPanel.y = 0f;
                 if (toPanel.sqrMagnitude > 1e-6f) _panel.rotation = Quaternion.LookRotation(toPanel, Vector3.up);
             }
-            if (!_panel.gameObject.activeSelf) _panel.gameObject.SetActive(true);
+            if (!_panel.gameObject.activeSelf)
+            {
+                _panel.gameObject.SetActive(true);
+                LabAudio.Play(SoundCue.MenuOpen, _panel.position);
+                _ctx.Guide?.NotifyMenuOpened();
+            }
         }
 
         void LayoutPage()

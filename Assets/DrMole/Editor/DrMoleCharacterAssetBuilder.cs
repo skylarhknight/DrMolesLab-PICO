@@ -48,8 +48,12 @@ namespace DrMole.Editor
             ClipReports.Clear();
             if (!File.Exists(ManifestPath)) throw new FileNotFoundException("Run tools/art/dr_mole_character.py in Blender first.", ManifestPath);
             var manifest = JsonUtility.FromJson<Manifest>(File.ReadAllText(ManifestPath));
-            if (manifest?.clips == null || manifest.clips.Length != 10 || manifest.materials == null || manifest.fps != 24)
-                throw new InvalidDataException("Expected the complete ten-clip 24 fps Dr Mole source.");
+            if (manifest?.clips == null || manifest.materials == null || manifest.fps != 24
+                || !DrMoleCharacterAssets.HasCompleteClipSet(manifest.clips.Select(c => c.name).ToArray()))
+                throw new InvalidDataException("Expected the complete 24 fps Dr Mole source, including Talk.");
+            var talk = manifest.clips.Single(c => c.name == "Talk");
+            if (!talk.loop || talk.lastFrame <= talk.firstFrame)
+                throw new InvalidDataException("Talk must have a nonempty loop in the performance take.");
             foreach (string folder in new[] { "Materials", "Animations", "Prefabs", "IconMeshes" }) Directory.CreateDirectory(Root + "/" + folder);
             Directory.CreateDirectory("Assets/DrMole/Resources");
             Directory.CreateDirectory(Evidence);
@@ -59,7 +63,7 @@ namespace DrMole.Editor
             BuildPrefabAndCatalog(manifest);
             AssetDatabase.SaveAssets();
             File.WriteAllLines(Evidence + "/curve-optimization.txt", ClipReports);
-            Debug.Log("[DrMole] Character assets: authored rig, ten complete clips, chemistry props/effects, clear goggles and static icon built.");
+            Debug.Log("[DrMole] Character assets: authored rig, Talk and complete performance clips, chemistry props/effects, clear goggles and static icon built.");
         }
 
         static void BuildMaterials(Manifest manifest)
@@ -309,6 +313,8 @@ namespace DrMole.Editor
                     renderer.shadowCastingMode = ShadowCastingMode.Off;
                     renderer.receiveShadows = false;
                     if (renderer is SkinnedMeshRenderer skin) skin.updateWhenOffscreen = true;
+                    // The FBX is a nested prefab instance. Persist presentation settings as instance overrides.
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
                 }
                 ValidateCharacter(root, manifest, clips);
                 var icon = BuildStaticIcon(root);
@@ -320,7 +326,7 @@ namespace DrMole.Editor
                 File.WriteAllLines(Evidence + "/asset-validation.txt", new[] {
                     "Dr Mole character import PASSED; Unity " + UnityEngine.Application.unityVersion,
                     "Source SHA256: " + manifest.sourceSha256,
-                    "10 Legacy clips; full-hierarchy chemistry animation; static icon; clear URP glass.",
+                    clips.Length + " Legacy clips; looped Talk; full-hierarchy chemistry animation; static icon; clear URP glass.",
                     "Prefab forward: +Z; up: +Y; source units: meters.", "Head path: " + headPath,
                     "Source triangles: " + manifest.triangles + "; source mesh count: " + manifest.meshCount,
                     "Device/stereo/performance acceptance: NOT_RUN (requires target headset)."
@@ -350,6 +356,20 @@ namespace DrMole.Editor
             var transforms = root.GetComponentsInChildren<Transform>(true);
             foreach (string name in new[] { "Eye.L", "Eye.R", "Goggles_Buckle.L", "Goggles_Buckle.R" })
                 if (!transforms.Any(t => t.name == name)) throw new InvalidDataException("Missing corrected face feature: " + name);
+            var jaw = transforms.SingleOrDefault(t => t.name == "Jaw" && t.parent != null && t.parent.name == manifest.headBone);
+            var mouth = renderers.OfType<SkinnedMeshRenderer>().SingleOrDefault(r => r.name == "Mouth_Interior");
+            if (jaw == null || mouth == null || !mouth.bones.Contains(jaw))
+                throw new InvalidDataException("Missing the skinned mouth interior or its Head-child Jaw.");
+            var talk = clips.Single(c => c.name == "Talk");
+            talk.SampleAnimation(root, 0);
+            var closedJaw = jaw.localRotation;
+            bool opens = false;
+            for (int f = 1; f < Mathf.RoundToInt(talk.length * manifest.fps) && !opens; f++)
+            {
+                talk.SampleAnimation(root, f / (float)manifest.fps);
+                opens = Quaternion.Angle(closedJaw, jaw.localRotation) > 1f;
+            }
+            if (!opens) throw new InvalidDataException("The imported Talk clip does not open the authored Jaw.");
             // Presence of curve bindings alone is insufficient: FBX can leave
             // a bone-parented mesh with constant-zero scale. Test the reveal.
             chem.SampleAnimation(root, 189f / 24f);
@@ -358,7 +378,7 @@ namespace DrMole.Editor
                     throw new InvalidDataException("Chemistry must visibly reveal " + name + " during the stunned/soot hold.");
             // Every ordinary idle must explicitly hide props, and returning to
             // Idle after Chemistry must restore them without runtime surgery.
-            foreach (var clip in clips.Where(c => c.name.StartsWith("Idle")))
+            foreach (var clip in clips.Where(c => c.name.StartsWith("Idle") || c.name == "Talk"))
             {
                 clip.SampleAnimation(root, 0);
                 foreach (var transform in transforms.Where(t => t.name.StartsWith("CHEM_") && t.GetComponent<Renderer>() != null))
@@ -375,7 +395,9 @@ namespace DrMole.Editor
             {
                 foreach (var renderer in character.GetComponentsInChildren<Renderer>(true))
                 {
-                    if (renderer.name.StartsWith("CHEM_") || renderer.transform.lossyScale.sqrMagnitude < .000001f) continue;
+                    // The neutral lips are closed: their internal lining cannot contribute to the static card icon.
+                    if (renderer.name == "Mouth_Interior" || renderer.name.StartsWith("CHEM_")
+                        || renderer.transform.lossyScale.sqrMagnitude < .000001f) continue;
                     Mesh mesh;
                     if (renderer is SkinnedMeshRenderer skin) { mesh = new Mesh(); skin.BakeMesh(mesh); }
                     else

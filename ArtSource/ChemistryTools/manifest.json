@@ -220,20 +220,20 @@
     },
     {
       "name": "PeriodicTable",
-      "description": "Village Lab rounded wood classroom lectern with warm paper face, honey key ledge, berry bookmark and carved rear shoes. The board stands 20 degrees from vertical; all live element tiles/labels remain runtime-owned.",
+      "description": "Two 24 by 40 mm mint ceramic feet with thin honey wood soles. The 10 mm high supports sit below the floating periodic table and extend behind its tile plane.",
       "modelPath": "Assets/DrMole/Art/ChemistryTools/Models/PeriodicTable.fbx",
       "sourcePath": "ArtSource/ChemistryTools/PeriodicTable.blend",
-      "triangles": 816,
+      "triangles": 496,
       "meshCount": 1,
       "boundsMin": [
-        -0.252,
-        -0.08,
-        -0.045
+        -0.182,
+        -0.01,
+        -0.005
       ],
       "boundsMax": [
-        0.252,
-        0.2393625,
-        0.125
+        0.182,
+        0.0,
+        0.035
       ],
       "units": "meters"
     },

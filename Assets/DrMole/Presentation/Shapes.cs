@@ -15,7 +15,7 @@ namespace DrMole.Presentation
         sealed class Sized
         {
             public TextMeshPro Text;
-            public float Size;
+            public float Size, Ceiling;
             public bool Caption;
             public FitLabel Fit;
         }
@@ -54,9 +54,11 @@ namespace DrMole.Presentation
             foreach (var label in _labels) Apply(label);
         }
 
+        static float ScaledSize(Sized label) => Mathf.Min(label.Ceiling, label.Size * Scale(label.Caption));
+
         static void Apply(Sized label)
         {
-            float size = label.Size * Scale(label.Caption);
+            float size = ScaledSize(label);
             if (label.Fit != null) label.Fit.SetMax(size);
             else label.Text.fontSize = size;
         }
@@ -84,7 +86,7 @@ namespace DrMole.Presentation
         public static TextMeshPro Fit(TextMeshPro label, Vector2 box)
         {
             var sized = Find(label);
-            var fit = FitLabel.Attach(label, box, sized != null ? sized.Size * Scale(sized.Caption) : label.fontSize);
+            var fit = FitLabel.Attach(label, box, sized != null ? ScaledSize(sized) : label.fontSize);
             if (sized != null) sized.Fit = fit;
             return label;
         }
@@ -112,15 +114,16 @@ namespace DrMole.Presentation
         }
 
         public static TextMeshPro Label(string name, Transform parent, Vector3 localPos, string text,
-            float fontSize = 0.25f, float width = 0.3f, TextAlignmentOptions align = TextAlignmentOptions.Center)
+            float fontSize = 0.25f, float width = 0.3f, TextAlignmentOptions align = TextAlignmentOptions.Center, float ceiling = float.PositiveInfinity)
         {
             var go = Empty(name, parent, localPos);
             var tmp = go.AddComponent<TextMeshPro>();
             LabText.Attach(tmp);
             tmp.text = text;
-            tmp.fontSize = fontSize * _textScale;
+            var sized = new Sized { Text = tmp, Size = fontSize, Ceiling = ceiling };
+            tmp.fontSize = ScaledSize(sized);
             if (_labels.Count > 512) _labels.RemoveAll(l => l.Text == null);
-            _labels.Add(new Sized { Text = tmp, Size = fontSize });
+            _labels.Add(sized);
             tmp.alignment = align;
             tmp.color = Color.white;
             tmp.textWrappingMode = TextWrappingModes.Normal;

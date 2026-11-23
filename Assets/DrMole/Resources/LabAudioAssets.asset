@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b4b693f7021a4d1385dc4aa848d7ed4, type: 3}
+  m_Name: LabAudioAssets
+  m_EditorClassIdentifier: DrMole.Presentation::DrMole.Presentation.LabAudioAssets
+  _cues:
+  - {fileID: 8300000, guid: 17b2f58f9aff142fc862848963fa97bb, type: 3}
+  - {fileID: 8300000, guid: 753a1997e87e2453a83a4ac08b26b855, type: 3}
+  - {fileID: 8300000, guid: 37f19c1abc2a4403482fe4c790e81a7e, type: 3}
+  - {fileID: 8300000, guid: 21804e337a8534be9bc95e199ab8b483, type: 3}
+  - {fileID: 8300000, guid: 6bf6da700b24c42a6b9501d6484c8c47, type: 3}
+  - {fileID: 8300000, guid: 204f7efc12e544424ac107e2b84effab, type: 3}
+  - {fileID: 8300000, guid: 48d0442751c884347ac8045d5bb69ba3, type: 3}
+  - {fileID: 8300000, guid: 13eb3f45afaaf4238bf1ce11b7325d6b, type: 3}
+  - {fileID: 8300000, guid: b6faa39d61dc7487abcbbdfa01e5fc76, type: 3}
+  - {fileID: 8300000, guid: 484562718a2c24414b05a29bfa570afb, type: 3}
+  - {fileID: 8300000, guid: cbe479718cd1a4d6f8aad233d4d1d27e, type: 3}
+  - {fileID: 8300000, guid: cc0f8e8e9604e4b4da698a519cd35a27, type: 3}
+  - {fileID: 8300000, guid: 710f4217e820b47d8923d4b3dbbfc5bb, type: 3}
+  - {fileID: 8300000, guid: c61b5ef4ef41847b599799d6063d318f, type: 3}
+  - {fileID: 8300000, guid: 466cd53f0d67f49fd98043b23f3eef5e, type: 3}
+  - {fileID: 8300000, guid: f4fb71de94de24152b7a20cb0efd4cc1, type: 3}
+  - {fileID: 8300000, guid: 0da817d11d886479283105a420fe84e3, type: 3}
+  _roomTone: {fileID: 8300000, guid: 855f3cd339647499e96b94ddbc547bad, type: 3}
+  _vrRoomTone: {fileID: 8300000, guid: bf97a3a67f2454296a15be9839cc03c9, type: 3}
+  _title: {fileID: 8300000, guid: 3381174385fb74d0597dab0886b3c1c0, type: 3}
+  _labMR: {fileID: 8300000, guid: 873b92ddce6b94c18ad65408d5c77779, type: 3}
+  _labVR: {fileID: 8300000, guid: 11626b2e3b1f0443ba118d3c6b370e40, type: 3}
+  _experiment: {fileID: 8300000, guid: 3271c242ac9b3403a971f61537cb8d4a, type: 3}

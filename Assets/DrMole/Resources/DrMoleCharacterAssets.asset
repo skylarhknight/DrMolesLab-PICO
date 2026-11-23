@@ -26,6 +26,7 @@ MonoBehaviour:
   - PopUp
   - Hide_Peek
   - Chemistry
+  - Talk
   _clips:
   - {fileID: 7400000, guid: c8e3f3c8e17d247b3a450f6cfba9b57c, type: 2}
   - {fileID: 7400000, guid: bf7b25f30698a44f28ea2375d016ff6a, type: 2}
@@ -37,3 +38,4 @@ MonoBehaviour:
   - {fileID: 7400000, guid: 9b17fa71f909c43a7870db9dfa479b3f, type: 2}
   - {fileID: 7400000, guid: 672342f8b9cce4a20938b0a7830bc74d, type: 2}
   - {fileID: 7400000, guid: e897622d47c3445a099f20309180ad1b, type: 2}
+  - {fileID: 7400000, guid: 6a163dfa325504222bdbe7cecf5cd7eb, type: 2}

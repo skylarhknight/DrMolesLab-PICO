@@ -14,6 +14,19 @@ namespace DrMole.Application
         Compare,
         SaveDiscovery,
         Sandbox,
+        WelcomeMenu,
+        OpenToolkit,
+        OpenTable,
+        PullAtom,
+        ReadElement,
+        MakeBond,
+        BreakBond,
+        MakeWater,
+        TrashAtom,
+        TryLens,
+        TryMaker,
+        TryChamber,
+        Explore,
     }
 
     // Advances only from committed application events, never from poses or timers (ARCHITECTURE).
@@ -28,7 +41,11 @@ namespace DrMole.Application
         bool _benchPlaced;
 
         public GuideStep Step { get; private set; } = GuideStep.PlaceBench;
+        public bool IsTutorial => IsTutorialStep(Step);
+        public bool QuietSandbox => Step == GuideStep.Sandbox;
         public event Action<GuideStep> GuidanceStepChanged;
+        // Raised when the user completes a step by doing it (not when it is skipped, replayed or restored).
+        public event Action<GuideStep> StepCompleted;
 
         // Compare and SaveDiscovery apply only when comparison compounds and discovery storage are given.
         public GuideFlow(GraphEditor editor, SampleService samples, CompoundCatalog catalog, string targetCompoundId,
@@ -67,12 +84,61 @@ namespace DrMole.Application
             MoveTo(intro ? GuideStep.TakeAtom : GuideStep.Sandbox);
         }
 
+        public void BeginTutorial()
+        {
+            _benchPlaced = true;
+            MoveTo(GuideStep.WelcomeMenu);
+        }
+
+        public void ResumeTutorial(string checkpoint)
+        {
+            _benchPlaced = true;
+            MoveTo(Enum.TryParse<GuideStep>(checkpoint, out var step) && step.ToString() == checkpoint
+                && IsTutorialStep(step) ? step : GuideStep.Sandbox);
+        }
+
+        static bool IsTutorialStep(GuideStep step) =>
+            step >= GuideStep.WelcomeMenu && step <= GuideStep.Explore;
+
+        void Advance(GuideStep from, GuideStep to)
+        {
+            if (Step == from) Complete(to);
+        }
+
+        // The user finished the current step by doing it; moves on and reports the finished step.
+        void Complete(GuideStep next)
+        {
+            var finished = Step;
+            if (finished == next) return;
+            MoveTo(next);
+            StepCompleted?.Invoke(finished);
+        }
+
+        public void NotifyMenuOpened() => Advance(GuideStep.WelcomeMenu, GuideStep.OpenToolkit);
+        public void NotifyToolkitOpened() => Advance(GuideStep.OpenToolkit, GuideStep.OpenTable);
+        public void NotifyTableTaken() => Advance(GuideStep.OpenTable, GuideStep.PullAtom);
+        public void NotifyElementInspected() => Advance(GuideStep.ReadElement, GuideStep.MakeBond);
+        public void NotifyModelTrashed() => Advance(GuideStep.TrashAtom, GuideStep.TryLens);
+        public void NotifyModelInspected() => Advance(GuideStep.TryLens, GuideStep.TryMaker);
+
+        public void NotifySampleMade(string id)
+        {
+            if (Step == GuideStep.TryMaker && _samples.Find(id)?.CompoundId == _targetCompoundId)
+                Complete(GuideStep.TryChamber);
+        }
+
+        public void NotifyTemperatureChanged(string id)
+        {
+            if (Step == GuideStep.TryChamber && _samples.Find(id)?.CompoundId == _targetCompoundId)
+                Complete(GuideStep.Explore);
+        }
+
         // Back to the start screen: the lab waits (PlaceBench) until it is begun again.
         public void Suspend() => MoveTo(GuideStep.PlaceBench);
 
         public void NotifyLensInspected()
         {
-            if (Step == GuideStep.InspectLens) MoveTo(_comparisonIds.Length > 0 ? GuideStep.Compare : AfterCompare);
+            if (Step == GuideStep.InspectLens) Complete(_comparisonIds.Length > 0 ? GuideStep.Compare : AfterCompare);
         }
 
         public void Skip() => MoveTo(GuideStep.Sandbox);
@@ -86,7 +152,28 @@ namespace DrMole.Application
         void OnWorkspaceChanged(int revision)
         {
             var ws = _editor.Current;
-            if (Step == GuideStep.TakeAtom && !ws.IsEmpty) MoveTo(GuideStep.BuildWater);
+            if (IsTutorial)
+            {
+                switch (Step)
+                {
+                    case GuideStep.PullAtom when _editor.LastCommand is GraphCommand.AddAtom:
+                        Complete(GuideStep.ReadElement);
+                        break;
+                    case GuideStep.MakeBond when _editor.LastCommand is GraphCommand.AddBond:
+                        Complete(GuideStep.BreakBond);
+                        break;
+                    case GuideStep.BreakBond when _editor.LastCommand is GraphCommand.RemoveBond:
+                        Complete(GuideStep.MakeWater);
+                        break;
+                    case GuideStep.MakeWater when _editor.LastCommand is GraphCommand.AddBond join:
+                        var product = _catalog.Recognize(ws.ComponentOf(join.AtomA));
+                        if (product.Status == RecognitionStatus.Recognized && product.Compound.Id == _targetCompoundId)
+                            Complete(GuideStep.TrashAtom);
+                        break;
+                }
+                return;
+            }
+            if (Step == GuideStep.TakeAtom && !ws.IsEmpty) Complete(GuideStep.BuildWater);
             if (Step == GuideStep.BuildWater)
             {
                 foreach (var model in ws.Components())
@@ -94,7 +181,7 @@ namespace DrMole.Application
                     var recognition = _catalog.Recognize(model);
                     if (recognition.Status == RecognitionStatus.Recognized && recognition.Compound.Id == _targetCompoundId)
                     {
-                        MoveTo(GuideStep.MakeSample);
+                        Complete(GuideStep.MakeSample);
                         break;
                     }
                 }
@@ -105,18 +192,18 @@ namespace DrMole.Application
         {
             if (Step == GuideStep.Compare && HasAllComparisonSamples())
             {
-                MoveTo(AfterCompare);
+                Complete(AfterCompare);
                 return;
             }
             var sample = _samples.Find(sampleId);
             if (sample == null || sample.CompoundId != _targetCompoundId) return;
             if (Step == GuideStep.MakeSample)
             {
-                MoveTo(GuideStep.ChangeTemperature);
+                Complete(GuideStep.ChangeTemperature);
                 return;
             }
             if (Step == GuideStep.ChangeTemperature && sample.BehaviorState.Phase != Phase.Liquid)
-                MoveTo(GuideStep.InspectLens);
+                Complete(GuideStep.InspectLens);
         }
 
         GuideStep AfterCompare => _discoveries != null ? GuideStep.SaveDiscovery : GuideStep.Sandbox;
@@ -135,7 +222,7 @@ namespace DrMole.Application
 
         void OnDiscoverySaved(string entryId)
         {
-            if (Step == GuideStep.SaveDiscovery) MoveTo(GuideStep.Sandbox);
+            if (Step == GuideStep.SaveDiscovery) Complete(GuideStep.Sandbox);
         }
 
         void MoveTo(GuideStep step)

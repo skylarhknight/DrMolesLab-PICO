@@ -8,8 +8,7 @@ using UnityEngine;
 namespace DrMole.Presentation
 {
     // F06: model-derived overlays on a live workspace model, seen only through the Why Lens (reveal materials),
-    // plus a readable info card on the lens. Nothing here has a collider, so grip and joins are unaffected,
-    // and nothing writes to the graph.
+    // plus a readable info card on the lens. The overlays have no colliders and never write to the graph.
     public sealed class LensInspector
     {
         const int MaxHints = 6;
@@ -17,14 +16,22 @@ namespace DrMole.Presentation
 
         readonly LabContext _ctx;
         readonly TextMeshPro _card;
-        readonly List<GameObject> _overlay = new List<GameObject>();
+        readonly PokeButton _detailsButton;
+        readonly InspectionPages _pages;
+        readonly Dictionary<string, List<GameObject>> _overlay = new Dictionary<string, List<GameObject>>();
+        readonly Dictionary<string, int> _used = new Dictionary<string, int>();
+        readonly List<(AtomView atom, Vector3 position)> _pose = new List<(AtomView, Vector3)>();
         ModelView _target;
         int _revision = -1;
         bool _settled;
-        Vector3 _otherSignature;
+        bool _showDetails;
+        string _summary = "";
+        string _details = "";
 
         public ModelView Target => _target;
         public string CardText => _card.gameObject.activeSelf ? _card.text : "";
+        public string DetailsText => _details;
+        public bool ShowingDetails => _showDetails;
         public int LonePairLobes { get; private set; }
         public int PolarityArrows { get; private set; }
         public int HydrogenBondHints { get; private set; }
@@ -35,9 +42,20 @@ namespace DrMole.Presentation
         public LensInspector(LabContext ctx, Transform lens, Vector3 cardLocal)
         {
             _ctx = ctx;
-            _card = Shapes.Label("Lens Card", lens, cardLocal, "", 0.07f, 0.2f, TextAlignmentOptions.TopLeft);
-            _card.rectTransform.sizeDelta = new Vector2(0.2f, 0.16f);
+            _card = Shapes.Label("Lens Card", lens, cardLocal, "", .085f, .28f, TextAlignmentOptions.TopLeft);
+            _pages = InspectionPages.Attach(_card, "Lens Details", ctx.Theme);
             _card.gameObject.SetActive(false);
+            _detailsButton = _pages.ToggleButton;
+            _detailsButton.Pressed += () => ShowDetails(!_showDetails);
+            _detailsButton.gameObject.SetActive(false);
+        }
+
+        public void ShowDetails(bool show)
+        {
+            bool changed = _showDetails != show;
+            _showDetails = show;
+            _pages.SetContent(show ? _details : _summary, changed);
+            _detailsButton.Text = show ? "Summary" : "Details";
         }
 
         // Inspect a model (null hides). Rebuilds when the model, its graph revision, its settled state or the
@@ -49,25 +67,60 @@ namespace DrMole.Presentation
             {
                 Clear();
                 _target = null;
+                _pose.Clear();
+                _summary = _details = "";
                 _card.gameObject.SetActive(false);
+                _detailsButton.gameObject.SetActive(false);
                 return;
             }
             int revision = _ctx.Editor.Current.Revision;
             bool settled = workspace.IsSettled(model);
-            var others = OthersSignature(model);
-            if (model == _target && revision == _revision && settled == _settled && others == _otherSignature) return;
+            if (model == _target && revision == _revision && settled == _settled && PoseUnchanged()) return;
+            if (model != _target)
+            {
+                _showDetails = false;
+                _pages.ShowPage(1);
+            }
             _target = model;
             _revision = revision;
             _settled = settled;
-            _otherSignature = others;
             Rebuild(model, settled);
+            _pose.Clear();
+            foreach (var other in _ctx.Workspace.Models)
+                foreach (var atom in other.Atoms) _pose.Add((atom, atom.transform.position));
         }
 
         void Clear()
         {
-            foreach (var go in _overlay) if (go != null) Object.Destroy(go);
-            _overlay.Clear();
+            foreach (var pool in _overlay.Values)
+                foreach (var go in pool) if (go != null) go.SetActive(false);
+            _used.Clear();
             LonePairLobes = PolarityArrows = HydrogenBondHints = 0;
+        }
+
+        public void Dispose()
+        {
+            foreach (var pool in _overlay.Values)
+                foreach (var go in pool) if (go != null) Object.Destroy(go);
+            _overlay.Clear();
+            _used.Clear();
+        }
+
+        GameObject Overlay(string name, PrimitiveType type, Transform parent, Material material)
+        {
+            if (!_overlay.TryGetValue(name, out var pool)) _overlay[name] = pool = new List<GameObject>();
+            _used.TryGetValue(name, out int index);
+            if (index == pool.Count) pool.Add(null);
+            var go = pool[index];
+            if (go == null) pool[index] = go = Shapes.Primitive(type, name, parent, Vector3.zero, Vector3.one, material);
+            else
+            {
+                go.transform.SetParent(parent, false);
+                go.GetComponent<Renderer>().sharedMaterial = material;
+                go.SetActive(true);
+            }
+            _used[name] = index + 1;
+            return go;
         }
 
         void Rebuild(ModelView model, bool settled)
@@ -93,11 +146,15 @@ namespace DrMole.Presentation
             _bestHint = null;
             // Shape-dependent overlays wait for a settled pose, so they never point the wrong way mid-solve.
             if (settled) AddHydrogenBondHints(model, component, inspection, views);
-            _card.text = InspectionCard.Text(title, component, inspection, settled ? pose : null,
-                reference?.Conformer.Positions, recognition.AtomMapping, reference == null ? null : string.Join(", ", reference.SourceRefs),
+            _details = InspectionCard.Text(title, component, inspection, settled ? pose : null,
+                reference?.Conformer.Positions, recognition.AtomMapping,
+                recognition.Status == RecognitionStatus.Recognized ? string.Join(", ", recognition.Compound.SourceRefs) : null,
                 _bestHint, _ctx.Content.Geometry.HydrogenBondMinAngle,
                 ElectronLedger.Build(component, _ctx.Content.Electronegativity, _ctx.Content.Geometry.PolarBondDifference));
+            _summary = InspectionCard.Summary(title, component, inspection, _bestHint);
+            ShowDetails(_showDetails);
             _card.gameObject.SetActive(true);
+            _detailsButton.gameObject.SetActive(true);
             if (!settled) return;
 
             var lobe = _ctx.Theme.Reveal("lone pair", new Color(0.72f, 0.5f, 1f));
@@ -108,11 +165,10 @@ namespace DrMole.Presentation
                 foreach (var d in pair.Value)
                 {
                     var dir = model.transform.TransformDirection(new Vector3((float)d.X, (float)d.Y, (float)d.Z)).normalized;
-                    var go = Shapes.Primitive(PrimitiveType.Sphere, "Lone Pair", atom.transform, Vector3.zero, Vector3.one, lobe);
+                    var go = Overlay("Lone Pair", PrimitiveType.Sphere, atom.transform, lobe);
                     go.transform.position = atom.transform.position + dir * (r + 0.012f);
                     go.transform.rotation = Quaternion.FromToRotation(Vector3.up, dir);
                     SetWorldScale(go.transform, new Vector3(0.012f, 0.022f, 0.012f));
-                    _overlay.Add(go);
                     LonePairLobes++;
                 }
             }
@@ -130,13 +186,11 @@ namespace DrMole.Presentation
                 side = side.normalized * 0.012f;
                 var a = Vector3.Lerp(from, to, 0.3f) + side;
                 var c = Vector3.Lerp(from, to, 0.7f) + side;
-                var bar = Shapes.Primitive(PrimitiveType.Cylinder, "Polarity", model.transform, Vector3.zero, Vector3.one, arrow);
+                var bar = Overlay("Polarity", PrimitiveType.Cylinder, model.transform, arrow);
                 Shapes.Span(bar.transform, a, c, 0.002f);
-                var head = Shapes.Primitive(PrimitiveType.Sphere, "Polarity Head", bar.transform.parent, Vector3.zero, Vector3.one, arrow);
+                var head = Overlay("Polarity Head", PrimitiveType.Sphere, model.transform, arrow);
                 head.transform.position = c;
                 SetWorldScale(head.transform, Vector3.one * 0.008f);
-                _overlay.Add(bar);
-                _overlay.Add(head);
                 PolarityArrows++;
             }
         }
@@ -180,14 +234,12 @@ namespace DrMole.Presentation
                         _bestHint = $"Hydrogen bond to a neighbor: est. H···{element} {distance:0.0} Å, {angle:0}°";
                     }
                     Vector3 a = hv.transform.position, b = av.transform.position;
-                    var root = Shapes.Empty("Hydrogen Bond Hint", _target.transform);
                     for (int i = 1; i <= 5; i++)
                     {
-                        var dot = Shapes.Primitive(PrimitiveType.Sphere, "Dot", root.transform, Vector3.zero, Vector3.one, dots);
+                        var dot = Overlay("Hydrogen Bond Hint", PrimitiveType.Sphere, _target.transform, dots);
                         dot.transform.position = Vector3.Lerp(a, b, i / 6f);
                         SetWorldScale(dot.transform, Vector3.one * 0.005f);
                     }
-                    _overlay.Add(root);
                     HydrogenBondHints++;
                 }
         }
@@ -200,15 +252,13 @@ namespace DrMole.Presentation
             return new Vec3(p.x, p.y, p.z);
         }
 
-        // Positions of the other models' centroids, so moving a neighbor into range refreshes the hints.
-        Vector3 OthersSignature(ModelView model)
+        // Every relevant atom participates, including the inspected model. Translation, rotation,
+        // and conformation changes invalidate the relative-distance explanations.
+        bool PoseUnchanged()
         {
-            var sum = Vector3.zero;
-            int i = 1;
-            foreach (var other in _ctx.Workspace.Models)
-                if (other != model) sum += other.Centroid() * i++;
-            // Quantized so hand tremor does not rebuild every frame.
-            return new Vector3(Mathf.Round(sum.x * 50f), Mathf.Round(sum.y * 50f), Mathf.Round(sum.z * 50f));
+            foreach (var entry in _pose)
+                if (entry.atom == null || (entry.atom.transform.position - entry.position).sqrMagnitude > .000001f) return false;
+            return true;
         }
 
         static void SetWorldScale(Transform t, Vector3 world)
@@ -218,15 +268,141 @@ namespace DrMole.Presentation
         }
     }
 
+    // Both lens views use fixed-size, readable text pages. TMP paginates the translated rich
+    // text at the chosen accessibility size, so formulas and source notes stay intact.
+    public sealed class InspectionPages : MonoBehaviour
+    {
+        TextMeshPro _label;
+        TextMeshPro _pageLabel;
+        PokeButton _previous;
+        PokeButton _next;
+        string _laidOutText;
+        string _language;
+        float _fontSize = -1f;
+        bool _dirty = true;
+        int _displayedPage;
+        int _displayedCount;
+
+        public PokeButton ToggleButton { get; private set; }
+        public int Page { get; private set; } = 1;
+        public int PageCount { get; private set; } = 1;
+
+        public static InspectionPages Attach(TextMeshPro label, string toggleName, LabTheme theme)
+        {
+            var pages = label.gameObject.AddComponent<InspectionPages>();
+            pages._label = label;
+            label.color = VillageUI.Ink;
+            label.alignment = TextAlignmentOptions.TopLeft;
+            label.rectTransform.sizeDelta = new Vector2(.28f, .2f);
+            label.enableAutoSizing = false;
+            label.overflowMode = TextOverflowModes.Page;
+            var paper = VillageUI.Primitive(PrimitiveType.Cube, "Inspection Paper", label.transform, new Vector3(0, -.037f, .012f),
+                new Vector3(.3f, .3f, .008f), VillageUI.Paper(theme));
+            VillageUI.Round(paper, paper.transform.localScale, .055f);
+            pages.ToggleButton = VillageUI.Button(toggleName, label.transform, new Vector3(0, -.13f, 0),
+                new Vector2(.085f, .03f), "Details", theme);
+            pages._previous = VillageUI.Button(toggleName + " Previous Page", label.transform, new Vector3(-.104f, -.13f, 0),
+                new Vector2(.072f, .03f), "Back", theme);
+            pages._next = VillageUI.Button(toggleName + " Next Page", label.transform, new Vector3(.104f, -.13f, 0),
+                new Vector2(.072f, .03f), "Next", theme);
+            pages._pageLabel = VillageUI.Label("Inspection Page", label.transform, new Vector3(0, -.167f, 0), "", .06f, .12f);
+            Shapes.Fit(pages._pageLabel, new Vector2(.12f, .025f));
+            pages._previous.Pressed += () => pages.ShowPage(pages.Page - 1);
+            pages._next.Pressed += () => pages.ShowPage(pages.Page + 1);
+            pages.UpdateControls();
+            return pages;
+        }
+
+        public void SetContent(string text, bool resetPage)
+        {
+            if (_label.text != text)
+            {
+                _label.text = text;
+                _dirty = true;
+            }
+            if (resetPage) Page = 1;
+            Refresh();
+        }
+
+        public void ShowPage(int page)
+        {
+            Refresh();
+            Page = Mathf.Clamp(page, 1, PageCount);
+            _label.pageToDisplay = Page;
+            UpdateControls();
+        }
+
+        void OnEnable() => _dirty = true;
+
+        void LateUpdate() => Refresh();
+
+        void Refresh()
+        {
+            if (_label == null || !_label.isActiveAndEnabled || _label.font == null) return;
+            if (_dirty || _laidOutText != _label.text || _language != LabText.Current || _fontSize != _label.fontSize)
+            {
+                _label.ForceMeshUpdate();
+                PageCount = Mathf.Max(1, _label.textInfo.pageCount);
+                Page = Mathf.Clamp(Page, 1, PageCount);
+                _laidOutText = _label.text;
+                _language = LabText.Current;
+                _fontSize = _label.fontSize;
+                _dirty = false;
+            }
+            _label.pageToDisplay = Page;
+            UpdateControls();
+        }
+
+        void UpdateControls()
+        {
+            if (_displayedPage == Page && _displayedCount == PageCount) return;
+            _displayedPage = Page;
+            _displayedCount = PageCount;
+            _previous.gameObject.SetActive(Page > 1);
+            _next.gameObject.SetActive(Page < PageCount);
+            _pageLabel.gameObject.SetActive(PageCount > 1);
+            _pageLabel.text = Page + " / " + PageCount;
+        }
+    }
+
     // Text for the lens card and inspection copies. Estimates, reference measurements and illustrations are
     // labeled apart (FEATURES F06); unknowns say why instead of showing a number.
     public static class InspectionCard
     {
+        public static string Summary(string title, MolecularGraph graph, Inspection inspection, string hydrogenBondHint = null)
+        {
+            if (graph.HasIonic) return $"<b>{title}</b>\nCharged ions · ionic associations\nThis assembly shows the ion ratio.\nArrangement is illustrative.";
+            var text = new StringBuilder("<b>").Append(title).Append("</b>\n");
+            int centers = 0;
+            foreach (var center in inspection.Centers)
+            {
+                if (centers++ == 2) break;
+                text.Append(graph.FindAtom(center.AtomId).Element).Append(" · ").Append(ShapeName(center.Shape));
+                if (center.LonePairs > 0) text.Append(" · ").Append(center.LonePairs).Append(center.LonePairs == 1 ? " lone pair" : " lone pairs");
+                text.Append('\n');
+            }
+            if (inspection.Polarity == MolecularPolarity.Unknown) text.Append("Polarity not estimated. ").Append(inspection.PolarityReason);
+            else text.Append(inspection.Polarity == MolecularPolarity.Polar ? "Polar · qualitative estimate" : "Nonpolar · qualitative estimate");
+            if (hydrogenBondHint != null) text.Append('\n').Append(hydrogenBondHint);
+            return text.ToString();
+        }
+
         public static string Text(string title, MolecularGraph graph, Inspection inspection,
             IReadOnlyDictionary<string, Vec3> estimate, IReadOnlyDictionary<string, Vec3> reference,
             IReadOnlyDictionary<string, string> toReference, string referenceSources, string hydrogenBondHint = null,
             double hydrogenBondMinAngle = double.NaN, ElectronLedger electrons = null)
         {
+            if (graph.HasIonic)
+            {
+                var ions = new StringBuilder("<b>").Append(title).Append("</b>\n")
+                    .Append(string.IsNullOrEmpty(referenceSources) ? "Ionic assembly\n" : "Ionic formula unit\n");
+                foreach (var atom in graph.Atoms) ions.Append(SampleStructure.AtomLabel(atom)).Append(' ');
+                ions.Append("\nIonic solids contain extended lattices. This view illustrates the ion ratio in your model.")
+                    .Append("\nDotted links mark ionic associations. The arrangement is an illustration.");
+                if (electrons != null) ions.Append('\n').Append(electrons.Summary());
+                if (!string.IsNullOrEmpty(referenceSources)) ions.Append("\nComposition and property sources · ").Append(referenceSources);
+                return ions.ToString();
+            }
             var sb = new StringBuilder();
             sb.Append("<b>").Append(title).Append("</b>\n");
             int shown = 0;

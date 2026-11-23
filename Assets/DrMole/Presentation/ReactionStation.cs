@@ -12,12 +12,10 @@ namespace DrMole.Presentation
     // tray is shown with filled/empty markers and counts, never color alone.
     public sealed class ReactionStation : MonoBehaviour
     {
-        const float TrayRadius = 0.2f;
         const float LedgerSeconds = 0.25f;
         const string Footer = "Virtual demonstration. Not instructions for real chemistry.";
         // Tray center (above the pad) and where loaded reactants and products appear, station-local: up to two
         // per row, front row first. The board sits above model height so models never cover its buttons.
-        static readonly Vector3 TrayCenter = new Vector3(0, 0.07f, -0.03f);
         const float SpotY = 0.07f, SpotX = 0.125f, FrontZ = -0.08f, BackZ = 0.03f;
 
         LabContext _ctx;
@@ -29,10 +27,16 @@ namespace DrMole.Presentation
         int _index;
         string _statusText = "Rest reactants in the tray, or press Load reactants.";
         float _nextLedger;
+        readonly HashSet<string> _placedAtoms = new HashSet<string>();
+        readonly List<LineRenderer> _inputRings = new List<LineRenderer>();
+        bool _completed;
+        ToolBody _body;
 
         public ReactionAnimation Animation { get; private set; }
 
         public Reaction Selected => _reactions.Count > 0 ? _reactions[_index] : null;
+        public bool HasResult => _completed;
+        public string LedgerText => _ledger.text;
 
         public static ReactionStation Create(LabContext ctx, Transform parent)
         {
@@ -82,6 +86,8 @@ namespace DrMole.Presentation
             react.Pressed += station.React;
 
             station.Animation = ReactionAnimation.Create(ctx, go.transform);
+            ctx.Workspace.ModelReleased += station.OnModelReleased;
+            ctx.Editor.WorkspaceChanged += station.OnWorkspaceChanged;
             station.Refresh();
             return station;
         }
@@ -94,12 +100,56 @@ namespace DrMole.Presentation
             RefreshLedger();
         }
 
+        void OnDestroy()
+        {
+            if (_ctx == null) return;
+            _ctx.Workspace.ModelReleased -= OnModelReleased;
+            _ctx.Editor.WorkspaceChanged -= OnWorkspaceChanged;
+        }
+
+        void OnWorkspaceChanged(int revision)
+        {
+            if (_ctx.Editor.LastCommand is GraphCommand.Undo)
+            {
+                _completed = false;
+                Say("Undo restored the previous models. Inspect the highlighted reactants before running again.");
+            }
+        }
+
+        void OnModelReleased(ModelView model)
+        {
+            if (!isActiveAndEnabled || !OnPad(model)) return;
+            foreach (var atom in model.Atoms) _placedAtoms.Add(atom.AtomId);
+            if (_completed)
+            {
+                var graph = _ctx.Editor.Current.ComponentOf(model.Atoms[0].AtomId);
+                var compound = _ctx.Content.Catalog.Recognize(graph).Compound;
+                foreach (var term in Selected.Reactants)
+                    if (compound?.Id == term.CompoundId)
+                    {
+                        _completed = false;
+                        Say("Inspect the highlighted reactants. Follow each atom as its bonds change.");
+                        break;
+                    }
+            }
+            RefreshLedger();
+        }
+
+        bool OnPad(ModelView model)
+        {
+            if (model.IsHeld || model.Docked || model.Atoms.Count == 0) return false;
+            var point = transform.InverseTransformPoint(model.Centroid());
+            return Mathf.Abs(point.x) <= 0.22f && point.z >= -0.14f && point.z <= 0.08f
+                && point.y >= 0.015f && point.y <= 0.12f;
+        }
+
         public void Select(string reactionId)
         {
             for (int i = 0; i < _reactions.Count; i++)
                 if (_reactions[i].Id == reactionId && i != _index)
                 {
                     _index = i;
+                    _completed = false;
                     Say("Rest reactants in the tray, or press Load reactants.");
                     Refresh();
                 }
@@ -109,17 +159,24 @@ namespace DrMole.Presentation
         {
             if (_reactions.Count == 0) return;
             _index = (_index + delta + _reactions.Count) % _reactions.Count;
+            _completed = false;
             Say("Rest reactants in the tray, or press Load reactants.");
             Refresh();
         }
 
-        // Recognized or not: every connected model whose center rests over the tray.
+        // Only models deliberately released onto the pad, or prepared here, can participate.
         List<ModelSnapshot> Candidates()
         {
             var ws = _ctx.Editor.Current;
             var models = new List<ModelSnapshot>();
-            foreach (var view in _ctx.Workspace.ModelsNear(transform.TransformPoint(TrayCenter), TrayRadius))
+            if (_body == null) _body = GetComponent<ToolBody>();
+            if (_body != null && _body.IsHeld) return models;
+            foreach (var view in _ctx.Workspace.Models)
             {
+                if (!OnPad(view)) continue;
+                bool placed = false;
+                foreach (var atom in view.Atoms) if (_placedAtoms.Contains(atom.AtomId)) { placed = true; break; }
+                if (!placed) continue;
                 var model = view.Atoms.Count > 0 ? ws.ComponentOf(view.Atoms[0].AtomId) : null;
                 if (model != null) models.Add(model);
             }
@@ -131,6 +188,7 @@ namespace DrMole.Presentation
         {
             var reaction = Selected;
             if (reaction == null) return;
+            _completed = false;
             if (_ctx.Reactions.Match(reaction, Candidates(), out _, out var missing))
             {
                 Say("All reactants are in the tray. Press React.");
@@ -151,14 +209,21 @@ namespace DrMole.Presentation
                     return;
                 }
                 Place(compounds[i], result.IdMap, Spot(i, compounds.Count));
+                foreach (var id in result.IdMap.Values) _placedAtoms.Add(id);
             }
-            Say("Reactants ready. Press React.");
+            Say("Inspect the highlighted reactants. Follow each atom as its bonds change, then press React.");
+            RefreshLedger();
         }
 
         public void React()
         {
             var reaction = Selected;
             if (reaction == null) return;
+            if (_completed)
+            {
+                Say("The products are ready to inspect. Undo restores the reactants. Load reactants prepares another run.");
+                return;
+            }
             var candidates = Candidates();
             // Poses of every tray atom before the edit, for the animation; only the matched reactants are removed.
             var before = new Dictionary<string, ReactionAnimation.AtomPose>();
@@ -194,7 +259,9 @@ namespace DrMole.Presentation
             foreach (var pose in before.Values) if (ws.FindAtom(pose.Id) == null) reactants.Add(pose);
             var removedBonds = beforeBonds.FindAll(b => ws.FindAtom(b.Item1) == null);
             Animation.Play(reactants, removedBonds, after, afterBonds);
+            _completed = true;
             Say("<b>New substances.</b> " + reaction.Explanation + " Undo restores the reactants.");
+            RefreshLedger();
             LabAudio.Play(SoundCue.React, transform.position);
         }
 
@@ -253,21 +320,62 @@ namespace DrMole.Presentation
                 text.Append($"{element}  {left.Count(element)} {arrow} {right.Count(element)}" +
                             (left.Count(element) == right.Count(element) ? "  same\n" : "\n"));
             text.Append($"Charge  {left.Charge} {arrow} {right.Charge}" + (left.Charge == right.Charge ? "  same\n" : "\n"));
-            text.Append("<b>In tray</b>\n");
+            if (_completed)
+            {
+                text.Append("<b>Products ready</b>\n");
+                foreach (var term in reaction.Products)
+                    text.Append(term.Count).Append(" × ").Append(ReactionLedger.Formula(catalog.Find(term.CompoundId))).Append('\n');
+                _ledger.text = text.ToString();
+                Highlight(new List<ModelSnapshot>());
+                return;
+            }
+            text.Append("<b>Highlighted inputs</b>\n");
 
-            _ctx.Reactions.Match(reaction, Candidates(), out _, out var missing);
+            _ctx.Reactions.Match(reaction, Candidates(), out var selected, out var missing);
+            Highlight(selected);
             foreach (var term in reaction.Reactants)
             {
                 missing.TryGetValue(term.CompoundId, out var lacking);
                 int have = term.Count - lacking;
                 var compound = catalog.Find(term.CompoundId);
                 var formula = compound != null
-                    ? ReactionLedger.Subscripts(new ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds).Formula())
+                    ? ReactionLedger.Formula(compound)
                     : term.CompoundId;
                 // Filled dot when present, empty box when missing: shape and words, not color.
                 text.Append(have >= term.Count ? "• " : "□ ").Append($"{formula}  {have} of {term.Count}\n");
             }
             _ledger.text = text.ToString();
+        }
+
+        void Highlight(List<ModelSnapshot> selected)
+        {
+            while (_inputRings.Count < selected.Count)
+            {
+                var ring = Shapes.Empty("Selected reaction input", transform).AddComponent<LineRenderer>();
+                ring.sharedMaterial = _ctx.Theme.tether;
+                ring.useWorldSpace = true;
+                ring.loop = true;
+                ring.positionCount = 32;
+                ring.widthMultiplier = 0.002f;
+                ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _inputRings.Add(ring);
+            }
+            for (int i = 0; i < _inputRings.Count; i++)
+            {
+                var ring = _inputRings[i];
+                ring.enabled = i < selected.Count;
+                if (!ring.enabled) continue;
+                var center = Vector3.zero;
+                foreach (var atom in selected[i].Atoms) center += _ctx.Workspace.AtomPosition(atom.Id);
+                center /= selected[i].Atoms.Count;
+                center = transform.InverseTransformPoint(center);
+                center.y = 0.014f;
+                for (int point = 0; point < 32; point++)
+                {
+                    float angle = point * Mathf.PI * 2f / 32f;
+                    ring.SetPosition(point, transform.TransformPoint(center + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * 0.035f));
+                }
+            }
         }
     }
 }

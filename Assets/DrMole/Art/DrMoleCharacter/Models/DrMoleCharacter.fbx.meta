@@ -99,6 +99,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Material_0
     second: {fileID: 2100000, guid: 2b48f9ebef88a4f2d8113e8434bdba81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mouth_rose_inner_lip
+    second: {fileID: 2100000, guid: 5b91dca8a698e43cc9654a80112d620e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mouth_warm_inner_shadow
+    second: {fileID: 2100000, guid: 6193d2ca85ec24efcbfcf7433cb4c50b, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
@@ -400,6 +410,35 @@ ModelImporter:
       loop: 0
       hasAdditiveReferencePose: 0
       loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Talk
+      takeName: "00 \u2022 Performance Reel"
+      internalID: -6215995191838172876
+      firstFrame: 1463
+      lastFrame: 1559
+      wrapMode: 2
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
       loopBlend: 0
       loopBlendOrientation: 0
       loopBlendPositionY: 0

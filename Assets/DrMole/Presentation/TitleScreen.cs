@@ -1,4 +1,5 @@
 using System;
+using DrMole.Application;
 using TMPro;
 using UnityEngine;
 
@@ -41,7 +42,9 @@ namespace DrMole.Presentation
         DrMole.Content.CreditsData _credits;
         string _creditsProblem;
         TextMeshPro _effects;
+        TextMeshPro _voice;
         TextMeshPro _ambience;
+        TextMeshPro _music;
         PokeButton _mute;
         PokeButton _haptics;
         PokeButton _celebrations;
@@ -58,19 +61,23 @@ namespace DrMole.Presentation
         PokeButton _rememberSpot;
         TextMeshPro _spotStatus;
         GameObject _confirm;
+        GameObject _naming;
+        GameObject _mode;
+        PokeKeyboard _nameKeyboard;
+        TextMeshPro _modeName;
+        string _pendingName;
         PokeButton _load;
         TextMeshPro _savedLabel;
         TextMeshPro _message;
         PokeButton _workbench;
         PokeButton _hand;
-        PokeButton _intro;
         PokeButton _names;
         PokeButton _electrons;
         PokeButton _titleLanguage;
         PokeButton _languageRow;
         TextMeshPro _volume;
 
-        public event Action NewLabChosen;
+        public event Action<string, bool> NewLabChosen;
         public event Action LoadLabChosen;
         // F17: Room and view > Forget saved spot.
         public event Action ForgetSpotChosen;
@@ -100,6 +107,7 @@ namespace DrMole.Presentation
             screen.BuildLog();
             screen.BuildAbout();
             screen.BuildConfirm();
+            screen.BuildNewLab();
             settings.Changed += screen.Refresh;
             return screen;
         }
@@ -118,6 +126,8 @@ namespace DrMole.Presentation
             _load.Pressed += () => LoadLabChosen?.Invoke();
             _savedLabel = Shapes.Fit(VillageUI.Label("Saved Lab", _main.transform, new Vector3(0, SavedLabelY, 0), "", 0.085f, Width - 0.06f),
                 new Vector2(Width - 0.06f, 0.022f));
+            LabText.Attach(_savedLabel, translate: false);
+            _savedLabel.richText = false;
             var settings = VillageUI.Button("Title Settings", _main.transform, new Vector3(-0.16f, -0.115f, -0.01f), ThirdButton, "Settings", _ctx.Theme);
             settings.Pressed += () => Show(_settingsPage);
             var about = VillageUI.Button("Title About", _main.transform, new Vector3(0.16f, -0.115f, -0.01f), ThirdButton, "Help and about", _ctx.Theme);
@@ -161,11 +171,9 @@ namespace DrMole.Presentation
             _workbench.Pressed += () => _settings.Workbench = !_settings.Workbench;
             _hand = Row("Menu hand", "Hand that opens the lab menu", RowY(3));
             _hand.Pressed += () => _settings.LeftHanded = !_settings.LeftHanded;
-            _intro = Row("Water tour", "New Lab starts with Dr. Mole's water tour", RowY(4));
-            _intro.Pressed += () => _settings.SetIntro(!IntroOn);
-            _names = Row("Name labels", "Names above molecules and atoms", RowY(5));
+            _names = Row("Name labels", "Names above molecules and atoms", RowY(4));
             _names.Pressed += () => _settings.NameLabels = !_settings.NameLabels;
-            _electrons = Row("Electrons", "Electron clouds on every model", RowY(6));
+            _electrons = Row("Electrons", "Electron clouds on every model", RowY(5));
             _electrons.Pressed += () => _settings.ElectronView = !_settings.ElectronView;
 
             var back = VillageUI.Button("Settings Back", _settingsPage.transform, new Vector3(-0.16f, FooterY, -0.01f), FooterButton, "Back", _ctx.Theme);
@@ -176,7 +184,8 @@ namespace DrMole.Presentation
             access.Pressed += () => Show(_accessPage);
         }
 
-        // F14: separate effects and ambience levels, mute and controller haptics.
+        // F14: separate effects, ambience, music and voice levels, mute and the new-compound chime. Vibration is on
+        // the Access page so this page keeps seven rows.
         void BuildSound()
         {
             _soundPage = Shapes.Empty("Sound", transform);
@@ -188,12 +197,14 @@ namespace DrMole.Presentation
                 () => _settings.EffectsVolume, v => _settings.EffectsVolume = v);
             _ambience = LevelRow(page, "Ambience", "The lab's quiet room tone", RowY(2), "Sound Ambience",
                 () => _settings.AmbienceVolume, v => _settings.AmbienceVolume = v);
-            _mute = Row(page, "Mute", "Silence all sound; everything is also shown", RowY(3));
+            _music = LevelRow(page, "Music", "Gentle background music", RowY(3), "Sound Music",
+                () => _settings.MusicVolume, v => _settings.MusicVolume = v);
+            _mute = Row(page, "Mute", "Silence all sound; everything is also shown", RowY(4));
             _mute.Pressed += () => _settings.Muted = !_settings.Muted;
-            _haptics = Row(page, "Vibration", "Controller pulses on joins and breaks", RowY(4));
-            _haptics.Pressed += () => _settings.Haptics = !_settings.Haptics;
             _celebrations = Row(page, "New compounds", "A chime the first time you build each one", RowY(5));
             _celebrations.Pressed += () => _settings.Celebrations = !_settings.Celebrations;
+            _voice = LevelRow(page, "Voice", "Dr. Mole's speaking sounds", RowY(6), "Sound Voice",
+                () => _settings.VoiceVolume, v => _settings.VoiceVolume = v);
             var back = VillageUI.Button("Sound Back", page, new Vector3(0, FooterY, -0.01f), new Vector2(MainButton.x, FooterButton.y), "Back", _ctx.Theme);
             back.Pressed += () => Show(_settingsPage);
         }
@@ -223,12 +234,14 @@ namespace DrMole.Presentation
             _posture.Pressed += () => _settings.Seated = !_settings.Seated;
             _reach = Row(page, "Reach", "Short reach brings new tools closer", RowY(2));
             _reach.Pressed += () => _settings.ShortReach = !_settings.ShortReach;
-            _hints = Row(page, "Hints", "Dr. Mole's tips for taking, joining and moving", RowY(3));
+            _hints = Row(page, "Hints", "Silent pointers to tools in Sandbox", RowY(3));
             _hints.Pressed += () => _settings.Hints = !_settings.Hints;
             _surroundings = Row(page, "Surroundings", "Your room (passthrough) or Dr. Mole's virtual lab", RowY(4));
             _surroundings.Pressed += () => _settings.VirtualLab = !_settings.VirtualLab;
             _workHeight = LevelRow(page, "Work height", "Raise or lower the lab around you", RowY(5), "Access Height",
                 () => _settings.WorkHeight, v => _settings.WorkHeight = v, LabSettings.WorkHeightStep);
+            _haptics = Row(page, "Vibration", "Controller pulses on joins and breaks", RowY(6));
+            _haptics.Pressed += () => _settings.Haptics = !_settings.Haptics;
             var back = VillageUI.Button("Access Back", page, new Vector3(-0.11f, FooterY, -0.01f), new Vector2(0.2f, FooterButton.y), "Back", _ctx.Theme);
             back.Pressed += () => Show(_settingsPage);
             var room = VillageUI.Button("Access Room", page, new Vector3(0.11f, FooterY, -0.01f), new Vector2(0.2f, FooterButton.y), "Room and view", _ctx.Theme);
@@ -276,9 +289,9 @@ namespace DrMole.Presentation
             "<b>Join:</b> hold one model and bring an atom near another; dashed lines show a fit. Let go to bond.\n" +
             "<b>Take apart:</b> rest a model on the cradle, then pull one atom away until its bond turns red, and let go.\n" +
             "<b>Lab menu:</b> turn the back of your menu hand toward you, like checking a watch (or poke Menu on the guide panel), for Toolkit, Undo, Redo and more. It ignores a hand that is holding something.\n" +
-            "<b>Tools:</b> Matter Maker makes samples, the chamber changes temperature, the Why Lens explains shape and polarity, " +
-            "the stand compares structures, the cabinet keeps discoveries.\n" +
-            "<b>Controllers:</b> point at a button and pull the trigger to press it; grip grabs.";
+            "<b>Tools:</b> the sample chamber makes samples and shows their supported conditions. The Why Lens explains shape and polarity. " +
+            "Compare structures on the stand or rearrange atoms at the reaction station. Save and browse discoveries from the lab menu.\n" +
+            "<b>Controllers:</b> point at a button and pull the trigger to press it; grip grabs; the menu button opens the lab menu; the thumbstick turns a held model.";
 
         const string PrivacyText =
             "Dr. Mole's Lab has no account and sends nothing over the internet; release builds do not ask for network access.\n" +
@@ -461,17 +474,58 @@ namespace DrMole.Presentation
                 "<b>Start a new lab?</b>\n<size=75%>Your saved lab will be replaced once you start working in the new one.</size>", 0.15f, Width - 0.08f),
                 new Vector2(Width - 0.08f, 0.08f));
             var start = VillageUI.Button("Confirm Start New", _confirm.transform, new Vector3(0, -0.01f, -0.01f), MainButton, "Start new lab", _ctx.Theme);
-            start.Pressed += () => NewLabChosen?.Invoke();
+            start.Pressed += OpenNaming;
             var cancel = VillageUI.Button("Confirm Cancel", _confirm.transform, new Vector3(0, -0.07f, -0.01f), MainButton, "Cancel", _ctx.Theme);
             cancel.Pressed += () => Show(_main);
         }
 
-        bool IntroOn => _settings.Intro(_ctx.Discoveries != null && _ctx.Discoveries.IntroCompleted);
+        void BuildNewLab()
+        {
+            _naming = Shapes.Empty("Name New Lab", transform);
+            _mode = Shapes.Empty("New Lab Mode", transform);
+            _modeName = Shapes.Fit(VillageUI.Label("Lab Name", _mode.transform, new Vector3(0, 0.125f, 0),
+                "", 0.19f, Width - 0.06f), new Vector2(Width - 0.06f, 0.04f));
+            LabText.Attach(_modeName, translate: false);
+            _modeName.richText = false;
+            var tutorial = VillageUI.Button("New Lab Tutorial", _mode.transform, new Vector3(0, 0.060f, -0.01f),
+                MainButton, "Tutorial", _ctx.Theme);
+            tutorial.Pressed += () => NewLabChosen?.Invoke(_pendingName, true);
+            Shapes.Fit(VillageUI.Label("Tutorial Description", _mode.transform, new Vector3(0, 0.021f, 0),
+                "Learn the lab with Dr. Mole.", 0.09f, Width - 0.06f), new Vector2(Width - 0.06f, 0.026f));
+            var sandbox = VillageUI.Button("New Lab Sandbox", _mode.transform, new Vector3(0, -0.027f, -0.01f),
+                MainButton, "Sandbox", _ctx.Theme);
+            sandbox.Pressed += () => NewLabChosen?.Invoke(_pendingName, false);
+            Shapes.Fit(VillageUI.Label("Sandbox Description", _mode.transform, new Vector3(0, -0.066f, 0),
+                "Explore on your own.", 0.09f, Width - 0.06f), new Vector2(Width - 0.06f, 0.026f));
+            var back = VillageUI.Button("New Lab Back", _mode.transform, new Vector3(0, -0.134f, -0.01f),
+                new Vector2(0.12f, 0.036f), "Back", _ctx.Theme);
+            back.Pressed += OpenNaming;
+        }
+
+        void OpenNaming()
+        {
+            Show(_naming);
+            if (_nameKeyboard == null)
+                _nameKeyboard = PokeKeyboard.Create(_ctx, _naming.transform, new Vector3(0, 0.025f, -0.02f));
+            _nameKeyboard.Open("Name your lab", _pendingName, LabSessionRecord.MaxNameLength, name =>
+            {
+                _pendingName = name.Trim();
+                if (_pendingName.Length == 0)
+                {
+                    OpenNaming();
+                    SetMessage("Enter a name to continue.");
+                    return;
+                }
+                _modeName.text = _pendingName;
+                Show(_mode);
+            }, () => Show(_main));
+        }
 
         void OnNewLab()
         {
+            _pendingName = "";
             if (_savedLab() != null) Show(_confirm);
-            else NewLabChosen?.Invoke();
+            else OpenNaming();
         }
 
         // Opens on the main page, in front of the user a little below eye level.
@@ -500,6 +554,8 @@ namespace DrMole.Presentation
 
         void Show(GameObject page)
         {
+            if (page != null && !page.activeSelf && gameObject.activeInHierarchy)
+                LabAudio.Play(SoundCue.PageTurn, transform.position);
             _main.SetActive(page == _main);
             _settingsPage.SetActive(page == _settingsPage);
             _accessPage.SetActive(page == _accessPage);
@@ -508,6 +564,8 @@ namespace DrMole.Presentation
             _logPage.SetActive(page == _logPage);
             _aboutPage.SetActive(page == _aboutPage);
             _confirm.SetActive(page == _confirm);
+            _naming.SetActive(page == _naming);
+            _mode.SetActive(page == _mode);
             if (page != _main) SetMessage(null);
             Refresh();
         }
@@ -516,19 +574,20 @@ namespace DrMole.Presentation
         {
             var saved = _savedLab();
             _load.gameObject.SetActive(saved != null);
-            _savedLabel.text = saved ?? "No saved lab yet";
+            _savedLabel.text = saved ?? LabText.T("No saved lab yet");
             // Without a save the note takes the Load Lab button's place.
             _savedLabel.transform.localPosition = new Vector3(0, saved != null ? SavedLabelY : LoadY, 0);
             _workbench.Text = _settings.Workbench ? "On" : "Off";
             _hand.Text = _settings.LeftHanded ? "Right hand" : "Left hand";
-            _intro.Text = IntroOn ? "On" : "Off";
             _names.Text = _settings.NameLabels ? "On" : "Off";
             _electrons.Text = _settings.ElectronView ? "On" : "Off";
             _titleLanguage.Text = LabText.Current == LabText.English ? "<b>English</b> · 中文" : "English · <b>中文</b>";
             _languageRow.Text = LanguageName(LabText.Current);
             _volume.text = Mathf.RoundToInt(_settings.Volume * 100f) + "%";
             _effects.text = Mathf.RoundToInt(_settings.EffectsVolume * 100f) + "%";
+            _voice.text = Mathf.RoundToInt(_settings.VoiceVolume * 100f) + "%";
             _ambience.text = Mathf.RoundToInt(_settings.AmbienceVolume * 100f) + "%";
+            _music.text = Mathf.RoundToInt(_settings.MusicVolume * 100f) + "%";
             _mute.Text = _settings.Muted ? "Muted" : "Off";
             _haptics.Text = _settings.Haptics ? "On" : "Off";
             _celebrations.Text = _settings.Celebrations ? "On" : "Off";

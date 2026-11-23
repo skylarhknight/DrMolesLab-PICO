@@ -12,20 +12,21 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace DrMole.Tests
 {
     // Boots the real lab scene without a headset: free-floating start, guide-spawned tools, the Toolkit,
     // and tools resting on the optional workbench (digital and simulated table). Not a device comfort check.
-    public class LabToolkitTests
+    public partial class LabToolkitTests
     {
         const string ScenePath = "Assets/Scenes/LabMain.unity";
         static readonly string[] Prefs = { LabSettings.WorkbenchKey, LabSettings.LeftHandedKey, LabSettings.IntroKey, LabSettings.NameLabelsKey,
             LabSettings.HintsKey, LabSettings.HintsDoneKey, LabSettings.LargeTextKey, LabSettings.TextSizeKey, LabSettings.ReducedMotionKey,
             LabSettings.SeatedKey, LabSettings.ShortReachKey, LabSettings.ElectronViewKey, LabSettings.MutedKey, LabSettings.HapticsKey, LabSettings.CelebrationsKey, LabSettings.VirtualLabKey,
             LabSettings.CaptionSizeKey, LabSettings.OcclusionKey, LabSettings.RememberSpotKey };
-        static readonly string[] Levels = { LabSettings.EffectsVolumeKey, LabSettings.AmbienceVolumeKey, LabSettings.WorkHeightKey };
+        static readonly string[] Levels = { LabSettings.EffectsVolumeKey, LabSettings.AmbienceVolumeKey, LabSettings.MusicVolumeKey, LabSettings.WorkHeightKey };
         float[] _savedLevels;
 
         SimulatedSurface _savedSurface;
@@ -104,6 +105,8 @@ namespace DrMole.Tests
             }
             LabAudio.Effects = 1f;
             LabAudio.Ambience = 1f;
+            LabAudio.Music = 1f;
+            LabAudio.Speaking = false;
             LabHaptics.Enabled = true;
             if (Directory.Exists(_sessionDir)) Directory.Delete(_sessionDir, true);
             _savedPrefs = null;
@@ -114,6 +117,17 @@ namespace DrMole.Tests
             foreach (var b in Object.FindObjectsByType<PokeButton>(FindObjectsSortMode.None))
                 if (b.name == name) return b;
             return null;
+        }
+
+        void ChooseLab(string name, string mode)
+        {
+            var keyboard = _lab.Title.GetComponentInChildren<PokeKeyboard>();
+            Assert.IsNotNull(keyboard, "The name keyboard is open.");
+            foreach (char c in name) keyboard.Type(c);
+            keyboard.Submit();
+            Assert.IsNotNull(Button("New Lab Tutorial"));
+            Assert.IsNotNull(Button("New Lab Sandbox"));
+            Button("New Lab " + mode).Press();
         }
 
         IEnumerator Frames(int n)
@@ -159,10 +173,57 @@ namespace DrMole.Tests
 
             Button("Title New Lab").Press();
             yield return null;
+            _lab.Title.GetComponentInChildren<PokeKeyboard>().Submit();
+            Assert.IsFalse(_lab.InLab, "An empty name keeps the keyboard open.");
+            ChooseLab("bubble works", "Tutorial");
+            yield return null;
             Assert.IsTrue(_lab.InLab);
             Assert.IsFalse(_lab.Title.IsOpen);
-            Assert.AreEqual(GuideStep.TakeAtom, _lab.Context.Guide.Step, "Intro setting on");
-            Assert.IsTrue(_kit.IsOut(ToolId.PeriodicTable));
+            Assert.AreEqual(GuideStep.WelcomeMenu, _lab.Context.Guide.Step);
+            Assert.IsFalse(_kit.IsOut(ToolId.PeriodicTable), "The player opens their own table.");
+            _lab.Context.Guide.NotifyMenuOpened();
+            _lab.ReturnToTitle();
+            StringAssert.Contains("Bubble works", _lab.Title.transform.Find("Main/Saved Lab").GetComponent<TMPro.TextMeshPro>().text);
+            Button("Title Load Lab").Press();
+            Assert.AreEqual(GuideStep.OpenToolkit, _lab.Context.Guide.Step, "Resume the saved tutorial beat.");
+        }
+
+        [UnityTest]
+        public IEnumerator TutorialGesture_PointsFromLiveTileAndRemainsReadableWithReducedMotion()
+        {
+            yield return BootToTitle(SimulatedSurface.Denied);
+            Button("Title New Lab").Press();
+            ChooseLab("test lab", "Tutorial");
+            var guide = _lab.Context.Guide;
+            guide.ResumeTutorial(nameof(GuideStep.PullAtom));
+            yield return Frames(2);
+            var cue = _lab.Context.LabRoot.GetComponentInChildren<GuideCue>();
+            var halo = cue.transform.Find("Tutorial focus").GetComponent<LineRenderer>();
+            var arrow = cue.transform.Find("Gesture path").GetComponent<LineRenderer>();
+            var bead = cue.transform.Find("Ghost Atom");
+            var table = _kit.Get(ToolId.PeriodicTable).transform;
+            var tile = table.Find("Board/Tile H");
+            Assert.IsTrue(halo.enabled && arrow.enabled && bead.gameObject.activeInHierarchy);
+            Assert.Less(Vector3.Distance(tile.position, arrow.GetPosition(0)), .001f);
+            Assert.Greater(Vector3.Dot(arrow.GetPosition(8) - tile.position, -tile.forward), LabMetrics.DispenseDistance);
+            Assert.IsEmpty(cue.GetComponentsInChildren<Collider>(true), "A tutorial gesture must never intercept a grab.");
+            var view = Quaternion.AngleAxis(-26f, table.up) * Quaternion.AngleAxis(7f, table.right) * tile.forward;
+            CaptureView("artifacts/tutorial/pull-from-hydrogen.png", table.TransformPoint(new Vector3(-.06f, .17f, -.02f)),
+                view, .28f, table, cue.transform);
+            bool previous = LabMotion.Reduced;
+            try
+            {
+                LabMotion.Reduced = true;
+                table.position += Vector3.right * .10f;
+                yield return Frames(2);
+                Assert.IsTrue(halo.enabled && arrow.enabled);
+                Assert.IsFalse(bead.gameObject.activeInHierarchy);
+                Assert.Less(Vector3.Distance(tile.position, arrow.GetPosition(0)), .001f, "The arrow follows the tool.");
+                guide.Skip();
+                yield return Frames(2);
+                Assert.IsFalse(arrow.enabled || halo.enabled || bead.gameObject.activeInHierarchy);
+            }
+            finally { LabMotion.Reduced = previous; }
         }
 
         [UnityTest]
@@ -230,6 +291,7 @@ namespace DrMole.Tests
             int colliders = a.GetComponentsInChildren<Collider>().Length;
 
             lens.Inspector.Show(a);
+            lens.Inspector.ShowDetails(true);
             yield return null;
             Assert.AreEqual(2, lens.Inspector.LonePairLobes, "oxygen lone pairs");
             Assert.Greater(lens.Inspector.PolarityArrows, 0);
@@ -498,8 +560,7 @@ namespace DrMole.Tests
             yield return Menu("End experiment");
             yield return Frames(2);
             Assert.IsNull(runner.Current);
-            // Back in the sandbox: the next F09 hint, or free play once hints are done or hidden.
-            Assert.That(caption.text.Contains("Free play") || caption.text.Contains("Tip "), caption.text);
+            Assert.IsEmpty(caption.text, "Ending an explicitly requested experiment restores quiet Sandbox.");
             Assert.AreEqual(2, ctx.Editor.Current.Components().Count, "Ending keeps the lab as it is");
         }
 
@@ -632,33 +693,54 @@ namespace DrMole.Tests
             var buttons = menu.GetComponentsInChildren<BubbleButton>();
             var bounds = new Bounds(buttons[0].transform.position, Vector3.one * .08f);
             foreach (var button in buttons) bounds.Encapsulate(new Bounds(button.transform.position, Vector3.one * .08f));
-            var go = new GameObject("Live bubble menu evidence camera");
+            CaptureView("artifacts/bubble-menu/integration/live-menu.png", bounds.center, buttons[0].transform.forward,
+                Mathf.Max(bounds.extents.y + .06f, .22f));
+        }
+
+        static void CaptureView(string path, Vector3 center, Vector3 direction, float height, params Transform[] subjects)
+        {
+            var go = new GameObject("Lab review camera");
             var camera = go.AddComponent<Camera>();
             camera.enabled = false;
             camera.stereoTargetEye = StereoTargetEyeMask.None;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(.025f, .04f, .05f);
             camera.orthographic = true;
-            camera.orthographicSize = Mathf.Max(bounds.extents.y + .06f, .22f);
+            camera.orthographicSize = height;
             camera.nearClipPlane = .01f;
             camera.farClipPlane = 2f;
-            camera.transform.position = bounds.center - buttons[0].transform.forward * .65f;
-            camera.transform.LookAt(bounds.center);
+            camera.transform.position = center - direction * .65f;
+            camera.transform.LookAt(center);
             var target = new RenderTexture(1280, 900, 24);
             var texture = new Texture2D(1280, 900, TextureFormat.RGB24, false);
             var previous = RenderTexture.active;
+            var layers = new System.Collections.Generic.Dictionary<GameObject, int>();
             try
             {
+                if (subjects.Length > 0)
+                {
+                    const int reviewLayer = 29;
+                    camera.cullingMask = 1 << reviewLayer;
+                    foreach (var subject in subjects)
+                    foreach (var renderer in subject.GetComponentsInChildren<Renderer>())
+                    {
+                        var part = renderer.gameObject;
+                        if (layers.ContainsKey(part)) continue;
+                        layers.Add(part, part.layer);
+                        part.layer = reviewLayer;
+                    }
+                }
                 camera.targetTexture = target;
                 camera.Render();
                 RenderTexture.active = target;
                 texture.ReadPixels(new Rect(0, 0, 1280, 900), 0, 0);
                 texture.Apply();
-                Directory.CreateDirectory("artifacts/bubble-menu/integration");
-                File.WriteAllBytes("artifacts/bubble-menu/integration/live-menu.png", texture.EncodeToPNG());
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllBytes(path, texture.EncodeToPNG());
             }
             finally
             {
+                foreach (var item in layers) item.Key.layer = item.Value;
                 RenderTexture.active = previous;
                 camera.targetTexture = null;
                 Object.DestroyImmediate(texture);
@@ -814,7 +896,7 @@ namespace DrMole.Tests
             var ctx = _lab.Context;
             _lab.Context.Guide.Skip();
             _kit.TakeOut(ToolId.MatterMaker);
-            var maker = _kit.Get(ToolId.MatterMaker);
+            var maker = _kit.Get(ToolId.MatterMaker).Owner;
             maker.transform.position += Vector3.right * 0.2f;
             var makerLocal = _kit.Frame.InverseTransformPoint(maker.transform.position);
             var added = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.N), ctx.Editor.Current.Revision);
@@ -846,10 +928,24 @@ namespace DrMole.Tests
             // New Lab over a saved lab asks first, then starts empty.
             _lab.ReturnToTitle();
             yield return null;
+            var slot = Path.Combine(_sessionDir, "lab-session.json");
+            string previous = File.ReadAllText(slot);
             Button("Title New Lab").Press();
             yield return null;
             Assert.IsTrue(_lab.Title.IsOpen, "Confirmation shown");
             Button("Confirm Start New").Press();
+            var nameKeyboard = _lab.Title.GetComponentInChildren<PokeKeyboard>();
+            nameKeyboard.Type('x');
+            nameKeyboard.Submit();
+            Button("New Lab Back").Press();
+            Assert.AreEqual("X", nameKeyboard.Text, "Back keeps the draft name for editing.");
+            nameKeyboard.Cancel();
+            Assert.AreEqual(previous, File.ReadAllText(slot), "Cancelling before mode selection keeps the saved lab.");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Button("Title New Lab").Press();
+            Button("Confirm Start New").Press();
+            yield return null;
+            ChooseLab("fresh start", "Sandbox");
             yield return null;
             Assert.IsTrue(_lab.InLab);
             Assert.IsTrue(ctx.Editor.Current.IsEmpty);
@@ -868,9 +964,6 @@ namespace DrMole.Tests
             Assert.IsTrue(_kit.Mirrored, "Default slots mirror");
             Assert.AreEqual("Right hand", Button("Settings Menu hand").Text);
 
-            Button("Settings Water tour").Press();
-            Assert.IsFalse(_lab.Settings.Intro(false));
-
             Button("Settings Workbench").Press();
             Assert.IsTrue(_lab.Settings.Workbench);
 
@@ -887,24 +980,31 @@ namespace DrMole.Tests
             yield return null;
 
             Button("Title New Lab").Press();
+            ChooseLab("my bench", "Sandbox");
             yield return Frames(3);
-            Assert.AreEqual(GuideStep.Sandbox, _lab.Context.Guide.Step, "Intro off: free play");
+            Assert.AreEqual(GuideStep.Sandbox, _lab.Context.Guide.Step, "Sandbox choice opens free play");
             Assert.IsTrue(_kit.Bench.IsOn, "Workbench setting on");
         }
 
-        // F14: the Sound page sets effects and ambience levels, mute and vibration; lab actions play their cues and
-        // the room tone runs only while a lab is open.
+        // F14: the Sound page sets effects, ambience and music levels and mute, the Access page vibration; lab actions
+        // play their cues, the room tone runs only while a lab is open and the music follows the screen.
         [UnityTest]
         public IEnumerator SoundSettings_LevelsMuteCuesAndAmbience()
         {
             yield return BootToTitle(SimulatedSurface.Denied);
             Assert.IsFalse(_lab.Ambience.Playing, "No room tone on the start screen");
+            Assert.AreEqual(MusicTrack.Title, _lab.Music.Track, "Title music on the start screen");
             Button("Title Settings").Press();
             yield return null;
             Button("Settings Sound").Press();
             yield return null;
             Assert.AreEqual("Off", Button("Settings Mute").Text);
-            Assert.AreEqual("On", Button("Settings Vibration").Text);
+            Assert.IsNull(Button("Settings Vibration"), "Vibration moved to the Access page");
+            Assert.AreEqual(LabSettings.DefaultMusicVolume, _lab.Settings.MusicVolume, 1e-4f);
+            Button("Sound Music Down").Press();
+            Assert.AreEqual(0.7f, _lab.Settings.MusicVolume, 1e-4f);
+            Assert.AreEqual(0.7f, LabAudio.Music, 1e-4f);
+            yield return new WaitForSecondsRealtime(0.4f);
             Button("Sound Effects Down").Press();
             Assert.AreEqual(0.9f, _lab.Settings.EffectsVolume, 1e-4f);
             Assert.AreEqual(0.9f, LabAudio.Effects, 1e-4f);
@@ -920,17 +1020,28 @@ namespace DrMole.Tests
             yield return new WaitForSecondsRealtime(0.4f);
             Button("Settings Mute").Press();
             Assert.AreEqual(master, AudioListener.volume, 1e-4f, "Unmuted");
+            Button("Sound Back").Press();
+            yield return new WaitForSecondsRealtime(0.4f);
+            Button("Settings Access").Press();
+            yield return null;
+            Assert.AreEqual("On", Button("Settings Vibration").Text);
             Button("Settings Vibration").Press();
             Assert.IsFalse(LabHaptics.Enabled);
             Assert.AreEqual(0, PlayerPrefs.GetInt(LabSettings.HapticsKey));
-            Button("Sound Back").Press();
+            Button("Access Back").Press();
             yield return new WaitForSecondsRealtime(0.4f);
             Button("Settings Back").Press();
             yield return null;
 
             Button("Title New Lab").Press();
+            ChooseLab("sound lab", "Sandbox");
             yield return Frames(3);
             Assert.IsTrue(_lab.Ambience.Playing, "Room tone while the lab is open");
+            Assert.AreEqual(_lab.VirtualLab ? MusicTrack.LabVR : MusicTrack.LabMR, _lab.Music.Track, "Lab music in a lab");
+            LabAudio.Speaking = true;
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.Less(_lab.Music.Duck, 0.7f, "Music ducks under Dr. Mole's voice");
+            LabAudio.Speaking = false;
             int played = LabAudio.Played;
             LabAudio.Play(SoundCue.Sample, Vector3.zero);
             Assert.AreEqual(SoundCue.Sample, LabAudio.LastCue);
@@ -941,6 +1052,7 @@ namespace DrMole.Tests
             _lab.ReturnToTitle();
             yield return null;
             Assert.IsFalse(_lab.Ambience.Playing, "Room tone stops at the start screen");
+            Assert.AreEqual(MusicTrack.Title, _lab.Music.Track, "Title music again at the start screen");
         }
 
         // F02: Search on the table opens the poke keyboard; the typed query rings the matching tiles and opens the best
@@ -1026,8 +1138,76 @@ namespace DrMole.Tests
             StringAssert.Contains("Mirror images", stand.Status);
         }
 
-        // F04: every catalog compound makes a sample (reference-phase ones stay at 25 °C in the chamber, dial off), and a
-        // complete model outside the catalog is described with its formula and any catalog compound with the same atoms.
+        [UnityTest]
+        public IEnumerator Tutorial_InspectWaterMakeSampleTurnDialAndFinish()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var ctx = _lab.Context;
+            ctx.Guide.ResumeTutorial(nameof(GuideStep.TryLens));
+            var added = ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("water").Graph), ctx.Editor.Current.Revision);
+            Assert.IsTrue(added.Ok, added.Detail);
+            yield return Frames(2);
+            for (int i = 0; i < 240 && ctx.Workspace.Relaxing; i++) yield return null;
+            var water = ctx.Workspace.Models.Single();
+            var lens = ctx.LabRoot.GetComponentInChildren<WhyLens>();
+            var grab = lens.GetComponent<XRGrabInteractable>();
+            var manager = grab.interactionManager;
+            var controller = new GameObject("Tutorial test controller");
+            controller.transform.SetParent(ctx.LabRoot);
+            var hand = controller.AddComponent<FeedbackTestInteractor>();
+            hand.interactionManager = manager;
+            void Select(XRBaseInteractable target, Vector3 point)
+            {
+                hand.transform.position = point;
+                hand.Target = target;
+                hand.Selecting = true;
+                manager.SelectEnter((IXRSelectInteractor)hand, (IXRSelectInteractable)target);
+            }
+            void Release(XRBaseInteractable target)
+            {
+                hand.Target = null;
+                hand.Selecting = false;
+                manager.SelectExit((IXRSelectInteractor)hand, (IXRSelectInteractable)target);
+            }
+
+            Assert.AreEqual(GuideStep.TryLens, ctx.Guide.Step, "A lens resting on its dock cannot complete the scan.");
+            grab.attachEaseInTime = 0;
+            Select(grab, lens.transform.Find("Handle").position);
+            yield return Frames(2);
+            hand.transform.position += water.Centroid() - lens.transform.position;
+            yield return Frames(4);
+            Assert.AreSame(water, lens.Inspector.Target);
+            Assert.AreEqual(GuideStep.TryMaker, ctx.Guide.Step);
+            Release(grab);
+
+            var maker = _kit.Get(ToolId.MatterMaker).GetComponent<MatterMaker>();
+            water.transform.position += maker.transform.Find("Pad Top").position - water.Centroid();
+            float deadline = Time.unscaledTime + 4f;
+            while (maker.SampleId == null && Time.unscaledTime < deadline) yield return null;
+            Assert.AreEqual(GuideStep.TryChamber, ctx.Guide.Step, maker.Status);
+            var chamber = _kit.Get(ToolId.ThermalChamber).GetComponent<ThermalChamber>();
+            Assert.AreEqual("water", chamber.Sample.CompoundId);
+            var dial = chamber.transform.Find("Dial Mount/Temperature Dial").GetComponent<XRSimpleInteractable>();
+            double before = chamber.Sample.Conditions.TemperatureK;
+            Select(dial, dial.transform.TransformPoint(Vector3.right * .035f));
+            yield return Frames(2);
+            Assert.AreEqual(GuideStep.TryChamber, ctx.Guide.Step, "Grabbing without turning leaves the temperature unchanged.");
+            hand.transform.position = dial.transform.TransformPoint(Vector3.down * .035f);
+            yield return Frames(2);
+            Release(dial);
+            Assert.Greater(chamber.Sample.Conditions.TemperatureK, before);
+            Assert.AreEqual(GuideStep.Explore, ctx.Guide.Step);
+
+            var panel = _kit.Get(ToolId.Guide).GetComponent<GuidePanel>();
+            Assert.AreEqual("Finish", panel.Speech.CloseButton.Text);
+            panel.Speech.CloseButton.Press();
+            Assert.AreEqual(GuideStep.Sandbox, ctx.Guide.Step);
+            Assert.IsEmpty(panel.Caption);
+            Assert.IsFalse(panel.Speech.IsSpeaking);
+            Assert.IsTrue(ctx.Workspace.Models.Contains(water), "Finishing leaves the water model available for free play.");
+        }
+
+        // Reference-phase samples stay at 25 °C. Uncatalogued complete models keep their structure and formula.
         [UnityTest]
         public IEnumerator MatterMaker_ReferenceSamplesAndNotInCatalog()
         {
@@ -1255,7 +1435,7 @@ namespace DrMole.Tests
             _kit.Bench.transform.position += frame.right * 0.2f;
             var benchLocal = frame.InverseTransformPoint(_kit.Bench.transform.position);
             _kit.Ensure(ToolId.MatterMaker);
-            var maker = _kit.Get(ToolId.MatterMaker);
+            var maker = _kit.Get(ToolId.MatterMaker).Owner;
             maker.transform.position += frame.forward * 0.15f;
             var makerLocal = frame.InverseTransformPoint(maker.transform.position);
             _lab.SaveSession();
@@ -1283,32 +1463,38 @@ namespace DrMole.Tests
 
         ToolkitPanel _toolkitPanel() => Object.FindFirstObjectByType<ToolkitPanel>(FindObjectsInactive.Include);
 
-        // F09 progressive help: a tip left undone gains step-by-step detail, then the controller way.
         [UnityTest]
-        public IEnumerator SandboxHints_GrowMoreDetailedOverTime()
+        public IEnumerator Tutorial_OpensRealMenuAndTableBeforeTeachingChemistry()
         {
-            float saved = SandboxHelp.LevelSeconds;
-            SandboxHelp.LevelSeconds = 0.4f;
-            try
-            {
-                yield return BootToTitle(SimulatedSurface.Denied);
-                _lab.Settings.SetIntro(false);
-                _lab.NewLab();
-                yield return Frames(3);
-                var guide = _kit.Get(ToolId.Guide).GetComponent<GuidePanel>();
-                StringAssert.Contains("Take an atom", guide.Caption);
-                StringAssert.DoesNotContain("thumb and finger", guide.Caption, "Level 1: short tip");
-                yield return new WaitForSecondsRealtime(0.6f);
-                Assert.AreEqual(2, guide.HintLevel);
-                StringAssert.Contains("thumb and finger", guide.Caption, "Level 2: step by step");
-                yield return new WaitForSecondsRealtime(0.5f);
-                Assert.AreEqual(3, guide.HintLevel);
-                StringAssert.Contains("controller", guide.Caption, "Level 3: controller way");
-            }
-            finally
-            {
-                SandboxHelp.LevelSeconds = saved;
-            }
+            yield return BootToTitle(SimulatedSurface.Denied);
+            _lab.NewLab("Pocket lab", true);
+            var ctx = _lab.Context;
+            Assert.AreEqual(GuideStep.WelcomeMenu, ctx.Guide.Step);
+            Assert.IsFalse(_kit.IsOut(ToolId.PeriodicTable));
+            Button("Menu Toggle").Press();
+            yield return Frames(2);
+            Assert.AreEqual(GuideStep.OpenToolkit, ctx.Guide.Step);
+            yield return Menu("Toolkit");
+            Assert.AreEqual(GuideStep.OpenTable, ctx.Guide.Step);
+            Button("Select PeriodicTable").Press();
+            Button("Toolkit Take").Press();
+            Assert.IsFalse(_toolkitPanel().IsOpen);
+            Assert.AreEqual(GuideStep.PullAtom, ctx.Guide.Step);
+            Assert.IsTrue(_kit.IsOut(ToolId.PeriodicTable));
+            var table = _kit.Get(ToolId.PeriodicTable).GetComponent<PeriodicTable>();
+            table.Inspect(Element.H);
+            Assert.AreEqual(GuideStep.PullAtom, ctx.Guide.Step, "Reading is distinct from pulling an atom.");
+            ctx.Editor.Apply(new GraphCommand.AddAtom(Element.H), ctx.Editor.Current.Revision);
+            Assert.AreEqual(GuideStep.ReadElement, ctx.Guide.Step);
+            table.Inspect(Element.O);
+            Assert.AreEqual(GuideStep.MakeBond, ctx.Guide.Step);
+            yield return Menu("Skip tutorial");
+            var guide = _kit.Get(ToolId.Guide).GetComponent<GuidePanel>();
+            Assert.IsEmpty(guide.Caption);
+            Assert.AreEqual(1, ctx.Editor.Current.Atoms.Count);
+            yield return Menu("Replay tutorial");
+            Assert.AreEqual(GuideStep.WelcomeMenu, ctx.Guide.Step);
+            Assert.AreEqual(1, ctx.Editor.Current.Atoms.Count, "Replay keeps the lab.");
         }
 
         // Editor review renders of the 2026-11-07 screens (artifacts/release-features/*.png); not headset evidence.
@@ -1417,6 +1603,34 @@ namespace DrMole.Tests
             Assert.AreEqual(frameY, frame.position.y, 1e-4f, "Back down");
         }
 
+        // F15: hints name the gesture of the input in hand: pinch with hands, grip/trigger/menu button with controllers.
+        [Test]
+        public void Hints_FollowTheInputInHand()
+        {
+            try
+            {
+                LabInput.ControllersOverride = false;
+                StringAssert.Contains("Pinch", SandboxHelp.Hint(HintSkill.Take));
+                StringAssert.Contains("back of your hand", SandboxHelp.Hint(HintSkill.Undo));
+                StringAssert.Contains("With a controller", SandboxHelp.More(HintSkill.Take, 3));
+
+                LabInput.ControllersOverride = true;
+                foreach (var skill in new[] { HintSkill.Take, HintSkill.Join, HintSkill.Move, HintSkill.Detach, HintSkill.Undo })
+                {
+                    StringAssert.DoesNotContain("Pinch", SandboxHelp.Hint(skill), skill.ToString());
+                    StringAssert.DoesNotContain("pinch", SandboxHelp.More(skill, 3), skill.ToString());
+                    StringAssert.DoesNotContain("your hand", SandboxHelp.More(skill, 3), skill.ToString());
+                }
+                StringAssert.Contains("hold grip", SandboxHelp.Hint(HintSkill.Take));
+                StringAssert.Contains("menu button", SandboxHelp.Hint(HintSkill.Undo));
+                StringAssert.Contains("Grip and pull", AtomTile.CardText(_lab.Context, Element.H, 0));
+            }
+            finally
+            {
+                LabInput.ControllersOverride = null;
+            }
+        }
+
         // F15: a controller thumbstick turns a held model about the grab point; small stick noise is ignored.
         [Test]
         public void ControllerTwist_TurnsAboutTheGrabPoint()
@@ -1473,9 +1687,9 @@ namespace DrMole.Tests
             }
         }
 
-        // F09: New Lab opens the sandbox directly; hints teach take, join, move, detach and undo in order.
+        // Sandbox records interaction progress without giving Dr. Mole unsolicited lines.
         [UnityTest]
-        public IEnumerator NewLab_OpensSandboxWithHints()
+        public IEnumerator NewLab_SandboxStaysQuietWhileBuilding()
         {
             yield return BootToTitle(SimulatedSurface.Denied);
             _lab.Settings.SetIntro(false);
@@ -1486,16 +1700,16 @@ namespace DrMole.Tests
             Assert.IsTrue(_kit.IsOut(ToolId.PeriodicTable), "ready to take the first atom");
             var panel = Object.FindFirstObjectByType<GuidePanel>();
             yield return new WaitForSecondsRealtime(0.3f);
-            StringAssert.Contains("Take an atom", panel.Caption);
+            Assert.IsEmpty(panel.Caption);
 
             var o = ctx.Editor.Apply(new GraphCommand.AddAtom(Element.O), ctx.Editor.Current.Revision).CreatedIds[0];
             yield return new WaitForSecondsRealtime(0.3f);
-            StringAssert.Contains("Join", panel.Caption);
+            Assert.IsEmpty(panel.Caption);
             Assert.AreEqual(1 << (int)HintSkill.Take, PlayerPrefs.GetInt(LabSettings.HintsDoneKey), "progress remembered");
 
             _lab.Settings.Hints = false;
             yield return new WaitForSecondsRealtime(0.3f);
-            Assert.IsFalse(panel.Caption.Contains("Join"), "hidden hints stay hidden");
+            Assert.IsEmpty(panel.Caption);
             Assert.IsNull(ctx.Hints.Next);
             Assert.IsNotNull(o);
         }
@@ -1615,7 +1829,7 @@ namespace DrMole.Tests
         public IEnumerator Toolkit_TakeOutBringHerePutAway()
         {
             yield return Boot(SimulatedSurface.Denied);
-            var maker = _kit.Get(ToolId.MatterMaker);
+            var maker = _kit.Get(ToolId.MatterMaker).Owner;
             _kit.TakeOut(ToolId.MatterMaker);
             Assert.IsTrue(maker.IsOut);
             var cam = Camera.main.transform;
@@ -1650,7 +1864,7 @@ namespace DrMole.Tests
             Assert.IsTrue(bench.IsOn);
             Assert.AreEqual(BenchMode.Digital, bench.Mode, "Denied detection falls back to the digital bench");
             Assert.IsTrue(bench.CanConfirm);
-            var maker = _kit.Get(ToolId.MatterMaker);
+            var maker = _kit.Get(ToolId.MatterMaker).Owner;
             _kit.TakeOut(ToolId.MatterMaker);
 
             // Nothing rests while the bench is still being placed.
@@ -1739,36 +1953,72 @@ namespace DrMole.Tests
             var board = table.transform.Find("Board");
             Assert.IsNull(board.Find("Title"), "No heading above the table");
 
-            var numbers = board.Find("Numbers 1").GetComponent<TMPro.TextMeshPro>().text;
-            StringAssert.Contains(">1<", numbers, "Hydrogen's atomic number");
-            StringAssert.Contains(">2<", numbers, "Helium's atomic number");
-            StringAssert.Contains(">118<", board.Find("Numbers 7").GetComponent<TMPro.TextMeshPro>().text);
-
-            var categories = new System.Collections.Generic.HashSet<string>();
-            foreach (var e in _lab.Context.Content.PeriodicTable) categories.Add(e.Category);
-            var gray = new Color(0.5f, 0.5f, 0.5f);
-            foreach (var category in categories)
-                Assert.AreNotEqual(gray, PeriodicTable.CategoryColor(category), category + " has a family color");
-            var halogens = board.Find("Buildable Halogen Tiles").GetComponent<Renderer>().sharedMaterial;
-            var expected = PeriodicTable.CategoryColor("Halogen");
-            var actual = halogens.GetColor("_BaseColor");
-            Assert.AreEqual(expected.g, actual.g, 1e-3f, "Halogen family color");
-            Assert.AreEqual(expected.r, actual.r, 1e-3f, "Halogen family color");
-            foreach (Transform child in board) Assert.IsFalse(child.name.StartsWith("Reference "), child.name);
+            Assert.LessOrEqual(Vector3.Angle(board.up, Vector3.up), 5f, "Table stands nearly vertical");
+            // The six alkali metal tiles share column 1, so the width of their combined mesh is one tile.
+            float side = board.Find("Buildable Alkali metal Tiles").GetComponent<MeshFilter>().sharedMesh.bounds.size.x;
+            float pitch = Vector3.Distance(board.Find("Tile Li").position, board.Find("Tile Be").position);
+            Assert.Greater(side, .026f, "Tiles are visibly larger than the previous 22 mm faces");
+            Assert.Greater(pitch - side, .0035f, "Adjacent tile faces have breathing room");
+            Assert.Greater(side, 4 * (pitch - side), "Gaps remain narrow relative to the faces");
             Assert.AreEqual(118, table.GetComponentsInChildren<AtomTile>(true).Length, "Every element can be taken");
-
-            StringAssert.Contains(">18", board.Find("Groups").GetComponent<TMPro.TextMeshPro>().text, "Group numbers");
+            Assert.IsNotNull(board.Find("Groups"), "Group numbers");
             Assert.IsNotNull(board.Find("Period 7"), "Period numbers");
-            var key = board.GetComponentsInChildren<PokeButton>(true).Where(b => b.name.StartsWith("Key ")).ToList();
-            Assert.AreEqual(PeriodicTable.Families.Length, key.Count, "One key entry per family");
-            key.First(b => b.name == "Key Halogen").Press();
-            Assert.AreEqual("Halogen", table.Filter);
-            var nonmetals = board.Find("Buildable Nonmetal Tiles").GetComponent<Renderer>().sharedMaterial.GetColor("_BaseColor");
-            Assert.Less(nonmetals.b, PeriodicTable.CategoryColor("Nonmetal").b * 0.5f, "Other families dim");
-            Assert.AreEqual(expected.g, halogens.GetColor("_BaseColor").g, 1e-3f, "The chosen family keeps its color");
-            table.SetFilter(null);
-            Assert.AreEqual(PeriodicTable.CategoryColor("Nonmetal").b,
-                board.Find("Buildable Nonmetal Tiles").GetComponent<Renderer>().sharedMaterial.GetColor("_BaseColor").b, 1e-3f, "All shown again");
+
+            var families = _lab.Context.Content.PeriodicTable.Select(e => e.Category).Distinct().ToArray();
+            var renderers = families.ToDictionary(f => f, f => board.Find("Buildable " + f + " Tiles").GetComponent<Renderer>());
+            Color Face(string family) => renderers[family].sharedMaterial.GetColor("_BaseColor");
+            bool SameColor(Color a, Color b) => ((Vector4)(a - b)).sqrMagnitude < 1e-4f;
+            var colors = families.ToDictionary(f => f, Face);
+            foreach (var family in families)
+                Assert.IsTrue(SameColor(PeriodicTable.CategoryColor(family), colors[family]), family + " face");
+            Assert.AreEqual(families.Length, colors.Values.Distinct().Count(), "Each family has its own color");
+
+            var legend = board.Find("Family Legend");
+            var buttons = legend.GetComponentsInChildren<PokeButton>().ToDictionary(b => b.name);
+            var tileCenters = table.GetComponentsInChildren<AtomTile>().Select(t => board.InverseTransformPoint(t.transform.position)).ToArray();
+            Physics.SyncTransforms();
+            foreach (var button in buttons.Values)
+            {
+                var cap = button.transform.Find("Cap");
+                var center = cap.position;
+                var keyCenter = board.InverseTransformPoint(center);
+                var halfKey = cap.localScale * .5f;
+                float nearestTile = tileCenters.Min(tile =>
+                {
+                    float x = Mathf.Max(0, Mathf.Abs(tile.x - keyCenter.x) - halfKey.x - side * .5f);
+                    float y = Mathf.Max(0, Mathf.Abs(tile.y - keyCenter.y) - halfKey.y - side * .5f);
+                    return Mathf.Sqrt(x * x + y * y);
+                });
+                Assert.Greater(nearestTile, pitch - side + .001f,
+                    $"{button.name} needs more space from the grid than two adjacent elements.");
+                var approach = new Ray(center - board.forward * .06f, board.forward);
+                Assert.IsTrue(Physics.Raycast(approach, out var hit, .08f, ~(1 << ToolBody.GrabLayer)), button.name);
+                Assert.AreSame(button, hit.collider.GetComponentInParent<PokeButton>(), button.name + " receives the front ray");
+            }
+
+            void CheckFilter(string control, string filter, params string[] highlighted)
+            {
+                var button = buttons[control];
+                button.Press();
+                Assert.AreEqual(filter, table.Filter);
+                foreach (var other in buttons.Values)
+                    Assert.AreEqual(other == button && filter != null, other.transform.Find("Selected").gameObject.activeSelf,
+                        other.name + " selection indicator");
+                foreach (var family in families)
+                {
+                    bool fullColor = highlighted.Contains(family) || filter == null;
+                    Assert.AreEqual(fullColor, SameColor(colors[family], Face(family)),
+                        family + " color with " + (filter ?? "no filter"));
+                }
+            }
+
+            CheckFilter("Group Metals", "Metals", "Alkali metal", "Alkaline earth metal", "Lanthanide", "Actinide",
+                "Transition metal", "Post-transition metal");
+            CheckFilter("Key Metalloid", "Metalloid", "Metalloid");
+            CheckFilter("Group Nonmetals", "Nonmetals", "Nonmetal", "Halogen", "Noble gas");
+            CheckFilter("Key Halogen", "Halogen", "Halogen");
+            yield return new WaitForSecondsRealtime(.4f);
+            CheckFilter("Key Halogen", null);
             Assert.AreEqual(.5f, PeriodicTable.HoverSeconds);
         }
 

@@ -333,6 +333,53 @@ namespace DrMole.Tests
     public class GuideFlowTests
     {
         [Test]
+        public void Tutorial_RequiresRealBondsFreshWaterAndToolActions()
+        {
+            var editor = new GraphEditor();
+            var samples = TestGraphs.Samples();
+            var flow = new GuideFlow(editor, samples, new CompoundCatalog(new[] { TestGraphs.WaterCompound() }), "water");
+            flow.BeginTutorial();
+            flow.NotifyTableTaken();
+            Assert.AreEqual(GuideStep.WelcomeMenu, flow.Step);
+            flow.NotifyMenuOpened();
+            flow.NotifyToolkitOpened();
+            flow.NotifyTableTaken();
+            var water = TestGraphs.BuildWater(editor);
+            Assert.AreEqual(GuideStep.ReadElement, flow.Step);
+            flow.NotifyElementInspected();
+            var ids = TestGraphs.AddAtoms(editor, Element.H, Element.O);
+            Assert.IsFalse(TestGraphs.Bond(editor, ids[0], ids[0]).Ok);
+            Assert.AreEqual(GuideStep.MakeBond, flow.Step);
+            Assert.IsTrue(TestGraphs.Bond(editor, ids[0], ids[1]).Ok);
+            Assert.AreEqual(GuideStep.BreakBond, flow.Step);
+            var bond = editor.Current.FindBondBetween(ids[0], ids[1]);
+            editor.Apply(new GraphCommand.RemoveBond(bond.Id), editor.Current.Revision);
+            Assert.AreEqual(GuideStep.MakeWater, flow.Step);
+            TestGraphs.Bond(editor, ids[0], ids[1]);
+            Assert.AreEqual(GuideStep.MakeWater, flow.Step, "The water already on the bench does not count.");
+            var extra = TestGraphs.AddAtoms(editor, Element.H);
+            TestGraphs.Bond(editor, ids[1], extra[0]);
+            Assert.AreEqual(GuideStep.TrashAtom, flow.Step);
+            flow.NotifyModelInspected();
+            Assert.AreEqual(GuideStep.TrashAtom, flow.Step);
+            flow.NotifyModelTrashed();
+            flow.NotifyModelInspected();
+            var sample = samples.Create(water, "room").Sample;
+            Assert.AreEqual(GuideStep.TryMaker, flow.Step, "Only the Matter Maker reports its completed sample.");
+            flow.NotifySampleMade(sample.Id);
+            Assert.AreEqual(GuideStep.TryChamber, flow.Step);
+            flow.NotifyTemperatureChanged("missing");
+            Assert.AreEqual(GuideStep.TryChamber, flow.Step);
+            flow.NotifyTemperatureChanged(sample.Id);
+            Assert.AreEqual(GuideStep.Explore, flow.Step);
+            flow.Skip();
+            Assert.IsTrue(flow.QuietSandbox);
+            flow.NotifyMenuOpened();
+            Assert.AreEqual(GuideStep.Sandbox, flow.Step);
+            flow.Dispose();
+        }
+
+        [Test]
         public void Advances_FromCommittedEventsOnly()
         {
             var editor = new GraphEditor();

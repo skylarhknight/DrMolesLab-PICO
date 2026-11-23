@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "art": "Original models, sounds and icons made for Dr. Mole's Lab (sources in ArtSource/).",
+  "art": "Original models, sound effects and icons made for Dr. Mole's Lab (sources in ArtSource/); generated music listed below.",
   "software": [
     {
       "name": "Unity engine and Unity packages (Universal Render Pipeline, XR Interaction Toolkit, XR Hands, OpenXR Plugin, XR Plug-in Management, Input System, TextMeshPro)",
@@ -28,6 +28,11 @@
       "name": "Noto Sans SC font (Simplified Chinese subset)",
       "by": "Google and Adobe (Noto CJK)",
       "license": "SIL Open Font License 1.1"
+    },
+    {
+      "name": "Background music generated for Dr. Mole's Lab with ElevenLabs Music v2.5 (via Higgsfield)",
+      "by": "ElevenLabs",
+      "license": "Generated output; prompts and terms in ArtSource/Audio/Music/manifest.json"
     }
   ],
   "sources": [
@@ -40,6 +45,11 @@
       "id": "C02",
       "title": "OpenStax Chemistry 2e: Formal Charges and Resonance",
       "url": "https://openstax.org/books/chemistry-2e/pages/7-4-formal-charges-and-resonance"
+    },
+    {
+      "id": "C03",
+      "title": "OpenMM: Standard Forces",
+      "url": "https://docs.openmm.org/latest/userguide/theory/02_standard_forces.html"
     },
     {
       "id": "C06",

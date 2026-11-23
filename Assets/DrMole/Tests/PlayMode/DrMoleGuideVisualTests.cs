@@ -129,12 +129,79 @@ namespace DrMole.Tests
         }
 
         [UnityTest]
+        public IEnumerator PausedNewTutorialShowsItsFullSilentLineAndKeepsTheGuideOnResume()
+        {
+            _lab.SendMessage("SetPaused", true, SendMessageOptions.RequireReceiver);
+            _lab.NewLab("Paused lab", tutorial: true);
+            Assert.IsTrue(_kit.IsOut(ToolId.Guide));
+            Assert.IsTrue(_guide.gameObject.activeInHierarchy);
+            Assert.IsFalse(_guide.Speech.IsSpeaking);
+            Assert.IsNotEmpty(_guide.Caption);
+            _guide.SetStatus("Waiting for tracking");
+            Assert.IsTrue(_guide.Speech.IsOpen);
+            _lab.SendMessage("SetPaused", false, SendMessageOptions.RequireReceiver);
+            yield return null;
+            Assert.IsTrue(_kit.IsOut(ToolId.Guide));
+            Assert.IsTrue(_guide.gameObject.activeInHierarchy);
+            Assert.IsFalse(_guide.Speech.IsSpeaking);
+        }
+
+        [Test]
+        public void TutorialRevealLoopsTheAuthoredTalkUntilReadAllOrClose()
+        {
+            string language = LabText.Current;
+            var speech = _guide.Speech;
+            var character = _guide.Character;
+            try
+            {
+                LabText.Use(LabText.English);
+                _lab.Context.Guide.BeginTutorial();
+                string greeting = _guide.Caption;
+                speech.Advance(.03f);
+                Assert.Greater(speech.Caption.maxVisibleCharacters, 0);
+                Assert.AreEqual("Talk", character.CurrentClip);
+
+                var clip = character.GetComponent<Animation>().GetClip("Talk");
+                Assert.IsNotNull(clip);
+                float afterFirstLoop = clip.length + .05f;
+                speech.Advance(afterFirstLoop);
+                character.Advance(afterFirstLoop);
+                Assert.IsTrue(speech.IsSpeaking, "The welcome line is still being revealed after one Talk loop.");
+                Assert.AreEqual("Talk", character.CurrentClip);
+                Assert.Greater(character.ClipTime, clip.length);
+
+                speech.Face.Find("Read whole caption").GetComponent<PokeButton>().Press();
+                Assert.AreEqual("Idle", character.CurrentClip);
+                Assert.IsFalse(speech.IsSpeaking);
+                Assert.IsTrue(speech.IsOpen);
+                Assert.AreEqual(greeting, _guide.Caption);
+                Assert.GreaterOrEqual(speech.Caption.maxVisibleCharacters, speech.Caption.textInfo.characterCount);
+
+                _lab.Context.Guide.NotifyMenuOpened();
+                speech.Advance(.03f);
+                string nextLine = _guide.Caption;
+                Assert.AreNotEqual(greeting, nextLine);
+                Assert.AreEqual("Talk", character.CurrentClip);
+                speech.CloseButton.Press();
+                Assert.IsFalse(speech.IsOpen);
+                Assert.AreEqual("Idle", character.CurrentClip);
+                speech.TalkButton.Press();
+                Assert.IsTrue(speech.IsOpen);
+                Assert.AreEqual(nextLine, _guide.Caption);
+                Assert.IsFalse(speech.IsSpeaking, "Reopening the readable caption does not replay the line.");
+            }
+            finally { LabText.Use(language); }
+        }
+
+        [UnityTest]
         public IEnumerator LabMainGuide_RendersReadableSpeechCharacterChemistryAndDismissal()
         {
             string folder = Path.GetFullPath("artifacts/dr-mole");
             Directory.CreateDirectory(folder);
             var speech = _guide.Speech;
             // Begin with the real application caption before setting a long accessibility sample.
+            _lab.Context.Guide.BeginTutorial();
+            speech.FinishSpeech();
             Assert.IsNotEmpty(_guide.Caption);
             Capture(Path.Combine(folder, "guide-normal.png"));
             Assert.IsTrue(_guide.Character.PlayGesture("Chemistry"));

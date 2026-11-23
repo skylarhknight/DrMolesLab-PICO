@@ -153,14 +153,13 @@ namespace DrMole.Tests
         }
 
         [UnityTest]
-        public IEnumerator ToolboxIcons_UseNineDedicatedCosmeticPrefabsAndPreserveGuideOrientation()
+        public IEnumerator ToolboxIcons_UseSixDedicatedCosmeticPrefabsAndKeepLegacyCatalog()
         {
-            var ids = new[] { ToolId.PeriodicTable, ToolId.Cradle, ToolId.MatterMaker, ToolId.ThermalChamber,
-                ToolId.WhyLens, ToolId.ComparisonStand, ToolId.DiscoveryCabinet, ToolId.RecoveryTray, ToolId.ReactionStation };
+            var ids = Toolkit.InstrumentIds;
             var catalog = Resources.Load<ToolboxIconAssets>("ToolboxIconAssets");
             Assert.IsNotNull(catalog, "The dedicated toolbox art must be included in the runtime resources.");
             Assert.AreEqual(9, catalog.Count);
-            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(ToolId)).Cast<ToolId>().Where(id => id != ToolId.Guide), ids);
+            Assert.AreEqual(6, ids.Count);
             var panel = _ctx.LabRoot.GetComponentsInChildren<ToolkitPanel>(true).Single();
             panel.Open();
             var uniqueMeshes = new HashSet<Mesh>();
@@ -217,12 +216,8 @@ namespace DrMole.Tests
                     id + " should fill the inventory slot with its bold silhouette.");
                 Object.Destroy(created);
             }
-            var guideModel = panel.transform.Find("Card Guide/Icon/Model");
-            Assert.Less(Quaternion.Angle(Quaternion.Euler(-20f, -25f, 0), guideModel.localRotation), .001f);
-            var guide = guideModel.Find("Dr Mole Icon");
-            Assert.IsNotNull(guide);
-            Assert.Less(Quaternion.Angle(Quaternion.Euler(0, 180f, 0), guide.localRotation), .001f,
-                "Dr. Mole keeps his existing presentation; the dedicated catalog covers only the other nine tools.");
+            foreach (var id in new[] { ToolId.Guide, ToolId.MatterMaker, ToolId.DiscoveryCabinet, ToolId.RecoveryTray })
+                Assert.IsNull(panel.transform.Find("Card " + id), id + " is reached through its owning instrument or direct action.");
             panel.Close();
             yield return null;
         }
@@ -230,7 +225,8 @@ namespace DrMole.Tests
         [UnityTest]
         public IEnumerator LiveFactories_UseArtWithoutReplacingPickUpVolumesWindowsOrBenchSurfaceRules()
         {
-            Assert.AreEqual(10, _kit.All.Count);
+            Assert.AreEqual(9, _kit.All.Count);
+            Assert.AreSame(_kit.Get(ToolId.ThermalChamber), _kit.Get(ToolId.MatterMaker).Owner);
             foreach (var pair in _toolArt)
             {
                 var tool = _kit.Get(pair.Key);
@@ -245,6 +241,8 @@ namespace DrMole.Tests
                     Assert.IsEmpty(guide.Character.GetComponentsInChildren<Collider>(true), "Character art cannot replace the pick-up volume.");
                     Assert.IsEmpty(guide.Character.GetComponentsInChildren<Rigidbody>(true));
                 }
+                else if (pair.Key == ToolId.PeriodicTable)
+                    Assert.IsNull(Art(tool.transform, pair.Value), "The live element grid has no decorative support mesh.");
                 else AssertCosmetic(Art(tool.transform, pair.Value));
                 Assert.AreEqual(1, tool.Grab.colliders.Count, tool.Id + " grabs only its pick-up volume.");
                 Assert.AreSame(tool.GrabVolume, tool.Grab.colliders[0]);
@@ -252,7 +250,7 @@ namespace DrMole.Tests
             }
             var panel = _ctx.LabRoot.GetComponentsInChildren<ToolkitPanel>(true).Single();
             panel.Open();
-            foreach (var tool in _kit.All)
+            foreach (var tool in Toolkit.InstrumentIds.Select(_kit.Get))
             {
                 var icon = panel.transform.Find("Card " + tool.Id + "/Icon");
                 Assert.IsNotNull(icon, tool.Id + " toolkit card");
@@ -330,32 +328,12 @@ namespace DrMole.Tests
             _kit.Rest(tableTool);
             for (int i = 0; i < 120 && Mathf.Abs(tableTool.BasePoint.y - surfaceY) > .0005f; i++) yield return null;
             Assert.That(tableTool.BasePoint.y, Is.EqualTo(surfaceY).Within(.001f));
-            Assert.Greater(tableTool.transform.position.y, surfaceY + .04f,
-                "The tilted table's root must stand above the surface to support its lower frame.");
-            Assert.GreaterOrEqual(MeshBoundsIn(Art(tableTool.transform, "PeriodicTable"), bench.transform).min.y, -.001f,
-                "The authored periodic-table frame and feet cannot sink into the bench.");
+            var bottomRow = tableTool.transform.Find("Board/Buildable Actinide Tiles");
+            Assert.That(MeshBoundsIn(bottomRow, bench.transform).min.y, Is.InRange(-.001f, .005f),
+                "The lowest row rests just above the work surface.");
             foreach (var button in tableTool.GetComponentsInChildren<PokeButton>())
-                if (button.name.StartsWith("Key ", StringComparison.Ordinal))
-                    Assert.GreaterOrEqual(button.GetComponentInChildren<Collider>().bounds.min.y, surfaceY - .001f,
-                        button.name + " remains reachable above the work surface.");
-            Assert.That(Shapes.TextScale, Is.EqualTo(1f).Within(.001f), "The legibility check uses the default text size.");
-            foreach (var family in new[] { "Alkaline earth metal", "Transition metal", "Post-transition metal" })
-            {
-                var key = tableTool.GetComponentsInChildren<PokeButton>().Single(button => button.name == "Key " + family);
-                var label = key.GetComponentInChildren<TextMeshPro>();
-                Assert.IsNotNull(label, family + " has a visible family label.");
-                label.ForceMeshUpdate();
-                Assert.AreEqual(family, label.GetParsedText().Replace("\r", "").Replace("\n", " "),
-                    family + " keeps its complete scientific family name.");
-                Assert.AreEqual(2, label.textInfo.lineCount, family + " uses two readable lines.");
-                Assert.IsFalse(label.isTextOverflowing, family + " fits its key.");
-                var visibleCharacters = label.textInfo.characterInfo.Take(label.textInfo.characterCount)
-                    .Where(character => character.isVisible).ToArray();
-                Assert.IsNotEmpty(visibleCharacters, family + " renders visible glyphs.");
-                foreach (var character in visibleCharacters)
-                    Assert.GreaterOrEqual(character.pointSize, .085f,
-                        family + " cannot silently shrink to an unreadable autosized label.");
-            }
+                Assert.GreaterOrEqual(button.GetComponentInChildren<Collider>().bounds.min.y, surfaceY - .001f,
+                    button.name + " remains reachable above the work surface.");
             Assert.AreEqual(gripLocal, tableTool.GripPoint.localPosition, "Resting translates the complete tool without moving its grip relative to its controls.");
             bench.Hide();
             yield return null;
@@ -385,7 +363,7 @@ namespace DrMole.Tests
         }
 
         // Pick-up anywhere on the body, but the tool's own controls win under the hand: pinching an element's
-        // atom takes the atom, while the lectern's support picks up the whole table.
+        // atom takes the atom, while pinching the clear top edge picks up the whole table.
         [UnityTest]
         public IEnumerator ToolPickUp_YieldsToControlsUnderTheHand()
         {
@@ -409,10 +387,13 @@ namespace DrMole.Tests
             Assert.IsFalse(manager.IsHoverPossible(_hand, table.Grab), "A hand on an atom does not pick up the table.");
             Assert.IsFalse(manager.IsSelectPossible(_hand, table.Grab));
 
-            _hand.transform.position = table.transform.TransformPoint(new Vector3(.19f, .04f, .105f));
+            var board = table.transform.Find("Board");
+            var edge = board.Find("Groups").localPosition;
+            edge.x = board.Find("Tile C").localPosition.x;
+            _hand.transform.position = board.TransformPoint(edge);
             Physics.SyncTransforms();
-            Assert.IsTrue(table.GrabVolume.bounds.Contains(_hand.transform.position));
-            Assert.IsTrue(manager.IsHoverPossible(_hand, table.Grab), "The lectern support picks up the table.");
+            Assert.Less(Vector3.Distance(table.GrabVolume.ClosestPoint(_hand.transform.position), _hand.transform.position), .0001f);
+            Assert.IsTrue(manager.IsHoverPossible(_hand, table.Grab), "The clear upper edge can lift the table.");
             Assert.IsTrue(manager.IsSelectPossible(_hand, table.Grab));
         }
 
@@ -549,7 +530,7 @@ namespace DrMole.Tests
             int cell = 0;
             try
             {
-                foreach (var pair in _toolArt)
+                foreach (var pair in _toolArt.Where(p => p.Key != ToolId.MatterMaker))
                 {
                     _kit.StowAll();
                     _kit.TakeOut(pair.Key);
@@ -557,7 +538,7 @@ namespace DrMole.Tests
                     tool.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                     yield return Frames(2);
                     var roots = pair.Key == ToolId.WhyLens ? new[] { tool.transform, Lens.transform } : new[] { tool.transform };
-                    float pitch = pair.Key == ToolId.PeriodicTable ? 48f
+                    float pitch = pair.Key == ToolId.PeriodicTable ? 3f
                         : pair.Key == ToolId.MatterMaker || pair.Key == ToolId.RecoveryTray ? 36f : 12f;
                     float yaw = pair.Key == ToolId.PeriodicTable || pair.Key == ToolId.Guide || pair.Key == ToolId.ReactionStation ? 0f : -16f;
                     var texture = Capture(roots, tool.Title, pitch, yaw, width, height);
@@ -596,7 +577,7 @@ namespace DrMole.Tests
                 panel.Open();
                 panel.transform.rotation = Quaternion.identity;
                 yield return Frames(2);
-                var toolkit = Capture(new[] { panel.transform }, "Toolkit / ten matching model icons", 0f, 0f, 1600, 1500);
+                var toolkit = Capture(new[] { panel.transform }, "Toolkit / six instrument icons", 0f, 0f, 1600, 1500);
                 File.WriteAllBytes(Path.Combine(folder, "ToolkitPanel.png"), toolkit.EncodeToPNG());
                 Object.Destroy(toolkit);
                 panel.Close();

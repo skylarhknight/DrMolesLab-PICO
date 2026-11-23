@@ -21,6 +21,16 @@ namespace DrMole.Presentation
 
         public Material StretchedMaterial => _red;
 
+        // The authored village cues (LabAudioAssets) when present, otherwise the procedural tones owned here.
+        public AudioClip JoinSound => Authored(SoundCue.Join) ?? _joinSound;
+        public AudioClip BreakSound => Authored(SoundCue.Break) ?? _breakSound;
+
+        static AudioClip Authored(SoundCue cue)
+        {
+            var clip = LabAudioAssets.Loaded != null ? LabAudioAssets.Loaded.Cue(cue) : null;
+            return clip != null ? clip : null;
+        }
+
         sealed class Burst
         {
             public Transform Root, Left, Right;
@@ -167,7 +177,8 @@ namespace DrMole.Presentation
             burst.Left.gameObject.SetActive(breaking);
             burst.Right.gameObject.SetActive(breaking);
             Animate(burst, 0);
-            burst.Audio.clip = breaking ? _breakSound : _joinSound;
+            burst.Audio.clip = breaking ? BreakSound : JoinSound;
+            burst.Audio.pitch = 1f + ((_nextVoice * 37) % 9 - 4) * .01f;
             burst.Audio.volume = SoundLevel * LabAudio.Effects;
             burst.Audio.Play();
         }

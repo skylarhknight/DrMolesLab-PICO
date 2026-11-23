@@ -7,7 +7,7 @@ namespace DrMole.Application
     // exact symbol, exact name, atomic number, name start, symbol start, then name contains.
     public static class ElementSearch
     {
-        public static List<ReferenceElement> Find(IEnumerable<ReferenceElement> elements, string query)
+        public static List<ReferenceElement> Find(IEnumerable<ReferenceElement> elements, string query, Func<string, string> displayName = null)
         {
             var ranked = new List<(int rank, ReferenceElement element)>();
             var q = (query ?? "").Trim();
@@ -16,6 +16,12 @@ namespace DrMole.Application
             foreach (var e in elements)
             {
                 int rank = Rank(e, q, number, atomicNumber);
+                if (!number && displayName != null)
+                {
+                    var localized = displayName(e.Name);
+                    if (string.Equals(localized, q, StringComparison.OrdinalIgnoreCase)) rank = rank < 0 ? 1 : Math.Min(rank, 1);
+                    else if (localized != null && localized.StartsWith(q, StringComparison.OrdinalIgnoreCase)) rank = rank < 0 ? 3 : Math.Min(rank, 3);
+                }
                 if (rank >= 0) ranked.Add((rank, e));
             }
             ranked.Sort((a, b) => a.rank != b.rank ? a.rank.CompareTo(b.rank) : a.element.AtomicNumber.CompareTo(b.element.AtomicNumber));

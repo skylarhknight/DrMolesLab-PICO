@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using DrMole.App;
+using DrMole.Domain;
 using DrMole.Presentation;
 using NUnit.Framework;
 using TMPro;
@@ -197,7 +198,8 @@ namespace DrMole.Tests
             _problems.Add($"{_combo} | {panel} | {kind} | {text.name}: \"{Shown(text)}\" | {detail}");
 
         // From the user's side of the panel: along its facing for boards, from the head for free-standing tools.
-        void Shot(string name, Transform target, float distance, Vector3 offset = default, bool fromHead = false)
+        void Shot(string name, Transform target, float distance, Vector3 offset = default, bool fromHead = false, Transform isolate = null,
+            int width = 1200, int height = 900)
         {
             var folder = Path.GetFullPath("artifacts/language-fit");
             Directory.CreateDirectory(folder);
@@ -214,17 +216,40 @@ namespace DrMole.Tests
                 dir = (look - Camera.main.transform.position).normalized;
             go.transform.position = look - dir * distance;
             go.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
-            var rt = new RenderTexture(1200, 900, 24);
-            cam.targetTexture = rt;
-            cam.Render();
-            RenderTexture.active = rt;
-            var tex = new Texture2D(1200, 900, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0);
-            RenderTexture.active = null;
-            File.WriteAllBytes(Path.Combine(folder, _combo + "-" + name + ".png"), tex.EncodeToPNG());
-            Object.Destroy(go);
-            Object.Destroy(rt);
-            Object.Destroy(tex);
+            const int reviewLayer = 29;
+            var layers = new Dictionary<GameObject, int>();
+            var rt = RenderTexture.GetTemporary(width, height, 24);
+            var previous = RenderTexture.active;
+            var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            try
+            {
+                if (isolate != null)
+                {
+                    cam.cullingMask = 1 << reviewLayer;
+                    foreach (var renderer in isolate.GetComponentsInChildren<Renderer>())
+                    {
+                        var part = renderer.gameObject;
+                        if (layers.ContainsKey(part)) continue;
+                        layers.Add(part, part.layer);
+                        part.layer = reviewLayer;
+                    }
+                }
+                cam.targetTexture = rt;
+                cam.aspect = (float)width / height;
+                cam.Render();
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                File.WriteAllBytes(Path.Combine(folder, _combo + "-" + name + ".png"), tex.EncodeToPNG());
+            }
+            finally
+            {
+                foreach (var entry in layers) entry.Key.layer = entry.Value;
+                cam.targetTexture = null;
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(rt);
+                Object.Destroy(go);
+                Object.Destroy(tex);
+            }
         }
 
         // ---------- Visiting every panel ----------
@@ -246,6 +271,14 @@ namespace DrMole.Tests
             }
             _lab.Title.Open();
             yield return Page("main", null);
+            Button("Title New Lab").Press();
+            if (Button("Confirm Start New") != null) Button("Confirm Start New").Press();
+            yield return Page("name", null);
+            var keyboard = title.GetComponentInChildren<PokeKeyboard>();
+            foreach (char c in "my chemistry lab") keyboard.Type(c);
+            keyboard.Submit();
+            yield return Page("mode", null);
+            _lab.Title.Open();
             yield return Page("settings", "Title Settings");
             yield return Page("sound", "Settings Sound");
             Button("Sound Back").Press();
@@ -311,6 +344,65 @@ namespace DrMole.Tests
                 Shot(id.ToString(), tool, 0.5f, new Vector3(0, 0.15f, 0), true);
             }
 
+            // Populated instruments expose more text than their empty shells: cover the actual experiment flow.
+            ctx.Guide.Skip();
+            kit.StowAll();
+            kit.Ensure(ToolId.ThermalChamber);
+            var maker = kit.Get(ToolId.MatterMaker).GetComponent<MatterMaker>();
+            var added = ctx.Editor.Apply(new GraphCommand.AddModel(ctx.Content.Catalog.Find("sodium-chloride").Graph), ctx.Editor.Current.Revision);
+            Assert.IsTrue(added.Ok);
+            yield return Frames(3);
+            var saltModel = ctx.Workspace.Models.First(m => m.Contains(added.CreatedIds[0]));
+            saltModel.transform.position += maker.transform.Find("Pad Top").position - saltModel.Centroid();
+            yield return new WaitForSecondsRealtime(1.1f);
+            Assert.IsNotNull(maker.SampleId);
+            var chamber = kit.Get(ToolId.ThermalChamber).transform;
+            Check("sample chamber loaded", chamber, null);
+            Shot("sample-chamber-loaded", chamber, .65f, new Vector3(-.03f, .13f, -.03f), true, chamber);
+
+            kit.Ensure(ToolId.WhyLens);
+            var lens = ctx.LabRoot.GetComponentInChildren<WhyLens>(true);
+            lens.enabled = false;
+            lens.Inspector.Show(saltModel);
+            yield return Frames(2);
+            Check("lens summary", lens.transform, null);
+            Shot("lens-summary", lens.transform, .55f, new Vector3(.1f, 0, 0), false, lens.transform);
+            lens.Inspector.ShowDetails(true);
+            yield return Frames(2);
+            Check("lens details", lens.transform, null);
+            Shot("lens-details", lens.transform, .65f, new Vector3(.1f, -.03f, 0), false, lens.transform);
+            lens.Inspector.Show(null);
+            lens.enabled = true;
+
+            kit.Ensure(ToolId.DiscoveryCabinet);
+            var cabinet = kit.Get(ToolId.DiscoveryCabinet).GetComponent<DiscoveryCabinet>();
+            cabinet.RequestSave();
+            yield return Frames(3);
+            cabinet.Preview(ctx.Discoveries.Entries.Last().Id);
+            yield return Frames(2);
+            var preview = cabinet.transform.Find("Discovery Preview");
+            Check("discovery preview", preview, preview.Find("Board"));
+            Shot("discovery-preview", preview, .55f, default, false, preview);
+            for (int page = 0; cabinet.PreviewSection != "Sources" && page < 30; page++)
+            {
+                Button("Discovery Details").Press();
+                yield return new WaitForSecondsRealtime(.4f);
+            }
+            Assert.AreEqual("Sources", cabinet.PreviewSection);
+            yield return Frames(2);
+            Check("discovery sources", preview, preview.Find("Board"));
+            Shot("discovery-sources", preview, .55f, default, false, preview);
+
+            kit.StowAll();
+            kit.Ensure(ToolId.Guide);
+            var guide = kit.Get(ToolId.Guide).GetComponent<GuidePanel>();
+            guide.Ask();
+            guide.Speech.FinishSpeech();
+            yield return Frames(2);
+            Check("help actions", guide.transform.Find("Help Actions"), null);
+            Shot("ask-dr-mole", guide.transform, .8f, new Vector3(0, .1f, 0), false, guide.transform);
+            guide.Speech.CloseButton.Press();
+
             _lab.StartExperiment("bond-order-gases");
             ctx.Experiments.RequestHint();
             ctx.Experiments.RequestHint();
@@ -324,6 +416,174 @@ namespace DrMole.Tests
             ctx.Experiments.Quit();
             _lab.ReturnToTitle();
             yield return Frames(2);
+        }
+
+        // Check the rendered characters of every element against its own tile, including localized names.
+        void CheckTileLabels(Transform board)
+        {
+            float halfSide = board.Find("Buildable Alkali metal Tiles").GetComponent<MeshFilter>().sharedMesh.bounds.extents.x;
+            foreach (var row in _lab.Context.Content.PeriodicTable.GroupBy(e => e.Row))
+            {
+                var symbols = board.Find("Row " + row.Key).GetComponent<TextMeshPro>();
+                var numbers = board.Find("Numbers " + row.Key).GetComponent<TextMeshPro>();
+                var names = board.Find("Names " + row.Key).GetComponent<TextMeshPro>();
+                symbols.ForceMeshUpdate();
+                numbers.ForceMeshUpdate();
+                names.ForceMeshUpdate();
+                int symbolIndex = 0, numberIndex = 0, nameIndex = 0;
+                foreach (var element in row.OrderBy(e => e.Column))
+                {
+                    var center = board.InverseTransformPoint(board.Find("Tile " + element.Symbol).position);
+                    var face = new Box { XMin = center.x - halfSide, XMax = center.x + halfSide,
+                        YMin = center.y - halfSide, YMax = center.y + halfSide, Valid = true };
+                    var symbol = GlyphBox(symbols, element.Symbol, ref symbolIndex);
+                    var number = GlyphBox(numbers, element.AtomicNumber.ToString(), ref numberIndex);
+                    var name = GlyphBox(names, LabText.T(element.Name), ref nameIndex);
+                    Assert.IsTrue(Inside(name, face, Tolerance), $"{_combo} {element.Name} {name} outside face {face}");
+                    Assert.Zero(Overlap(name, symbol), $"{_combo} {element.Name} overlaps its symbol");
+                    Assert.Zero(Overlap(name, number), $"{_combo} {element.Name} overlaps its atomic number");
+                    Assert.IsTrue(Inside(symbol, face, Tolerance), $"{_combo} {element.Symbol} symbol {symbol} outside face {face}");
+                    Assert.IsTrue(Inside(number, face, Tolerance), $"{_combo} {element.Symbol} number {number} outside face {face}");
+                    Assert.Zero(Overlap(symbol, number), $"{_combo} {element.Symbol} number overlaps symbol");
+                }
+                Assert.AreEqual(nameIndex, names.textInfo.characterCount, $"{_combo} extra name glyphs in row {row.Key}");
+            }
+
+            Box GlyphBox(TextMeshPro label, string expected, ref int index)
+            {
+                var box = new Box();
+                for (int i = 0; i < expected.Length; i++)
+                {
+                    int scalar = char.ConvertToUtf32(expected, i);
+                    if (char.IsHighSurrogate(expected[i])) i++;
+                    Assert.Less(index, label.textInfo.characterCount, $"{_combo} {label.name} truncated {expected}");
+                    var glyph = label.textInfo.characterInfo[index++];
+                    Assert.IsTrue(glyph.isVisible, $"{_combo} {label.name} missing U+{scalar:X} in {expected}");
+                    // TMP's character field is UTF-16. Rutherfordium and other Chinese names use supplementary glyphs.
+                    Assert.AreEqual((uint)scalar, glyph.textElement.unicode, $"{_combo} {label.name} glyph {index} in {expected}");
+                    box = Add(box, board.InverseTransformPoint(label.transform.TransformPoint(glyph.bottomLeft)));
+                    box = Add(box, board.InverseTransformPoint(label.transform.TransformPoint(glyph.topRight)));
+                }
+                return box;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PeriodicTableLegendFitsInBothLanguagesAndTextSizes()
+        {
+            yield return BootToTitle();
+            _lab.NewLab();
+            var kit = _lab.Context.Toolkit;
+            kit.StowAll();
+            kit.Ensure(ToolId.PeriodicTable);
+            var tool = kit.Get(ToolId.PeriodicTable);
+            var table = tool.GetComponent<PeriodicTable>();
+            var board = tool.transform.Find("Board");
+            var legend = board.Find("Family Legend");
+            Assert.IsNotNull(legend);
+            var search = board.Find("Table Search");
+            var tallKey = legend.Find("Key Post-transition metal").GetComponentInChildren<TextMeshPro>();
+            _problems.Clear();
+            foreach (var language in LabText.Languages)
+                foreach (int size in new[] { 0, LabSettings.TextScales.Length - 1 })
+                {
+                    _lab.Settings.Language = language;
+                    _lab.Settings.TextSize = size;
+                    _combo = language + "-" + LabSettings.TextSizeNames[size].ToLowerInvariant();
+                    yield return Frames(2);
+                    Check("Family legend", legend, null);
+                    Check("Table search", search, null);
+                    // Build fallback-font submeshes before the capture assigns its isolated rendering layer.
+                    CheckTileLabels(board);
+                    Assert.AreEqual(LabText.T("Search"), search.GetComponentInChildren<TextMeshPro>().GetParsedText());
+                    // Frame the complete grid from its detached rows to the group numbers.
+                    var top = TextBox(board.Find("Groups").GetComponent<TextMeshPro>(), board);
+                    float bottom = board.Find("Tile Lr").localPosition.y - PeriodicTable.Pitch / 2;
+                    float left = TextBox(board.Find("Period 1").GetComponent<TextMeshPro>(), board).XMin;
+                    float right = board.InverseTransformPoint(board.Find("Tile He").position).x + PeriodicTable.Pitch / 2;
+                    var center = new Vector3((left + right) / 2, (top.YMax + bottom) / 2, 0);
+                    const int width = 1728, height = 1080;
+                    float visibleWidth = (right - left) / .88f;
+                    float distance = visibleWidth / (2 * Mathf.Tan(25 * Mathf.Deg2Rad) * width / height);
+                    void Capture(string name) => Shot(name, board, distance, center, isolate: tool.transform, width: width, height: height);
+                    Capture("periodic-table-open");
+                    if (language == LabText.English && size == 0)
+                    {
+                        var detailCenter = (board.Find("Tile Rf").localPosition + board.Find("Tile Os").localPosition) * .5f;
+                        Shot("periodic-table-detail", board, .16f, detailCenter, isolate: tool.transform, width: width, height: height);
+                        legend.Find("Group Metals").GetComponent<PokeButton>().Press();
+                        Capture("periodic-table-metals");
+                        table.SetFilter(null);
+                    }
+                    CheckKeyDirection(language);
+                }
+            _lab.Settings.Language = LabText.English;
+            yield return Frames(2);
+            CheckKeyDirection(LabText.English);
+            CheckTileLabels(board);
+            Assert.IsEmpty(_problems, string.Join("\n", _problems));
+            // Show the space between the live tiles against the packaged room, from the user's eye position.
+            _lab.Settings.TextSize = 0;
+            _combo = "en-normal";
+            _lab.Settings.VirtualLab = true;
+            yield return Frames(3);
+            Assert.IsTrue(_lab.Environment.gameObject.activeInHierarchy);
+            var bench = kit.Bench;
+            Assert.AreEqual(BenchMode.Digital, bench.Mode);
+            bench.ConfirmPlacement();
+            var contact = tool.transform.InverseTransformPoint(tool.BasePoint);
+            var placed = bench.transform.TransformPoint(new Vector3(.015f, -contact.y, .07f));
+            kit.Place(ToolId.PeriodicTable, kit.Frame.InverseTransformPoint(placed), -8f);
+            Assert.AreSame(bench.transform, tool.transform.parent, "Table rests on the confirmed virtual workbench");
+            var head = Camera.main.transform;
+            var controllers = new List<(Transform pose, Vector3 position, Quaternion rotation)>();
+            try
+            {
+                // In an Editor session both untracked controller models default to the camera origin.
+                foreach (bool leftHand in new[] { true, false })
+                {
+                    if (HandPoses.TryGetController(leftHand, out _)) continue;
+                    var controller = head.parent.Find(leftHand ? "Left Controller" : "Right Controller");
+                    if (controller == null) continue;
+                    controllers.Add((controller, controller.localPosition, controller.localRotation));
+                    float side = leftHand ? -1f : 1f;
+                    controller.localPosition = new Vector3(side * .28f, -.45f, .04f);
+                    controller.localRotation = Quaternion.Euler(55f, side * 45f, 0);
+                }
+                yield return Frames(3);
+                var center = Vector3.up * (board.Find("Groups").localPosition.y * .50f);
+                float eyeDistance = Vector3.Distance(head.position, board.TransformPoint(center));
+                Shot("periodic-table-vr", board, eyeDistance, center, fromHead: true, width: 1728, height: 1080);
+            }
+            finally
+            {
+                foreach (var (pose, position, rotation) in controllers) pose.SetLocalPositionAndRotation(position, rotation);
+                _lab.Settings.VirtualLab = false;
+            }
+
+            void CheckKeyDirection(string language)
+            {
+                tallKey.ForceMeshUpdate();
+                bool upright = language == LabText.ChineseSimplified;
+                var glyphs = tallKey.textInfo.characterInfo.Take(tallKey.textInfo.characterCount).Where(g => g.isVisible).ToArray();
+                Assert.IsNotEmpty(glyphs);
+                Vector3 InBoard(Vector3 v) => board.InverseTransformPoint(tallKey.transform.TransformPoint(v));
+                foreach (var glyph in glyphs)
+                {
+                    var up = (InBoard(glyph.topLeft) - InBoard(glyph.bottomLeft)).normalized;
+                    Assert.Greater(Vector3.Dot(upright ? Vector3.up : Vector3.right, up), .99f, language + " glyph direction");
+                }
+                if (!upright) return;
+                Assert.AreEqual(LabText.T("Post-transition metals"), new string(glyphs.Select(g => g.character).ToArray()));
+                for (int i = 1; i < glyphs.Length; i++)
+                {
+                    var center = InBoard((glyphs[i].topRight + glyphs[i].bottomLeft) * .5f);
+                    var previous = InBoard((glyphs[i - 1].topRight + glyphs[i - 1].bottomLeft) * .5f);
+                    Assert.Less(center.y, previous.y, "Chinese family name reads from top to bottom");
+                    float glyphWidth = Vector3.Distance(InBoard(glyphs[i].topLeft), InBoard(glyphs[i].topRight));
+                    Assert.Less(Mathf.Abs(center.x - previous.x), glyphWidth * .5f, "Han glyphs share one column");
+                }
+            }
         }
 
         // F20: the start screen's button and the Settings row both switch the language, show it and remember it.

@@ -2,12 +2,15 @@ using System;
 using System.Collections.Generic;
 using DrMole.Application;
 using UnityEngine;
+using UnityEngine.XR;
 using UnityEngine.XR.Hands;
 
 namespace DrMole.Platform.Common
 {
     // Reports hand-tracking availability and loss from the XR Hands subsystem, which both the
     // PICO loader and OpenXR (Quest) provide. Loss timestamps let release handlers cancel instead of commit.
+    // Controllers are the alternate input path: a tracked controller that stops tracking (put down, out of view,
+    // swapped for hands) counts as a loss too, so a grip released after it cancels instead of committing.
     public sealed class HandTrackingMonitor : MonoBehaviour, ITrackingMonitor
     {
         const float DiscoveryTimeout = 5f;
@@ -16,6 +19,7 @@ namespace DrMole.Platform.Common
         double _lastLoss = double.NegativeInfinity;
         float _startTime;
         static readonly List<XRHandSubsystem> Found = new List<XRHandSubsystem>();
+        readonly bool[] _controllerTracked = new bool[2];
 
         public event Action TrackingLost;
 
@@ -38,12 +42,17 @@ namespace DrMole.Platform.Common
         public bool AnyHandTracked =>
             _subsystem != null && (_subsystem.leftHand.isTracked || _subsystem.rightHand.isTracked);
 
+        // Either controller is tracked right now: the alternate input path is usable without hands.
+        public bool AnyControllerTracked => _controllerTracked[0] || _controllerTracked[1];
+
         public bool LostSince(double time) => _lastLoss >= time;
 
         void Awake() => _startTime = Time.realtimeSinceStartup;
 
         void Update()
         {
+            PollController(0, XRNode.LeftHand);
+            PollController(1, XRNode.RightHand);
             if (_subsystem != null && _subsystem.running) return;
             Found.Clear();
             SubsystemManager.GetSubsystems(Found);
@@ -53,6 +62,19 @@ namespace DrMole.Platform.Common
                 Attach(candidate);
                 break;
             }
+        }
+
+        void PollController(int index, XRNode node)
+        {
+            var device = InputDevices.GetDeviceAtXRNode(node);
+            bool tracked = device.isValid
+                           && (device.characteristics & InputDeviceCharacteristics.Controller) != 0
+                           && device.TryGetFeatureValue(CommonUsages.isTracked, out bool value) && value;
+            bool was = _controllerTracked[index];
+            _controllerTracked[index] = tracked;
+            if (!was || tracked) return;
+            _lastLoss = Now;
+            TrackingLost?.Invoke();
         }
 
         void Attach(XRHandSubsystem subsystem)

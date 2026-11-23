@@ -27,6 +27,8 @@ SOFTWARE = [
     {"name": "Meta XR Core SDK", "by": "Meta Platforms, Inc.", "license": "Oculus SDK License Agreement", "target": "quest"},
     {"name": "Liberation Sans font", "by": "Red Hat, Inc.", "license": "SIL Open Font License 1.1"},
     {"name": "Noto Sans SC font (Simplified Chinese subset)", "by": "Google and Adobe (Noto CJK)", "license": "SIL Open Font License 1.1"},
+    {"name": "Background music generated for Dr. Mole's Lab with ElevenLabs Music v2.5 (via Higgsfield)", "by": "ElevenLabs",
+     "license": "Generated output; prompts and terms in ArtSource/Audio/Music/manifest.json"},
 ]
 
 
@@ -51,7 +53,7 @@ def main():
         entries.append({"id": source_id, "title": source.findtext("title", "").strip(), "url": source.get("url", "")})
     data = {
         "schemaVersion": 1,
-        "art": "Original models, sounds and icons made for Dr. Mole's Lab (sources in ArtSource/).",
+        "art": "Original models, sound effects and icons made for Dr. Mole's Lab (sources in ArtSource/); generated music listed below.",
         "software": SOFTWARE,
         "sources": entries,
     }

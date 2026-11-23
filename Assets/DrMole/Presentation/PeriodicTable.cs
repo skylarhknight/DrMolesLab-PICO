@@ -11,20 +11,23 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace DrMole.Presentation
 {
-    // F02: the full periodic table is the atom source. Tiles carry the atomic number and symbol and are colored by
+    // F02: the full periodic table is the atom source. Tiles carry the atomic number, symbol and name and are colored by
     // category like a classroom table. Every element is buildable: its tile is raised and grabbable (grab and pull to take
     // an atom). An entry outside Element would be drawn dimmed and reference-only. Hovering a tile for HoverSeconds shows its
     // card; tapping it (fingertip poke or ray trigger) opens the element panel beside the table.
-    public sealed class PeriodicTable : MonoBehaviour
+    public sealed partial class PeriodicTable : MonoBehaviour
     {
-        public const float Pitch = 0.025f;
-        const float TileGap = 0.003f;
-        const float FBlockGap = 0.008f;
-        // Degrees the board leans back from vertical; the authored lectern art (tools/art/chemistry_tools.py) matches it.
-        const float Tilt = 20f;
+        public const float Pitch = 0.034f;
+        const float TileGap = 0.0045f;
+        internal const float TileSide = Pitch - TileGap;
+        const float FBlockGap = 0.012f;
+        const float Tilt = 3f;
         const int Columns = 18;
         const int MainRows = 7;
-        const float HighlightBorder = 0.0025f;
+        const float HighlightBorder = 0.0012f;
+        const float LabelZ = -0.0058f;
+        Material _floatingInk;
+        readonly List<Mesh> _tileMeshes = new List<Mesh>();
         // Cards wait for a short, continuous hover so sweeping across the table does not flash a card per tile.
         public const float HoverSeconds = Tooltip.HoverDwell;
         const float ReferenceDim = 0.45f;
@@ -32,23 +35,12 @@ namespace DrMole.Presentation
         LabContext _ctx;
         Transform _board;
         readonly Dictionary<int, ReferenceElement> _cells = new Dictionary<int, ReferenceElement>();
+        readonly Dictionary<int, TextMeshPro> _nameRows = new Dictionary<int, TextMeshPro>();
+        string _nameLanguage;
+        float _nameTextScale;
         XRSimpleInteractable _select;
         Transform _highlight;
         readonly Dictionary<Element, int> _dispenseCharges = new Dictionary<Element, int>();
-        // Tile materials by category with their full colors, so the key can dim the other families.
-        readonly Dictionary<string, List<(Material material, Color color)>> _families = new Dictionary<string, List<(Material, Color)>>();
-
-        // Families in the order of the color key (lighter metals to nonmetals, then the f-block rows).
-        public static readonly string[] Families =
-        {
-            "Alkali metal", "Alkaline earth metal", "Transition metal", "Post-transition metal", "Metalloid",
-            "Nonmetal", "Halogen", "Noble gas", "Lanthanide", "Actinide",
-        };
-        const float KeyDim = 0.3f;
-
-        // The family the key highlights, or null for all.
-        public string Filter { get; private set; }
-
         // F02 search: the last query, its matches (best first) and one ring per matching tile.
         public string Query { get; private set; }
         public IReadOnlyList<ReferenceElement> Matches => _matches;
@@ -66,12 +58,10 @@ namespace DrMole.Presentation
             var go = Shapes.Empty("Periodic Table", parent);
             var table = go.AddComponent<PeriodicTable>();
             table._ctx = ctx;
-            // The board leans back like a lectern; local +Y runs up the table, -Z faces the user.
+            // Local +Y runs up the floating grid; -Z faces the user.
             table._board = Shapes.Empty("Board", go.transform).transform;
             table._board.localRotation = Quaternion.Euler(Tilt, 0, 0);
             table.Build();
-            // Authored frame surrounds the existing data-driven tiles, labels and atom dispensers.
-            ChemistryToolAssets.Create("PeriodicTable", go.transform);
             // Upright beside the board's right edge, turned toward the user; its top sits above the board.
             float right = Columns * Pitch / 2f + 0.015f + ElementPanel.Width / 2f;
             table.Panel = ElementPanel.Create(ctx, table, go.transform, new Vector3(right, 0.36f, 0.12f), Quaternion.Euler(10f, 20f, 0f));
@@ -100,27 +90,25 @@ namespace DrMole.Presentation
         void Build()
         {
             var groups = new Dictionary<(string, bool), List<CombineInstance>>();
-            var cube = CubeMesh();
+            var tile = new Vector3(TileSide, TileSide, 0.004f);
+            var plate = VillageUI.Plate(tile, cornerFraction: .10f, cornerSteps: 3, keepReadable: true);
             var rows = new Dictionary<int, StringBuilder>();
             var numbers = new Dictionary<int, StringBuilder>();
-            var tile = new Vector3(Pitch - TileGap, Pitch - TileGap, 0.004f);
 
             foreach (var e in _ctx.Content.PeriodicTable)
             {
                 _cells[e.Row * 100 + e.Column] = e;
                 bool canBuild = e.TryGetBuildable(out var element);
                 var center = CellCenter(e.Row, e.Column) + new Vector3(0, 0, canBuild ? -0.003f : 0f);
-                var instance = new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(center, Quaternion.identity, tile) };
+                var instance = new CombineInstance { mesh = plate, transform = Matrix4x4.TRS(center, Quaternion.identity, tile) };
                 if (!groups.TryGetValue((e.Category, canBuild), out var group)) groups[(e.Category, canBuild)] = group = new List<CombineInstance>();
                 group.Add(instance);
 
                 if (!rows.TryGetValue(e.Row, out var line)) rows[e.Row] = line = new StringBuilder();
                 if (!numbers.TryGetValue(e.Row, out var numberLine)) numbers[e.Row] = numberLine = new StringBuilder();
-                float left = (e.Column - 1) / (float)Columns * 100f;
-                line.Append($"<pos={left + 0.9f:0.##}%>");
-                line.Append(canBuild ? $"<b><color=#FFFFFF>{e.Symbol}</color></b>" : $"<color=#C4CAD1>{e.Symbol}</color>");
-                numberLine.Append($"<pos={left + 0.7f:0.##}%>");
-                numberLine.Append(canBuild ? $"<color=#FFFFFF>{e.AtomicNumber}</color>" : $"<color=#AEB5BD>{e.AtomicNumber}</color>");
+                var pos = TextPosition(e.Column);
+                line.Append(pos).Append(canBuild ? $"<b>{e.Symbol}</b>" : e.Symbol);
+                numberLine.Append(pos).Append(e.AtomicNumber);
 
                 if (canBuild) AtomTile.Create(_ctx, this, _board, center + new Vector3(0, 0, -0.008f), element);
             }
@@ -132,25 +120,23 @@ namespace DrMole.Presentation
                 if (!canBuild) color = Color.Lerp(Color.black, color, ReferenceDim);
                 string name = (canBuild ? "Buildable " : "Reference ") + category;
                 var material = _ctx.Theme.Tint(canBuild ? _ctx.Theme.button : _ctx.Theme.enamel, "Table " + name, color);
-                Combined(name + " Tiles", pair.Value, material);
-                if (!_families.TryGetValue(category, out var list)) _families[category] = list = new List<(Material, Color)>();
-                list.Add((material, color));
+                RegisterFamily(category, Combined(name + " Tiles", pair.Value, material), color);
             }
+            Destroy(plate);
             BuildAxes();
             BuildKey();
             BuildSearch();
 
-            // One symbol label and one number label per row keep the table to a handful of text meshes.
+            // Three text meshes per row keep all 118 cards batched.
             foreach (var pair in rows)
             {
                 var y = CellCenter(pair.Key, 1).y;
-                var label = VillageUI.Label("Row " + pair.Key, _board, new Vector3(0, y - 0.0025f, -0.0055f), pair.Value.ToString(), 0.085f,
-                    Columns * Pitch, TextAlignmentOptions.MidlineLeft);
-                label.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch);
-                var number = VillageUI.Label("Numbers " + pair.Key, _board, new Vector3(0, y + 0.0072f, -0.0055f), numbers[pair.Key].ToString(), 0.042f,
-                    Columns * Pitch, TextAlignmentOptions.MidlineLeft);
-                number.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch / 2f);
+                // At Largest, the widest two-letter symbol still needs to clear the next tile.
+                RowLabel("Row " + pair.Key, pair.Value.ToString(), y + .0006f, .128f, LegendInk, ceiling: .154f);
+                RowLabel("Numbers " + pair.Key, numbers[pair.Key].ToString(), y + .0101f, .054f, LegendInk, ceiling: .068f);
+                _nameRows[pair.Key] = RowLabel("Names " + pair.Key, "", y - .0099f, .056f, LegendInk, ceiling: .071f, translate: true);
             }
+            RefreshTileNames();
 
             var hover = Shapes.Primitive(PrimitiveType.Cube, "Hover", _board, new Vector3(0, Height / 2f, 0.001f),
                 new Vector3(Columns * Pitch, Height, 0.006f), null, keepCollider: true);
@@ -159,92 +145,123 @@ namespace DrMole.Presentation
             Tooltip.AddAt(hover, Describe).Dwell(HoverSeconds);
 
             _highlight = Shapes.Primitive(PrimitiveType.Cube, "Selected Tile", _board, Vector3.zero,
-                new Vector3(Pitch - TileGap + 2 * HighlightBorder, Pitch - TileGap + 2 * HighlightBorder, 0.003f), _ctx.Theme.hover).transform;
+                new Vector3(TileSide + 2 * HighlightBorder, TileSide + 2 * HighlightBorder, 0.002f), _ctx.Theme.hover).transform;
             _highlight.gameObject.SetActive(false);
         }
 
-        // Group numbers over the columns and period numbers beside the rows, as on a printed table.
+        static string TextPosition(int column) =>
+            System.FormattableString.Invariant($"<pos={(column - 1 + .14f) * 100f / Columns:0.###}%>");
+
+        void RefreshTileNames()
+        {
+            if (!isActiveAndEnabled || (_nameLanguage == LabText.Current && _nameTextScale == Shapes.TextScale)) return;
+            _nameLanguage = LabText.Current;
+            _nameTextScale = Shapes.TextScale;
+            const float availableWidth = TileSide - .005f;
+            var text = new StringBuilder();
+            foreach (var (row, label) in _nameRows)
+            {
+                text.Clear();
+                for (int column = 1; column <= Columns; column++)
+                {
+                    if (!_cells.TryGetValue(row * 100 + column, out var element)) continue;
+                    text.Append(TextPosition(column));
+                    // Measure at one point to avoid TMP's 0.01-unit rounding on miniature labels.
+                    float width = label.GetPreferredValues("<size=1>" + LabText.T(element.Name) + "</size>").x * label.fontSize;
+                    if (width > availableWidth)
+                        text.Append("<size=").Append(Mathf.FloorToInt(100f * availableWidth / width)).Append("%>")
+                            .Append(element.Name).Append("</size>");
+                    else
+                        text.Append(element.Name);
+                }
+                label.text = text.ToString();
+                label.havePropertiesChanged = true;
+            }
+        }
+
+        TextMeshPro RowLabel(string name, string text, float y, float size, Color color, float ceiling = float.PositiveInfinity, bool translate = false)
+        {
+            var label = Shapes.Label(name, _board, new Vector3(0, y, LabelZ), text, size, Columns * Pitch, TextAlignmentOptions.MidlineLeft, ceiling);
+            if (!translate) LabText.Attach(label, translate: false);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch);
+            label.color = color;
+            return label;
+        }
+
+        // Loose type must stay readable over bright passthrough as well as the darker VR room.
+        void FloatingType(TextMeshPro label)
+        {
+            if (_floatingInk == null)
+            {
+                _floatingInk = new Material(label.fontSharedMaterial) { name = "Table axis ink" };
+                _floatingInk.EnableKeyword("OUTLINE_ON");
+                _floatingInk.SetColor(ShaderUtilities.ID_OutlineColor, Color.white);
+                _floatingInk.SetFloat(ShaderUtilities.ID_OutlineWidth, .17f);
+                _floatingInk.SetFloat(ShaderUtilities.ID_FaceDilate, .20f);
+            }
+            label.fontStyle |= FontStyles.Bold;
+            label.color = LegendInk;
+            label.fontSharedMaterial = _floatingInk;
+            label.extraPadding = true;
+        }
+
         void BuildAxes()
         {
             var groups = new StringBuilder();
             for (int column = 1; column <= Columns; column++)
-                groups.Append($"<pos={(column - 1) / (float)Columns * 100f + 1.2f:0.##}%>{column}");
-            var top = VillageUI.Label("Groups", _board, new Vector3(0, Height + 0.006f, -0.0055f), groups.ToString(), 0.045f,
-                Columns * Pitch, TextAlignmentOptions.MidlineLeft);
-            top.rectTransform.sizeDelta = new Vector2(Columns * Pitch, Pitch / 2f);
-            top.color = VillageUI.MutedInk;
+                groups.Append(System.FormattableString.Invariant($"<pos={(column - 1 + (column < 10 ? .43f : .35f)) * 100f / Columns:0.###}%>{column}"));
+            FloatingType(RowLabel("Groups", groups.ToString(), Height + .009f, .08f, LegendInk));
             for (int period = 1; period <= MainRows; period++)
             {
-                var label = VillageUI.Label("Period " + period, _board, new Vector3(-Columns * Pitch / 2f - 0.008f, CellCenter(period, 1).y, -0.0055f),
-                    period.ToString(), 0.06f, 0.012f);
-                label.color = VillageUI.MutedInk;
+                var label = Shapes.Label("Period " + period, _board, new Vector3(-Columns * Pitch / 2f - .007f, CellCenter(period, 1).y, LabelZ),
+                    period.ToString(), .078f, .015f);
+                FloatingType(label);
             }
-        }
-
-        // Color key under the table; poking a family highlights it and dims the rest, poking it again shows all.
-        void BuildKey()
-        {
-            const int perRow = 5;
-            float width = Columns * Pitch / perRow;
-            for (int i = 0; i < Families.Length; i++)
+            // Link the two detached rows back to the corresponding holes in periods 6 and 7.
+            for (int i = 0; i < 2; i++)
             {
-                string family = Families[i];
-                float x = -Columns * Pitch / 2f + width * (i % perRow + 0.5f);
-                float y = -0.016f - 0.026f * (i / perRow);
-                Shapes.Primitive(PrimitiveType.Cube, "Key Swatch " + family, _board, new Vector3(x - width / 2f + 0.009f, y, -0.003f),
-                    new Vector3(0.012f, 0.012f, 0.004f), _ctx.Theme.Tint(_ctx.Theme.button, "Table Key " + family, CategoryColor(family)));
-                var button = VillageUI.Button("Key " + family, _board, new Vector3(x + 0.007f, y, -0.008f),
-                    new Vector2(width - 0.022f, 0.02f), family, _ctx.Theme);
-                // Two lines need the font's ascender/descender room; 24 mm leaves 2 mm between key rows.
-                var label = button.GetComponentInChildren<TextMeshPro>(true);
-                label.rectTransform.sizeDelta = new Vector2(label.rectTransform.sizeDelta.x, 0.024f);
-                label.enableAutoSizing = false;
-                label.textWrappingMode = TextWrappingModes.NoWrap;
-                label.text = family switch
-                {
-                    "Alkaline earth metal" => "<size=75%>Alkaline earth\nmetal</size>",
-                    "Transition metal" => "<size=75%>Transition\nmetal</size>",
-                    "Post-transition metal" => "<size=75%>Post-transition\nmetal</size>",
-                    _ => family,
-                };
-                button.Pressed += () => SetFilter(Filter == family ? null : family);
+                var pos = CellCenter(6 + i, 3) + new Vector3(0, 0, LabelZ);
+                var range = Shapes.Label("Series " + (6 + i), _board, pos, i == 0 ? "57–71" : "89–103", .054f, TileSide);
+                Shapes.Fit(range, new Vector2(TileSide - .002f, Pitch));
+                FloatingType(range);
             }
         }
 
-        // Under the color key: Search opens a poke keyboard above the table; the matching tiles get a ring and the best
-        // match opens on the element panel. Pressing it again with a search shown clears it.
+        // Search fits beside the detached series; show results only while there is an active query.
         void BuildSearch()
         {
-            float y = -0.016f - 0.026f * 2;
-            _searchButton = VillageUI.Button("Table Search", _board, new Vector3(-Columns * Pitch / 2f + 0.045f, y, -0.008f),
-                new Vector2(0.08f, 0.02f), "Search", _ctx.Theme);
+            var center = (CellCenter(9, 1) + CellCenter(10, 2)) * .5f;
+            _searchButton = PokeButton.CreatePlate("Table Search", _board, center + new Vector3(0, 0, -.010f),
+                new Vector2(Pitch * 2 - TileGap, .027f), "Search", _ctx.Theme, VillageUI.Paper(_ctx.Theme), VillageUI.Mint(_ctx.Theme), LegendInk);
             _searchButton.Pressed += () =>
             {
                 if (Query != null) ClearSearch();
+                else if (Keyboard.IsOpen) Keyboard.Cancel();
                 else OpenSearch();
             };
-            _searchStatus = VillageUI.Label("Search Status", _board, new Vector3(0.05f, y, -0.0055f), "Find an element by name, symbol or number.",
-                0.05f, Columns * Pitch - 0.11f, TextAlignmentOptions.MidlineLeft);
-            Shapes.Fit(_searchStatus, new Vector2(Columns * Pitch - 0.11f, 0.02f));
-            _searchStatus.color = VillageUI.MutedInk;
-            Keyboard = PokeKeyboard.Create(_ctx, transform, new Vector3(0, 0.3f, 0.06f));
+            _searchStatus = Shapes.Fit(Shapes.Label("Search Status", _board, new Vector3(0, Height + .033f, LabelZ),
+                "", .083f, Columns * Pitch), new Vector2(Columns * Pitch, .026f));
+            FloatingType(_searchStatus);
+            _searchStatus.gameObject.SetActive(false);
+            Keyboard = PokeKeyboard.Create(_ctx, _board, new Vector3(0, Height * .61f, -.055f));
             var markMaterial = _ctx.Theme.Tint(_ctx.Theme.hover, "Table Search Match", new Color(1f, 0.86f, 0.25f));
             for (int i = 0; i < MaxMarks; i++)
             {
                 var mark = Shapes.Primitive(PrimitiveType.Cube, "Match " + i, _board, Vector3.zero,
-                    new Vector3(Pitch - TileGap + 3 * HighlightBorder, Pitch - TileGap + 3 * HighlightBorder, 0.002f), markMaterial).transform;
+                    new Vector3(TileSide + 3 * HighlightBorder, TileSide + 3 * HighlightBorder, 0.002f), markMaterial).transform;
                 mark.gameObject.SetActive(false);
                 _matchMarks.Add(mark);
             }
         }
 
-        public void OpenSearch() => Keyboard.Open("Search elements: name, symbol or atomic number", "", 16, Search);
+        public void OpenSearch() => Keyboard.Open("Search elements: English name, symbol or atomic number", "", 16, Search);
 
         // Also used by tests.
         public void Search(string query)
         {
             _matches.Clear();
-            _matches.AddRange(ElementSearch.Find(_cells.Values, query));
+            _matches.AddRange(ElementSearch.Find(_cells.Values, query, LabText.T));
             Query = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
             for (int i = 0; i < _matchMarks.Count; i++)
             {
@@ -254,6 +271,7 @@ namespace DrMole.Presentation
             }
             if (Query == null) { ClearSearch(); return; }
             _searchButton.Text = "Clear";
+            _searchStatus.gameObject.SetActive(true);
             if (_matches.Count == 0)
             {
                 _searchStatus.text = $"No element matches \"{Query}\".";
@@ -272,57 +290,29 @@ namespace DrMole.Presentation
             _matches.Clear();
             foreach (var mark in _matchMarks) mark.gameObject.SetActive(false);
             _searchButton.Text = "Search";
-            _searchStatus.text = "Find an element by name, symbol or number.";
+            _searchStatus.gameObject.SetActive(false);
             if (Keyboard.IsOpen) Keyboard.Cancel();
         }
 
-        public void SetFilter(string family)
+        MeshRenderer Combined(string name, List<CombineInstance> parts, Material material)
         {
-            Filter = family;
-            foreach (var pair in _families)
-                foreach (var (material, color) in pair.Value)
-                {
-                    var shown = family == null || pair.Key == family ? color : Color.Lerp(Color.black, color, KeyDim);
-                    if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", shown);
-                    if (material.HasProperty("_Color")) material.SetColor("_Color", shown);
-                }
-        }
-
-        // Category colors in the usual classroom-table families; buildable tiles are also raised and bold (not color alone).
-        public static Color CategoryColor(string category)
-        {
-            switch (category)
-            {
-                case "Alkali metal": return new Color(0.84f, 0.33f, 0.31f);
-                case "Alkaline earth metal": return new Color(0.88f, 0.56f, 0.24f);
-                case "Transition metal": return new Color(0.76f, 0.62f, 0.22f);
-                case "Post-transition metal": return new Color(0.40f, 0.60f, 0.46f);
-                case "Metalloid": return new Color(0.27f, 0.60f, 0.60f);
-                case "Nonmetal": return new Color(0.29f, 0.52f, 0.84f);
-                case "Halogen": return new Color(0.47f, 0.68f, 0.24f);
-                case "Noble gas": return new Color(0.57f, 0.42f, 0.80f);
-                case "Lanthanide": return new Color(0.80f, 0.40f, 0.62f);
-                case "Actinide": return new Color(0.68f, 0.34f, 0.44f);
-                default: return new Color(0.5f, 0.5f, 0.5f);
-            }
-        }
-
-        void Combined(string name, List<CombineInstance> parts, Material material)
-        {
-            if (parts.Count == 0) return;
             var go = Shapes.Empty(name, _board);
             var mesh = new Mesh { name = name };
             mesh.CombineMeshes(parts.ToArray(), true, true);
+            mesh.UploadMeshData(true);
+            _tileMeshes.Add(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = material;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            return renderer;
         }
 
-        static Mesh CubeMesh()
+        void OnDestroy()
         {
-            var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            var mesh = temp.GetComponent<MeshFilter>().sharedMesh;
-            Object.DestroyImmediate(temp);
-            return mesh;
+            foreach (var mesh in _tileMeshes) Destroy(mesh);
+            if (_floatingInk != null) Destroy(_floatingInk);
         }
 
         // The board's own interactable: fingertip pokes select it; it never grabs, so tiles and the tool handle keep theirs.
@@ -361,6 +351,7 @@ namespace DrMole.Presentation
         {
             Debug.Log($"[DrMole] Inspect {e.Symbol}");
             Panel.Open(e);
+            _ctx.Guide?.NotifyElementInspected();
             _highlight.localPosition = CellCenter(e.Row, e.Column) + new Vector3(0, 0, 0.0015f);
             _highlight.gameObject.SetActive(true);
         }
@@ -380,6 +371,7 @@ namespace DrMole.Presentation
 
         void LateUpdate()
         {
+            RefreshTileNames();
             if (!Panel.IsOpen && _highlight.gameObject.activeSelf) _highlight.gameObject.SetActive(false);
         }
 
@@ -390,7 +382,11 @@ namespace DrMole.Presentation
             float fromTop = (Height - local.y) / Pitch;
             int row = fromTop < MainRows ? Mathf.FloorToInt(fromTop) + 1
                 : Mathf.FloorToInt(fromTop - MainRows - FBlockGap / Pitch) + 9;
-            return _cells.TryGetValue(row * 100 + column, out e);
+            if (!_cells.TryGetValue(row * 100 + column, out e)) return false;
+            var offset = local - CellCenter(row, column);
+            if (Mathf.Abs(offset.x) <= TileSide / 2f && Mathf.Abs(offset.y) <= TileSide / 2f) return true;
+            e = null;
+            return false; // A poke in the gutter doesn't select a neighbor.
         }
 
         string Describe(Vector3 worldPoint)
@@ -420,7 +416,7 @@ namespace DrMole.Presentation
     public sealed class AtomTile : MonoBehaviour
     {
         const float MaxDispenserDiameter = 0.036f;
-        const float GrabDiameter = PeriodicTable.Pitch - 0.003f;
+        const float GrabDiameter = PeriodicTable.TileSide;
         const double InspectTapSeconds = 0.4;
 
         LabContext _ctx;
@@ -432,6 +428,9 @@ namespace DrMole.Presentation
         GameObject _symbol;
         TextMeshPro _symbolText;
         double _grabTime;
+        int _grabSpaceRevision;
+        int _grabCharge;
+        string _dispensedId;
         bool _returnPending;
 
         public static AtomTile Create(LabContext ctx, PeriodicTable table, Transform parent, Vector3 localSocket, Element element)
@@ -453,7 +452,7 @@ namespace DrMole.Presentation
                 ? element.ToString()
                 : $"<b>{card.Element}</b>  {card.Name}\nAtomic number {card.AtomicNumber}\nAtomic mass {card.AtomicMass:0.###}\n" +
                   $"{RuleLine(element, charge)}\n" +
-                  $"<size=70%>Pinch and pull to take one; tap for more. Source {card.SourceRef}</size>";
+                  $"<size=70%>{LabInput.Pick("Pinch and pull to take one; tap for more.", "Grip and pull to take one; trigger for more.")} Source {card.SourceRef}</size>";
         }
 
         // CHEM11 local states: covalent valence units (a double bond uses two) and ionic links for charged states.
@@ -509,9 +508,11 @@ namespace DrMole.Presentation
             {
                 Debug.Log($"[DrMole] Tile {_element} taken by {args.interactorObject.transform.name}");
                 _grabTime = _ctx.Tracking.Now;
+                _grabSpaceRevision = _ctx.Gate.SpaceRevision;
+                _grabCharge = _table.DispenseCharge(_element);
                 ShowAtom(true);
             });
-            _dispenser.selectExited.AddListener(_ => OnReleased());
+            _dispenser.selectExited.AddListener(args => OnReleased(args.isCanceled));
             go.SetActive(true);
             _atomRenderer = go.GetComponent<Renderer>();
             _symbolText = VillageUI.Label("Symbol", go.transform, new Vector3(0, 0, -0.55f), _element.ToString(), 4f, 1f);
@@ -530,29 +531,44 @@ namespace DrMole.Presentation
             float diameter = held ? Mathf.Min(LabMetrics.AtomRadius(_element) * 2f, MaxDispenserDiameter) : GrabDiameter;
             _dispenser.transform.localScale = Vector3.one * diameter;
             _atomRenderer.enabled = held;
-            _symbolText.text = LocalStates.Label(_element, _table.DispenseCharge(_element));
+            _symbolText.text = LocalStates.Label(_element, held ? _grabCharge : _table.DispenseCharge(_element));
             _symbol.SetActive(held);
         }
 
-        void OnReleased()
+        void OnReleased(bool canceled)
         {
             var pos = _dispenser.transform.position;
-            bool taken = !_ctx.Tracking.LostSince(_grabTime)
+            bool valid = !canceled && _ctx.Gate.SpaceRevision == _grabSpaceRevision && !_ctx.Tracking.LostSince(_grabTime);
+            bool taken = valid
                          && Vector3.Distance(pos, _socket.position) > LabMetrics.DispenseDistance;
             if (taken)
             {
                 var ws = _ctx.Editor.Current;
-                var result = _ctx.Editor.Apply(new GraphCommand.AddAtom(_element, _table.DispenseCharge(_element)), ws.Revision);
-                if (result.Ok) _ctx.Workspace.SetPose(result.CreatedIds[0], pos);
+                var result = _ctx.Editor.Apply(new GraphCommand.AddAtom(_element, _grabCharge), ws.Revision);
+                if (result.Ok)
+                {
+                    _dispensedId = result.CreatedIds[0];
+                    _ctx.Workspace.SetPose(_dispensedId, pos);
+                }
             }
             Debug.Log($"[DrMole] Tile {_element} released, atom added={taken}");
-            if (!taken && _ctx.Tracking.Now - _grabTime < InspectTapSeconds) _table.Inspect(_element);
+            if (valid && !taken && _ctx.Tracking.Now - _grabTime < InspectTapSeconds) _table.Inspect(_element);
             // Socket replenishes; a cancelled take returns the preview without duplicating atoms.
             _returnPending = true;
         }
 
         void Update()
         {
+            if (_dispensedId != null)
+                foreach (var model in _ctx.Workspace.Models)
+                    if (model.Contains(_dispensedId))
+                    {
+                        var tip = model.GetComponent<Tooltip>();
+                        if (tip == null) tip = Tooltip.Add(model.gameObject, () => null);
+                        tip.Flash("Atom ready. Grab it to move or join.");
+                        _dispensedId = null;
+                        break;
+                    }
             if (_dispenser.isSelected) return;
             var hovering = _dispenser.interactorsHovering;
             for (int i = 0; i < hovering.Count; i++)

@@ -11,11 +11,14 @@ namespace DrMole.Presentation
         {
             switch (skill)
             {
-                case HintSkill.Take: return "<b>Take an atom.</b> Pinch a bright tile on the periodic table and pull it out.";
+                case HintSkill.Take: return LabInput.Pick("<b>Take an atom.</b> Pinch a bright tile on the periodic table and pull it out.",
+                    "<b>Take an atom.</b> Point at a bright tile on the periodic table, hold grip and pull it out.");
                 case HintSkill.Join: return "<b>Join.</b> Bring an atom with an open site close to another until the connector shows, then let go.";
                 case HintSkill.Move: return "<b>Move.</b> Grab a model anywhere, move it, and let go to leave it there.";
-                case HintSkill.Detach: return "<b>Detach.</b> Hold a model with both hands and pull an atom away, or dock it on the cradle and pull one off.";
-                default: return "<b>Undo.</b> Turn the back of your hand toward you and choose Undo to step back; Redo brings it back.";
+                case HintSkill.Detach: return LabInput.Pick("<b>Detach.</b> Hold a model with both hands and pull an atom away, or dock it on the cradle and pull one off.",
+                    "<b>Detach.</b> Hold a model with both controllers and pull an atom away, or dock it on the cradle and pull one off.");
+                default: return LabInput.Pick("<b>Undo.</b> Turn the back of your hand toward you and choose Undo to step back; Redo brings it back.",
+                    "<b>Undo.</b> Press the menu button and choose Undo to step back; Redo brings it back.");
             }
         }
 
@@ -27,6 +30,7 @@ namespace DrMole.Presentation
         public static string More(HintSkill skill, int level)
         {
             if (level < 2) return null;
+            if (LabInput.UsingControllers) return ControllerMore(skill, level);
             string detail;
             switch (skill)
             {
@@ -40,6 +44,22 @@ namespace DrMole.Presentation
                 detail += skill == HintSkill.Undo
                     ? " With a controller, press its menu button instead."
                     : " With a controller, point at it and hold grip. Start screen Help and about lists every gesture.";
+            return detail;
+        }
+
+        // The same levels for a controller in hand: grip grabs, trigger presses, the menu button opens the menu.
+        static string ControllerMore(HintSkill skill, int level)
+        {
+            string detail;
+            switch (skill)
+            {
+                case HintSkill.Take: detail = "Bright tiles can be built with. Point the controller at the tile, hold grip, then move the controller away about a hand's width."; break;
+                case HintSkill.Join: detail = "Atoms with a free site show it. Hold your model with grip, touch its atom to another model's atom: a dashed line means they fit. Release grip to bond."; break;
+                case HintSkill.Move: detail = "Hold grip on any atom of the model, carry it a little way and release grip."; break;
+                case HintSkill.Detach: detail = "Easiest with one controller: put a model in the cradle (it docks), hold grip on one atom and pull until the bond turns red, then release."; break;
+                default: detail = "Press the menu button on your menu-hand controller to open the bubble menu, then point at the arrow pointing left and pull the trigger."; break;
+            }
+            if (level >= 3) detail += " Start screen Help and about lists every gesture.";
             return detail;
         }
 

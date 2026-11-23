@@ -11,7 +11,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 namespace DrMole.Presentation
 {
     // F08: save the bench (models, samples, conditions, observation, sources) as a specimen card; pull a card
-    // out of its slot to reopen it. A card appears only after the save succeeded; restoring offers to keep
+    // out of its slot to preview it. A card appears only after the save succeeded; opening offers to keep
     // unsaved work first (EXPERIENCE <interaction_contract>). Six cards per page, newest first; Find filters
     // with the poke keyboard; in Edit mode pulling a card offers Rename or Delete (with confirmation).
     public sealed class DiscoveryCabinet : MonoBehaviour
@@ -32,6 +32,7 @@ namespace DrMole.Presentation
         PokeButton[] _promptButtons;
         Action[] _promptActions;
         int _cleanRevision;
+        readonly Dictionary<string, Vector3> _cleanPoses = new Dictionary<string, Vector3>();
         bool _samplesChanged;
         bool _restoring;
         int _page;
@@ -44,6 +45,15 @@ namespace DrMole.Presentation
         TextMeshPro _pageLabel;
         PokeKeyboard _keyboard;
         List<DiscoveryRecord> _shown = new List<DiscoveryRecord>();
+        GameObject _preview;
+        TextMeshPro _previewText;
+        TextMeshPro _previewHeading;
+        Transform _previewModels;
+        DiscoveryRecord _previewEntry;
+        int _previewPage;
+        DrMole.Content.CreditsData _credits;
+        float _previewFontSize;
+        string _previewLanguage;
 
         public static DiscoveryCabinet Create(LabContext ctx, Transform parent, MatterMaker maker, ComparisonStand stand)
         {
@@ -69,6 +79,7 @@ namespace DrMole.Presentation
             }
             ChemistryToolAssets.Create("DiscoveryCabinet", go.transform);
             cabinet.BuildPrompt();
+            cabinet.BuildPreview();
             cabinet.BuildControls();
             cabinet._keyboard = PokeKeyboard.Create(ctx, go.transform, new Vector3(0, 0.2f, -0.08f));
 
@@ -96,13 +107,31 @@ namespace DrMole.Presentation
         {
             _cleanRevision = _ctx.Editor.Current.Revision;
             _samplesChanged = false;
+            _cleanPoses.Clear();
+            foreach (var atom in _ctx.Editor.Current.Atoms) _cleanPoses[atom.Id] = _ctx.Workspace.FramePose(atom.Id);
         }
 
         // Unsaved work: edits since the last save/restore that left something on the bench.
         bool HasUnsavedWork()
         {
             bool anything = !_ctx.Editor.Current.IsEmpty || CurrentSamples().Count > 0;
-            return anything && (_ctx.Editor.Current.Revision != _cleanRevision || _samplesChanged);
+            if (!anything) return false;
+            if (_ctx.Editor.Current.Revision != _cleanRevision || _samplesChanged) return true;
+            foreach (var atom in _ctx.Editor.Current.Atoms)
+                if (!_cleanPoses.TryGetValue(atom.Id, out var pose) || Vector3.Distance(pose, _ctx.Workspace.FramePose(atom.Id)) > 0.003f)
+                    return true;
+            return false;
+        }
+
+        public void Browse()
+        {
+            _ctx.Toolkit.TakeOut(ToolId.DiscoveryCabinet);
+            _editMode = false;
+            _prompt.SetActive(false);
+            _preview.SetActive(false);
+            _keyboard.Cancel();
+            Find("");
+            Say(_shown.Count > 0 ? "Select View or pull a card to preview a discovery." : "Save a model or sample to start your collection.");
         }
 
         // ---------- Save ----------
@@ -145,7 +174,7 @@ namespace DrMole.Presentation
             }
             MarkClean();
             RebuildCards();
-            Say("Saved. Pull a card out of the cabinet to reopen it.");
+            Say("Saved. Select View or pull a card to preview it.");
             LabAudio.Play(SoundCue.Save, transform.position);
             then?.Invoke();
             return true;
@@ -169,6 +198,8 @@ namespace DrMole.Presentation
             var names = new List<string>();
             var observations = new List<string>();
             var sources = new HashSet<string>();
+            var models = ModelNames(ws, sources);
+            if (models.Count > 0) observations.Add("Models: " + string.Join(", ", models) + ".");
             foreach (var (station, sample) in CurrentSamples())
             {
                 var compound = _ctx.Content.Catalog.Find(sample.CompoundId);
@@ -179,13 +210,17 @@ namespace DrMole.Presentation
                     ProfileVersion = sample.ProfileVersion, TemperatureK = sample.Conditions.TemperatureK,
                     PressurePa = sample.Conditions.PressurePa, Model = DiscoveryService.ToRecord(sample.Model),
                 });
-                names.Add(compound.DisplayName);
+                names.Add(profile != null && profile.Adjustable
+                    ? $"{compound.DisplayName} {sample.Conditions.TemperatureC:0.#} °C"
+                    : compound.DisplayName);
                 observations.Add(Observe(sample, compound, profile));
                 foreach (var s in compound.SourceRefs) sources.Add(s);
                 if (profile != null) foreach (var s in profile.SourceRefs) sources.Add(s);
             }
-            record.Title = names.Count > 0 ? string.Join(" vs ", names) : "Models: " + Formulas(ws);
-            record.Observation = observations.Count > 0 ? string.Join(" ", observations) : "Models only, no sample.";
+            record.Title = names.Count > 0 ? string.Join(" vs ", names) : string.Join(" + ", models);
+            if (record.Title.Length > DiscoveryService.MaxTitleLength)
+                record.Title = record.Title.Substring(0, DiscoveryService.MaxTitleLength - 1) + "…";
+            record.Observation = string.Join(" ", observations);
             record.SourceRefs.AddRange(sources);
             return record;
         }
@@ -197,14 +232,25 @@ namespace DrMole.Presentation
                 : sample.BehaviorState.Phase == Phase.Boiling ? "boiling"
                 : sample.BehaviorState.Phase == Phase.Solid ? "solid" : "gas";
             string fact = profile?.FindFact(profile.Adjustable ? "molecules-intact" : "normal-boiling-point")?.Text ?? "";
-            return $"{compound.DisplayName} at {sample.Conditions.TemperatureC:0.0} °C: {phase}. {fact}";
+            return $"{compound.DisplayName} at {sample.Conditions.TemperatureC:0.0} °C, {sample.Conditions.PressurePa / 1000:0.###} kPa: {phase}. {fact}";
         }
 
-        static string Formulas(MolecularGraph ws)
+        List<string> ModelNames(MolecularGraph ws, HashSet<string> sources = null)
         {
+            var counts = new Dictionary<string, int>();
+            foreach (var model in ws.Components())
+            {
+                var compound = _ctx.Content.Catalog.Recognize(model).Compound;
+                string name = compound?.DisplayName ?? model.Formula();
+                string stereo = WorkspacePresenter.StereoDescriptors(model);
+                if (!string.IsNullOrEmpty(stereo)) name += " " + stereo;
+                counts.TryGetValue(name, out int count);
+                counts[name] = count + 1;
+                if (compound != null && sources != null) foreach (var source in compound.SourceRefs) sources.Add(source);
+            }
             var list = new List<string>();
-            foreach (var model in ws.Components()) list.Add(model.Formula());
-            return string.Join(", ", list);
+            foreach (var pair in counts) list.Add(pair.Value > 1 ? pair.Value + " × " + pair.Key : pair.Key);
+            return list;
         }
 
         List<(SampleStation, SampleSnapshot)> CurrentSamples()
@@ -230,12 +276,36 @@ namespace DrMole.Presentation
                 EditCard(card.EntryId);
                 return;
             }
-            var load = _ctx.Discoveries.Load(card.EntryId);
+            Preview(card.EntryId);
+        }
+
+        public string PreviewText => _preview.activeSelf ? _previewHeading.text + "\n" + _previewText.text : "";
+        public string PreviewSection => _previewPage == 0 ? "Observation" : _previewPage == 1 ? "Saved conditions" : "Sources";
+        public int PreviewPage => _previewText.pageToDisplay;
+        public int PreviewPageCount => Mathf.Max(1, _previewText.textInfo.pageCount);
+
+        public void Preview(string entryId)
+        {
+            var load = _ctx.Discoveries.Load(entryId);
             if (!load.Ok)
             {
                 Say(load.Detail);
                 return;
             }
+            _previewEntry = load.Entry;
+            _previewPage = 0;
+            _prompt.SetActive(false);
+            DrawPreviewModels(load.Entry.Workspace);
+            _preview.SetActive(true);
+            RefreshPreview();
+        }
+
+        void OpenPreview()
+        {
+            if (_previewEntry == null) return;
+            var load = _ctx.Discoveries.Load(_previewEntry.Id);
+            if (!load.Ok) { Say(load.Detail); return; }
+            _preview.SetActive(false);
             if (HasUnsavedWork())
             {
                 var actions = new List<(string, Action)>();
@@ -247,6 +317,122 @@ namespace DrMole.Presentation
                 return;
             }
             Restore(load.Entry);
+        }
+
+        void BuildPreview()
+        {
+            _preview = Shapes.Empty("Discovery Preview", transform, new Vector3(0.3f, 0.2f, -0.04f));
+            VillageUI.Primitive(PrimitiveType.Cube, "Board", _preview.transform, new Vector3(0, 0, 0.006f),
+                new Vector3(0.38f, 0.36f, 0.01f), VillageUI.Paper(_ctx.Theme));
+            _previewModels = Shapes.Empty("Saved models", _preview.transform, new Vector3(0, 0.119f, -0.035f)).transform;
+            _previewHeading = Shapes.Fit(VillageUI.Label("Preview heading", _preview.transform, new Vector3(0, 0.047f, -0.01f),
+                "", 0.072f, 0.34f, TextAlignmentOptions.TopLeft), new Vector2(0.34f, 0.04f));
+            // Paging keeps the requested accessibility font size. Every translated character remains reachable.
+            _previewText = VillageUI.Label("Preview details", _preview.transform, new Vector3(0, -0.05f, -0.01f),
+                "", 0.072f, 0.34f, TextAlignmentOptions.TopLeft);
+            _previewText.rectTransform.sizeDelta = new Vector2(0.34f, 0.14f);
+            _previewText.overflowMode = TextOverflowModes.Page;
+            var open = VillageUI.Button("Discovery Open", _preview.transform, new Vector3(-0.117f, -0.153f, -0.012f),
+                new Vector2(0.1f, 0.032f), "Open", _ctx.Theme);
+            open.Pressed += OpenPreview;
+            var details = VillageUI.Button("Discovery Details", _preview.transform, new Vector3(0, -0.153f, -0.012f),
+                new Vector2(0.1f, 0.032f), "Details", _ctx.Theme);
+            details.Pressed += AdvancePreview;
+            var close = VillageUI.Button("Discovery Close", _preview.transform, new Vector3(0.117f, -0.153f, -0.012f),
+                new Vector2(0.1f, 0.032f), "Close", _ctx.Theme);
+            close.Pressed += () => _preview.SetActive(false);
+            _preview.SetActive(false);
+        }
+
+        void AdvancePreview()
+        {
+            _previewText.ForceMeshUpdate();
+            if (_previewText.pageToDisplay < PreviewPageCount)
+            {
+                _previewText.pageToDisplay++;
+                RefreshPreviewHeading();
+                return;
+            }
+            _previewPage = (_previewPage + 1) % 3;
+            RefreshPreview();
+        }
+
+        void LateUpdate()
+        {
+            if (_preview == null || !_preview.activeInHierarchy || _previewEntry == null) return;
+            if (_previewFontSize == _previewText.fontSize && _previewLanguage == LabText.Current) return;
+            _previewText.ForceMeshUpdate();
+            _previewText.pageToDisplay = Mathf.Min(_previewText.pageToDisplay, PreviewPageCount);
+            RefreshPreviewHeading();
+        }
+
+        void RefreshPreviewHeading()
+        {
+            _previewFontSize = _previewText.fontSize;
+            _previewLanguage = LabText.Current;
+            _previewHeading.text = $"<b>{_previewEntry.Title}</b>\n{PreviewSection} · {PreviewPage}/{PreviewPageCount}";
+        }
+
+        void RefreshPreview()
+        {
+            var entry = _previewEntry;
+            if (entry == null) return;
+            string text = entry.Observation;
+            if (_previewPage == 1)
+            {
+                var conditions = new List<string>();
+                foreach (var sample in entry.Samples)
+                {
+                    var compound = _ctx.Content.Catalog.Find(sample.CompoundId);
+                    conditions.Add($"{compound?.DisplayName ?? sample.CompoundId}: {sample.TemperatureK - 273.15:0.#} °C, {sample.PressurePa / 1000:0.###} kPa");
+                }
+                text = conditions.Count > 0 ? string.Join("\n", conditions) : "This discovery contains models only.";
+            }
+            else if (_previewPage >= 2)
+            {
+                if (_credits == null)
+                {
+                    try { _credits = DrMole.Content.CreditsData.LoadBundled(); }
+                    catch (DrMole.Content.ContentException) { }
+                }
+                var sources = new List<string>();
+                for (int i = 0; entry.SourceRefs != null && i < entry.SourceRefs.Count; i++)
+                {
+                    string id = entry.SourceRefs[i];
+                    var source = _credits?.sources == null ? null : Array.Find(_credits.sources, s => s.id == id);
+                    sources.Add(source != null ? $"<b>{source.title}</b>\n{source.url}" : "Reference " + id);
+                }
+                text = sources.Count > 0 ? string.Join("\n\n", sources) : "No catalog sources were recorded for these models.";
+            }
+            _previewText.text = text ?? "";
+            _previewText.pageToDisplay = 1;
+            _previewText.ForceMeshUpdate();
+            RefreshPreviewHeading();
+        }
+
+        void DrawPreviewModels(ModelRecord record)
+        {
+            foreach (Transform child in _previewModels)
+            {
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
+            if (record.Atoms.Count == 0) return;
+            var bounds = new Bounds(new Vector3((float)record.Atoms[0].X, (float)record.Atoms[0].Y, (float)record.Atoms[0].Z), Vector3.zero);
+            foreach (var atom in record.Atoms) bounds.Encapsulate(new Vector3((float)atom.X, (float)atom.Y, (float)atom.Z));
+            float scale = Mathf.Min(0.28f / Mathf.Max(bounds.size.x, 0.02f),
+                0.075f / Mathf.Max(bounds.size.y, 0.02f), 0.06f / Mathf.Max(bounds.size.z, 0.02f));
+            var positions = new Dictionary<string, Vector3>();
+            foreach (var atom in record.Atoms)
+            {
+                var point = (new Vector3((float)atom.X, (float)atom.Y, (float)atom.Z) - bounds.center) * scale;
+                positions[atom.Id] = point;
+                float radius = Mathf.Clamp(LabMetrics.AtomRadius(atom.Element) * scale, 0.003f, 0.009f);
+                Shapes.Primitive(PrimitiveType.Sphere, atom.Element.ToString(), _previewModels, point,
+                    Vector3.one * radius * 2f, _ctx.Theme.Atom(atom.Element));
+            }
+            foreach (var bond in DiscoveryService.ToSnapshot(record).Bonds)
+                SampleStructure.DrawBond(_previewModels, bond, positions[bond.AtomA], positions[bond.AtomB], _ctx.Theme.Connection, 0.0008f);
         }
 
         bool SaveBeforeOpen()
@@ -277,6 +463,7 @@ namespace DrMole.Presentation
                 foreach (var record in entry.Samples)
                 {
                     var created = _ctx.Samples.Create(DiscoveryService.ToSnapshot(record.Model), "room");
+                    if (created.Ok) made.Add((record.Station, created.Sample.Id));
                     if (created.Ok && _ctx.Samples.ProfileFor(created.Sample)?.Adjustable == true
                         && Math.Abs(created.Sample.Conditions.TemperatureK - record.TemperatureK) > 1e-6)
                         created = _ctx.Samples.SetTemperature(created.Sample.Id, record.TemperatureK);
@@ -290,7 +477,6 @@ namespace DrMole.Presentation
                         detail = created.Detail;
                         return false;
                     }
-                    made.Add((record.Station, created.Sample.Id));
                 }
 
                 var graph = DiscoveryService.ToSnapshot(entry.Workspace);
@@ -343,6 +529,7 @@ namespace DrMole.Presentation
                 _restoring = false;
             }
             _prompt.SetActive(false);
+            _preview.SetActive(false);
             MarkClean();
         }
 
@@ -395,6 +582,9 @@ namespace DrMole.Presentation
             _find.Pressed += OnFind;
             _edit = VillageUI.Button("Cabinet Edit", transform, new Vector3(0.068f, y, -0.01f), new Vector2(0.034f, 0.022f), "Edit", _ctx.Theme);
             _edit.Pressed += ToggleEdit;
+            var save = VillageUI.Button("Cabinet Save", transform, new Vector3(0, 0.258f, -0.01f),
+                new Vector2(0.11f, 0.026f), "Save discovery", _ctx.Theme);
+            save.Pressed += RequestSave;
         }
 
         void RefreshControls()
@@ -424,6 +614,7 @@ namespace DrMole.Presentation
         void OnFind()
         {
             if (_query.Length > 0) { Find(""); return; }
+            _preview.SetActive(false);
             _keyboard.Open("<b>Find discoveries</b>\n<size=75%>Part of a name, compound or observation.</size>", "", 24, Find);
         }
 
@@ -439,9 +630,10 @@ namespace DrMole.Presentation
 
         void ToggleEdit()
         {
+            _preview.SetActive(false);
             _editMode = !_editMode;
             RefreshControls();
-            Say(_editMode ? "Edit mode: pull a card out to rename or delete it. Press Done when finished." : "Pull a card out to reopen it.");
+            Say(_editMode ? "Edit mode: select View or pull a card to rename or delete it. Press Done when finished." : "Select View or pull a card to preview it.");
         }
 
         // Edit mode: one discovery's choices.
@@ -497,6 +689,7 @@ namespace DrMole.Presentation
 
         void ShowPrompt(string text, params (string label, Action action)[] choices)
         {
+            _preview.SetActive(false);
             _promptText.text = text;
             for (int i = 0; i < _promptButtons.Length; i++)
             {
@@ -516,7 +709,7 @@ namespace DrMole.Presentation
         }
     }
 
-    // A saved discovery. Grab it and pull it out of its slot to reopen; it always returns to its slot.
+    // A saved discovery. View or pull it out to preview; it always returns to its slot.
     public sealed class SpecimenCard : MonoBehaviour
     {
         const float PullOutDistance = 0.08f;
@@ -536,8 +729,11 @@ namespace DrMole.Presentation
             var face = VillageUI.Primitive(PrimitiveType.Cube, "Face", go.transform, Vector3.zero, new Vector3(size.x, size.y, 0.004f), VillageUI.Mint(ctx.Theme), keepCollider: true);
             DateTime.TryParse(entry.CreatedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var created);
             string date = created == default ? "" : created.ToLocalTime().ToString("MMM d, HH:mm", CultureInfo.InvariantCulture);
-            Shapes.Fit(VillageUI.Label("Text", go.transform, new Vector3(0, 0, -0.003f), $"<b>{entry.Title}</b>\n<size=75%>{date}</size>", 0.055f, size.x * 0.92f),
-                new Vector2(size.x * 0.92f, size.y * 0.9f));
+            Shapes.Fit(VillageUI.Label("Text", go.transform, new Vector3(0, 0.008f, -0.003f), $"<b>{entry.Title}</b>\n<size=75%>{date}</size>", 0.055f, size.x * 0.92f),
+                new Vector2(size.x * 0.92f, 0.026f));
+            var inspect = VillageUI.Button("View discovery " + entry.Id, go.transform, new Vector3(0, -0.014f, -0.006f),
+                new Vector2(size.x * 0.8f, 0.018f), "View", ctx.Theme);
+            inspect.Pressed += () => card.Pulled?.Invoke(card);
 
             var body = go.AddComponent<Rigidbody>();
             body.isKinematic = true;

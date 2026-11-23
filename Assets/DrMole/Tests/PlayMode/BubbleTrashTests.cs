@@ -85,7 +85,10 @@ namespace DrMole.Tests
             _editor = new GraphEditor();
             _gate = new PreviewGate(_editor);
             _tracking = new Tracking();
-            _ctx = new LabContext(ContentLoader.LoadBundled(), _editor, _gate, null, null, _tracking, _theme, _root.transform);
+            var content = ContentLoader.LoadBundled();
+            var samples = new SampleService(content.Catalog, content.Profiles, new ContentPolicy(allowDraft: true));
+            var guide = new GuideFlow(_editor, samples, content.Catalog, "water");
+            _ctx = new LabContext(content, _editor, _gate, samples, guide, _tracking, _theme, _root.transform);
             _kit = new Toolkit(_ctx, _root.transform);
             _ctx.Toolkit = _kit;
             _workspace = WorkspacePresenter.Create(_ctx, _root.transform);
@@ -112,6 +115,7 @@ namespace DrMole.Tests
             if (_hand != null) { _hand.Selecting = false; _hand.Target = null; }
             if (_other != null) { _other.Selecting = false; _other.Target = null; }
             if (_trash != null) _trash.Cancel();
+            _ctx?.Guide.Dispose();
             Object.Destroy(_root);
             yield return null;
             Object.Destroy(_theme);
@@ -208,9 +212,11 @@ namespace DrMole.Tests
         public IEnumerator ModelRelease_RemovesWholeComponentOnce_AnimatesRenderOnlyCopy_AndUndoRestores()
         {
             var original = _editor.Current;
+            _ctx.Guide.ResumeTutorial(nameof(GuideStep.TrashAtom));
             int changes = 0;
             _editor.WorkspaceChanged += _ => changes++;
             yield return ApproachModel(Vector3.left * .035f);
+            Assert.AreEqual(GuideStep.TrashAtom, _ctx.Guide.Step, "Hovering over the open can cannot complete disposal.");
             CaptureReady();
             var model = Model(_oxygen);
             Release(model.Grab);
@@ -222,6 +228,7 @@ namespace DrMole.Tests
             Assert.AreSame(original.FindAtom(_unrelated), _editor.Current.FindAtom(_unrelated));
             Assert.IsEmpty(_editor.Current.Bonds);
             Assert.IsTrue(_trash.LastCommitSucceeded);
+            Assert.AreEqual(GuideStep.TryLens, _ctx.Guide.Step, "Releasing a model into the can advances the guide.");
             var copy = Copy;
             Assert.IsNotNull(copy);
             Assert.IsNotEmpty(copy.GetComponentsInChildren<MeshRenderer>());
@@ -492,7 +499,8 @@ namespace DrMole.Tests
                 lens.Stow();
                 Select(grab, grip.position);
                 yield return Frames(2);
-                chamber.transform.position = lens.transform.position + Vector3.forward * .15f - Vector3.up * (ThermalChamber.Height / 2f);
+                // Sample inspection now chooses the nearest subject; keep the chamber closer than the workspace atoms.
+                chamber.transform.position = lens.transform.position + Vector3.forward * .04f - Vector3.up * (ThermalChamber.Height / 2f);
                 yield return Frames(2);
                 var representative = chamber.Field.RepresentativeHandle;
                 Assert.IsTrue(representative.enabled, "The held lens reveals the chamber's representative molecule.");

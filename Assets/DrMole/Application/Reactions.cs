@@ -87,10 +87,26 @@ namespace DrMole.Application
             foreach (var term in terms)
             {
                 var compound = catalog.Find(term.CompoundId);
-                var formula = compound != null ? Subscripts(new ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds).Formula()) : term.CompoundId;
+                var formula = compound != null ? Formula(compound) : term.CompoundId;
                 parts.Add(term.Count > 1 ? term.Count + " " + formula : formula);
             }
             return string.Join(" + ", parts);
+        }
+
+        // Conventional formulas for the authored equations. Graph formulas remain canonical Hill-order identities.
+        public static string Formula(CompoundDefinition compound)
+        {
+            if (compound == null) return "";
+            string formula;
+            switch (compound.Id)
+            {
+                case "ammonia": formula = "NH3"; break;
+                case "sodium-hydroxide": formula = "NaOH"; break;
+                case "hydrogen-chloride": formula = "HCl"; break;
+                case "sodium-chloride": formula = "NaCl"; break;
+                default: formula = new ModelSnapshot(compound.Graph.Atoms, compound.Graph.Bonds).Formula(); break;
+            }
+            return Subscripts(formula);
         }
 
         // TMP rich text: the bundled font has no Unicode subscript digits.

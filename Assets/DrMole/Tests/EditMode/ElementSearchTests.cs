@@ -50,5 +50,21 @@ namespace DrMole.Tests
             Assert.IsEmpty(Symbols("zzz"));
             Assert.IsEmpty(Symbols(null));
         }
+
+        [Test]
+        public void FamilyGroupsCoverTheSourcesWithoutMovingMetalloidsOrLosingHalogens()
+        {
+            var categories = _content.PeriodicTable.Select(e => e.Category).Distinct().ToArray();
+            CollectionAssert.AreEquivalent(
+                new[] { "Alkali metal", "Alkaline earth metal", "Lanthanide", "Actinide", "Transition metal", "Post-transition metal" },
+                categories.Where(c => ElementFamilies.Matches(ElementFamilies.Metals, c)));
+            CollectionAssert.AreEquivalent(new[] { "Nonmetal", "Halogen", "Noble gas" },
+                categories.Where(c => ElementFamilies.Matches(ElementFamilies.Nonmetals, c)));
+            CollectionAssert.AreEquivalent(new[] { "Metalloid" }, categories.Where(c =>
+                !ElementFamilies.Matches(ElementFamilies.Nonmetals, c) && !ElementFamilies.Matches(ElementFamilies.Metals, c)));
+            foreach (var family in categories)
+                CollectionAssert.AreEqual(new[] { family }, categories.Where(c => ElementFamilies.Matches(family, c)));
+            Assert.IsTrue(categories.All(c => ElementFamilies.Matches(null, c)), "Clearing restores all elements.");
+        }
     }
 }

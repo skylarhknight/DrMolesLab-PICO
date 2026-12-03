@@ -872,6 +872,8 @@
     {"en": "A:", "translation": "A："},
     {"en": "B:", "translation": "B："},
     {"en": "Liberation Sans font.", "translation": "Liberation Sans 字体。"},
+    {"en": "Fredoka font (Medium).", "translation": "Fredoka 字体（Medium）。"},
+    {"en": "The Fredoka Project Authors.", "translation": "Fredoka 项目作者。"},
     {"en": "Noto Sans SC font (Simplified Chinese subset).", "translation": "Noto Sans SC 字体（简体中文子集）。"},
     {"en": "Google and Adobe (Noto CJK).", "translation": "Google 与 Adobe（Noto CJK）。"},
     {"en": "Oculus SDK License Agreement", "translation": "Oculus SDK 许可协议"},

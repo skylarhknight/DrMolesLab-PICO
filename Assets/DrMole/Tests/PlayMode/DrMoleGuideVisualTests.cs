@@ -238,7 +238,7 @@ namespace DrMole.Tests
             yield return null;
             yield return null;
             Capture(Path.Combine(folder, "guide-largest-captions.png"));
-            Assert.AreEqual(.1f * Shapes.TextScale * Shapes.CaptionScale, speech.Caption.fontSize, 1e-5f);
+            Assert.AreEqual(DrMoleSpeechBubble.CaptionSize * Shapes.TextScale * Shapes.CaptionScale, speech.Caption.fontSize, 1e-5f);
 
             Shapes.TextScale = Shapes.CaptionScale = 1f;
             speech.SetCaption("A little chemistry goes a long way.");

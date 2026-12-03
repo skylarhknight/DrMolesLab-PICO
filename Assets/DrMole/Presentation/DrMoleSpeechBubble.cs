@@ -11,6 +11,9 @@ namespace DrMole.Presentation
     {
         public const int PuffCount = 12;
         public const float PuffSeconds = .7f;
+        // Base sizes before the text and caption size settings.
+        public const float TitleSize = .125f, CaptionSize = .13f, StatusSize = .1f;
+        const float BaseWidth = .54f;
         static readonly Color Ink = new Color(.16f, .19f, .18f);
         LabContext _ctx;
         Transform _viewer, _face, _shell, _tail, _smoke;
@@ -64,14 +67,16 @@ namespace DrMole.Presentation
             bubble._puffMesh = PuffMesh();
             bubble._shell = bubble.MeshObject("Speech volume", bubble._face, bubble._shellMesh, bubble._paper);
             bubble._tail = bubble.MeshObject("Speech tail", bubble._face, bubble._tailMesh, bubble._paper);
-            bubble._title = Shapes.Label("Title", bubble._face, Vector3.zero, "<b>Dr. Mole</b>", .11f, .32f, TextAlignmentOptions.TopLeft);
-            bubble.Caption = Shapes.Caption("Caption", bubble._face, Vector3.zero, "", .1f, .42f);
-            bubble.Status = Shapes.Caption("Status", bubble._face, Vector3.zero, "", .08f, .42f);
+            bubble._title = Shapes.Label("Title", bubble._face, Vector3.zero, "<b>Dr. Mole</b>", TitleSize, .32f, TextAlignmentOptions.TopLeft);
+            bubble.Caption = Shapes.Caption("Caption", bubble._face, Vector3.zero, "", CaptionSize, .5f);
+            bubble.Status = Shapes.Caption("Status", bubble._face, Vector3.zero, "", StatusSize, .5f);
             bubble._badge = Shapes.Label("Badge", bubble._face, Vector3.zero, badge, .055f, .40f, TextAlignmentOptions.BottomLeft);
+            var speechFont = LabText.SpeechFont;
             foreach (var text in new[] { bubble._title, bubble.Caption, bubble.Status, bubble._badge })
             {
                 text.color = Ink;
                 text.overflowMode = TextOverflowModes.Overflow;
+                if (speechFont != null && text != bubble._badge) text.font = speechFont;
             }
             bubble.Caption.alignment = bubble.Status.alignment = TextAlignmentOptions.TopLeft;
             bubble.CloseButton = PokeButton.Create("Speech Close", bubble._face, Vector3.zero, new Vector2(.065f, .034f), "Close", ctx.Theme);
@@ -338,20 +343,20 @@ namespace DrMole.Presentation
             _textScale = Shapes.TextScale; _captionScale = Shapes.CaptionScale;
             _lastCaption = Caption.text; _lastStatus = Status.text; _lastLanguage = LabText.Current;
             // Grow the physical bubble with accessibility text; never shrink the requested font size.
-            float width = .46f * Mathf.Max(1, _textScale);
+            float width = BaseWidth * Mathf.Max(1, _textScale);
             float contentWidth = width - .05f;
-            float captionHeight = Mathf.Max(.045f, LabText.PreferredSize(Caption, Caption.text, contentWidth, Mathf.Infinity).y);
+            float captionHeight = Mathf.Max(.055f, LabText.PreferredSize(Caption, Caption.text, contentWidth, Mathf.Infinity).y);
             float statusHeight = string.IsNullOrEmpty(Status.text) ? 0 : LabText.PreferredSize(Status, Status.text, contentWidth, Mathf.Infinity).y + .012f;
-            float height = Mathf.Max(.17f, captionHeight + statusHeight + .095f);
+            float height = Mathf.Max(.19f, captionHeight + statusHeight + .105f);
             _size = new Vector2(width, height);
             _shell.localScale = new Vector3(width, height, 1);
             _tail.localPosition = new Vector3(-width * .12f, -height / 2f + .008f, .004f);
             // Anchor the lower edge above Dr Mole rather than letting long captions cover his face.
             _face.localPosition = new Vector3(0, .035f + height / 2f, -.025f);
             float top = height / 2f;
-            SetTextRect(_title, new Vector3(-width / 2f + .025f, top - .016f, -.019f), contentWidth - .17f, .03f);
-            SetTextRect(Caption, new Vector3(-width / 2f + .025f, top - .054f, -.019f), contentWidth, captionHeight + .004f);
-            SetTextRect(Status, new Vector3(-width / 2f + .025f, top - .062f - captionHeight, -.019f), contentWidth, Mathf.Max(.01f, statusHeight));
+            SetTextRect(_title, new Vector3(-width / 2f + .025f, top - .016f, -.019f), contentWidth - .17f, .034f);
+            SetTextRect(Caption, new Vector3(-width / 2f + .025f, top - .060f, -.019f), contentWidth, captionHeight + .004f);
+            SetTextRect(Status, new Vector3(-width / 2f + .025f, top - .068f - captionHeight, -.019f), contentWidth, Mathf.Max(.01f, statusHeight));
             SetTextRect(_badge, new Vector3(-width / 2f + .025f, -height / 2f + .040f, -.019f), contentWidth, .017f);
             CloseButton.transform.localPosition = new Vector3(width / 2f - .049f, top - .029f, -.022f);
             _readAll.transform.localPosition = new Vector3(width / 2f - .136f, top - .029f, -.022f);

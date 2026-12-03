@@ -51,6 +51,8 @@ namespace DrMole.Presentation
             _chineseFont = null;
             _fontProblem = null;
             _prewarmed = false;
+            _speechFont = null;
+            _speechFontFailed = false;
         }
 
         // The language for a saved setting: an explicit choice, else the headset's system language.
@@ -125,6 +127,35 @@ namespace DrMole.Presentation
 
         // Explicit translation, for text mixed with typed text in a label that skips translation.
         public static string T(string english) => _translator == null ? english : _translator.Translate(english);
+
+        // Dr. Mole's speech face: rounded Fredoka Medium (OFL), built at runtime like the Chinese font. Glyphs it lacks
+        // (arrows, sub/superscripts) fall back to the default Latin atlas, then the global Chinese fallback.
+        // Null when the font cannot be prepared; callers keep the default font.
+        public const string SpeechFontResource = "DrMoleFonts/Fredoka-Medium";
+        static TMP_FontAsset _speechFont;
+        static bool _speechFontFailed;
+
+        public static TMP_FontAsset SpeechFont
+        {
+            get
+            {
+                if (_speechFont != null || _speechFontFailed) return _speechFont;
+                var font = Resources.Load<Font>(SpeechFontResource);
+                _speechFont = font != null
+                    ? TMP_FontAsset.CreateFontAsset(font, 64, 6, GlyphRenderMode.SDFAA, 512, 512, AtlasPopulationMode.Dynamic, true)
+                    : null;
+                if (_speechFont == null)
+                {
+                    _speechFontFailed = true;
+                    Debug.LogError($"[DrMole] Speech font '{SpeechFontResource}' could not be prepared; using the default font.");
+                    return null;
+                }
+                _speechFont.name = "Fredoka SDF (runtime)";
+                if (TMP_Settings.defaultFontAsset != null)
+                    _speechFont.fallbackFontAssetTable = new List<TMP_FontAsset> { TMP_Settings.defaultFontAsset };
+                return _speechFont;
+            }
+        }
 
         // A label's size for this text as it is shown. TextMeshPro's GetPreferredValues(text, ...) skips the
         // preprocessor, so layouts that size a card or bubble to its text measure through here.

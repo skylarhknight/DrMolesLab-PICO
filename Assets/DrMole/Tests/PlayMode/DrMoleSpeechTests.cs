@@ -344,6 +344,18 @@ namespace DrMole.Tests
             Assert.AreEqual("Take an atom from the periodic table.", _speech.Caption.text);
         }
 
+        [Test]
+        public void SpeechUsesTheRoundedSpeechFontWithLatinFallback()
+        {
+            var font = LabText.SpeechFont;
+            Assert.IsNotNull(font, "Fredoka speech font prepared from Resources");
+            Assert.AreSame(font, _speech.Caption.font);
+            Assert.AreSame(font, _speech.Status.font);
+            Assert.Contains(TMPro.TMP_Settings.defaultFontAsset, font.fallbackFontAssetTable,
+                "Glyphs Fredoka lacks (subscripts, arrows) fall back to the Latin atlas");
+            Assert.IsTrue(font.HasCharacters("Dr. Mole: join H and O!", out _, false, true));
+        }
+
         [UnityTest]
         public IEnumerator LargestCaptionsRemainInsideTheSolidSpeechVolumeWithoutShrinkingFonts()
         {
@@ -357,8 +369,8 @@ namespace DrMole.Tests
             Shapes.CaptionScale = LabSettings.CaptionScales[LabSettings.CaptionScales.Length - 1];
             yield return null;
             yield return null;
-            Assert.AreEqual(.1f * Shapes.TextScale * Shapes.CaptionScale, _speech.Caption.fontSize, 1e-5f);
-            Assert.AreEqual(.08f * Shapes.TextScale * Shapes.CaptionScale, _speech.Status.fontSize, 1e-5f);
+            Assert.AreEqual(DrMoleSpeechBubble.CaptionSize * Shapes.TextScale * Shapes.CaptionScale, _speech.Caption.fontSize, 1e-5f);
+            Assert.AreEqual(DrMoleSpeechBubble.StatusSize * Shapes.TextScale * Shapes.CaptionScale, _speech.Status.fontSize, 1e-5f);
             Assert.Greater(_speech.Size.y, normalSize.y);
             var shell = _speech.Face.Find("Speech volume");
             var shellMesh = shell.GetComponent<MeshFilter>().sharedMesh;

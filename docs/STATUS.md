@@ -1181,4 +1181,12 @@ cancels instead of committing. With hand tracking unavailable, the guide panel e
 when a controller is tracked, or asks the user to pick one up, instead of saying the lab is built only for hands.
 Start screen help lists the menu button and thumbstick twist. 19 new zh-Hans entries. EditMode 406/406,
 PlayMode 201/201. NOT_RUN: PICO/Quest controller pass on device (every sandbox action by controller only).
+
+2026-12-01 | F09/F13 | Dr. Mole speech bubble: larger text in Fredoka | UNITY TESTS PASSED, DEVICE NOT_RUN |
+Bubble title, caption and status use Fredoka Medium (OFL, Google Fonts; runtime TMP asset via `LabText.SpeechFont`)
+with fallback to the Latin atlas for arrows and sub/superscripts and to Noto Sans SC for Chinese. Base sizes about
+30% larger (caption .13, status .10, title .125) and the bubble widened to .54; text and caption size settings still
+scale from these. Credited in `credits.json`. EditMode 406/406; PlayMode speech, guide visual and label fit 20/20;
+Editor captures `artifacts/dr-mole/guide-normal.png` and `guide-largest-captions.png` inspected. NOT_RUN: full
+PlayMode suite, Chinese caption capture, both-eye legibility on headset.
 </updates>

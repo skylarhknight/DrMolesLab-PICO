@@ -62,9 +62,9 @@ namespace DrMole.Presentation
             table._board = Shapes.Empty("Board", go.transform).transform;
             table._board.localRotation = Quaternion.Euler(Tilt, 0, 0);
             table.Build();
-            // Upright beside the board's right edge, turned toward the user; its top sits above the board.
-            float right = Columns * Pitch / 2f + 0.015f + ElementPanel.Width / 2f;
-            table.Panel = ElementPanel.Create(ctx, table, go.transform, new Vector3(right, 0.36f, 0.12f), Quaternion.Euler(10f, 20f, 0f));
+            // Upright beside the board's right edge, a little in front of it and turned toward the user; its top sits above the board.
+            float right = Columns * Pitch / 2f + 0.045f + ElementPanel.Width / 2f;
+            table.Panel = ElementPanel.Create(ctx, table, go.transform, new Vector3(right, 0.36f, 0.07f), Quaternion.Euler(10f, 20f, 0f));
             return table;
         }
 

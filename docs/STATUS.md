@@ -1189,4 +1189,16 @@ with fallback to the Latin atlas for arrows and sub/superscripts and to Noto San
 scale from these. Credited in `credits.json`. EditMode 406/406; PlayMode speech, guide visual and label fit 20/20;
 Editor captures `artifacts/dr-mole/guide-normal.png` and `guide-largest-captions.png` inspected. NOT_RUN: full
 PlayMode suite, Chinese caption capture, both-eye legibility on headset.
+
+2026-12-06 | Submission packaging | Version 1.0.0 / Android code 2 |
+User authorized committing the current interaction refinements and preparing a signed PICO release.
+The default lab removes the construction cradle and sample tools; held-model gestures replace
+cradle editing. Includes tool movement/reach, hand menu, guide text, lens, startup placement and
+molecule shader fixes with regression tests. Earlier FEATURES sample/cradle requirements are
+superseded for this submission by the current user-approved implementation.
+Existing latest reports: EditMode 406/406 and full PlayMode 208/208 passed; these are prior test
+results, not fresh release-device evidence. Release artifacts and verification belong under
+`artifacts/pico/submission-1.0.0/`. Physical PICO/Quest validation and music commercial-license
+confirmation remain outstanding; packaging does not establish store approval.
+
 </updates>

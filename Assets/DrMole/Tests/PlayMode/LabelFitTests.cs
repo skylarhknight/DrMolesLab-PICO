@@ -55,6 +55,8 @@ namespace DrMole.Tests
             PlayerPrefs.SetInt(LabSettings.NameLabelsKey, 1);
             _sessionDir = Path.Combine(Path.GetTempPath(), "drmole-labelfit-" + System.Guid.NewGuid().ToString("N"));
             LabBootstrap.SessionDirectoryOverride = _sessionDir;
+            // These suites cover the optional cradle and sample tools, which the shipped lab leaves out.
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = true;
             LabBootstrap.DiscoveryDirectoryOverride = _sessionDir;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
             for (int i = 0; i < 120 && (_lab == null || _lab.Title == null || !_lab.Title.IsOpen); i++)
@@ -71,6 +73,7 @@ namespace DrMole.Tests
             if (_savedPrefs == null) return;
             SimulatedSurfaceSource.EditorMode = _savedSurface;
             LabBootstrap.SessionDirectoryOverride = null;
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = false;
             LabBootstrap.DiscoveryDirectoryOverride = null;
             for (int i = 0; i < IntPrefs.Length; i++)
             {

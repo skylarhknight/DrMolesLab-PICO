@@ -58,11 +58,23 @@ namespace DrMole.Application
 
         public bool IsCompleted(string id) => _discoveries != null && _discoveries.IsExperimentCompleted(id);
 
+        // False when the lab has no Matter Maker or sample chamber; experiments that need samples are then hidden.
+        public bool SamplesAvailable { get; set; } = true;
+
+        public bool IsSupported(Experiment experiment)
+        {
+            if (experiment == null) return false;
+            if (SamplesAvailable) return true;
+            foreach (var objective in experiment.Objectives)
+                if (objective.Kind == ObjectiveKind.Sample || objective.Kind == ObjectiveKind.Lens) return false;
+            return true;
+        }
+
         // Starts (or replays) an experiment from its first objective.
         public bool Start(string id)
         {
             var experiment = _content.FindExperiment(id);
-            if (experiment == null) return false;
+            if (!IsSupported(experiment)) return false;
             Current = experiment;
             ObjectiveIndex = 0;
             HintLevel = 0;

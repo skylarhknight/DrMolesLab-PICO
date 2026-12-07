@@ -61,6 +61,8 @@ namespace DrMole.Tests
                 PlayerPrefs.DeleteKey(key);
             _sessionDir = Path.Combine(Path.GetTempPath(), "drmole-labsession-" + System.Guid.NewGuid().ToString("N"));
             LabBootstrap.SessionDirectoryOverride = sessionDirectory ?? _sessionDir;
+            // These suites cover the optional cradle and sample tools, which the shipped lab leaves out.
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = true;
             LabBootstrap.DiscoveryDirectoryOverride = _sessionDir;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
             for (int i = 0; i < 120 && (_lab == null || _lab.Title == null || !_lab.Title.IsOpen); i++)
@@ -85,6 +87,7 @@ namespace DrMole.Tests
         {
             SimulatedSurfaceSource.EditorMode = _savedSurface;
             LabBootstrap.SessionDirectoryOverride = null;
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = false;
             LabBootstrap.DiscoveryDirectoryOverride = null;
             LabBootstrap.AnchorsOverride = null;
             LabBootstrap.DepthOverride = null;
@@ -149,12 +152,16 @@ namespace DrMole.Tests
             Assert.AreEqual(_lab.Context.LabRoot, _kit.Get(ToolId.PeriodicTable).transform.parent, "Floating, not on a bench");
 
             // Each tool is picked up by a volume around its body, on a layer far rays skip, so pointing still
-            // reaches its controls; there is no separate grip bar.
+            // reaches its controls; there is no visible grip bar. An invisible move handle under the base lets
+            // rays carry the tool from afar.
             foreach (var tool in _kit.All)
             {
                 var grab = tool.GetComponent<XRGrabInteractable>();
-                Assert.AreEqual(1, grab.colliders.Count, tool.Id.ToString());
+                Assert.AreEqual(2, grab.colliders.Count, tool.Id.ToString());
                 Assert.AreSame(tool.GrabVolume, grab.colliders[0], tool.Id.ToString());
+                Assert.AreSame(tool.MoveHandle, grab.colliders[1], tool.Id.ToString());
+                Assert.AreNotEqual(ToolBody.GrabLayer, tool.MoveHandle.gameObject.layer, tool.Id + " handle is ray-reachable");
+                Assert.IsNull(tool.MoveHandle.GetComponent<Renderer>(), tool.Id + " handle is invisible");
                 Assert.AreEqual(ToolBody.GrabLayer, tool.GrabVolume.gameObject.layer, tool.Id.ToString());
                 Assert.IsNull(tool.transform.Find("Grip"), tool.Id + " has no grip bar");
             }
@@ -1199,7 +1206,6 @@ namespace DrMole.Tests
             Assert.AreEqual(GuideStep.Explore, ctx.Guide.Step);
 
             var panel = _kit.Get(ToolId.Guide).GetComponent<GuidePanel>();
-            Assert.AreEqual("Finish", panel.Speech.CloseButton.Text);
             panel.Speech.CloseButton.Press();
             Assert.AreEqual(GuideStep.Sandbox, ctx.Guide.Step);
             Assert.IsEmpty(panel.Caption);
@@ -2133,26 +2139,44 @@ namespace DrMole.Tests
 
         // F15: Captions makes Dr. Mole's caption and status larger without touching other labels, on top of Large text.
         [UnityTest]
+        public IEnumerator ReleasedTool_IsNudgedClearOfOverlappingTool()
+        {
+            yield return Boot(SimulatedSurface.Denied);
+            var table = _kit.Get(ToolId.PeriodicTable);
+            var cradle = _kit.Get(ToolId.Cradle);
+            Assert.IsTrue(table.IsOut && cradle.IsOut);
+            cradle.transform.position = table.GrabVolume.bounds.center;
+            Physics.SyncTransforms();
+            Assert.IsTrue(cradle.GrabVolume.bounds.Intersects(table.GrabVolume.bounds), "Dropped on top of the table");
+            float y = cradle.transform.position.y;
+            _kit.Separate(cradle);
+            Physics.SyncTransforms();
+            Assert.IsFalse(cradle.GrabVolume.bounds.Intersects(table.GrabVolume.bounds), "Nudged clear");
+            Assert.AreEqual(y, cradle.transform.position.y, 1e-5f, "Sideways only");
+        }
+
+        [UnityTest]
         public IEnumerator CaptionSize_ScalesGuideCaptionsOnly()
         {
             yield return Boot(SimulatedSurface.Denied);
             var guide = _kit.Get(ToolId.Guide).GetComponentInChildren<GuidePanel>();
             var caption = guide.transform.Find("Face/Caption").GetComponent<TMPro.TextMeshPro>();
             var title = guide.transform.Find("Face/Title").GetComponent<TMPro.TextMeshPro>();
-            Assert.AreEqual(0.1f, caption.fontSize, 1e-5f);
+            const float c = DrMoleSpeechBubble.CaptionSize, t = DrMoleSpeechBubble.TitleSize;
+            Assert.AreEqual(c, caption.fontSize, 1e-5f);
             _lab.Settings.CaptionSize = 2;
             yield return null;
             Assert.AreEqual(2, PlayerPrefs.GetInt(LabSettings.CaptionSizeKey), "Remembered");
-            Assert.AreEqual(0.1f * 1.5f, caption.fontSize, 1e-5f, "Largest captions");
-            Assert.AreEqual(0.11f, title.fontSize, 1e-5f, "Other labels keep their size");
+            Assert.AreEqual(c * 1.5f, caption.fontSize, 1e-5f, "Largest captions");
+            Assert.AreEqual(t, title.fontSize, 1e-5f, "Other labels keep their size");
             _lab.Settings.LargeText = true;
-            Assert.AreEqual(0.1f * 1.5f * LabSettings.LargeTextScale, caption.fontSize, 1e-5f, "Combines with Large text");
-            Assert.AreEqual(0.11f * LabSettings.LargeTextScale, title.fontSize, 1e-5f);
+            Assert.AreEqual(c * 1.5f * LabSettings.LargeTextScale, caption.fontSize, 1e-5f, "Combines with Large text");
+            Assert.AreEqual(t * LabSettings.LargeTextScale, title.fontSize, 1e-5f);
             _lab.Settings.CaptionSize = 7;
             Assert.AreEqual(LabSettings.CaptionScales.Length - 1, _lab.Settings.CaptionSize, "Clamped");
             _lab.Settings.CaptionSize = 0;
             _lab.Settings.LargeText = false;
-            Assert.AreEqual(0.1f, caption.fontSize, 1e-5f);
+            Assert.AreEqual(c, caption.fontSize, 1e-5f);
         }
 
         // F17 depth occlusion: requested only over passthrough and only while the setting is on.

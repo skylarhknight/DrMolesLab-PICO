@@ -287,6 +287,17 @@ namespace DrMole.Presentation
         public int Page { get; private set; } = 1;
         public int PageCount { get; private set; } = 1;
 
+        // The card turns to face the player (upright), whatever angle the lens or copy is held at.
+        void FaceViewer()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var away = transform.position - cam.transform.position;
+            if (away.sqrMagnitude < 1e-6f) return;
+            var up = Mathf.Abs(Vector3.Dot(away.normalized, Vector3.up)) > .98f ? cam.transform.up : Vector3.up;
+            transform.rotation = Quaternion.LookRotation(away, up);
+        }
+
         public static InspectionPages Attach(TextMeshPro label, string toggleName, LabTheme theme)
         {
             var pages = label.gameObject.AddComponent<InspectionPages>();
@@ -334,7 +345,11 @@ namespace DrMole.Presentation
 
         void OnEnable() => _dirty = true;
 
-        void LateUpdate() => Refresh();
+        void LateUpdate()
+        {
+            FaceViewer();
+            Refresh();
+        }
 
         void Refresh()
         {
@@ -373,6 +388,8 @@ namespace DrMole.Presentation
         {
             if (graph.HasIonic) return $"<b>{title}</b>\nCharged ions · ionic associations\nThis assembly shows the ion ratio.\nArrangement is illustrative.";
             var text = new StringBuilder("<b>").Append(title).Append("</b>\n");
+            text.Append(new ModelSnapshot(graph.Atoms, graph.Bonds).Formula()).Append(" · ").Append(graph.Atoms.Count).Append(graph.Atoms.Count == 1 ? " atom" : " atoms")
+                .Append(" · ").Append(graph.Bonds.Count).Append(graph.Bonds.Count == 1 ? " bond" : " bonds").Append('\n');
             int centers = 0;
             foreach (var center in inspection.Centers)
             {
@@ -383,6 +400,11 @@ namespace DrMole.Presentation
             }
             if (inspection.Polarity == MolecularPolarity.Unknown) text.Append("Polarity not estimated. ").Append(inspection.PolarityReason);
             else text.Append(inspection.Polarity == MolecularPolarity.Polar ? "Polar · qualitative estimate" : "Nonpolar · qualitative estimate");
+            var attractions = new List<string>();
+            if (inspection.Dispersion) attractions.Add("dispersion");
+            if (inspection.DipoleDipole) attractions.Add("dipole-dipole");
+            if (inspection.HydrogenBondDonors.Count > 0 && inspection.HydrogenBondAcceptors.Count > 0) attractions.Add("hydrogen bonds");
+            if (attractions.Count > 0) text.Append("\nAttractions: ").Append(string.Join(", ", attractions));
             if (hydrogenBondHint != null) text.Append('\n').Append(hydrogenBondHint);
             return text.ToString();
         }

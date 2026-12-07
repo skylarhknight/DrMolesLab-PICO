@@ -57,6 +57,8 @@ namespace DrMole.Tests
             foreach (string key in Prefs) PlayerPrefs.SetInt(key, 0);
             _sessionDirectory = Path.Combine(Path.GetTempPath(), "drmole-tool-art-" + Guid.NewGuid().ToString("N"));
             LabBootstrap.SessionDirectoryOverride = _sessionDirectory;
+            // These suites cover the optional cradle and sample tools, which the shipped lab leaves out.
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = true;
             LabBootstrap.DiscoveryDirectoryOverride = _sessionDirectory;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/LabMain.unity", new LoadSceneParameters(LoadSceneMode.Single));
             for (int i = 0; i < 120 && (_lab == null || _lab.Title == null || !_lab.Title.IsOpen); i++)
@@ -82,6 +84,7 @@ namespace DrMole.Tests
             yield return null;
             SimulatedSurfaceSource.EditorMode = _savedSurface;
             LabBootstrap.SessionDirectoryOverride = null;
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = false;
             LabBootstrap.DiscoveryDirectoryOverride = null;
             if (_savedPrefs != null)
                 for (int i = 0; i < Prefs.Length; i++)
@@ -244,8 +247,9 @@ namespace DrMole.Tests
                 else if (pair.Key == ToolId.PeriodicTable)
                     Assert.IsNull(Art(tool.transform, pair.Value), "The live element grid has no decorative support mesh.");
                 else AssertCosmetic(Art(tool.transform, pair.Value));
-                Assert.AreEqual(1, tool.Grab.colliders.Count, tool.Id + " grabs only its pick-up volume.");
+                Assert.AreEqual(2, tool.Grab.colliders.Count, tool.Id + " grabs only its pick-up volume and move handle.");
                 Assert.AreSame(tool.GrabVolume, tool.Grab.colliders[0]);
+                Assert.AreSame(tool.MoveHandle, tool.Grab.colliders[1]);
                 Assert.IsNull(tool.GripPoint.GetComponent<Collider>(), "The grab point is a marker, not a bar.");
             }
             var panel = _ctx.LabRoot.GetComponentsInChildren<ToolkitPanel>(true).Single();
@@ -433,7 +437,8 @@ namespace DrMole.Tests
                 // The grab point moves to the pinch; here the hand pinched exactly at it.
                 Assert.Less(Vector3.Distance(localPosition, tool.GripPoint.localPosition), 1e-4f);
                 Assert.AreEqual(localScale, tool.GripPoint.localScale);
-                Assert.AreSame(volume, tool.Grab.colliders.Single());
+                Assert.AreSame(volume, tool.Grab.colliders[0]);
+                Assert.AreEqual(2, tool.Grab.colliders.Count);
                 _kit.PutAway(tool.Id);
                 Assert.IsFalse(tool.IsOut);
                 _kit.TakeOut(tool.Id);

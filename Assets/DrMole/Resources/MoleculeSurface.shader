@@ -2,7 +2,7 @@
 // F17 depth occlusion: with the global SOFT_OCCLUSION keyword (set by the platform depth adapters) a model behind a
 // real surface or hand fades out where the headset reports environment depth. The math is the soft occlusion shared
 // by the PICO and Meta SDK includes (same global names); _EnvironmentOcclusionEnabled is 0 until depth arrives, so
-// the variant draws exactly like the plain one without depth. Premultiplied output: alpha 0 lets passthrough through.
+// the variant draws exactly like the plain one without depth (and never outputs NaN from unset reprojection globals). Premultiplied output: alpha 0 lets passthrough through.
 Shader "DrMole/MoleculeSurface"
 {
     Properties
@@ -38,9 +38,13 @@ Shader "DrMole/MoleculeSurface"
                 float _EnvironmentOcclusionEnabled;
 
                 // 1 = visible, 0 = hidden behind the real world.
+                // Until depth frames arrive the reprojection globals are unset (all zero): w = 0 would make the
+                // math NaN, and NaN output reads as passthrough on device. Skip occlusion entirely in that state.
                 float EnvironmentOcclusion(float3 positionWS)
                 {
+                    if (_EnvironmentOcclusionEnabled <= 0.0) return 1.0;
                     float4 depthSpace = mul(_EnvironmentDepthReprojectionMatrices[DRMOLE_EYE], float4(positionWS, 1.0));
+                    if (depthSpace.w <= 1e-5) return 1.0;
                     float2 uv = (depthSpace.xy / depthSpace.w + 1.0) * 0.5 - 0.5 * _PreprocessedEnvironmentDepthTexture_TexelSize.xy;
                     float linearDepth = _EnvironmentDepthZBufferParams.x / ((depthSpace.z / depthSpace.w) + _EnvironmentDepthZBufferParams.y);
                     float low = (_EnvironmentDepthZBufferParams.x / linearDepth - _EnvironmentDepthZBufferParams.y + 1.0) * 0.5;
@@ -51,7 +55,8 @@ Shader "DrMole/MoleculeSurface"
                     float3 alphas = saturate((minMaxMid - low) * rangeInv);
                     float alpha = alphas.z;
                     if (alphas.y - alphas.x > 0.03) alpha = lerp(alphas.x, alphas.y, smoothstep(0.2, 0.8, t.z / max(t.w, 1e-5)));
-                    return lerp(1.0, alpha, saturate(_EnvironmentOcclusionEnabled));
+                    float visible = lerp(1.0, alpha, saturate(_EnvironmentOcclusionEnabled));
+                    return isnan(visible) ? 1.0 : saturate(visible);
                 }
             #endif
             CBUFFER_START(UnityPerMaterial)

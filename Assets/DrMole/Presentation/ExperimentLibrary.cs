@@ -43,7 +43,9 @@ namespace DrMole.Presentation
             panel._ctx = ctx;
             panel._kit = kit;
 
-            var experiments = ctx.Content.Experiments;
+            var experiments = new System.Collections.Generic.List<Experiment>();
+            foreach (var experiment in ctx.Content.Experiments)
+                if (ctx.Experiments == null || ctx.Experiments.IsSupported(experiment)) experiments.Add(experiment);
             int rows = Mathf.Max(1, Mathf.CeilToInt(experiments.Count / (float)Columns));
             float width = Columns * CardSize.x + (Columns + 1) * Gap;
             float height = rows * CardSize.y + (rows + 1) * Gap;

@@ -55,6 +55,14 @@ namespace DrMole.Tests
             yield return null;
         }
 
+        // Menu bubbles take a select only after they have been shown for a moment and hovered briefly.
+        IEnumerator Armed()
+        {
+            yield return new WaitForSecondsRealtime(BubbleButton.ShowGrace);
+            Hover(_first);
+            yield return new WaitForSecondsRealtime(BubbleButton.ArmSeconds + 0.02f);
+        }
+
         void Hover(FeedbackTestInteractor hand)
         {
             hand.Target = _target;
@@ -116,7 +124,7 @@ namespace DrMole.Tests
         {
             int actions = 0;
             _button.Pressed += () => actions++;
-            Hover(_first);
+            yield return Armed();
             Select(_first);
             Assert.IsTrue(_button.IsPressing);
             Assert.AreEqual(BubbleVisual.VisualState.Pop, _button.Visual.State);
@@ -137,7 +145,7 @@ namespace DrMole.Tests
         {
             int actions = 0;
             _button.Pressed += () => actions++;
-            Hover(_first);
+            yield return Armed();
             Select(_first);
             _button.gameObject.SetActive(false);
             yield return new WaitForSecondsRealtime(0.4f);
@@ -147,7 +155,7 @@ namespace DrMole.Tests
             Assert.AreEqual(BubbleVisual.VisualState.Idle, _button.Visual.State);
             Assert.AreEqual(0f, _button.Visual.HoverSeconds);
             Assert.IsTrue(_target.enabled);
-            Hover(_first);
+            yield return Armed();
             Select(_first);
             _button.Visual.Advance(0.4f);
             yield return null;

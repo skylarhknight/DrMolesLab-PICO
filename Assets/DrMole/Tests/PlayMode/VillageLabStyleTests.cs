@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DrMole.App;
+using DrMole.Application;
 using DrMole.Interaction;
 using DrMole.Presentation;
 using NUnit.Framework;
@@ -60,6 +61,8 @@ namespace DrMole.Tests
             SimulatedSurfaceSource.EditorMode = SimulatedSurface.Denied;
             _sessionDirectory = Path.Combine(Path.GetTempPath(), "drmole-village-" + Guid.NewGuid().ToString("N"));
             LabBootstrap.SessionDirectoryOverride = LabBootstrap.DiscoveryDirectoryOverride = _sessionDirectory;
+            // These suites cover the optional cradle and sample tools, which the shipped lab leaves out.
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = true;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/LabMain.unity", new LoadSceneParameters(LoadSceneMode.Single));
             for (int i = 0; i < 120 && (_lab == null || _lab.Title == null || !_lab.Title.IsOpen); i++)
             {
@@ -91,6 +94,7 @@ namespace DrMole.Tests
             yield return null;
             SimulatedSurfaceSource.EditorMode = _savedSurface;
             LabBootstrap.SessionDirectoryOverride = LabBootstrap.DiscoveryDirectoryOverride = null;
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = false;
             if (_savedPrefs != null)
                 for (int i = 0; i < Prefs.Length; i++)
                 {
@@ -423,11 +427,19 @@ namespace DrMole.Tests
             var primitive = GameObject.CreatePrimitive(PrimitiveType.Cube);
             var cube = primitive.GetComponent<MeshFilter>().sharedMesh;
             Object.Destroy(primitive);
-            OriginalButton(guide.Speech.CloseButton, _ctx.Theme, cube);
+            var close = guide.Speech.CloseButton.transform.Find("Cap");
+            Assert.LessOrEqual(close.localScale.x, DrMoleSpeechBubble.CloseSize + 1e-5f, "Small round close control");
+            Assert.AreEqual("<b>X</b>", guide.Speech.CloseButton.Text);
             OriginalButton(guide.Speech.TalkButton, _ctx.Theme, cube);
             Press(guide.Speech.CloseButton);
             Assert.IsFalse(guide.Speech.IsOpen);
+            Assert.AreEqual(GuideStep.Sandbox, _ctx.Guide.Step, "The X ends the tutorial");
             Assert.IsTrue(guide.Character.gameObject.activeInHierarchy);
+            // A lab notice reopens the bubble; closing it leaves Talk to bring it back.
+            guide.SetStatus("Lab notice");
+            Assert.IsTrue(guide.Speech.IsOpen);
+            guide.Speech.Close();
+            Assert.IsFalse(guide.Speech.IsOpen);
             Press(guide.Speech.TalkButton);
             Assert.IsTrue(guide.Speech.IsOpen);
 

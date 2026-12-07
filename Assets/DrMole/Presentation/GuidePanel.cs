@@ -35,6 +35,7 @@ namespace DrMole.Presentation
             panel._status = panel._speech.Status;
             panel._speech.VisibilityChanged += panel.OnSpeechVisibility;
             panel._speech.SpeechChanged += panel.OnSpeechChanged;
+            panel._speech.CloseButton.Pressed += panel.OnClosePressed;
 
             ctx.Guide.GuidanceStepChanged += panel.Show;
             if (ctx.Experiments != null)
@@ -69,6 +70,12 @@ namespace DrMole.Presentation
             Refresh();
         }
 
+        // The X during the tutorial (first run or a replay) ends it; the lab carries on in free play.
+        void OnClosePressed()
+        {
+            if (_ctx.Guide.IsTutorial && _ctx.Experiments?.Current == null) _ctx.Guide.Skip();
+        }
+
         void OnSpeechChanged(string line)
         {
             if (_character == null) return;
@@ -96,7 +103,6 @@ namespace DrMole.Presentation
             bool changed = objective != _objectiveKey;
             _objectiveKey = objective;
             bool quiet = _ctx.Guide.QuietSandbox || _ctx.Guide.Step == GuideStep.PlaceBench;
-            _speech.CloseButton.Text = experiment == null && _ctx.Guide.Step == GuideStep.Explore ? "Finish" : "Close";
             _speech.SetQuiet(quiet);
             if (experiment == null)
             {
@@ -125,13 +131,15 @@ namespace DrMole.Presentation
         void BuildHelpActions()
         {
             _helpActions = Shapes.Empty("Help Actions", transform, new Vector3(0, -.32f, -.20f));
-            var topics = new[] { GuideStep.PullAtom, GuideStep.BreakBond, GuideStep.TryLens, GuideStep.TryMaker };
+            bool samples = _ctx.Guide.SampleSteps;
+            var topics = samples ? new[] { GuideStep.PullAtom, GuideStep.BreakBond, GuideStep.TryLens, GuideStep.TryMaker }
+                : new[] { GuideStep.PullAtom, GuideStep.BreakBond, GuideStep.TryLens };
             var labels = new[] { "Take atoms", "Take apart", "Inspect", "Make a sample" };
             for (int i = 0; i < topics.Length; i++)
             {
                 var topic = topics[i];
                 var button = VillageUI.Button("Help " + topic, _helpActions.transform,
-                    new Vector3((i - 1.5f) * .103f, 0, 0), new Vector2(.097f, .035f), labels[i], _ctx.Theme);
+                    new Vector3((i - (topics.Length - 1) / 2f) * .103f, 0, 0), new Vector2(.097f, .035f), labels[i], _ctx.Theme);
                 button.Pressed += () => Explain(topic);
             }
             _helpActions.SetActive(false);
@@ -158,6 +166,10 @@ namespace DrMole.Presentation
                     line = LabInput.Pick("Pinch a tile, pull the atom clear and release. Pick it up to join it to another atom.",
                         "Point at a tile, hold grip, pull the atom clear and release. Pick it up to join it to another atom.");
                     break;
+                case GuideStep.BreakBond when _ctx.Toolkit.Get(ToolId.Cradle) == null:
+                    line = LabInput.Pick("Hold a molecule in one hand. Pinch an atom with the other hand and pull until its bond turns red, then let go. A quick pinch on a bond changes its order. Undo brings your last edit back.",
+                        "Hold a molecule with one controller. Grip an atom with the other and pull until its bond turns red, then let go. A quick grip on a bond changes its order. Undo brings your last edit back.");
+                    break;
                 case GuideStep.BreakBond:
                     _ctx.Toolkit.Ensure(ToolId.Cradle);
                     line = LabInput.Pick("Rest a molecule on the cradle. Pull one atom until its bond turns red, then release. A quick pinch on a bond changes its order. Undo brings your last edit back.",
@@ -177,7 +189,6 @@ namespace DrMole.Presentation
                     break;
             }
             _helpActions.SetActive(true);
-            _speech.CloseButton.Text = "Close";
             _speech.Speak(line);
             if (_helpCue == null) _helpCue = _ctx.LabRoot.GetComponentInChildren<GuideCue>(true);
             _helpCue?.Demonstrate(topic);

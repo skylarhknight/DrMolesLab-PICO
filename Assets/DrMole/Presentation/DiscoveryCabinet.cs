@@ -261,7 +261,7 @@ namespace DrMole.Presentation
                 var sample = _ctx.Samples.Find(id);
                 if (sample != null) list.Add((station, sample));
             }
-            Add(SampleStation.Chamber, _maker.SampleId);
+            if (_maker != null) Add(SampleStation.Chamber, _maker.SampleId);
             Add(SampleStation.StandA, _stand.SampleIds[0]);
             Add(SampleStation.StandB, _stand.SampleIds[1]);
             return list;
@@ -462,6 +462,8 @@ namespace DrMole.Presentation
             {
                 foreach (var record in entry.Samples)
                 {
+                    // A lab without the Matter Maker has nowhere to show a chamber sample; the model still comes back.
+                    if (record.Station == SampleStation.Chamber && _maker == null) continue;
                     var created = _ctx.Samples.Create(DiscoveryService.ToSnapshot(record.Model), "room");
                     if (created.Ok) made.Add((record.Station, created.Sample.Id));
                     if (created.Ok && _ctx.Samples.ProfileFor(created.Sample)?.Adjustable == true
@@ -501,7 +503,7 @@ namespace DrMole.Presentation
                 // Restored samples need their stations out.
                 if (chamber != null) _ctx.Toolkit.Ensure(ToolId.ThermalChamber);
                 if (standA != null || standB != null) _ctx.Toolkit.Ensure(ToolId.ComparisonStand);
-                _maker.Adopt(chamber);
+                _maker?.Adopt(chamber);
                 _stand.Adopt(0, standA);
                 _stand.Adopt(1, standB);
             }
@@ -519,7 +521,7 @@ namespace DrMole.Presentation
             _restoring = true;
             try
             {
-                _maker.Adopt(null);
+                _maker?.Adopt(null);
                 _stand.Adopt(0, null);
                 _stand.Adopt(1, null);
                 foreach (var sample in new List<SampleSnapshot>(_ctx.Samples.Samples)) _ctx.Samples.Remove(sample.Id);

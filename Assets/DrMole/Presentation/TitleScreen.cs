@@ -541,6 +541,32 @@ namespace DrMole.Presentation
 
         public void SetMessage(string text) => _message.text = text ?? "";
 
+        // The head pose can still be settling (or the runtime can recenter) when the start screen opens, which
+        // left it off to the side and far away. Until the user has looked at it for a moment it follows the head;
+        // after that it only comes back if it ends up well out of view or out of reach.
+        const float FollowAngle = 40f, FollowMin = 0.3f, FollowMax = 1.0f, SettleSeconds = 1.5f;
+        float _seenFor;
+
+        void LateUpdate()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var toPanel = transform.position - cam.transform.position;
+            var flat = Vector3.ProjectOnPlane(toPanel, Vector3.up);
+            var forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+            bool lost = flat.sqrMagnitude < 1e-6f || forward.sqrMagnitude < 1e-6f || Vector3.Angle(flat, forward) > FollowAngle
+                        || toPanel.magnitude < FollowMin || toPanel.magnitude > FollowMax;
+            if (_seenFor < SettleSeconds)
+            {
+                PlaceInFront();
+                if (!lost) _seenFor += Time.unscaledDeltaTime;
+                return;
+            }
+            if (lost) PlaceInFront();
+        }
+
+        void OnEnable() => _seenFor = 0f;
+
         public void PlaceInFront()
         {
             var cam = Camera.main;

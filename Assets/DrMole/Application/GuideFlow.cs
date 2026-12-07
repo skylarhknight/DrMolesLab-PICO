@@ -41,6 +41,9 @@ namespace DrMole.Application
         bool _benchPlaced;
 
         public GuideStep Step { get; private set; } = GuideStep.PlaceBench;
+        // False when the lab has no Matter Maker or sample chamber: the tutorial goes from the Why Lens straight
+        // to free exploration, and the sample-based water tour is not offered.
+        public bool SampleSteps { get; set; } = true;
         public bool IsTutorial => IsTutorialStep(Step);
         public bool QuietSandbox => Step == GuideStep.Sandbox;
         public event Action<GuideStep> GuidanceStepChanged;
@@ -74,14 +77,14 @@ namespace DrMole.Application
         {
             _benchPlaced = true;
             if (Step != GuideStep.PlaceBench) return;
-            MoveTo(_discoveries != null && _discoveries.IntroCompleted ? GuideStep.Sandbox : GuideStep.TakeAtom);
+            MoveTo(!SampleSteps || (_discoveries != null && _discoveries.IntroCompleted) ? GuideStep.Sandbox : GuideStep.TakeAtom);
         }
 
         // Start screen New Lab / Load Lab: the introduction from its first step, or free play.
         public void Begin(bool intro)
         {
             _benchPlaced = true;
-            MoveTo(intro ? GuideStep.TakeAtom : GuideStep.Sandbox);
+            MoveTo(intro && SampleSteps ? GuideStep.TakeAtom : GuideStep.Sandbox);
         }
 
         public void BeginTutorial()
@@ -93,8 +96,10 @@ namespace DrMole.Application
         public void ResumeTutorial(string checkpoint)
         {
             _benchPlaced = true;
-            MoveTo(Enum.TryParse<GuideStep>(checkpoint, out var step) && step.ToString() == checkpoint
-                && IsTutorialStep(step) ? step : GuideStep.Sandbox);
+            var resume = Enum.TryParse<GuideStep>(checkpoint, out var step) && step.ToString() == checkpoint
+                && IsTutorialStep(step) ? step : GuideStep.Sandbox;
+            if (!SampleSteps && (resume == GuideStep.TryMaker || resume == GuideStep.TryChamber)) resume = GuideStep.Explore;
+            MoveTo(resume);
         }
 
         static bool IsTutorialStep(GuideStep step) =>
@@ -119,7 +124,7 @@ namespace DrMole.Application
         public void NotifyTableTaken() => Advance(GuideStep.OpenTable, GuideStep.PullAtom);
         public void NotifyElementInspected() => Advance(GuideStep.ReadElement, GuideStep.MakeBond);
         public void NotifyModelTrashed() => Advance(GuideStep.TrashAtom, GuideStep.TryLens);
-        public void NotifyModelInspected() => Advance(GuideStep.TryLens, GuideStep.TryMaker);
+        public void NotifyModelInspected() => Advance(GuideStep.TryLens, SampleSteps ? GuideStep.TryMaker : GuideStep.Explore);
 
         public void NotifySampleMade(string id)
         {
@@ -146,6 +151,7 @@ namespace DrMole.Application
         // Replays the introduction; a bench that is already placed is not placed again.
         public void Replay()
         {
+            if (!SampleSteps) { MoveTo(GuideStep.Sandbox); return; }
             MoveTo(_benchPlaced ? GuideStep.TakeAtom : GuideStep.PlaceBench);
         }
 

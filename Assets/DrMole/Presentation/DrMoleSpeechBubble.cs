@@ -12,7 +12,9 @@ namespace DrMole.Presentation
         public const int PuffCount = 12;
         public const float PuffSeconds = .7f;
         // Base sizes before the text and caption size settings.
-        public const float TitleSize = .125f, CaptionSize = .13f, StatusSize = .1f;
+        public const float TitleSize = .135f, CaptionSize = .145f, StatusSize = .11f;
+        // Small round close control in the bubble's top-right corner.
+        public const float CloseSize = .03f;
         const float BaseWidth = .54f;
         static readonly Color Ink = new Color(.16f, .19f, .18f);
         LabContext _ctx;
@@ -79,7 +81,10 @@ namespace DrMole.Presentation
                 if (speechFont != null && text != bubble._badge) text.font = speechFont;
             }
             bubble.Caption.alignment = bubble.Status.alignment = TextAlignmentOptions.TopLeft;
-            bubble.CloseButton = PokeButton.Create("Speech Close", bubble._face, Vector3.zero, new Vector2(.065f, .034f), "Close", ctx.Theme);
+            // Only a development build with unverified content shows a badge.
+            bubble._badge.gameObject.SetActive(!string.IsNullOrEmpty(badge));
+            bubble.CloseButton = PokeButton.CreatePlate("Speech Close", bubble._face, Vector3.zero, new Vector2(CloseSize, CloseSize),
+                "<b>X</b>", ctx.Theme, ctx.Theme.button, ctx.Theme.hover, Color.white, cornerFraction: .5f);
             bubble.CloseButton.Pressed += bubble.Close;
             bubble._readAll = PokeButton.Create("Read whole caption", bubble._face, Vector3.zero, new Vector2(.085f, .034f), "Read all", ctx.Theme);
             bubble._readAll.Pressed += bubble.FinishSpeech;
@@ -190,7 +195,7 @@ namespace DrMole.Presentation
             _title.text = "<b>" + label + "</b>";
             TalkButton.Text = label;
             if (Caption.text.Length != 0 || Status.text.Length != 0) return;
-            CancelSmoke();
+            // A bubble closed with X (which can end the tutorial) still finishes its smoke puff.
             IsOpen = false;
             _face.gameObject.SetActive(false);
             TalkButton.gameObject.SetActive(false);
@@ -354,12 +359,12 @@ namespace DrMole.Presentation
             // Anchor the lower edge above Dr Mole rather than letting long captions cover his face.
             _face.localPosition = new Vector3(0, .035f + height / 2f, -.025f);
             float top = height / 2f;
-            SetTextRect(_title, new Vector3(-width / 2f + .025f, top - .016f, -.019f), contentWidth - .17f, .034f);
+            SetTextRect(_title, new Vector3(-width / 2f + .025f, top - .016f, -.019f), contentWidth - .15f, .034f);
             SetTextRect(Caption, new Vector3(-width / 2f + .025f, top - .060f, -.019f), contentWidth, captionHeight + .004f);
             SetTextRect(Status, new Vector3(-width / 2f + .025f, top - .068f - captionHeight, -.019f), contentWidth, Mathf.Max(.01f, statusHeight));
             SetTextRect(_badge, new Vector3(-width / 2f + .025f, -height / 2f + .040f, -.019f), contentWidth, .017f);
-            CloseButton.transform.localPosition = new Vector3(width / 2f - .049f, top - .029f, -.022f);
-            _readAll.transform.localPosition = new Vector3(width / 2f - .136f, top - .029f, -.022f);
+            CloseButton.transform.localPosition = new Vector3(width / 2f - .036f, top - .032f, -.016f);
+            _readAll.transform.localPosition = new Vector3(width / 2f - .1f, top - .032f, -.022f);
             _layoutDirty = false;
         }
 

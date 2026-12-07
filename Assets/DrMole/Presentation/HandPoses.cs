@@ -138,6 +138,34 @@ namespace DrMole.Presentation
         static InputAction _leftMenu;
         static InputAction _rightMenu;
 
+        static readonly List<UnityEngine.XR.InputDevice> EyeDevices = new List<UnityEngine.XR.InputDevice>();
+
+        // Where the user is looking: eye gaze when the headset reports it (the eye-tracking feature must be on),
+        // otherwise the head's forward ray. `eyes` says which one it is.
+        public static bool TryGetGaze(out Ray gaze, out bool eyes)
+        {
+            eyes = false;
+            gaze = default;
+            var cam = Camera.main;
+            if (cam == null) return false;
+            EyeDevices.Clear();
+            InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.EyeTracking, EyeDevices);
+            foreach (var device in EyeDevices)
+            {
+                if (!device.isValid || !device.TryGetFeatureValue(CommonUsages.eyesData, out Eyes data)
+                    || !data.TryGetFixationPoint(out var fixation)) continue;
+                var origin = Origin;
+                var world = origin != null ? origin.TransformPoint(fixation) : fixation;
+                var direction = world - cam.transform.position;
+                if (direction.sqrMagnitude < 1e-6f) continue;
+                gaze = new Ray(cam.transform.position, direction.normalized);
+                eyes = true;
+                return true;
+            }
+            gaze = new Ray(cam.transform.position, cam.transform.forward);
+            return true;
+        }
+
         // Menu button through both XR input paths: runtimes differ in which one reports it.
         public static bool MenuButton(bool left)
         {

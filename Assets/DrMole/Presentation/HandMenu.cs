@@ -5,8 +5,11 @@ using UnityEngine;
 
 namespace DrMole.Presentation
 {
-    // Hand menu: raise the menu hand and turn its back toward your face, like checking a watch, and the lab
-    // actions appear above it. The back of the hand keeps clear of the headset's own palm-facing system
+    // Hand menu, in two deliberate steps (the look-then-pinch pattern of visionOS and MRTK's gaze-activated hand
+    // menus): turn the back of the menu hand toward your face like checking a watch AND look at it, and a small
+    // Menu bubble appears above it; pinch or poke that bubble to open the ring of lab actions. Glancing past a
+    // turned hand, or turning it while looking elsewhere, never opens anything. Gaze is eye gaze when the headset
+    // reports it, otherwise head direction. The back of the hand keeps clear of the headset's own palm-facing system
     // gesture (PICO and Quest show their system menu button over a palm turned toward you). The gesture is
     // ignored while that hand is holding something and briefly after it lets go.
     // Controllers: the menu button toggles the same menu, and turning the controller's palm side toward
@@ -23,6 +26,11 @@ namespace DrMole.Presentation
         const float HoldGrace = 0.6f;
         const float LogInterval = 3f;
         const float OpenDelay = 0.25f;
+        // Gaze must fall within this angle of the hand (eye gaze is more precise than the head ray).
+        const float EyeGazeAngle = 12f;
+        const float HeadGazeAngle = 22f;
+        const float SummonLift = 0.06f;
+        const float SummonHide = 0.35f;
         const float CloseDelay = 0.3f;
         const float Lift = 0.09f;
         const float ToggleClearance = 0.12f;
@@ -36,6 +44,8 @@ namespace DrMole.Presentation
         BubbleButton _previous;
         BubbleButton _next;
         BubbleButton _pending;
+        BubbleButton _summon;
+        float _summonLostSince = -1f;
         TextMeshPro _pageLabel;
         int _pageIndex;
         int _pageCount = 1;
@@ -58,6 +68,8 @@ namespace DrMole.Presentation
 
         public bool LeftHanded { get; set; }
         public bool IsOpen => _panel.gameObject.activeSelf;
+        public bool SummonShown => _summon != null && _summon.gameObject.activeSelf;
+        public BubbleButton Summon => _summon;
         public int PageIndex => _pageIndex;
         public int PageCount => _pageCount;
 
@@ -83,6 +95,9 @@ namespace DrMole.Presentation
             menu._pageLabel = Shapes.Label("Menu Page", menu._panel, new Vector3(0, -0.049f, -0.012f), "", 0.07f, 0.13f);
             menu._previous.PressStarted += () => menu.BeginPress(menu._previous);
             menu._next.PressStarted += () => menu.BeginPress(menu._next);
+            menu._summon = BubbleButton.Create("Menu Summon", go.transform, Vector3.zero, "Menu", "Home", 0.045f);
+            menu._summon.Pressed += menu.OpenFromSummon;
+            menu._summon.gameObject.SetActive(false);
             menu._previous.Pressed += () => menu.CompletePagePress(menu._previous, -1);
             menu._next.Pressed += () => menu.CompletePagePress(menu._next, 1);
             go.SetActive(true);
@@ -224,9 +239,44 @@ namespace DrMole.Presentation
             _toggle = button.transform;
         }
 
+        void OpenFromSummon()
+        {
+            HideSummon();
+            if (_palmRearm || !_focused || _paused) return;
+            _palmOpen = true;
+            _palmDownSince = -1f;
+            Debug.Log("[DrMole] Hand menu opened by Menu bubble");
+        }
+
+        void ShowSummon(Vector3 palm)
+        {
+            _summonLostSince = -1f;
+            _summon.transform.position = palm + Vector3.up * SummonLift;
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var away = _summon.transform.position - cam.transform.position;
+                if (away.sqrMagnitude > 1e-6f) _summon.transform.rotation = Quaternion.LookRotation(away, Vector3.up);
+            }
+            if (!_summon.gameObject.activeSelf) _summon.gameObject.SetActive(true);
+        }
+
+        void HideSummon()
+        {
+            _summonLostSince = -1f;
+            if (_summon != null && _summon.gameObject.activeSelf && !_summon.IsPressing) _summon.gameObject.SetActive(false);
+        }
+
+        static bool LookingAt(Vector3 point)
+        {
+            if (!HandPoses.TryGetGaze(out var gaze, out bool eyes)) return false;
+            return Vector3.Angle(gaze.direction, point - gaze.origin) < (eyes ? EyeGazeAngle : HeadGazeAngle);
+        }
+
         public void Close()
         {
             _pending = null;
+            HideSummon();
             _palmOpen = false;
             _controllerOpen = false;
             _toggleOpen = false;
@@ -246,12 +296,14 @@ namespace DrMole.Presentation
             UpdateController(menuHandLeft);
             if (_controllerOpen && HandPoses.TryGetController(menuHandLeft, out var controller))
             {
+                HideSummon();
                 Place(controller.position + controller.rotation * new Vector3(0, 0.05f, 0.04f));
                 return;
             }
             _controllerOpen = false;
             if (_toggleOpen && _toggle != null && _toggle.gameObject.activeInHierarchy)
             {
+                HideSummon();
                 // The fallback button lives on the guide. Bring the entire ring in front of
                 // that tilted board so the lower bubbles are visible and reachable.
                 var viewer = Camera.main;
@@ -304,6 +356,7 @@ namespace DrMole.Presentation
             {
                 if (_palmOpen) Close();
                 _palmRearm = true;
+                HideSummon();
                 Hide();
                 return;
             }
@@ -315,6 +368,7 @@ namespace DrMole.Presentation
                     Debug.Log($"[DrMole] Hand menu palm: not found ({HandPoses.Describe()})");
                 }
                 _palmRearm = true;
+                HideSummon();
                 Hide();
                 return;
             }
@@ -328,21 +382,28 @@ namespace DrMole.Presentation
             }
             if (!_palmOpen && _palmRearm)
             {
+                HideSummon();
                 if (dot < CloseDot) _palmRearm = false;
                 _palmUpSince = -1f;
             }
             else if (!_palmOpen)
             {
-                if (dot > OpenDot && inView)
+                if (dot > OpenDot && inView && LookingAt(palm))
                 {
                     if (_palmUpSince < 0f) _palmUpSince = now;
-                    if (now - _palmUpSince >= OpenDelay)
+                    if (now - _palmUpSince >= OpenDelay) ShowSummon(palm);
+                }
+                else
+                {
+                    _palmUpSince = -1f;
+                    // A short grace so the bubble does not flicker while the other hand reaches for it.
+                    if (SummonShown && !_summon.IsPressing)
                     {
-                        _palmOpen = true;
-                        Debug.Log("[DrMole] Hand menu opened by " + (hand ? "back of hand" : "controller"));
+                        if (_summonLostSince < 0f) _summonLostSince = now;
+                        if (now - _summonLostSince >= SummonHide) HideSummon();
+                        else if (dot > CloseDot) _summon.transform.position = palm + Vector3.up * SummonLift;
                     }
                 }
-                else _palmUpSince = -1f;
             }
             else
             {
@@ -354,7 +415,7 @@ namespace DrMole.Presentation
                 }
                 else _palmDownSince = -1f;
             }
-            if (_palmOpen) Place(palm + Vector3.up * Lift);
+            if (_palmOpen) { HideSummon(); Place(palm + Vector3.up * Lift); }
             else Hide();
         }
 

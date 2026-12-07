@@ -58,6 +58,11 @@ namespace DrMole.App
         IDepthOcclusion _depth;
         IRoomAnchors _anchors;
         public static IDepthOcclusion DepthOverride;
+        // The construction cradle, Matter Maker and sample chamber are no longer part of the lab: bonds are cut by
+        // pulling a held molecule apart with the other hand, and there are no samples. Their code stays for tests
+        // (and old saves), which opt back in here before booting.
+        public static bool CradleOverride;
+        public static bool SampleToolsOverride;
         public static IRoomAnchors AnchorsOverride;
         public IDepthOcclusion Depth => _depth;
         // The anchor at this lab's spot in the room, once the headset kept one (saved with the session).
@@ -187,7 +192,9 @@ namespace DrMole.App
             _ctx = new LabContext(content, editor, gate, samples, guide, _tracking, theme, labRoot);
             _ctx.Discoveries = discoveries;
             _ctx.Reactions = new ReactionService(editor, content);
-            _ctx.Experiments = new ExperimentRunner(editor, samples, content, discoveries, _ctx.Reactions);
+            _ctx.Experiments = new ExperimentRunner(editor, samples, content, discoveries, _ctx.Reactions)
+                { SamplesAvailable = SampleToolsOverride };
+            guide.SampleSteps = SampleToolsOverride;
             _hints = new SandboxHints(editor, _settings.HintsDone) { Enabled = _settings.Hints };
             _hints.Changed += () => { if (!stress && _settings.HintsDone != _hints.DoneMask) _settings.HintsDone = _hints.DoneMask; };
             _ctx.Hints = _hints;
@@ -296,6 +303,20 @@ namespace DrMole.App
             cam.backgroundColor = new Color(0, 0, 0, 0);
         }
 
+        void BuildSampleTools(Transform root, out ThermalChamber chamber, out MatterMaker maker)
+        {
+            chamber = ThermalChamber.Create(_ctx, root);
+            maker = MatterMaker.Create(_ctx, chamber.transform);
+            maker.transform.localPosition = new Vector3(-0.16f, 0, -0.12f);
+            Tool(maker.gameObject, ToolId.MatterMaker, "Matter Maker", "Rest a model on the pad to make a sample.",
+                new Vector3(0.12f, 0, 0.02f));
+            Tool(chamber.gameObject, ToolId.ThermalChamber, "Sample chamber",
+                "Place a model on the pad, then explore the sample's supported conditions.",
+                new Vector3(0.24f, 0, 0.14f));
+            _kit.Combine(ToolId.MatterMaker, ToolId.ThermalChamber);
+            maker.SampleMade += chamber.Show;
+        }
+
         // The lab starts free-floating: a workspace frame in front of the user, the guide panel, and tools
         // that the guide or the Toolkit takes out. The workbench is optional (hand menu).
         void BuildLab(LabContent content)
@@ -315,7 +336,7 @@ namespace DrMole.App
 
             // Built at the lab origin, then stored; default slots are the old bench layout, relative to the frame.
             bool drafts = content.DraftEntries().Count > 0;
-            string badge = drafts ? "<color=#FFB000>DEV: unverified content</color>" : "Content: source-verified";
+            string badge = drafts ? "<color=#FFB000>DEV: unverified content</color>" : null;
             _guide = GuidePanel.Create(_ctx, root, badge);
             Tool(_guide.gameObject, ToolId.Guide, "Dr. Mole", "Ask Dr. Mole for a short demonstration.",
                 new Vector3(0, 0.26f, 0.24f), snaps: false);
@@ -324,24 +345,20 @@ namespace DrMole.App
             Tool(table.gameObject, ToolId.PeriodicTable, "Periodic table", "Pinch a bright tile and pull to take an atom.",
                 new Vector3(-0.29f, 0f, -0.1f));
 
-            var cradle = _ctx.Workspace.CreateCradle(root);
-            var cradleTool = Tool(cradle, ToolId.Cradle, "Construction cradle", "Dock a model to edit bonds, close rings or pull atoms apart.",
-                new Vector3(0, 0, -0.12f));
-            cradleTool.Stowing += () => { if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock(); };
+            if (CradleOverride)
+            {
+                var cradle = _ctx.Workspace.CreateCradle(root);
+                var cradleTool = Tool(cradle, ToolId.Cradle, "Construction cradle", "Dock a model to edit bonds, close rings or pull atoms apart.",
+                    new Vector3(0, 0, -0.12f));
+                cradleTool.Stowing += () => { if (_ctx.Workspace.HasDocked) _ctx.Workspace.Undock(); };
+            }
 
-            var chamber = ThermalChamber.Create(_ctx, root);
-            var maker = MatterMaker.Create(_ctx, chamber.transform);
-            maker.transform.localPosition = new Vector3(-0.16f, 0, -0.12f);
-            Tool(maker.gameObject, ToolId.MatterMaker, "Matter Maker", "Rest a model on the pad to make a sample.",
-                new Vector3(0.12f, 0, 0.02f));
-            Tool(chamber.gameObject, ToolId.ThermalChamber, "Sample chamber",
-                "Place a model on the pad, then explore the sample's supported conditions.",
-                new Vector3(0.24f, 0, 0.14f));
-            _kit.Combine(ToolId.MatterMaker, ToolId.ThermalChamber);
-            maker.SampleMade += chamber.Show;
+            ThermalChamber chamber = null;
+            MatterMaker maker = null;
+            if (SampleToolsOverride) BuildSampleTools(root, out chamber, out maker);
 
             var lens = WhyLens.Create(_ctx, root, chamber);
-            var lensTool = Tool(lens.Dock.gameObject, ToolId.WhyLens, "Why Lens", "Hold near a model or the chamber.",
+            var lensTool = Tool(lens.Dock.gameObject, ToolId.WhyLens, "Why Lens", chamber != null ? "Hold near a model or the chamber." : "Hold near a model.",
                 new Vector3(0.41f, 0, 0f));
             lensTool.AddCompanion(lens.gameObject);
             lensTool.Stowing += lens.Stow;
@@ -497,7 +514,8 @@ namespace DrMole.App
                     _kit.Ensure(ToolId.PeriodicTable);
                     break;
                 case GuideStep.BreakBond:
-                    _kit.Ensure(ToolId.Cradle);
+                    // Without the cradle the molecule built in the previous step is pulled apart in the hands.
+                    _kit.Ensure(CradleOverride ? ToolId.Cradle : ToolId.PeriodicTable);
                     break;
                 case GuideStep.TryLens:
                     _kit.Ensure(ToolId.WhyLens);
@@ -626,10 +644,10 @@ namespace DrMole.App
             menu.Add("Electrons on", () => _settings.ElectronView = true, () => Ready() && !_settings.ElectronView);
             menu.Add("Electrons off", () => _settings.ElectronView = false, () => _settings.ElectronView);
             menu.Add("Reset", () => _guide.Edit(new GraphCommand.Reset()), Ready);
-            menu.Add("Undock", _ctx.Workspace.Undock, () => _ctx.Workspace.HasDocked);
+            if (CradleOverride) menu.Add("Undock", _ctx.Workspace.Undock, () => _ctx.Workspace.HasDocked);
             menu.Add("Replay tutorial", guide.BeginTutorial, () => guide.Step == GuideStep.Sandbox, closesMenu: true);
             menu.Add("Skip tour", guide.Skip, () => Ready() && !guide.IsTutorial && guide.Step != GuideStep.Sandbox);
-            menu.Add("Water tour", guide.Replay, () => guide.Step == GuideStep.Sandbox);
+            if (SampleToolsOverride) menu.Add("Water tour", guide.Replay, () => guide.Step == GuideStep.Sandbox);
             menu.Add("Hide hints", () => _settings.Hints = false, () => Ready() && _hints.Enabled && _hints.Next != null);
             menu.Add("Show hints", () =>
             {
@@ -772,6 +790,7 @@ namespace DrMole.App
             {
                 if (!System.Enum.TryParse(placed.Tool, out ToolId id)) continue;
                 if (id == ToolId.MatterMaker && hasChamber) continue;
+                if (_kit.Get(id) == null) continue;
                 var position = new Vector3((float)placed.X, (float)placed.Y, (float)placed.Z);
                 if (id == ToolId.MatterMaker)
                     position -= Quaternion.Euler(0, (float)placed.Yaw, 0) * _kit.Get(id).transform.localPosition;

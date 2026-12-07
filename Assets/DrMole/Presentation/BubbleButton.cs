@@ -13,6 +13,14 @@ namespace DrMole.Presentation
     public sealed class BubbleButton : MonoBehaviour
     {
         const float Cooldown = 0.35f;
+        // Accidental-press guard: a poke, pinch or trigger counts only after the bubble has been on screen for
+        // ShowGrace and the hand has stayed on it for ArmSeconds. A select that arrives early is held and fires
+        // once both have passed, provided the hand is still selecting.
+        public const float ShowGrace = 0.3f;
+        public const float ArmSeconds = 0.15f;
+        float _shownAt;
+        float _hoverSince = -1f;
+        bool _selectPending;
         readonly HashSet<IXRHoverInteractor> _hoverers = new HashSet<IXRHoverInteractor>();
         XRSimpleInteractable _interactable;
         SphereCollider _collider;
@@ -59,6 +67,7 @@ namespace DrMole.Presentation
             _interactable.selectEntered.AddListener(OnSelect);
             _interactable.hoverEntered.AddListener(OnHoverEnter);
             _interactable.hoverExited.AddListener(OnHoverExit);
+            _shownAt = Time.unscaledTime;
             ResetForReuse();
         }
 
@@ -72,20 +81,38 @@ namespace DrMole.Presentation
             ClearHover();
         }
 
-        void OnSelect(SelectEnterEventArgs _) => Press();
+        void OnSelect(SelectEnterEventArgs _)
+        {
+            if (Armed) Press();
+            else _selectPending = true;
+        }
+
+        bool Armed => Time.unscaledTime - _shownAt >= ShowGrace
+                      && (_hoverSince < 0f || Time.unscaledTime - _hoverSince >= ArmSeconds);
+
         void OnHoverEnter(HoverEnterEventArgs args)
         {
             if (!_inputEnabled || _pressing) return;
-            if (_hoverers.Add(args.interactorObject) && _hoverers.Count == 1) _visual.SetHovered(true);
+            if (_hoverers.Add(args.interactorObject) && _hoverers.Count == 1)
+            {
+                _visual.SetHovered(true);
+                _hoverSince = Time.unscaledTime;
+            }
         }
         void OnHoverExit(HoverExitEventArgs args)
         {
             _hoverers.Remove(args.interactorObject);
-            if (_hoverers.Count == 0) _visual.SetHovered(false);
+            if (_hoverers.Count == 0)
+            {
+                _visual.SetHovered(false);
+                _hoverSince = -1f;
+            }
         }
 
         void ClearHover()
         {
+            _hoverSince = -1f;
+            _selectPending = false;
             _hoverers.Clear();
             if (_visual != null) _visual.SetHovered(false);
         }
@@ -100,6 +127,12 @@ namespace DrMole.Presentation
                 return;
             }
             if (!_inputEnabled) return;
+            if (_selectPending)
+            {
+                if (!_interactable.isSelected) _selectPending = false;
+                else if (Armed) { _selectPending = false; Press(); return; }
+            }
+            if (!Armed) return;
             var hovering = _interactable.interactorsHovering;
             for (var i = 0; i < hovering.Count; i++)
             {

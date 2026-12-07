@@ -67,6 +67,8 @@ namespace DrMole.Tests
             _savedDiscoveryOverride = LabBootstrap.DiscoveryDirectoryOverride;
             _folder = Path.Combine(Path.GetTempPath(), "drmole-vrlab-test-" + Guid.NewGuid().ToString("N"));
             LabBootstrap.SessionDirectoryOverride = LabBootstrap.DiscoveryDirectoryOverride = _folder;
+            // These suites cover the optional cradle and sample tools, which the shipped lab leaves out.
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = true;
             SimulatedSurfaceSource.EditorMode = SimulatedSurface.Denied;
             Assert.IsNotNull(Resources.Load<GameObject>("VRLaboratoryRoom"), "Build the approved laboratory room before running its PlayMode tests.");
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/LabMain.unity", new LoadSceneParameters(LoadSceneMode.Single));
@@ -109,6 +111,7 @@ namespace DrMole.Tests
             foreach (var pair in _floats)
                 if (pair.Value.HasValue) PlayerPrefs.SetFloat(pair.Key, pair.Value.Value); else PlayerPrefs.DeleteKey(pair.Key);
             LabBootstrap.SessionDirectoryOverride = _savedSessionOverride;
+            LabBootstrap.CradleOverride = LabBootstrap.SampleToolsOverride = false;
             LabBootstrap.DiscoveryDirectoryOverride = _savedDiscoveryOverride;
             SimulatedSurfaceSource.EditorMode = _savedSurface;
             AudioListener.volume = _savedVolume;

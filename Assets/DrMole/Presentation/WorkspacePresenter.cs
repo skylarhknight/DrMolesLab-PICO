@@ -619,7 +619,7 @@ namespace DrMole.Presentation
                 bool held = model.IsHeld && model.SelectSpaceRevision == _ctx.Gate.SpaceRevision && !_ctx.Tracking.LostSince(model.SelectTime);
                 var pulled = _pull != null && _pull.Model == model ? _pull.Atom : null;
                 // The first atom of a ring closure keeps its ring until the second tap.
-                if (pulled == null && model.Docked && _ringStart != null && _atoms.TryGetValue(_ringStart, out var start)
+                if (pulled == null && Editable(model) && _ringStart != null && _atoms.TryGetValue(_ringStart, out var start)
                     && model.Atoms.Contains(start)) pulled = start;
                 _feedback.ShowHeld(model, held || pulled != null, viewer != null ? viewer.transform : null, pulled);
                 // Connected structures have one model label, including while held or pulled.
@@ -790,7 +790,7 @@ namespace DrMole.Presentation
             _settled.Clear();
             _settled.UnionWith(settled);
             _bondPress = null;
-            if (_ringStart != null && !_models.Exists(m => m.Docked && m.Contains(_ringStart))) _ringStart = null;
+            if (_ringStart != null && !_models.Exists(m => Editable(m) && m.Contains(_ringStart))) _ringStart = null;
             _mirrored.RemoveWhere(key => ws.FindStereo(key) == null);
             _syncing = false;
             foreach (var grip in _retainedGrips)
@@ -1231,10 +1231,25 @@ namespace DrMole.Presentation
             return best;
         }
 
+        // Second-hand quick pinch on a held molecule: a tap on a bond changes its order, a tap on an atom starts or
+        // completes a ring closure (or cycles a stereo configuration). Holding and pulling still cuts a bond.
+        sealed class HeldTap
+        {
+            public ModelView Model;
+            public IXRSelectInteractor Hand;
+            public double Start;
+            public Vector3 Point;
+        }
+        HeldTap _heldTap;
+        const float TapTravel = 0.02f;
+
         void OnModelGrabbed(ModelView model, IXRSelectInteractor hand)
         {
             if (model.Grab.interactorsSelecting.Count > 1)
             {
+                var attach = hand.GetAttachTransform(model.Grab);
+                _heldTap = attach == null ? null : new HeldTap
+                    { Model = model, Hand = hand, Start = Time.realtimeSinceStartupAsDouble, Point = attach.position };
                 _ctx.Trash?.Cancel(model);
                 BeginTwoHandPull(model, hand);
                 return;
@@ -1248,6 +1263,21 @@ namespace DrMole.Presentation
 
         void OnSelectionEnded(ModelView model, SelectExitEventArgs args)
         {
+            var tap = _heldTap;
+            if (tap != null && tap.Model == model && tap.Hand == args.interactorObject)
+            {
+                _heldTap = null;
+                var attach = args.interactorObject.GetAttachTransform(model.Grab);
+                bool quick = !args.isCanceled && Time.realtimeSinceStartupAsDouble - tap.Start < TapSeconds
+                             && (attach == null || Vector3.Distance(attach.position, tap.Point) < TapTravel);
+                if (quick && model.Grab.interactorsSelecting.Count > 0)
+                {
+                    if (_pull != null && _pull.Model == model) EndPull(commit: false);
+                    TapHeld(model, tap.Point);
+                    model.HeldAtom = NearestAtom(model, model.Grab.interactorsSelecting[0].GetAttachTransform(model.Grab).position);
+                    return;
+                }
+            }
             if (_pull != null && _pull.TwoHanded && _pull.Model == model)
             {
                 _ctx.Trash?.Cancel(model);
@@ -1339,11 +1369,30 @@ namespace DrMole.Presentation
         public void TapAtom(string atomId)
         {
             if (_syncing || _dirty || _pull != null) return;
-            var model = _models.Find(m => m.Docked && m.Contains(atomId));
+            var model = _models.Find(m => Editable(m) && m.Contains(atomId));
             if (model == null) return;
             if (_ctx.Editor.Current.HasOpenSite(atomId)) { TapRingSite(model, atomId); return; }
             _ringStart = null;
             TapStereo(model, atomId);
+        }
+
+        // A tap on a held molecule: the closest bond (by its axis) or atom under the tapping hand.
+        void TapHeld(ModelView model, Vector3 point)
+        {
+            var atom = NearestAtom(model, point);
+            float atomDistance = atom != null ? Vector3.Distance(point, atom.transform.position) : float.MaxValue;
+            BondVisual nearestBond = null;
+            float bondDistance = float.MaxValue;
+            foreach (var bond in _bonds)
+            {
+                if (bond.Ionic || bond.A == null || bond.B == null || !model.Atoms.Contains(bond.A)) continue;
+                Vector3 a = bond.A.transform.position, b = bond.B.transform.position, ab = b - a;
+                float t = ab.sqrMagnitude < 1e-8f ? 0f : Mathf.Clamp(Vector3.Dot(point - a, ab) / ab.sqrMagnitude, .2f, .8f);
+                float d = Vector3.Distance(point, a + ab * t);
+                if (d < bondDistance) { bondDistance = d; nearestBond = bond; }
+            }
+            if (nearestBond != null && bondDistance < atomDistance) _bondOrderRequest = nearestBond.BondId;
+            else if (atom != null) TapAtom(atom.AtomId);
         }
 
         // Tests and diagnostics: the selected first atom of a ring closure, or null.
@@ -1491,8 +1540,11 @@ namespace DrMole.Presentation
         bool IsDockedBond(string bondId)
         {
             var bond = _ctx.Editor.Current.FindBond(bondId);
-            return bond != null && _models.Exists(m => m.Docked && m.Contains(bond.AtomA));
+            return bond != null && _models.Exists(m => Editable(m) && m.Contains(bond.AtomA));
         }
+
+        // Bond-order and ring/stereo taps apply to a docked model (cradle) or one held in the other hand.
+        static bool Editable(ModelView model) => model.Docked || model.IsHeld;
 
         void FollowCradle()
         {

@@ -4,6 +4,7 @@ using DrMole.Application;
 using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -21,6 +22,10 @@ namespace DrMole.Presentation
     // anywhere on the tool). The tool's own controls win: within ControlClearance of a tile, button, dial or
     // molecule the hand works that control instead. A soft footprint shows when a hand can pick the tool up.
     // The volume is on its own physics layer, which far rays ignore, so pointing still reaches the controls.
+    //
+    // Moving from afar: an invisible handle slab hangs just under each tool's base. Rays reach it (it holds no
+    // controls), the footprint lights while it is targeted, and grabbing it carries the tool at ray distance.
+    // A released tool is nudged clear of any tool it would overlap.
     public sealed class ToolBody : MonoBehaviour
     {
         const float SettleSpeed = 1.2f;
@@ -57,6 +62,8 @@ namespace DrMole.Presentation
         // Where the hand holds the tool: the pinch point of the current grab (the volume's top while idle).
         public Transform GripPoint { get; private set; }
         public BoxCollider GrabVolume { get; private set; }
+        public BoxCollider MoveHandle { get; private set; }
+        public const float HandleHeight = 0.04f;
         GameObject _footprint;
         internal bool ReleasePending => _releasePending;
 
@@ -95,6 +102,11 @@ namespace DrMole.Presentation
                 new Vector3(housing.center.x, housing.min.y + 0.001f, housing.center.z),
                 new Vector3(housing.size.x + 0.02f, 0.002f, housing.size.z + 0.02f), ctx.Theme.hover);
             tool._footprint.SetActive(false);
+            var handle = new GameObject("Move Handle");
+            handle.transform.SetParent(root.transform, false);
+            tool.MoveHandle = handle.AddComponent<BoxCollider>();
+            tool.MoveHandle.center = new Vector3(housing.center.x, housing.min.y - HandleHeight / 2f + 0.006f, housing.center.z);
+            tool.MoveHandle.size = new Vector3(housing.size.x + 0.03f, HandleHeight, Mathf.Max(housing.size.z + 0.03f, 0.06f));
             var body = root.AddComponent<Rigidbody>();
             body.isKinematic = true;
             body.useGravity = false;
@@ -106,6 +118,9 @@ namespace DrMole.Presentation
             // The nearest point of the volume, so a hand anywhere on the tool is at distance zero.
             tool._grab.distanceCalculationMode = XRBaseInteractable.DistanceCalculationMode.ColliderVolume;
             tool._grab.colliders.Add(tool.GrabVolume);
+            tool._grab.colliders.Add(tool.MoveHandle);
+            // A ray grab carries the tool where it is pointed instead of pulling it into the hand.
+            tool._grab.farAttachMode = InteractableFarAttachMode.Far;
             tool._grab.hoverFilters.Add(ControlsFirst.Instance);
             tool._grab.selectFilters.Add(ControlsFirst.Instance);
             tool._grab.hoverEntered.AddListener(_ => tool.ShowFootprint());
@@ -171,6 +186,9 @@ namespace DrMole.Presentation
                 for (int i = 0; i < count; i++)
                 {
                     if (!manager.TryGetInteractableForCollider(Hits[i], out var other) || ReferenceEquals(other, interactable)) continue;
+                    // Another tool's pick-up (e.g. its move handle) is not a control, and asking whether it could be
+                    // selected would run this same filter on it again.
+                    if (other is Component part && part.GetComponent<ToolBody>() != null) continue;
                     // Only a control this hand could actually use; poke-only boards do not block a pinch.
                     if (interactor is IXRSelectInteractor hand && other is IXRSelectInteractable control
                         && manager.IsSelectPossible(hand, control)) return false;
@@ -243,6 +261,7 @@ namespace DrMole.Presentation
             _owner = owner;
             _grab.enabled = false;
             GrabVolume.enabled = false;
+            MoveHandle.enabled = false;
             _footprint.SetActive(false);
             enabled = false;
             gameObject.SetActive(true);
@@ -299,6 +318,7 @@ namespace DrMole.Presentation
                 _releaseOwner = null;
                 if (canceled) { Float(); return; }
                 transform.rotation = _kit.FacingUser(transform.position);
+                _kit.Separate(this);
                 _kit.Rest(this);
                 LabAudio.Play(SoundCue.PutDown, transform.position);
             }
@@ -361,6 +381,17 @@ namespace DrMole.Presentation
             ToolId.PeriodicTable, ToolId.Cradle, ToolId.WhyLens,
             ToolId.ThermalChamber, ToolId.ComparisonStand, ToolId.ReactionStation,
         });
+
+        // The instruments this lab actually has (the cradle and sample chamber are optional).
+        public IReadOnlyList<ToolId> Instruments
+        {
+            get
+            {
+                var present = new List<ToolId>();
+                foreach (var id in InstrumentIds) if (Get(id) != null) present.Add(id);
+                return present;
+            }
+        }
 
         public event Action Changed;
 
@@ -513,6 +544,35 @@ namespace DrMole.Presentation
             tool.Float();
         }
 
+        // Nudges a just-released tool sideways until its pick-up volume clears every other tool that is out.
+        public void Separate(ToolBody tool)
+        {
+            const float gap = 0.015f;
+            Physics.SyncTransforms();
+            for (int pass = 0; pass < 6; pass++)
+            {
+                bool moved = false;
+                var mine = tool.GrabVolume.bounds;
+                foreach (var other in _order)
+                {
+                    if (other == tool || other.Owner == tool || !other.IsOut || !other.GrabVolume.enabled) continue;
+                    var theirs = other.GrabVolume.bounds;
+                    if (!mine.Intersects(theirs)) continue;
+                    float pushX = Mathf.Min(mine.max.x - theirs.min.x, theirs.max.x - mine.min.x);
+                    float pushZ = Mathf.Min(mine.max.z - theirs.min.z, theirs.max.z - mine.min.z);
+                    var away = mine.center - theirs.center;
+                    Vector3 delta = pushX <= pushZ
+                        ? new Vector3((away.x >= 0f ? 1f : -1f) * (pushX + gap), 0f, 0f)
+                        : new Vector3(0f, 0f, (away.z >= 0f ? 1f : -1f) * (pushZ + gap));
+                    tool.transform.position += delta;
+                    Physics.SyncTransforms();
+                    mine = tool.GrabVolume.bounds;
+                    moved = true;
+                }
+                if (!moved) return;
+            }
+        }
+
         // The bench is going away: tools resting on it stay where they are, floating.
         public void LiftOffBench()
         {
@@ -589,6 +649,8 @@ namespace DrMole.Presentation
     public sealed class ToolkitPanel : MonoBehaviour
     {
         const int Columns = 3;
+        public const float PanelScale = .8f;
+        const float OpenDistance = .55f;
         const float ColumnStep = .18f;
         const float RowStep = .14f;
         const float Width = .61f;
@@ -621,7 +683,8 @@ namespace DrMole.Presentation
             var panel = go.AddComponent<ToolkitPanel>();
             panel._kit = kit;
 
-            int rows = Mathf.CeilToInt(Toolkit.InstrumentIds.Count / (float)Columns);
+            var instruments = kit.Instruments;
+            int rows = Mathf.CeilToInt(instruments.Count / (float)Columns);
             float height = rows * RowStep + .066f;
             panel._height = height;
             var board = Shapes.Primitive(PrimitiveType.Cube, "Board", go.transform, new Vector3(0, -height / 2f + .015f, .008f),
@@ -643,11 +706,11 @@ namespace DrMole.Presentation
                 new Vector2(.09f, .034f), "Tidy up", ctx.Theme);
             tidy.Pressed += () => { if (panel.CanInteract) kit.ResetLayout(); };
 
-            for (int i = 0; i < Toolkit.InstrumentIds.Count; i++)
+            for (int i = 0; i < instruments.Count; i++)
             {
                 int col = i % Columns, row = i / Columns;
                 var center = new Vector3((col - (Columns - 1) * .5f) * ColumnStep, -.066f - row * RowStep, 0);
-                panel._cards.Add(panel.BuildCard(ctx, go.transform, center, kit.Get(Toolkit.InstrumentIds[i])));
+                panel._cards.Add(panel.BuildCard(ctx, go.transform, center, kit.Get(instruments[i])));
             }
 
             float trayY = -height - .032f;
@@ -843,7 +906,10 @@ namespace DrMole.Presentation
                 var forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
                 if (forward.sqrMagnitude < 1e-4f) forward = Vector3.forward;
                 forward.Normalize();
-                var position = cam.transform.position + forward * (.42f * (_kit.ShortReach ? Toolkit.ShortReachScale : 1f)) + Vector3.up * (_height / 2f - .1f);
+                // Smaller and a little further out than arm's length, so it does not fill the view; rays reach it.
+                transform.localScale = Vector3.one * PanelScale;
+                var position = cam.transform.position + forward * (OpenDistance * (_kit.ShortReach ? Toolkit.ShortReachScale : 1f))
+                               + Vector3.up * (_height * PanelScale / 2f - .1f);
                 transform.SetPositionAndRotation(position, Quaternion.LookRotation(forward, Vector3.up));
             }
             gameObject.SetActive(true);

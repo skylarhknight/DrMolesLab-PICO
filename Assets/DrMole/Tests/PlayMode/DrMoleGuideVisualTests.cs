@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DrMole.App;
+using DrMole.Application;
 using DrMole.Interaction;
 using DrMole.Presentation;
 using NUnit.Framework;
@@ -185,10 +186,9 @@ namespace DrMole.Tests
                 speech.CloseButton.Press();
                 Assert.IsFalse(speech.IsOpen);
                 Assert.AreEqual("Idle", character.CurrentClip);
-                speech.TalkButton.Press();
-                Assert.IsTrue(speech.IsOpen);
-                Assert.AreEqual(nextLine, _guide.Caption);
-                Assert.IsFalse(speech.IsSpeaking, "Reopening the readable caption does not replay the line.");
+                // The X ends the tutorial; the quiet sandbox has nothing to reopen.
+                Assert.AreEqual(GuideStep.Sandbox, _lab.Context.Guide.Step);
+                Assert.IsFalse(speech.TalkButton.gameObject.activeSelf);
             }
             finally { LabText.Use(language); }
         }
@@ -229,6 +229,8 @@ namespace DrMole.Tests
             // Freeze only the GuidePanel's routine polling while laying out the deliberate long sample;
             // the speech component, actual character and tool remain live.
             _guide.enabled = false;
+            // Out of the tutorial first: there the X would end it and clear the caption this test reopens.
+            _lab.Context.Guide.Skip();
             speech.SetCaption("<b>Double and triple bonds</b>\nTake two carbon atoms, join them, then add hydrogen. " +
                 "Use the cradle to change the bond order and inspect what happens. " +
                 "<size=80%>Hint: grab an atom and gently pull to separate it; bringing it back cancels.</size>");

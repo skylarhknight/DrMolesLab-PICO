@@ -27,8 +27,8 @@ namespace DrMole.Presentation
             _hydrogenTile = board.Find("Tile H");
             _oxygenTile = board.Find("Tile O");
             _lensHandle = _ctx.LabRoot.Find("Why Lens/Handle");
-            _pad = _ctx.Toolkit.Get(ToolId.MatterMaker).transform.Find("Pad Top");
-            _dial = _ctx.Toolkit.Get(ToolId.ThermalChamber).transform.Find("Dial Mount/Temperature Dial");
+            _pad = _ctx.Toolkit.Get(ToolId.MatterMaker)?.transform.Find("Pad Top");
+            _dial = _ctx.Toolkit.Get(ToolId.ThermalChamber)?.transform.Find("Dial Mount/Temperature Dial");
 
             _halo = CueLine("Tutorial focus", _circle.Length);
             _halo.loop = true;
@@ -136,7 +136,7 @@ namespace DrMole.Presentation
                     }
                     break;
                 case GuideStep.TryMaker:
-                    if (PointToTool(ToolId.MatterMaker))
+                    if (_pad != null && PointToTool(ToolId.MatterMaker))
                     {
                         Focus(_pad.position, .069f);
                         if (_sampleAtom != null) Arrow(_sampleAtom.transform.position, _pad.position, Vector3.up * .045f);
@@ -144,7 +144,7 @@ namespace DrMole.Presentation
                     }
                     break;
                 case GuideStep.TryChamber:
-                    if (PointToTool(ToolId.ThermalChamber))
+                    if (_dial != null && PointToTool(ToolId.ThermalChamber))
                     {
                         var center = _dial.position - _dial.forward * .022f;
                         Focus(center, .052f);

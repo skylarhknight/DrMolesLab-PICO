@@ -42,7 +42,9 @@ namespace DrMole.Presentation
             var stand = Shapes.Primitive(PrimitiveType.Cube, "Dock Stand", dock, new Vector3(0, 0.005f, 0), new Vector3(0.1f, 0.01f, 0.06f), ctx.Theme.enamel, keepCollider: true);
             stand.GetComponent<MeshRenderer>().enabled = false;
             ChemistryToolAssets.Create("LensDock", dock);
-            Tooltip.Add(stand, "<b>Why Lens</b>\nHold the lens near a model or the chamber to see why it is shaped and behaves the way it does.");
+            Tooltip.Add(stand, chamber != null
+                ? "<b>Why Lens</b>\nHold the lens near a model or the chamber to see why it is shaped and behaves the way it does."
+                : "<b>Why Lens</b>\nHold the lens near a model to see why it is shaped and behaves the way it does.");
 
             var go = Shapes.Empty("Why Lens", ctx.LabRoot);
             go.SetActive(false);
@@ -110,7 +112,7 @@ namespace DrMole.Presentation
             go.SetActive(true);
             lens.Redock(force: true);
 
-            chamber.Field.RepresentativeHandle.selectEntered.AddListener(_ => lens.Pluck());
+            if (chamber != null) chamber.Field.RepresentativeHandle.selectEntered.AddListener(_ => lens.Pluck());
             return lens;
         }
 
@@ -137,12 +139,15 @@ namespace DrMole.Presentation
 
             // The nearer eligible subject owns inspection. The ring and label identify that choice.
             var model = !_docked && _copy == null ? _ctx.Workspace?.ModelNear(_disc.position, InspectRange) : null;
-            float chamberDistance = Vector3.Distance(_disc.position, _chamber.Center);
-            InspectingSample = _copy == null && _chamber.isActiveAndEnabled && _chamber.Sample != null
+            float chamberDistance = _chamber != null ? Vector3.Distance(_disc.position, _chamber.Center) : float.MaxValue;
+            InspectingSample = _chamber != null && _copy == null && _chamber.isActiveAndEnabled && _chamber.Sample != null
                 && chamberDistance < RevealRange && (model == null || chamberDistance < Vector3.Distance(_disc.position, model.Centroid()));
-            var handle = _chamber.Field.RepresentativeHandle;
-            if (handle != null) handle.enabled = InspectingSample;
-            _chamber.Field.Revealing = InspectingSample;
+            if (_chamber != null)
+            {
+                var handle = _chamber.Field.RepresentativeHandle;
+                if (handle != null) handle.enabled = InspectingSample;
+                _chamber.Field.Revealing = InspectingSample;
+            }
             _inspector.Show(InspectingSample ? null : model);
             UpdateTargetMarker(model);
             if (_grab.isSelected && _inspector.Target != null) _ctx.Guide?.NotifyModelInspected();
@@ -205,7 +210,7 @@ namespace DrMole.Presentation
 
         void Pluck()
         {
-            if (_copy != null || !InspectingSample) return;
+            if (_copy != null || !InspectingSample || _chamber == null) return;
             var compound = _ctx.Content.Catalog.Find(_chamber.Sample?.CompoundId ?? "");
             if (compound == null) return;
             var spawn = _disc.position + _disc.up * -0.05f + Vector3.up * 0.12f;

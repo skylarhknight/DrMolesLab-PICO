@@ -236,7 +236,17 @@ namespace DrMole.App
 
         static float RefreshRate()
         {
-            float hz = UnityEngine.XR.XRDevice.refreshRate;
+            float hz = 0f;
+            var displays = new List<UnityEngine.XR.XRDisplaySubsystem>();
+            SubsystemManager.GetSubsystems(displays);
+            foreach (var display in displays)
+            {
+                if (display.running && display.TryGetDisplayRefreshRate(out float rate))
+                {
+                    hz = rate;
+                    break;
+                }
+            }
             if (hz < 1f) hz = (float)Screen.currentResolution.refreshRateRatio.value;
             return hz > 1f ? hz : 72f;
         }

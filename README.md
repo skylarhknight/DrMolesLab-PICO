@@ -1,6 +1,6 @@
 # Dr. Mole's Miraculous Laboratory
 
-
+<summary>
 A complete, polished, hands-first XR molecule sandbox: build, grab, reshape, take apart and
 recombine structures through satisfying, chemistry-informed interactions. PICO is the primary delivery
 target; Meta Quest has a separate supported build and device-validation path.

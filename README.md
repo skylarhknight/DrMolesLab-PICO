@@ -7,7 +7,6 @@ target; Meta Quest has a separate supported build and device-validation path.
 </summary>
 
 ## Product
-
 The sandbox is the primary experience in mixed reality and immersive VR. The chemistry model
 generates bonding assistance and molecular geometry; the catalog supplies identification,
 verified facts and validation references. Supported uncatalogued structures remain fully
